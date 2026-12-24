@@ -1678,6 +1678,24 @@ function pickFoodType() {
 let arenaSnakes = [];
 let arenaFoods = [];
 
+// Vòng Quà Vàng Di Động (tự dịch chuyển khắp sân mỗi 18 giây để 14 rắn rượt đuổi thoáng bản đồ!)
+let hotZone = { x: 0.5, y: 0.5, targetX: 0.5, targetY: 0.5, timer: 18 };
+
+function pickNextHotZone() {
+  // Chọn vị trí mới cách vị trí hiện tại ít nhất 35% chiều rộng/cao để cả đàn rắn phải đua nước rút!
+  let nx = 0.5, ny = 0.5;
+  for (let t = 0; t < 12; t++) {
+    nx = 0.20 + Math.random() * 0.60;
+    ny = 0.22 + Math.random() * 0.56;
+    if (Math.hypot(nx - hotZone.x, ny - hotZone.y) > 0.34) break;
+  }
+  hotZone.targetX = nx;
+  hotZone.targetY = ny;
+  hotZone.timer = 18;
+  spawnShockwave(nx * W, ny * H, "#ffd13b", 95);
+  spawnFloatText(nx * W, ny * H - 14, "🎯 VÙNG QUÀ VÀNG MỚI!", "#ffd13b");
+}
+
 function initArena() {
   arenaSnakes = pgdState.map((pgd, idx) => {
     const angle = (idx / 14) * Math.PI * 2;
@@ -1716,13 +1734,13 @@ function spawnArenaFood() {
   const pad = 44;
   const f = pickFoodType();
   let x, y;
-  // Quà xịn (Bánh Chưng +50, Kim Nguyên Bảo +30, Pháo Hoa) ưu tiên rơi trong Vòng Trung Tâm Vàng (Hot Zone)
-  // để rắn tốc độ cao (Net + KHM tốt) có lợi thế tranh đoạt rõ rệt!
+  // Quà xịn (Bánh Chưng +50, Kim Nguyên Bảo +30, Pháo Hoa) rơi trong Vòng Quà Vàng Di Động
+  // để cả 14 con rắn rượt đuổi nhau băng ngang khắp bản đồ!
   if (f.pts >= 25) {
-    const r = Math.min(W, H) * 0.24 * Math.sqrt(Math.random());
+    const r = Math.min(W, H) * 0.20 * Math.sqrt(Math.random());
     const a = Math.random() * Math.PI * 2;
-    x = W * 0.5 + Math.cos(a) * r;
-    y = H * 0.5 + Math.sin(a) * r;
+    x = clamp(hotZone.x * W + Math.cos(a) * r, pad, W - pad);
+    y = clamp(hotZone.y * H + Math.sin(a) * r, pad, H - pad);
   } else {
     x = pad + Math.random() * Math.max(80, W - pad * 2);
     y = pad + Math.random() * Math.max(80, H - pad * 2);
@@ -2360,6 +2378,24 @@ let rankRefreshTimer = 0;
 
 function updateArena(dt) {
   if (raceFinished) return;
+
+  // Cập nhật Vòng Quà Vàng Di Động (dịch chuyển mượt mỗi 18 giây sang góc mới trên bản đồ!)
+  hotZone.timer -= dt;
+  if (hotZone.timer <= 0) {
+    pickNextHotZone();
+    // Dời các quà xịn cũ về vùng mới để kéo cả đàn rắn bứt tốc rượt theo!
+    arenaFoods.forEach(f => {
+      if (f.pts >= 25) {
+        const r = Math.min(W, H) * 0.18 * Math.sqrt(Math.random());
+        const a = Math.random() * Math.PI * 2;
+        f.x = clamp(hotZone.targetX * W + Math.cos(a) * r, 44, W - 44);
+        f.y = clamp(hotZone.targetY * H + Math.sin(a) * r, 44, H - 44);
+      }
+    });
+  }
+  hotZone.x += (hotZone.targetX - hotZone.x) * Math.min(1, dt * 2.5);
+  hotZone.y += (hotZone.targetY - hotZone.y) * Math.min(1, dt * 2.5);
+
   // Track which foods are already claimed by faster snakes so fast snakes don't all pile on 1 item
   const claimedFoods = new Set();
   const orderedSnakes = [...arenaSnakes].sort((a, b) => getEffectiveSpeedMult(b.pgd) - getEffectiveSpeedMult(a.pgd));
@@ -2491,32 +2527,46 @@ function updateArena(dt) {
     }
   });
 
-  // Snake-to-snake elastic bounce physics (Head-to-Head & Head-to-Body)
+  // Snake-to-snake elastic bounce physics (RANK-WEIGHTED: hạng thấp bị đá văng xa hơn!)
+  const rankMap = {};
+  [...pgdState]
+    .sort((x, y) => (y.arenaScore - x.arenaScore) || (getEffectiveSpeedMult(y) - getEffectiveSpeedMult(x)))
+    .forEach((p, idx) => { rankMap[p.code] = idx + 1; });
+
   for (let i = 0; i < arenaSnakes.length; i++) {
     const a = arenaSnakes[i];
     const ha = a.segments[0];
     if (!ha || a.bounceCd > 0) continue;
+    const rA = rankMap[a.pgd.code] || 7;
 
     for (let j = 0; j < arenaSnakes.length; j++) {
       if (i === j) continue;
       const b = arenaSnakes[j];
       const hb = b.segments[0];
       if (!hb) continue;
+      const rB = rankMap[b.pgd.code] || 7;
 
-      // 1. Head-to-Head bounce
+      // 1. Head-to-Head bounce (con hạng thấp hơn bị đá văng xa hơn rõ rệt!)
       const dxH = ha.x - hb.x;
       const dyH = ha.y - hb.y;
       const dH = Math.hypot(dxH, dyH);
       if (dH > 0.01 && dH < 28) {
         const ux = dxH / dH, uy = dyH / dH;
-        const push = (28 - dH) * 0.6;
+        const push = (28 - dH) * 0.65;
         ha.x = clamp(ha.x + ux * push, 18, W - 18);
         ha.y = clamp(ha.y + uy * push, 18, H - 18);
         hb.x = clamp(hb.x - ux * push, 18, W - 18);
         hb.y = clamp(hb.y - uy * push, 18, H - 18);
 
-        a.bounceVx = ux * 260; a.bounceVy = uy * 260;
-        b.bounceVx = -ux * 260; b.bounceVy = -uy * 260;
+        // Chênh lệch thứ hạng (rA - rB > 0 nghĩa là A hạng thấp hơn B -> A văng mạnh hơn!)
+        const diffAB = rA - rB;
+        const debuffA = (slowedBy[a.pgd.code] || a.selfSlowTimer > 0) ? 1.3 : 1.0;
+        const debuffB = (slowedBy[b.pgd.code] || b.selfSlowTimer > 0) ? 1.3 : 1.0;
+        const forceA = clamp(240 + diffAB * 22, 110, 440) * debuffA;
+        const forceB = clamp(240 - diffAB * 22, 110, 440) * debuffB;
+
+        a.bounceVx = ux * forceA; a.bounceVy = uy * forceA;
+        b.bounceVx = -ux * forceB; b.bounceVy = -uy * forceB;
         a.angle = Math.atan2(uy, ux) + (Math.random() - 0.5) * 0.35;
         b.angle = Math.atan2(-uy, -ux) + (Math.random() - 0.5) * 0.35;
         a.bounceCd = 0.28;
@@ -2527,7 +2577,7 @@ function updateArena(dt) {
         break;
       }
 
-      // 2. Head-to-Body bounce (check every 2nd segment for smooth performance)
+      // 2. Head-to-Body bounce (rắn hạng thấp đâm vào thân rắn hạng cao cũng văng xa hơn!)
       let hitBody = false;
       for (let k = 2; k < b.segments.length; k += 2) {
         const seg = b.segments[k];
@@ -2538,8 +2588,11 @@ function updateArena(dt) {
           const ux = dx / d, uy = dy / d;
           ha.x = clamp(ha.x + ux * (23 - d + 2), 18, W - 18);
           ha.y = clamp(ha.y + uy * (23 - d + 2), 18, H - 18);
-          a.bounceVx = ux * 230;
-          a.bounceVy = uy * 230;
+          const diffAB = rA - rB;
+          const debuffA = (slowedBy[a.pgd.code] || a.selfSlowTimer > 0) ? 1.3 : 1.0;
+          const forceA = clamp(220 + diffAB * 18, 120, 410) * debuffA;
+          a.bounceVx = ux * forceA;
+          a.bounceVy = uy * forceA;
           a.angle = Math.atan2(uy, ux) + (Math.random() - 0.5) * 0.3;
           a.bounceCd = 0.24;
           spawnCollisionVfx(ha.x - ux * 8, ha.y - uy * 8, a, b, false);
@@ -2587,20 +2640,22 @@ function renderBackground(timeSec) {
     ctx.beginPath(); ctx.arc(lx, ly, l.r * 2.4, 0, Math.PI * 2); ctx.fill();
   });
 
-  // Draw Golden Hot Zone ring in center (where high-value Tết gifts spawn)
+  // Draw Roaming Golden Hot Zone ring (moves across the arena every 18s!)
   if (currentMode === "arena") {
-    const hzR = Math.min(W, H) * 0.25;
+    const hzR = Math.min(W, H) * 0.21;
+    const hzx = hotZone.x * W;
+    const hzy = hotZone.y * H;
     ctx.save();
-    ctx.strokeStyle = "rgba(255, 209, 59, 0.16)";
-    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = "rgba(255, 209, 59, 0.22)";
+    ctx.lineWidth = 1.6;
     ctx.setLineDash([8, 6]);
     ctx.beginPath();
-    ctx.arc(W * 0.5, H * 0.5, hzR, 0, Math.PI * 2);
+    ctx.arc(hzx, hzy, hzR, 0, Math.PI * 2);
     ctx.stroke();
-    ctx.fillStyle = "rgba(255, 209, 59, 0.22)";
+    ctx.fillStyle = "rgba(255, 209, 59, 0.32)";
     ctx.font = "700 10px Segoe UI";
     ctx.textAlign = "center";
-    ctx.fillText(`🎯 VÙNG QUÀ VÀNG · ĐUA CHẠM ${RACE_TARGET_PTS.toLocaleString("vi-VN")} ĐIỂM`, W * 0.5, H * 0.5 - hzR - 8);
+    ctx.fillText(`🎯 VÙNG QUÀ VÀNG (Đổi vị trí sau ${Math.ceil(hotZone.timer)}s) · ĐUA ${RACE_TARGET_PTS.toLocaleString("vi-VN")}đ`, hzx, hzy - hzR - 8);
     ctx.restore();
   }
 
