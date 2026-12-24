@@ -1883,6 +1883,7 @@ function initArena() {
       targetLen: segCount,
       boostTimer: 0,
       selfSlowTimer: 0,
+      angryTimer: 0,
       bounceVx: 0,
       bounceVy: 0,
       bounceCd: 0,
@@ -1969,7 +1970,7 @@ function getLeaderPgdCode() {
   return getTop2PgdCodes().top1;
 }
 
-function drawTetSnake(segments, angle, pgd, isSpotlight, boostActive, timeSec, rankCrown = 0, rankPos = 7) {
+function drawTetSnake(segments, angle, pgd, isSpotlight, boostActive, timeSec, rankCrown = 0, rankPos = 7, isDizzy = false, isAngry = false) {
   if (!segments.length) return;
   // Chênh lệch kích thước đúng +2% cho mỗi thứ hạng cao hơn (Hạng 14 = 1.00x -> Hạng 1 = 1.26x)
   const rankScale = 1.0 + Math.max(0, 14 - rankPos) * 0.02;
@@ -2405,31 +2406,106 @@ function drawTetSnake(segments, angle, pgd, isSpotlight, boostActive, timeSec, r
   ctx.ellipse(r * 0.15, r * 0.68, r * 0.22, r * 0.14, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  // --- Big Glossy Kawaii Anime Eyes (mắt to tròn đen láy + 2 chấm sáng long lanh!) ---
+  // --- Big Glossy Kawaii Anime Eyes OR Swirling Dizzy Eyes (@ @) when drunk! ---
   [-1, 1].forEach(side => {
     const ex = r * 0.38;
     const ey = side * r * 0.42;
-    // White sclera rim
     ctx.fillStyle = "#ffffff";
     ctx.beginPath(); ctx.arc(ex, ey, r * 0.31, 0, Math.PI * 2); ctx.fill();
-    // Big cute dark iris
-    ctx.fillStyle = "#120824";
-    ctx.beginPath(); ctx.arc(ex + r * 0.05, ey, r * 0.23, 0, Math.PI * 2); ctx.fill();
-    // Big sparkle highlight + tiny secondary sparkle
-    ctx.fillStyle = "#ffffff";
-    ctx.beginPath(); ctx.arc(ex + r * 0.11, ey - r * 0.09, r * 0.095, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(ex - r * 0.04, ey + r * 0.08, r * 0.045, 0, Math.PI * 2); ctx.fill();
+
+    if (isDizzy) {
+      // Mắt xoáy hoa mắt (@ @) quay tít cực hài khi dính 🍶 Say Rượu!
+      ctx.save();
+      ctx.translate(ex, ey);
+      ctx.rotate(timeSec * 12 * side);
+      ctx.strokeStyle = "#7e22ce";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      for (let a = 0; a < Math.PI * 3.6; a += 0.35) {
+        const sr = (a / (Math.PI * 3.6)) * r * 0.25;
+        const sx = Math.cos(a) * sr, sy = Math.sin(a) * sr;
+        if (a === 0) ctx.moveTo(sx, sy);
+        else ctx.lineTo(sx, sy);
+      }
+      ctx.stroke();
+      ctx.restore();
+    } else {
+      // Big cute dark iris + 2 glossy sparkle highlights
+      ctx.fillStyle = "#120824";
+      ctx.beginPath(); ctx.arc(ex + r * 0.05, ey, r * 0.23, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath(); ctx.arc(ex + r * 0.11, ey - r * 0.09, r * 0.095, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(ex - r * 0.04, ey + r * 0.08, r * 0.045, 0, Math.PI * 2); ctx.fill();
+    }
   });
 
-  // --- Tiny Cute Smile (miệng cười nhỏ xinh ':3' / '◡') ---
+  // --- Tiny Cute Smile (or wavy dizzy mouth when drunk) ---
   ctx.strokeStyle = "#1e092e";
   ctx.lineWidth = 1.5;
   ctx.lineCap = "round";
-  ctx.beginPath();
-  ctx.arc(r * 0.72, 0, r * 0.16, -0.8, 0.8);
-  ctx.stroke();
+  if (isDizzy) {
+    ctx.beginPath();
+    ctx.arc(r * 0.76, 0, r * 0.13, 0, Math.PI * 2);
+    ctx.stroke();
+  } else {
+    ctx.beginPath();
+    ctx.arc(r * 0.72, 0, r * 0.16, -0.8, 0.8);
+    ctx.stroke();
+  }
 
   ctx.restore();
+
+  // --- Orbiting Dizzy Halo & Stars (💫 Hoa mắt quay tít trên đầu khi dính 🍶 Rượu Tết!) ---
+  if (isDizzy && currentMode === "arena") {
+    const dy = head.y - r * 1.45;
+    ctx.save();
+    ctx.translate(head.x, dy);
+    ctx.strokeStyle = "rgba(192, 132, 252, 0.75)";
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, r * 1.25, r * 0.42, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    for (let k = 0; k < 3; k++) {
+      const a = timeSec * 7 + (k * Math.PI * 2) / 3;
+      const sx = Math.cos(a) * r * 1.25;
+      const sy = Math.sin(a) * r * 0.42;
+      ctx.save();
+      ctx.translate(sx, sy);
+      ctx.rotate(timeSec * 5);
+      drawStarShape(4.8, 2.1);
+      ctx.fillStyle = k === 0 ? "#fde047" : "#e879f9";
+      ctx.shadowColor = "#fde047"; ctx.shadowBlur = 8;
+      ctx.fill();
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  // --- Anime Red Anger Vein Mark (💢 biểu tượng đỏ hình chữ X khi rắn to chạm rắn nhỏ!) ---
+  if (isAngry && currentMode === "arena") {
+    const pulse = 1.0 + Math.sin(timeSec * 24) * 0.18;
+    const ax = head.x + r * 0.95;
+    const ay = head.y - r * 0.95;
+    ctx.save();
+    ctx.translate(ax, ay);
+    ctx.scale(pulse, pulse);
+    ctx.strokeStyle = "#ff1e42";
+    ctx.lineWidth = 2.6;
+    ctx.lineCap = "round";
+    ctx.shadowColor = "#ff1e42";
+    ctx.shadowBlur = 10;
+    // 4 nét cong chụm tâm tạo hình chữ X giận dữ kinh điển kiểu manga 💢
+    for (let q = 0; q < 4; q++) {
+      ctx.save();
+      ctx.rotate(q * Math.PI / 2 + Math.PI / 4);
+      ctx.beginPath();
+      ctx.moveTo(2.2, -5.5);
+      ctx.quadraticCurveTo(2.4, -2.4, 5.5, -2.2);
+      ctx.stroke();
+      ctx.restore();
+    }
+    ctx.restore();
+  }
 
   // Ice Freeze Ring ❄️ when slowed by a Top 1 PGD
   if (isSlowed) {
@@ -2770,6 +2846,7 @@ function updateArena(dt) {
     const head = s.segments[0];
     if (s.boostTimer > 0) s.boostTimer = Math.max(0, s.boostTimer - dt);
     if (s.selfSlowTimer > 0) s.selfSlowTimer = Math.max(0, s.selfSlowTimer - dt);
+    if (s.angryTimer > 0) s.angryTimer = Math.max(0, s.angryTimer - dt);
     const effMult = getEffectiveSpeedMult(s.pgd);
 
     // Nếu PGD này đang được điều khiển thủ công (1 phút/tiếng) và người chơi đã click điểm đích trên sân
@@ -2941,6 +3018,10 @@ function updateArena(dt) {
         a.bounceCd = 0.28;
         b.bounceCd = 0.28;
 
+        // Rắn to hơn (hạng cao hơn) chạm phải rắn nhỏ -> nổi biểu tượng giận đỏ 💢!
+        if (rA < rB) a.angryTimer = 1.9;
+        else if (rB < rA) b.angryTimer = 1.9;
+
         const mx = (ha.x + hb.x) * 0.5, my = (ha.y + hb.y) * 0.5;
         spawnCollisionVfx(mx, my, a, b, true);
         break;
@@ -2964,6 +3045,9 @@ function updateArena(dt) {
           a.bounceVy = uy * forceA;
           a.angle = Math.atan2(uy, ux) + (Math.random() - 0.5) * 0.3;
           a.bounceCd = 0.24;
+          // Rắn to hơn chạm phải rắn nhỏ -> nổi biểu tượng giận đỏ 💢!
+          if (rA < rB) a.angryTimer = 1.9;
+          else if (rB < rA) b.angryTimer = 1.9;
           spawnCollisionVfx(ha.x - ux * 8, ha.y - uy * 8, a, b, false);
           hitBody = true;
           break;
@@ -3193,20 +3277,20 @@ function renderLoop(ts) {
 
     arenaSnakes.forEach(s => {
       if (s.pgd.code !== selectedPgdCode && s.pgd.code !== top1 && s.pgd.code !== top2) {
-        drawTetSnake(s.segments, s.angle, s.pgd, false, s.boostTimer > 0, timeSec, 0, drawRankMap[s.pgd.code] || 7);
+        drawTetSnake(s.segments, s.angle, s.pgd, false, s.boostTimer > 0, timeSec, 0, drawRankMap[s.pgd.code] || 7, s.selfSlowTimer > 0, s.angryTimer > 0);
       }
     });
     const spot = arenaSnakes.find(s => s.pgd.code === selectedPgdCode);
     if (spot && spot.pgd.code !== top1 && spot.pgd.code !== top2) {
-      drawTetSnake(spot.segments, spot.angle, spot.pgd, true, spot.boostTimer > 0, timeSec, 0, drawRankMap[spot.pgd.code] || 7);
+      drawTetSnake(spot.segments, spot.angle, spot.pgd, true, spot.boostTimer > 0, timeSec, 0, drawRankMap[spot.pgd.code] || 7, spot.selfSlowTimer > 0, spot.angryTimer > 0);
     }
     const qSnake = arenaSnakes.find(s => s.pgd.code === top2);
     if (qSnake) {
-      drawTetSnake(qSnake.segments, qSnake.angle, qSnake.pgd, qSnake.pgd.code === selectedPgdCode, qSnake.boostTimer > 0, timeSec, 2, 2);
+      drawTetSnake(qSnake.segments, qSnake.angle, qSnake.pgd, qSnake.pgd.code === selectedPgdCode, qSnake.boostTimer > 0, timeSec, 2, 2, qSnake.selfSlowTimer > 0, qSnake.angryTimer > 0);
     }
     const kSnake = arenaSnakes.find(s => s.pgd.code === top1);
     if (kSnake) {
-      drawTetSnake(kSnake.segments, kSnake.angle, kSnake.pgd, kSnake.pgd.code === selectedPgdCode, kSnake.boostTimer > 0, timeSec, 1, 1);
+      drawTetSnake(kSnake.segments, kSnake.angle, kSnake.pgd, kSnake.pgd.code === selectedPgdCode, kSnake.boostTimer > 0, timeSec, 1, 1, kSnake.selfSlowTimer > 0, kSnake.angryTimer > 0);
     }
   } else {
     updateSolo(dt);
