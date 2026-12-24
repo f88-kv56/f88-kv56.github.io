@@ -1502,9 +1502,106 @@ resizeCanvas();
 let currentMode = "arena"; // "arena" | "solo"
 let selectedPgdCode = "BDH22011.281"; // Default spotlight: 281 QT (highest Net!)
 
-// Particles & floating texts
+// Particles, shockwaves, lightning bolts, screen shake & floating texts
 const particles = [];
+const shockwaves = [];
+const lightningBolts = [];
 const floatTexts = [];
+let screenShake = 0;
+
+function spawnParticles(x, y, color, count = 12, kind = "dot") {
+  if (particles.length > 420) return; // keep silky 60fps
+  for (let i = 0; i < count; i++) {
+    const a = Math.random() * Math.PI * 2;
+    const sp = kind === "spark" ? (140 + Math.random() * 260)
+             : kind === "petal" ? (45 + Math.random() * 120)
+             : kind === "snow"  ? (35 + Math.random() * 110)
+             : (50 + Math.random() * 165);
+    particles.push({
+      x, y,
+      vx: Math.cos(a) * sp,
+      vy: Math.sin(a) * sp,
+      life: kind === "spark" ? (0.28 + Math.random() * 0.25) : (0.55 + Math.random() * 0.55),
+      maxLife: kind === "spark" ? 0.52 : 1.05,
+      size: kind === "petal" ? (4 + Math.random() * 4) : (kind === "snow" ? (4 + Math.random() * 3.5) : (2 + Math.random() * 3.5)),
+      rot: Math.random() * Math.PI * 2,
+      vrot: (Math.random() - 0.5) * 8,
+      kind,
+      color
+    });
+  }
+}
+
+function spawnShockwave(x, y, color, maxR = 64) {
+  shockwaves.push({ x, y, r: 8, maxR, color, life: 0.42, maxLife: 0.42 });
+}
+
+function spawnLightning(x, y, color = "#00f5ff", bolts = 4) {
+  for (let b = 0; b < bolts; b++) {
+    const baseAng = (b / bolts) * Math.PI * 2 + Math.random() * 0.7;
+    const pts = [{ x, y }];
+    let cx = x, cy = y;
+    const steps = 5;
+    for (let s = 0; s < steps; s++) {
+      const ang = baseAng + (Math.random() - 0.5) * 1.1;
+      const len = 11 + Math.random() * 14;
+      cx += Math.cos(ang) * len;
+      cy += Math.sin(ang) * len;
+      pts.push({ x: cx, y: cy });
+    }
+    lightningBolts.push({ pts, color, life: 0.24, maxLife: 0.24 });
+  }
+}
+
+function spawnCollisionVfx(x, y, snakeA, snakeB, isHeadToHead) {
+  const styles = ["lightning", "firework", "blossom", "snow", "sparks"];
+  // Pick thematic style based on colliding snakes or random variety
+  let style = styles[Math.floor(Math.random() * styles.length)];
+  const pA = snakeA.pgd.pattern, pB = snakeB.pgd.pattern;
+  if (Math.random() < 0.55) {
+    if (pA === "blossom" || pB === "blossom") style = "blossom";
+    else if (pA === "tiger" || pB === "tiger" || slowedBy[snakeA.pgd.code] || slowedBy[snakeB.pgd.code]) style = "snow";
+    else if (pA === "scales" || pB === "scales") style = "lightning";
+    else if (pA === "spark" || pB === "spark" || pA === "phoenix" || pB === "phoenix") style = "firework";
+  }
+
+  const mult = isHeadToHead ? 1.45 : 0.9;
+  if (isHeadToHead) screenShake = Math.min(8, screenShake + 5.5);
+  else screenShake = Math.min(5, screenShake + 2.2);
+
+  if (style === "lightning") {
+    spawnLightning(x, y, "#00f5ff", isHeadToHead ? 6 : 3);
+    spawnLightning(x, y, "#ffffff", isHeadToHead ? 3 : 2);
+    spawnParticles(x, y, "#00f5ff", Math.round(10 * mult), "spark");
+    spawnShockwave(x, y, "#00f5ff", isHeadToHead ? 72 : 44);
+    playTone(880, 0.09, "sawtooth", 0.04, 210);
+  } else if (style === "firework") {
+    const c1 = snakeA.pgd.primary, c2 = "#ffd13b", c3 = snakeB.pgd.secondary;
+    spawnParticles(x, y, c1, Math.round(12 * mult), "spark");
+    spawnParticles(x, y, c2, Math.round(10 * mult), "dot");
+    spawnParticles(x, y, c3, Math.round(8 * mult), "spark");
+    spawnShockwave(x, y, "#ffd13b", isHeadToHead ? 80 : 48);
+    playTone(540, 0.11, "triangle", 0.045, 160);
+  } else if (style === "blossom") {
+    spawnParticles(x, y, "#ff66c4", Math.round(10 * mult), "petal");
+    spawnParticles(x, y, "#ffd13b", Math.round(9 * mult), "petal");
+    spawnShockwave(x, y, "#ff66c4", isHeadToHead ? 66 : 42);
+    playTone(620, 0.08, "sine", 0.035, 920);
+  } else if (style === "snow") {
+    spawnParticles(x, y, "#e0f2fe", Math.round(11 * mult), "snow");
+    spawnParticles(x, y, "#38bdf8", Math.round(8 * mult), "snow");
+    spawnShockwave(x, y, "#7dd3fc", isHeadToHead ? 68 : 44);
+    playTone(760, 0.08, "sine", 0.035, 480);
+  } else {
+    // High-energy metallic neon sparks
+    spawnParticles(x, y, "#ffd13b", Math.round(14 * mult), "spark");
+    spawnParticles(x, y, "#ffffff", Math.round(8 * mult), "spark");
+    spawnParticles(x, y, snakeA.pgd.primary, Math.round(6 * mult), "spark");
+    spawnShockwave(x, y, "#ffffff", isHeadToHead ? 64 : 40);
+    playTone(320, 0.06, "triangle", 0.04, 580);
+  }
+}
+
 const lanternsBg = Array.from({ length: 16 }, (_, i) => ({
   x: Math.random(),
   y: Math.random(),
@@ -1512,22 +1609,6 @@ const lanternsBg = Array.from({ length: 16 }, (_, i) => ({
   phase: Math.random() * Math.PI * 2,
   speed: 0.4 + Math.random() * 0.6
 }));
-
-function spawnParticles(x, y, color, count = 12) {
-  for (let i = 0; i < count; i++) {
-    const a = Math.random() * Math.PI * 2;
-    const sp = 40 + Math.random() * 140;
-    particles.push({
-      x, y,
-      vx: Math.cos(a) * sp,
-      vy: Math.sin(a) * sp,
-      life: 0.45 + Math.random() * 0.45,
-      maxLife: 0.9,
-      size: 2 + Math.random() * 3.5,
-      color
-    });
-  }
-}
 
 function spawnFloatText(x, y, text, color = "#ffd13b") {
   floatTexts.push({ x, y, text, color, life: 1.0 });
@@ -2201,9 +2282,7 @@ function updateArena(dt) {
         b.bounceCd = 0.28;
 
         const mx = (ha.x + hb.x) * 0.5, my = (ha.y + hb.y) * 0.5;
-        spawnParticles(mx, my, "#ffffff", 7);
-        spawnParticles(mx, my, "#ffd13b", 5);
-        playTone(260, 0.05, "triangle", 0.03, 420);
+        spawnCollisionVfx(mx, my, a, b, true);
         break;
       }
 
@@ -2222,7 +2301,7 @@ function updateArena(dt) {
           a.bounceVy = uy * 230;
           a.angle = Math.atan2(uy, ux) + (Math.random() - 0.5) * 0.3;
           a.bounceCd = 0.24;
-          spawnParticles(ha.x - ux * 8, ha.y - uy * 8, a.pgd.primary, 5);
+          spawnCollisionVfx(ha.x - ux * 8, ha.y - uy * 8, a, b, false);
           hitBody = true;
           break;
         }
@@ -2303,6 +2382,14 @@ function renderLoop(ts) {
   const dt = Math.min(0.05, (ts - lastTs) / 1000);
   lastTs = ts;
   const timeSec = ts / 1000;
+
+  ctx.save();
+  if (screenShake > 0.2) {
+    ctx.translate((Math.random() - 0.5) * screenShake, (Math.random() - 0.5) * screenShake);
+    screenShake *= Math.pow(0.008, dt);
+  } else {
+    screenShake = 0;
+  }
 
   renderBackground(timeSec);
 
@@ -2387,18 +2474,87 @@ function renderLoop(ts) {
     }
   }
 
-  // Update & draw particles
+  // Update & draw shockwaves
+  for (let i = shockwaves.length - 1; i >= 0; i--) {
+    const sw = shockwaves[i];
+    sw.life -= dt;
+    if (sw.life <= 0) { shockwaves.splice(i, 1); continue; }
+    const prog = 1 - sw.life / sw.maxLife;
+    const rad = sw.r + (sw.maxR - sw.r) * (1 - Math.pow(1 - prog, 2));
+    ctx.save();
+    ctx.globalAlpha = clamp(1 - prog, 0, 1) * 0.75;
+    ctx.strokeStyle = sw.color;
+    ctx.lineWidth = 3 * (1 - prog) + 0.8;
+    ctx.shadowColor = sw.color; ctx.shadowBlur = 14;
+    ctx.beginPath(); ctx.arc(sw.x, sw.y, rad, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+  }
+
+  // Update & draw jagged Cyber Lightning Bolts
+  for (let i = lightningBolts.length - 1; i >= 0; i--) {
+    const lb = lightningBolts[i];
+    lb.life -= dt;
+    if (lb.life <= 0) { lightningBolts.splice(i, 1); continue; }
+    ctx.save();
+    ctx.globalAlpha = clamp(lb.life / lb.maxLife, 0, 1);
+    ctx.strokeStyle = lb.color;
+    ctx.lineWidth = 2.4;
+    ctx.shadowColor = lb.color; ctx.shadowBlur = 14;
+    ctx.beginPath();
+    ctx.moveTo(lb.pts[0].x, lb.pts[0].y);
+    for (let k = 1; k < lb.pts.length; k++) ctx.lineTo(lb.pts[k].x, lb.pts[k].y);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Update & draw multi-style particles (sparks, blossom petals, snowflakes, dots)
   for (let i = particles.length - 1; i >= 0; i--) {
     const p = particles[i];
     p.x += p.vx * dt; p.y += p.vy * dt;
-    p.vx *= 0.96; p.vy *= 0.96;
+    if (p.kind === "petal" || p.kind === "snow") {
+      p.vx *= 0.94; p.vy = p.vy * 0.94 + 18 * dt;
+      p.rot += p.vrot * dt;
+    } else {
+      p.vx *= 0.95; p.vy *= 0.95;
+    }
     p.life -= dt;
     if (p.life <= 0) { particles.splice(i, 1); continue; }
     ctx.save();
     ctx.globalAlpha = clamp(p.life / p.maxLife, 0, 1);
-    ctx.fillStyle = p.color;
-    ctx.shadowColor = p.color; ctx.shadowBlur = 8;
-    ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill();
+    if (p.kind === "spark") {
+      ctx.strokeStyle = p.color;
+      ctx.lineWidth = 2.2;
+      ctx.shadowColor = p.color; ctx.shadowBlur = 10;
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+      ctx.lineTo(p.x - p.vx * 0.045, p.y - p.vy * 0.045);
+      ctx.stroke();
+    } else if (p.kind === "petal") {
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.fillStyle = p.color;
+      ctx.shadowColor = p.color; ctx.shadowBlur = 8;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, p.size, p.size * 0.55, 0, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (p.kind === "snow") {
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.strokeStyle = p.color;
+      ctx.lineWidth = 1.5;
+      ctx.shadowColor = p.color; ctx.shadowBlur = 8;
+      const r = p.size;
+      for (let a = 0; a < 3; a++) {
+        ctx.beginPath();
+        ctx.moveTo(-r, 0); ctx.lineTo(r, 0);
+        ctx.stroke();
+        ctx.rotate(Math.PI / 3);
+      }
+    } else {
+      ctx.fillStyle = p.color;
+      ctx.shadowColor = p.color; ctx.shadowBlur = 8;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill();
+    }
     ctx.restore();
   }
 
@@ -2417,6 +2573,8 @@ function renderLoop(ts) {
     ctx.fillText(ft.text, ft.x, ft.y);
     ctx.restore();
   }
+
+  ctx.restore(); // end screenShake transform
 
   requestAnimationFrame(renderLoop);
 }
