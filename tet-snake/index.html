@@ -510,7 +510,8 @@
           <span>🌸 Hoa Mai/Đào (+15)</span>
           <span>🧨 Pháo Hoa (Hyper x2)</span>
           <span>🍡 Bánh Chưng (+50)</span>
-          <span style="color:var(--gold)">· ⚡ Đầu giờ tròn mở 5p: Click đầu rắn nạp +0.05x tốc độ</span>
+          <span style="color:#a78bfa">🍶 Say Rượu (Bẫy -35% 5s)</span>
+          <span style="color:var(--gold)">· ⚡ Đầu giờ mở 5p: Click đầu rắn +0.05x</span>
         </div>
 
         <div class="dpad" id="mobileDpad">
@@ -1390,13 +1391,14 @@ function spawnFloatText(x, y, text, color = "#ffd13b") {
   floatTexts.push({ x, y, text, color, life: 1.0 });
 }
 
-// Tết Food Types
+// Tết Food Types (+ rare self-slow trap ~6% spawn chance)
 const FOOD_TYPES = [
-  { id: "lixi", emoji: "🧧", pts: 10, color: "#ff2a55", weight: 45, boost: 0 },
-  { id: "hoa", emoji: "🌸", pts: 15, color: "#ff66c4", weight: 25, boost: 0 },
-  { id: "vang", emoji: "🪙", pts: 30, color: "#ffd13b", weight: 16, boost: 0 },
-  { id: "phao", emoji: "🧨", pts: 25, color: "#ff7b00", weight: 9, boost: 4.5 },
-  { id: "banh", emoji: "🍡", pts: 50, color: "#00ff9d", weight: 5, boost: 2.5 }
+  { id: "lixi", emoji: "🧧", pts: 10, color: "#ff2a55", weight: 42, boost: 0, trapSlow: 0 },
+  { id: "hoa",  emoji: "🌸", pts: 15, color: "#ff66c4", weight: 23, boost: 0, trapSlow: 0 },
+  { id: "vang", emoji: "🪙", pts: 30, color: "#ffd13b", weight: 15, boost: 0, trapSlow: 0 },
+  { id: "phao", emoji: "🧨", pts: 25, color: "#ff7b00", weight: 9,  boost: 4.5, trapSlow: 0 },
+  { id: "banh", emoji: "🍡", pts: 50, color: "#00ff9d", weight: 5,  boost: 2.5, trapSlow: 0 },
+  { id: "ruou", emoji: "🍶", pts: 0,  color: "#a78bfa", weight: 6,  boost: 0, trapSlow: 5.0 }
 ];
 
 function pickFoodType() {
@@ -1429,6 +1431,7 @@ function initArena() {
       segments,
       targetLen: segCount,
       boostTimer: 0,
+      selfSlowTimer: 0,
       trailTick: 0
     };
   });
@@ -1814,7 +1817,9 @@ function spawnSoloFood() {
     const x = Math.floor(Math.random() * solo.cols);
     const y = Math.floor(Math.random() * solo.rows);
     if (!solo.body.some(b => b.x === x && b.y === y)) {
-      solo.food = { x, y, ...pickFoodType() };
+      let f = pickFoodType();
+      if (f.trapSlow > 0) f = FOOD_TYPES[0]; // Solo mode always spawns positive food
+      solo.food = { x, y, ...f };
       return;
     }
   }
@@ -1908,11 +1913,13 @@ function updateArena(dt) {
   orderedSnakes.forEach(s => {
     const head = s.segments[0];
     if (s.boostTimer > 0) s.boostTimer = Math.max(0, s.boostTimer - dt);
+    if (s.selfSlowTimer > 0) s.selfSlowTimer = Math.max(0, s.selfSlowTimer - dt);
     const effMult = getEffectiveSpeedMult(s.pgd);
 
-    // Smart target selection: faster snakes prioritize high-value gifts & avoid crowding claimed food
+    // Smart target selection: ignore trap items (so snakes only hit them accidentally!)
     let bestFood = null, bestScore = -1e9;
     for (const f of arenaFoods) {
+      if (f.trapSlow > 0) continue;
       const d = Math.hypot(f.x - head.x, f.y - head.y);
       const priorityBias = f.pts * (10 + effMult * 6);
       const crowdPenalty = claimedFoods.has(f) ? 130 : 0;
@@ -1930,6 +1937,11 @@ function updateArena(dt) {
       else if (head.y < m) desired = Math.PI / 2;
       else if (head.y > H - m) desired = -Math.PI / 2;
 
+      // Slight dizzy wobble when slowed by 🍶 Rượu Tết trap!
+      if (s.selfSlowTimer > 0) {
+        desired += Math.sin(performance.now() * 0.012 + s.segments.length) * 0.35;
+      }
+
       let diff = desired - s.angle;
       while (diff > Math.PI) diff -= Math.PI * 2;
       while (diff < -Math.PI) diff += Math.PI * 2;
@@ -1937,8 +1949,9 @@ function updateArena(dt) {
       s.angle += clamp(diff, -turnRate * dt, turnRate * dt);
     }
 
-    // SPEED DIRECTLY DRIVEN BY NET (60%) + KHM (40%) + OPTIONAL +0.05x HOURLY HEAD-CLICK!
-    const speedPx = 88 * effMult * (s.boostTimer > 0 ? 1.42 : 1.0);
+    // SPEED DIRECTLY DRIVEN BY NET (55%) + KHM (30%) + GNN (15%) + HEAD-CLICK + FREEZE + TRAP!
+    const trapFactor = s.selfSlowTimer > 0 ? 0.65 : 1.0;
+    const speedPx = 88 * effMult * (s.boostTimer > 0 ? 1.42 : 1.0) * trapFactor;
     const nx = clamp(head.x + Math.cos(s.angle) * speedPx * dt, 16, W - 16);
     const ny = clamp(head.y + Math.sin(s.angle) * speedPx * dt, 16, H - 16);
 
@@ -1972,17 +1985,27 @@ function updateArena(dt) {
       spawnParticles(tail.x, tail.y, s.pgd.secondary, 1);
     }
 
-    // Magnet pickup radius scales gently with speedMult (16px -> 27px)
+    // Magnet pickup radius scales gently with speedMult (16px -> 27px); traps only hit on direct collision (16px)
     const pickupR = 14 + effMult * 7;
     for (let fi = arenaFoods.length - 1; fi >= 0; fi--) {
       const f = arenaFoods[fi];
-      if (Math.hypot(f.x - nx, f.y - ny) < pickupR) {
-        s.pgd.arenaScore += f.pts;
-        s.targetLen = Math.min(44, s.targetLen + (f.pts >= 25 ? 2 : 1));
-        if (f.boost > 0) s.boostTimer = f.boost;
-        spawnParticles(f.x, f.y, f.color, f.pts >= 25 ? 16 : 8);
-        if (s.pgd.code === selectedPgdCode || f.pts >= 30) {
-          spawnFloatText(f.x, f.y - 6, `${s.pgd.icon} +${f.pts}`, f.color);
+      const hitDist = f.trapSlow > 0 ? 16 : pickupR;
+      if (Math.hypot(f.x - nx, f.y - ny) < hitDist) {
+        if (f.trapSlow > 0) {
+          // Ăn phải bẫy 🍶 Say Rượu Tết -> tự làm chậm bản thân -35% trong 5 giây!
+          s.selfSlowTimer = f.trapSlow;
+          s.boostTimer = 0;
+          spawnParticles(f.x, f.y, "#a78bfa", 18);
+          spawnFloatText(f.x, f.y - 10, `🍶 ${s.pgd.short.split(" ")[0]} SAY RƯỢU (-35% 5s)!`, "#c4b5fd");
+          playTone(320, 0.16, "sawtooth", 0.05, 130);
+        } else {
+          s.pgd.arenaScore += f.pts;
+          s.targetLen = Math.min(44, s.targetLen + (f.pts >= 25 ? 2 : 1));
+          if (f.boost > 0) s.boostTimer = f.boost;
+          spawnParticles(f.x, f.y, f.color, f.pts >= 25 ? 16 : 8);
+          if (s.pgd.code === selectedPgdCode || f.pts >= 30) {
+            spawnFloatText(f.x, f.y - 6, `${s.pgd.icon} +${f.pts}`, f.color);
+          }
         }
         arenaFoods.splice(fi, 1);
         spawnArenaFood();
