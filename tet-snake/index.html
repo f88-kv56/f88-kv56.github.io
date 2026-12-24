@@ -421,6 +421,11 @@
         <option value="slot14">☀️ Khung trước 14h (K–R)</option>
         <option value="slot19">🌙 Khung sau 14h (T–AA)</option>
       </select>
+      <div class="pill" id="clickWindowPill" title="Mỗi đầu giờ tròn (vd 8h00, 9h00) mở 5 phút click đầu rắn nạp +0.05x tốc độ; quá 5 phút mất lượt">
+        <span class="dot-live" id="clickWindowDot"></span>
+        <span id="clickWindowText">🔒 Nạp đầu rắn: --:--</span>
+      </div>
+      <button class="btn sm cyan" id="btnTestWindow" onclick="startTestClickWindow()" title="Mở thử cửa sổ 5 phút ngay để test click đầu rắn">🧪 Test 5p</button>
       <div class="pill" title="Tự động quét lại link Google Sheet mỗi 60 phút">
         <span class="dot-live"></span>
         <span>Quét kế: <b id="syncCountdown">60:00</b></span>
@@ -469,7 +474,7 @@
           <span>🌸 Hoa Mai/Đào (+15)</span>
           <span>🧨 Pháo Hoa (Hyper x2)</span>
           <span>🍡 Bánh Chưng (+50)</span>
-          <span style="color:var(--gold)">· Bấm vào PGD bên phải để Spotlight / Tự Lái</span>
+          <span style="color:var(--gold)">· ⚡ Đầu giờ tròn mở 5p: Click đầu rắn nạp +0.05x tốc độ</span>
         </div>
 
         <div class="dpad" id="mobileDpad">
@@ -1051,7 +1056,104 @@ function restoreDefaultUrl() {
   triggerEnergySync(true);
 }
 
-// 1-second timer for 60-minute auto-scan
+/* ============================================================================
+ * 4B. HOURLY 5-MINUTE HEAD-CLICK ENERGY WINDOW (USE-IT-OR-LOSE-IT)
+ *     - Mỗi mốc giờ tròn (HH:00 -> HH:05) mở cửa sổ 5 phút cho phép click vào đầu rắn
+ *     - Tăng tốc rất nhẹ (+0.05x) trong suốt khung giờ đó
+ *     - Sau HH:05 đóng cửa sổ (ko dùng = mất); sang giờ kế tiếp (HH+1:00) reset toàn bộ & cấp lượt mới
+ * ============================================================================ */
+const HEAD_CLICK_BONUS = 0.05; // Tăng tốc rất nhẹ (+0.05x)
+const WINDOW_DURATION_SEC = 5 * 60; // 5 phút mỗi mốc 60 phút
+
+let currentHourSlotKey = "";
+let headClickBoosted = {}; // { [pgdCode]: true } cho khung giờ hiện tại
+let testWindowEndMs = 0;   // Cho phép test mở 5 phút bất cứ lúc nào
+
+function getHourSlotKey(d) {
+  return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}-${d.getHours()}`;
+}
+
+function getClickWindowState() {
+  const now = new Date();
+  const nowMs = now.getTime();
+  const slotKey = getHourSlotKey(now);
+
+  // Sang mốc giờ mới (vd 8h -> 9h): reset lượt cũ (ko dùng thì mất) & cấp lượt mới
+  if (currentHourSlotKey && currentHourSlotKey !== slotKey) {
+    headClickBoosted = {};
+    testWindowEndMs = 0;
+    currentHourSlotKey = slotKey;
+    renderSidebar();
+    updateTopHud();
+    showToast(`⏰ MỐC ${String(now.getHours()).padStart(2, "0")}:00! Đã reset & mở 5 phút click đầu rắn (+0.05x)!`);
+    // Đồng thời quét lại báo cáo đúng mốc giờ tròn
+    triggerEnergySync(false);
+  } else if (!currentHourSlotKey) {
+    currentHourSlotKey = slotKey;
+  }
+
+  // Nếu đang bật cửa sổ test 5p
+  if (testWindowEndMs > nowMs) {
+    const remSec = Math.ceil((testWindowEndMs - nowMs) / 1000);
+    return { open: true, remSec, isTest: true, hourLabel: "TEST 5p" };
+  }
+
+  const secInHour = now.getMinutes() * 60 + now.getSeconds();
+  if (secInHour < WINDOW_DURATION_SEC) {
+    return {
+      open: true,
+      remSec: WINDOW_DURATION_SEC - secInHour,
+      isTest: false,
+      hourLabel: `${String(now.getHours()).padStart(2, "0")}:00`
+    };
+  } else {
+    const nextHour = (now.getHours() + 1) % 24;
+    return {
+      open: false,
+      remSec: 3600 - secInHour,
+      isTest: false,
+      nextHourLabel: `${String(nextHour).padStart(2, "0")}:00`
+    };
+  }
+}
+
+function getEffectiveSpeedMult(pgd) {
+  const bonus = headClickBoosted[pgd.code] ? HEAD_CLICK_BONUS : 0;
+  return Math.round((pgd.speedMult + bonus) * 100) / 100;
+}
+
+function startTestClickWindow() {
+  headClickBoosted = {};
+  testWindowEndMs = Date.now() + WINDOW_DURATION_SEC * 1000;
+  updateClickWindowHud();
+  renderSidebar();
+  showToast("🧪 ĐÃ MỞ THỬ 5 PHÚT! Bấm trực tiếp vào ĐẦU RẮN để nạp +0.05x tốc độ!");
+  sfxSurge();
+}
+
+function updateClickWindowHud() {
+  const st = getClickWindowState();
+  const pill = document.getElementById("clickWindowPill");
+  const txt = document.getElementById("clickWindowText");
+  const dot = document.getElementById("clickWindowDot");
+  const mm = String(Math.floor(st.remSec / 60)).padStart(2, "0");
+  const ss = String(st.remSec % 60).padStart(2, "0");
+
+  if (st.open) {
+    pill.classList.add("gold");
+    dot.style.background = "#ffd13b";
+    dot.style.boxShadow = "0 0 10px #ffd13b";
+    const countDone = Object.keys(headClickBoosted).length;
+    txt.innerHTML = `⚡ CLICK ĐẦU RẮN (${st.hourLabel}): <b>${mm}:${ss}</b> · ${countDone}/14`;
+  } else {
+    pill.classList.remove("gold");
+    dot.style.background = "#64748b";
+    dot.style.boxShadow = "none";
+    txt.innerHTML = `🔒 Hết 5p · Mở lại <b>${st.nextHourLabel}</b> (${mm}:${ss})`;
+  }
+}
+
+// 1-second timer for 60-minute auto-scan & hourly 5-min click window
 setInterval(() => {
   syncSecondsLeft--;
   if (syncSecondsLeft <= 0) {
@@ -1061,6 +1163,7 @@ setInterval(() => {
   const s = syncSecondsLeft % 60;
   document.getElementById("syncCountdown").textContent =
     `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+  updateClickWindowHud();
 }, 1000);
 
 /* ============================================================================
@@ -1315,16 +1418,35 @@ function drawTetSnake(segments, angle, pgd, isSpotlight, boostActive, timeSec) {
 
   ctx.restore();
 
+  // Glowing halo ring around snake head when 5-min click window is OPEN & not yet clicked
+  const winState = getClickWindowState();
+  const canClickNow = currentMode === "arena" && winState.open && !headClickBoosted[pgd.code];
+  if (canClickNow) {
+    const pulseR = baseR * 1.9 + Math.sin(timeSec * 8) * 3;
+    ctx.save();
+    ctx.strokeStyle = "#ffd13b";
+    ctx.lineWidth = 2;
+    ctx.shadowColor = "#ffd13b";
+    ctx.shadowBlur = 12;
+    ctx.setLineDash([4, 3]);
+    ctx.beginPath();
+    ctx.arc(head.x, head.y, pulseR, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
   // Floating PGD label above head in Arena mode
   if (currentMode === "arena") {
+    const effSpd = getEffectiveSpeedMult(pgd);
+    const boostedMark = headClickBoosted[pgd.code] ? " ⚡" : "";
     ctx.save();
     ctx.font = isSpotlight ? "800 11.5px Segoe UI" : "700 9.5px Segoe UI";
     ctx.textAlign = "center";
-    const lbl = `${pgd.icon} ${pgd.short.split(" ")[0]} · ${pgd.speedMult.toFixed(2)}x`;
+    const lbl = `${pgd.icon} ${pgd.short.split(" ")[0]} · ${effSpd.toFixed(2)}x${boostedMark}`;
     const tw = ctx.measureText(lbl).width + 10;
     ctx.fillStyle = isSpotlight ? "rgba(0, 245, 255, 0.25)" : "rgba(8, 4, 20, 0.7)";
-    ctx.strokeStyle = isSpotlight ? "#00f5ff" : pgd.primary;
-    ctx.lineWidth = isSpotlight ? 1.5 : 0.8;
+    ctx.strokeStyle = isSpotlight ? "#00f5ff" : (headClickBoosted[pgd.code] ? "#ffd13b" : pgd.primary);
+    ctx.lineWidth = isSpotlight ? 1.5 : 0.9;
     ctx.beginPath();
     ctx.roundRect(head.x - tw / 2, head.y - baseR - 21, tw, 15, 5);
     ctx.fill(); ctx.stroke();
@@ -1427,8 +1549,8 @@ function updateSolo(dt) {
   else solo.boostEnergy = Math.min(100, solo.boostEnergy + dt * (12 + pgd.energy * 0.08));
   document.getElementById("soloBoostFill").style.width = `${solo.boostEnergy}%`;
 
-  // Ticks per second driven directly by PGD speedMult!
-  const baseTps = 7.2 * pgd.speedMult;
+  // Ticks per second driven directly by PGD effective speedMult (Net+KHM + optional +0.05x hourly click)!
+  const baseTps = 7.2 * getEffectiveSpeedMult(pgd);
   const tps = baseTps * (isBoost ? 1.55 : 1.0);
   solo.tickAccum += dt * tps;
 
@@ -1506,8 +1628,9 @@ function updateArena(dt) {
       s.angle += clamp(diff, -turnRate * dt, turnRate * dt);
     }
 
-    // SPEED DIRECTLY DRIVEN BY NET (60%) + KHM (40%)!
-    const speedPx = 88 * s.pgd.speedMult * (s.boostTimer > 0 ? 1.42 : 1.0);
+    // SPEED DIRECTLY DRIVEN BY NET (60%) + KHM (40%) + OPTIONAL +0.05x HOURLY HEAD-CLICK!
+    const effMult = getEffectiveSpeedMult(s.pgd);
+    const speedPx = 88 * effMult * (s.boostTimer > 0 ? 1.42 : 1.0);
     const nx = clamp(head.x + Math.cos(s.angle) * speedPx * dt, 16, W - 16);
     const ny = clamp(head.y + Math.sin(s.angle) * speedPx * dt, 16, H - 16);
 
@@ -1751,12 +1874,14 @@ function updateTopHud() {
 }
 
 function renderSidebar() {
-  const sorted = [...pgdState].sort((a, b) => (b.energy - a.energy) || (b.arenaScore - a.arenaScore));
+  const sorted = [...pgdState].sort((a, b) => (getEffectiveSpeedMult(b) - getEffectiveSpeedMult(a)) || (b.energy - a.energy) || (b.arenaScore - a.arenaScore));
   const listEl = document.getElementById("pgdList");
   listEl.innerHTML = sorted.map((p, idx) => {
     const rankCls = idx === 0 ? "rank-1" : idx === 1 ? "rank-2" : idx === 2 ? "rank-3" : "";
     const tierCls = `tier-${p.tier}`;
     const barPct = clamp(Math.round((p.energy / 200) * 100), 6, 100);
+    const effSpd = getEffectiveSpeedMult(p);
+    const clickMark = headClickBoosted[p.code] ? " ⚡" : "";
     return `
       <div class="pgd-card ${p.code === selectedPgdCode ? "selected" : ""}" onclick="selectPgd('${p.code}')">
         <div class="pgd-top">
@@ -1765,10 +1890,10 @@ function renderSidebar() {
             <span class="swatch" style="background:${p.primary};color:${p.primary}"></span>
             <div style="min-width:0">
               <div class="pgd-name">${p.icon} ${p.short}</div>
-              <div class="pgd-theme">${p.theme} · ${p.tierLabel}</div>
+              <div class="pgd-theme">${p.theme} · ${p.tierLabel}${headClickBoosted[p.code] ? " · +0.05x Đầu rắn" : ""}</div>
             </div>
           </div>
-          <span class="speed-badge ${tierCls}">${p.speedMult.toFixed(2)}x</span>
+          <span class="speed-badge ${tierCls}">${effSpd.toFixed(2)}x${clickMark}</span>
         </div>
         <div class="pgd-metrics">
           <span>Net: <b class="${p.net >= 0 ? "pos" : "neg"}">${p.net >= 0 ? "+" : ""}${p.net}</b>/${p.netMt}</span>
@@ -1814,9 +1939,65 @@ function resetBaselineData() {
   triggerSurgeVisual("↺ ĐÃ KHÔI PHỤC SỐ CHUẨN KV 5.6 (23/12/2026)");
 }
 
+// Click on snake head in Arena mode during the 5-minute hourly window
+canvas.addEventListener("click", e => {
+  if (currentMode !== "arena") return;
+  const rect = canvas.getBoundingClientRect();
+  const cx = e.clientX - rect.left;
+  const cy = e.clientY - rect.top;
+
+  // Find closest snake head within 30px
+  let hitSnake = null, bestD = 30;
+  for (const s of arenaSnakes) {
+    const h = s.segments[0];
+    if (!h) continue;
+    const d = Math.hypot(h.x - cx, h.y - cy);
+    if (d < bestD) { bestD = d; hitSnake = s; }
+  }
+  if (!hitSnake) return;
+
+  const st = getClickWindowState();
+  const h = hitSnake.segments[0];
+  if (!st.open) {
+    spawnFloatText(h.x, h.y - 14, `🔒 Đã đóng 5p · Mở lúc ${st.nextHourLabel}`, "#94a3b8");
+    playTone(220, 0.08, "square", 0.04, 160);
+    return;
+  }
+  if (headClickBoosted[hitSnake.pgd.code]) {
+    spawnFloatText(h.x, h.y - 14, `✅ Đã nạp khung giờ này`, "#00f5ff");
+    return;
+  }
+
+  // Grant gentle +0.05x speed boost for this 60-minute cycle
+  headClickBoosted[hitSnake.pgd.code] = true;
+  selectedPgdCode = hitSnake.pgd.code;
+  spawnParticles(h.x, h.y, "#ffd13b", 22);
+  spawnParticles(h.x, h.y, hitSnake.pgd.primary, 12);
+  spawnFloatText(h.x, h.y - 16, `⚡ ${hitSnake.pgd.short.split(" ")[0]} +0.05x!`, "#ffd13b");
+  sfxEat(true);
+  updateClickWindowHud();
+  renderSidebar();
+  updateTopHud();
+});
+
+canvas.addEventListener("mousemove", e => {
+  if (currentMode !== "arena") { canvas.style.cursor = "default"; return; }
+  const st = getClickWindowState();
+  if (!st.open) { canvas.style.cursor = "default"; return; }
+  const rect = canvas.getBoundingClientRect();
+  const cx = e.clientX - rect.left;
+  const cy = e.clientY - rect.top;
+  const over = arenaSnakes.some(s => {
+    const h = s.segments[0];
+    return h && !headClickBoosted[s.pgd.code] && Math.hypot(h.x - cx, h.y - cy) < 30;
+  });
+  canvas.style.cursor = over ? "pointer" : "default";
+});
+
 // Boot & auto-scan Google Sheet immediately on load
 initArena();
 updateTopHud();
+updateClickWindowHud();
 renderSidebar();
 renderSimList();
 requestAnimationFrame(renderLoop);
