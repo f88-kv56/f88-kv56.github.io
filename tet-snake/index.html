@@ -1724,13 +1724,22 @@ function pickNextHotZone() {
   spawnFloatText(nx * W, ny * H - 14, "🎯 VÙNG QUÀ VÀNG MỚI!", "#ffd13b");
 }
 
+function computeTargetSnakeLen(pgd) {
+  // Đầu ngày chưa có số (Net<=0, GNN=0, KHM=0) -> ngắn gọn đúng 14 đốt!
+  // Khi nạp kết quả từ Google Sheet (Net, GNN, KHM) -> thân rắn tự dài ra tương xứng thành tích (tối đa 46 đốt)
+  const netSeg = Math.floor(Math.max(0, pgd.net) / 16);
+  const gnnSeg = Math.floor(Math.max(0, pgd.gnn) / 10);
+  const khmSeg = Math.max(0, pgd.khm) * 3;
+  const raceSeg = Math.min(8, Math.floor((pgd.arenaScore || 0) / 25000));
+  return clamp(14 + netSeg + gnnSeg + khmSeg + raceSeg, 14, 46);
+}
+
 function initArena() {
   arenaSnakes = pgdState.map((pgd, idx) => {
     const angle = (idx / 14) * Math.PI * 2;
     const cx = W * 0.5 + Math.cos(angle) * Math.min(W, H) * 0.3;
     const cy = H * 0.5 + Math.sin(angle) * Math.min(W, H) * 0.3;
-    // Dài hơn & uyển chuyển hơn: 28 -> 42 đốt khởi đầu
-    const segCount = 28 + Math.floor(pgd.energy / 14);
+    const segCount = computeTargetSnakeLen(pgd);
     const segments = [];
     for (let i = 0; i < segCount; i++) {
       segments.push({ x: cx - Math.cos(angle) * i * 5.2, y: cy - Math.sin(angle) * i * 5.2 });
@@ -1755,7 +1764,10 @@ function initArena() {
 function syncArenaPgdRefs() {
   arenaSnakes.forEach(s => {
     const updated = pgdState.find(p => p.code === s.pgd.code);
-    if (updated) s.pgd = updated;
+    if (updated) {
+      s.pgd = updated;
+      s.targetLen = computeTargetSnakeLen(updated);
+    }
   });
 }
 
@@ -1786,7 +1798,7 @@ function resetArenaScores(forceInternal = false) {
   raceFinished = false;
   document.getElementById("arenaWinModal").classList.remove("show");
   pgdState.forEach(p => { p.arenaScore = 0; });
-  arenaSnakes.forEach(s => { s.targetLen = 28 + Math.floor(s.pgd.energy / 14); });
+  arenaSnakes.forEach(s => { s.targetLen = computeTargetSnakeLen(s.pgd); });
   saveDailyProgress();
   renderSidebar();
 }
@@ -2058,63 +2070,127 @@ function drawTetSnake(segments, angle, pgd, isSpotlight, boostActive, timeSec, r
     ctx.restore();
   }
 
-  // Draw Head with Tết ornament
+  // Sculpted Fierce Cyber-Viper / Dragon Head (no more egg shape!)
   const head = segments[0];
   ctx.save();
   ctx.translate(head.x, head.y);
   ctx.rotate(angle);
 
   ctx.shadowColor = isSlowed ? "#38bdf8" : (boostActive ? "#ffd13b" : pgd.primary);
-  ctx.shadowBlur = isSpotlight ? 24 : 15;
+  ctx.shadowBlur = isSpotlight ? 22 : 13;
 
-  if (pgd.headType === "dragon") {
-    ctx.strokeStyle = "#ffd13b"; ctx.lineWidth = 2.8;
+  // Flickering neon forked tongue (thè lưỡi chẻ đôi sống động!)
+  const tongueWave = Math.sin(timeSec * 14 + pgd.short.length);
+  if (tongueWave > 0.15) {
+    const tLen = baseR * (1.45 + tongueWave * 0.55);
+    ctx.save();
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = "#ff2a55";
+    ctx.lineWidth = 1.8;
+    ctx.lineCap = "round";
     ctx.beginPath();
-    ctx.moveTo(-2, -baseR * 0.7); ctx.lineTo(-13, -baseR * 1.45);
-    ctx.moveTo(-2, baseR * 0.7); ctx.lineTo(-13, baseR * 1.45);
+    ctx.moveTo(baseR * 1.15, 0);
+    ctx.lineTo(tLen, 0);
+    ctx.moveTo(tLen, 0);
+    ctx.lineTo(tLen + 4.5, -3.2);
+    ctx.moveTo(tLen, 0);
+    ctx.lineTo(tLen + 4.5, 3.2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Head ornaments by type
+  if (pgd.headType === "dragon") {
+    ctx.strokeStyle = "#ffd13b"; ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.moveTo(-4, -baseR * 0.65); ctx.lineTo(-14, -baseR * 1.45);
+    ctx.moveTo(-4, baseR * 0.65); ctx.lineTo(-14, baseR * 1.45);
     ctx.stroke();
   } else if (pgd.headType === "lion") {
     ctx.fillStyle = "#ffd13b";
     for (let k = -2; k <= 2; k++) {
-      ctx.beginPath(); ctx.arc(-5, k * 4.8, 4.2, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(-6, k * 4.6, 3.8, 0, Math.PI * 2); ctx.fill();
     }
   } else if (pgd.headType === "phoenix") {
     ctx.fillStyle = "#fde047";
     ctx.beginPath();
-    ctx.moveTo(0, -baseR); ctx.lineTo(-15, -baseR * 1.85); ctx.lineTo(-5, -baseR * 0.5); ctx.closePath(); ctx.fill();
+    ctx.moveTo(-2, -baseR * 0.9); ctx.lineTo(-16, -baseR * 1.8); ctx.lineTo(-6, -baseR * 0.4); ctx.closePath(); ctx.fill();
     ctx.beginPath();
-    ctx.moveTo(0, baseR); ctx.lineTo(-15, baseR * 1.85); ctx.lineTo(-5, baseR * 0.5); ctx.closePath(); ctx.fill();
+    ctx.moveTo(-2, baseR * 0.9); ctx.lineTo(-16, baseR * 1.8); ctx.lineTo(-6, baseR * 0.4); ctx.closePath(); ctx.fill();
   } else if (pgd.headType === "crown") {
     ctx.fillStyle = "#ffd13b";
     ctx.beginPath();
-    ctx.moveTo(-7, -baseR); ctx.lineTo(-14, -baseR * 0.5); ctx.lineTo(-9, 0);
-    ctx.lineTo(-14, baseR * 0.5); ctx.lineTo(-7, baseR); ctx.closePath(); ctx.fill();
+    ctx.moveTo(-7, -baseR * 0.9); ctx.lineTo(-14, -baseR * 0.45); ctx.lineTo(-9, 0);
+    ctx.lineTo(-14, baseR * 0.45); ctx.lineTo(-7, baseR * 0.9); ctx.closePath(); ctx.fill();
   } else if (pgd.headType === "ears") {
     ctx.fillStyle = pgd.secondary;
-    ctx.beginPath(); ctx.arc(-4, -baseR * 0.92, 4.6, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(-4, baseR * 0.92, 4.6, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(-2, -baseR * 0.8); ctx.lineTo(-10, -baseR * 1.35); ctx.lineTo(-8, -baseR * 0.55); ctx.closePath(); ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(-2, baseR * 0.8); ctx.lineTo(-10, baseR * 1.35); ctx.lineTo(-8, baseR * 0.55); ctx.closePath(); ctx.fill();
   }
 
-  // Head main shape with crisp border & highlight
+  // Sculpted angular Cyber-Viper head silhouette (tapered snout + flared cheekbones + armored crest)
+  const r = baseR;
   ctx.fillStyle = pgd.primary;
   ctx.beginPath();
-  ctx.ellipse(1.5, 0, baseR * 1.24, baseR * 1.05, 0, 0, Math.PI * 2);
+  ctx.moveTo(r * 1.48, 0);                 // Sharp tapered viper nose
+  ctx.lineTo(r * 0.72, -r * 0.78);         // Upper snout slope
+  ctx.lineTo(-r * 0.25, -r * 1.15);        // Flared left cheek
+  ctx.lineTo(-r * 1.05, -r * 0.75);        // Rear jaw angle
+  ctx.lineTo(-r * 0.78, 0);                // Neck notch
+  ctx.lineTo(-r * 1.05, r * 0.75);         // Rear right jaw
+  ctx.lineTo(-r * 0.25, r * 1.15);         // Flared right cheek
+  ctx.lineTo(r * 0.72, r * 0.78);          // Lower snout slope
+  ctx.closePath();
   ctx.fill();
+
   ctx.shadowBlur = 0;
-  ctx.strokeStyle = isSlowed ? "#bae6fd" : "rgba(6,3,18,0.65)";
-  ctx.lineWidth = 1.8;
+  ctx.strokeStyle = isSlowed ? "#bae6fd" : "rgba(6,3,18,0.72)";
+  ctx.lineWidth = 1.6;
   ctx.stroke();
 
-  // Sharp expressive neon eyes
-  ctx.fillStyle = "#ffffff";
+  // Inner forehead cyber crest / ridge (adds depth & sharpness)
+  ctx.fillStyle = pgd.secondary;
+  ctx.globalAlpha = 0.75;
   ctx.beginPath();
-  ctx.arc(baseR * 0.45, -baseR * 0.42, 3.3, 0, Math.PI * 2);
-  ctx.arc(baseR * 0.45, baseR * 0.42, 3.3, 0, Math.PI * 2);
+  ctx.moveTo(r * 0.85, 0);
+  ctx.lineTo(-r * 0.15, -r * 0.36);
+  ctx.lineTo(-r * 0.65, 0);
+  ctx.lineTo(-r * 0.15, r * 0.36);
+  ctx.closePath();
   ctx.fill();
-  ctx.fillStyle = "#080312";
+  ctx.globalAlpha = 1;
+
+  // Fierce angled cyber-reptile eyes (slanted glowing yellow/white with dark slit pupil)
+  [-1, 1].forEach(side => {
+    ctx.save();
+    ctx.translate(r * 0.32, side * r * 0.56);
+    ctx.rotate(side * -0.28);
+    ctx.fillStyle = "#fffbeb";
+    ctx.beginPath();
+    ctx.ellipse(0, 0, r * 0.34, r * 0.19, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // Vertical reptile slit pupil
+    ctx.fillStyle = "#090314";
+    ctx.beginPath();
+    ctx.ellipse(r * 0.06, 0, r * 0.12, r * 0.17, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // Sharp brow line
+    ctx.strokeStyle = "#090314";
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(-r * 0.35, -side * r * 0.14);
+    ctx.lineTo(r * 0.35, -side * r * 0.04);
+    ctx.stroke();
+    ctx.restore();
+  });
+
+  // Tiny nostrils near snout tip
+  ctx.fillStyle = "rgba(9, 3, 20, 0.75)";
   ctx.beginPath();
-  ctx.arc(baseR * 0.58, -baseR * 0.42, 1.6, 0, Math.PI * 2);
-  ctx.arc(baseR * 0.58, baseR * 0.42, 1.6, 0, Math.PI * 2);
+  ctx.arc(r * 1.05, -r * 0.18, 1.2, 0, Math.PI * 2);
+  ctx.arc(r * 1.05, r * 0.18, 1.2, 0, Math.PI * 2);
   ctx.fill();
 
   ctx.restore();
@@ -2675,10 +2751,13 @@ function updateArena(dt) {
       }
     }
 
-    // Grow snake up to targetLen (longer majestic snakes: up to 74 segments!)
-    while (s.segments.length < s.targetLen && s.segments.length < 74) {
+    // Dynamically adjust snake length strictly to live performance (14 segments at 0 results -> up to 46 segments!)
+    s.targetLen = computeTargetSnakeLen(s.pgd);
+    if (s.segments.length < s.targetLen) {
       const tail = s.segments[s.segments.length - 1];
       s.segments.push({ x: tail.x, y: tail.y });
+    } else if (s.segments.length > s.targetLen && s.segments.length > 14) {
+      s.segments.pop();
     }
 
     // Trail sparks for Overdrive / Boosted snakes
@@ -2704,7 +2783,7 @@ function updateArena(dt) {
           playTone(320, 0.16, "sawtooth", 0.05, 130);
         } else {
           s.pgd.arenaScore += f.pts;
-          s.targetLen = Math.min(74, s.targetLen + (f.pts >= 25 ? 3 : 1));
+          s.targetLen = computeTargetSnakeLen(s.pgd);
           if (f.boost > 0) s.boostTimer = f.boost;
           spawnParticles(f.x, f.y, f.color, f.pts >= 25 ? 16 : 8);
           if (s.pgd.code === selectedPgdCode || f.pts >= 30) {
