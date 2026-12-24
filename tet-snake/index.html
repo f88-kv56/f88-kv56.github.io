@@ -337,12 +337,48 @@
   .tier-low { background: rgba(148,163,184,0.14); color: #94a3b8; border: 1px solid rgba(148,163,184,0.3); }
 
   .pgd-metrics {
-    display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px;
-    font-size: 10.5px; color: #cfc7e8; margin-top: 4px;
+    display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 3px;
+    font-size: 10px; color: #cfc7e8; margin-top: 4px;
   }
   .pgd-metrics b { font-weight: 800; }
   .pos { color: var(--green); }
   .neg { color: #ff627f; }
+  .freeze-bar {
+    background: linear-gradient(135deg, rgba(0, 180, 255, 0.14), rgba(14, 9, 30, 0.9));
+    border: 1px solid rgba(56, 189, 248, 0.42);
+    border-radius: 10px;
+    padding: 8px 9px;
+    margin-bottom: 8px;
+    font-size: 11px;
+  }
+  .freeze-chips {
+    display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px;
+  }
+  .freeze-chip {
+    border: 1px solid rgba(56, 189, 248, 0.55);
+    background: rgba(56, 189, 248, 0.14);
+    color: #e0f2fe; border-radius: 7px; padding: 3px 7px;
+    font-size: 10.5px; font-weight: 700; cursor: pointer;
+    transition: all 0.15s;
+  }
+  .freeze-chip:hover { background: rgba(56, 189, 248, 0.32); box-shadow: 0 0 10px rgba(56,189,248,0.45); }
+  .freeze-chip.active {
+    background: linear-gradient(135deg, #0284c7, #38bdf8);
+    color: #03131f; border-color: #bae6fd;
+    box-shadow: 0 0 14px rgba(56,189,248,0.7);
+  }
+  .freeze-chip.used {
+    opacity: 0.45; cursor: not-allowed; text-decoration: line-through;
+    border-color: rgba(148,163,184,0.3); background: rgba(148,163,184,0.1);
+  }
+  .btn-freeze-target {
+    border: 1px solid rgba(56,189,248,0.6);
+    background: rgba(2,132,199,0.35);
+    color: #bae6fd; font-size: 10px; font-weight: 800;
+    padding: 2px 6px; border-radius: 5px; cursor: pointer;
+    margin-left: 4px;
+  }
+  .btn-freeze-target:hover { background: #38bdf8; color: #041524; }
   .energy-track {
     height: 4px; width: 100%; background: rgba(255,255,255,0.08);
     border-radius: 4px; margin-top: 5px; overflow: hidden;
@@ -406,7 +442,7 @@
       <span class="brand-badge">F88 · KV 5.6</span>
       <div>
         <div class="brand-title">CYBER TẾT 2027 · ĐẤU TRƯỜNG 14 RẮN PGD</div>
-        <div class="brand-sub">Tốc độ & Năng lượng nạp trực tiếp từ Giải ngân Net (60%) + KHM (40%)</div>
+        <div class="brand-sub">Tốc độ nạp từ Giải ngân Net (55%) + KHM (30%) + GNN (15%) · Vương miện #1 · Quyền Băng Top 1</div>
       </div>
     </div>
 
@@ -522,8 +558,9 @@
 
       <!-- TAB 1: LEADERBOARD -->
       <div class="side-content" id="panelRank">
+        <div class="freeze-bar" id="freezeBar"></div>
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:11px;color:var(--muted)">
-          <span>Xếp theo <b style="color:var(--gold)">Năng lượng tốc độ</b></span>
+          <span>Xếp theo <b style="color:var(--gold)">Điểm Đua / 2.027</b> · 👑 Dẫn đầu</span>
           <button class="btn sm cyan" onclick="resetArenaScores()">↺ Reset điểm</button>
         </div>
         <div id="pgdList"></div>
@@ -532,11 +569,12 @@
       <!-- TAB 2: SYNC LINK & FORMULA -->
       <div class="side-content" id="panelSync" style="display:none">
         <div class="info-box">
-          <b style="color:var(--gold)">📐 Quy tắc quét theo khung giờ & Tốc độ</b><br/>
-          • <b>Trước 14h00 (00:00–13:59)</b>: Quét khung <b>Kết quả 14h00</b> (<code>K</code> GNN · <code>L</code> KHM · <code>R</code> Net).<br/>
-          • <b>Từ 14h00 trở đi (14:00–23:59)</b>: Quét khung <b>Kết quả 19h00</b> (<code>T</code> GNN · <code>U</code> KHM · <code>AA</code> Net; ô trống fallback từ khung 14h).<br/>
-          • <b>Mục tiêu ngày</b> đọc trực tiếp từ cột <code>I</code> (MT Net) &amp; <code>C</code> (MT KHM).<br/>
-          • <b>Năng lượng E</b> = <code>60% × %HT Net + 40% × %HT KHM</code> (thang <code>10 → 200</code>) → tốc độ <code>0.65x → 2.10x</code> (<b>HYPER TẾT</b> khi <code>E ≥ 130</code>).
+          <b style="color:var(--gold)">📐 Quy tắc quét, Năng lượng & Quyền Làm Chậm</b><br/>
+          • <b>Trước 14h00</b>: Quét khung <b>Kết quả 14h00</b> (<code>K</code> GNN · <code>L</code> KHM · <code>R</code> Net).<br/>
+          • <b>Từ 14h00 trở đi</b>: Quét khung <b>Kết quả 19h00</b> (<code>T</code> GNN · <code>U</code> KHM · <code>AA</code> Net).<br/>
+          • <b>Năng lượng E</b> = <code>55% × %HT Net + 30% × %HT KHM + 15% × %HT GNN</code> (thang <code>10 → 200</code>) → tốc độ <code>0.65x → 2.10x</code>.<br/>
+          • <b>👑 Vương miện</b>: Con rắn đang dẫn đầu điểm đua tự động đội vương miện vàng.<br/>
+          • <b>🧊 Quyền Làm Chậm Top 1</b>: Mỗi tiếng, <b>Top 1 Net</b>, <b>Top 1 GNN</b>, <b>Top 1 KHM</b> (bằng KHM thì tất cả đều được) có <b>1 quyền</b> làm chậm <code>-0.20x</code> 1 con rắn bất kỳ. Mỗi con rắn bị làm chậm tối đa <b>1 lần/tiếng</b>!
         </div>
 
         <div class="form-group">
@@ -711,20 +749,22 @@ const BASELINE_PGDS = [
 ];
 
 /* ============================================================================
- * 2. ENERGY & SPEED CALCULATOR (60% NET + 40% KHM)
+ * 2. ENERGY & SPEED CALCULATOR (55% NET + 30% KHM + 15% GNN)
  * ============================================================================ */
 function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
 
 function computeSnakeEnergy(pgd) {
   const netPctRaw = pgd.netMt > 0 ? (pgd.net / pgd.netMt) * 100 : 0;
   const khmPctRaw = pgd.khmMt > 0 ? (pgd.khm / pgd.khmMt) * 100 : 0;
+  const gnnPctRaw = pgd.gnnMt > 0 ? (pgd.gnn / pgd.gnnMt) * 100 : 0;
 
   // Net score clamped [-50, 200] so âm Net vẫn chạy chậm chứ không đứng im
   const netScore = clamp(netPctRaw, -50, 200);
   const khmScore = clamp(khmPctRaw, 0, 200);
+  const gnnScore = clamp(gnnPctRaw, 0, 200);
 
-  // Energy E in [10, 200]
-  const energy = Math.round(clamp(0.60 * netScore + 0.40 * khmScore, 10, 200));
+  // Energy E in [10, 200]: Giải ngân Net là động cơ chính (55%) + KHM (30%) + GNN (15%)
+  const energy = Math.round(clamp(0.55 * netScore + 0.30 * khmScore + 0.15 * gnnScore, 10, 200));
 
   // Speed multiplier: 0.65x (E=10) -> 1.40x (E=100) -> 2.10x (E=200)
   let speedMult;
@@ -743,6 +783,7 @@ function computeSnakeEnergy(pgd) {
   return {
     netPct: Math.round(netPctRaw),
     khmPct: Math.round(khmPctRaw),
+    gnnPct: Math.round(gnnPctRaw),
     energy,
     speedMult,
     tier,
@@ -945,6 +986,7 @@ function applyExternalPatch(patchMap, sourceLabel) {
   });
   lastSyncSource = sourceLabel;
   syncArenaPgdRefs();
+  renderFreezeBar();
   renderSidebar();
   renderSimList();
   updateTopHud();
@@ -1078,11 +1120,119 @@ function restoreDefaultUrl() {
  *     - Sau HH:05 đóng cửa sổ (ko dùng = mất); sang giờ kế tiếp (HH+1:00) reset toàn bộ & cấp lượt mới
  * ============================================================================ */
 const HEAD_CLICK_BONUS = 0.05; // Tăng tốc rất nhẹ (+0.05x)
+const FREEZE_PENALTY = 0.20;   // Quyền làm chậm Top 1 (-0.20x trong 1 tiếng, sàn 0.50x)
 const WINDOW_DURATION_SEC = 5 * 60; // 5 phút mỗi mốc 60 phút
 
 let currentHourSlotKey = "";
 let headClickBoosted = {}; // { [pgdCode]: true } cho khung giờ hiện tại
+let freezeUsedBy = {};     // { [casterCode]: targetCode } — mỗi Top 1 chỉ được dùng 1 lần/tiếng
+let slowedBy = {};         // { [targetCode]: casterShort } — mỗi rắn chỉ bị làm chậm tối đa 1 lần/tiếng
+let pendingFreezeCaster = null; // Mã PGD Top 1 đang chọn mục tiêu làm chậm
+const iceBeams = [];       // Hiệu ứng tia băng bay từ Top 1 tới mục tiêu
 let testWindowEndMs = 0;   // Cho phép test mở 5 phút bất cứ lúc nào
+
+function getTop1FreezeHolders() {
+  // Tính Top 1 Net, Top 1 GNN, Top 1 KHM (đồng hạng KHM hoặc Net/GNN thì tất cả đều có quyền)
+  const maxNet = Math.max(...pgdState.map(p => p.net));
+  const maxGnn = Math.max(...pgdState.map(p => p.gnn));
+  const maxKhm = Math.max(...pgdState.map(p => p.khm));
+
+  const holdersMap = {};
+  const addRole = (p, role) => {
+    if (!holdersMap[p.code]) holdersMap[p.code] = { pgd: p, roles: [] };
+    holdersMap[p.code].roles.push(role);
+  };
+
+  pgdState.forEach(p => {
+    if (p.net === maxNet && maxNet > 0) addRole(p, "Top 1 Net");
+    if (p.gnn === maxGnn && maxGnn > 0) addRole(p, "Top 1 GNN");
+    if (p.khm === maxKhm && maxKhm > 0) addRole(p, "Top 1 KHM");
+  });
+
+  return Object.values(holdersMap);
+}
+
+function toggleFreezeCaster(code) {
+  if (freezeUsedBy[code]) return;
+  pendingFreezeCaster = (pendingFreezeCaster === code) ? null : code;
+  renderFreezeBar();
+  renderSidebar();
+  if (pendingFreezeCaster) {
+    const caster = pgdState.find(p => p.code === code);
+    showToast(`🧊 ${caster.icon} ${caster.short}: Bấm vào con rắn muốn làm chậm (-0.20x)!`);
+  }
+}
+
+function applyFreezeSlow(casterCode, targetCode) {
+  if (!casterCode || !targetCode) return false;
+  if (freezeUsedBy[casterCode]) {
+    showToast("⚠️ PGD này đã dùng hết 1 lượt làm chậm trong giờ này!");
+    return false;
+  }
+  if (casterCode === targetCode) {
+    showToast("⚠️ Không thể tự làm chậm chính mình!");
+    return false;
+  }
+  if (slowedBy[targetCode]) {
+    const tgt = pgdState.find(p => p.code === targetCode);
+    showToast(`🛡️ ${tgt ? tgt.short : targetCode} đã bị làm chậm 1 lần giờ này rồi (miễn nhiễm)!`);
+    return false;
+  }
+
+  const caster = pgdState.find(p => p.code === casterCode);
+  const target = pgdState.find(p => p.code === targetCode);
+  if (!caster || !target) return false;
+
+  freezeUsedBy[casterCode] = targetCode;
+  slowedBy[targetCode] = caster.short.split(" ")[0];
+  pendingFreezeCaster = null;
+
+  // Hiệu ứng tia băng từ đầu con Top 1 tới đầu mục tiêu
+  const sFrom = arenaSnakes.find(s => s.pgd.code === casterCode);
+  const sTo = arenaSnakes.find(s => s.pgd.code === targetCode);
+  if (sFrom && sTo && sFrom.segments[0] && sTo.segments[0]) {
+    iceBeams.push({
+      x1: sFrom.segments[0].x, y1: sFrom.segments[0].y,
+      x2: sTo.segments[0].x, y2: sTo.segments[0].y,
+      life: 0.75
+    });
+    spawnParticles(sTo.segments[0].x, sTo.segments[0].y, "#38bdf8", 26);
+    spawnFloatText(sTo.segments[0].x, sTo.segments[0].y - 20, `❄️ -0.20x BỞI ${caster.short.split(" ")[0]}!`, "#38bdf8");
+  }
+  playTone(720, 0.22, "triangle", 0.08, 220);
+  showToast(`❄️ ${caster.icon} ${caster.short} đã đóng băng ${target.icon} ${target.short} (-0.20x trong 1 tiếng)!`);
+  renderFreezeBar();
+  renderSidebar();
+  updateTopHud();
+  return true;
+}
+
+function renderFreezeBar() {
+  const el = document.getElementById("freezeBar");
+  if (!el) return;
+  const holders = getTop1FreezeHolders();
+  if (!holders.length) {
+    el.innerHTML = `<div style="color:#94a3b8">🧊 <b>Quyền Làm Chậm Top 1:</b> Chưa có PGD nào có số dương.</div>`;
+    return;
+  }
+  const chips = holders.map(h => {
+    const used = !!freezeUsedBy[h.pgd.code];
+    const active = pendingFreezeCaster === h.pgd.code;
+    const roleTxt = h.roles.join(" + ");
+    return `<button class="freeze-chip ${active ? "active" : ""} ${used ? "used" : ""}" onclick="toggleFreezeCaster('${h.pgd.code}')" ${used ? "disabled" : ""} title="${roleTxt} — Quyền làm chậm 1 rắn bất kỳ (-0.20x/giờ)">${h.pgd.icon} ${h.pgd.short.split(" ")[0]} <span style="opacity:0.8">(${roleTxt})</span>${used ? " ✓" : ""}</button>`;
+  }).join("");
+
+  el.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <b style="color:#38bdf8">🧊 Quyền Làm Chậm Top 1 (-0.20x · 1 lần/giờ)</b>
+      ${pendingFreezeCaster ? `<button class="btn-freeze-target" onclick="toggleFreezeCaster('${pendingFreezeCaster}')">Hủy chọn</button>` : ""}
+    </div>
+    <div style="font-size:10px;color:#9b8ec4;margin-top:2px">
+      ${pendingFreezeCaster ? "👉 Bấm thẳng vào 1 con rắn trên sân (hoặc nút ❄️ bên dưới) để làm chậm!" : "Bấm tên Top 1 Net / GNN / KHM bên dưới rồi chọn rắn mục tiêu (mỗi rắn tối đa 1 lần/tiếng):"}
+    </div>
+    <div class="freeze-chips">${chips}</div>
+  `;
+}
 
 function getHourSlotKey(d) {
   return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}-${d.getHours()}`;
@@ -1093,15 +1243,18 @@ function getClickWindowState() {
   const nowMs = now.getTime();
   const slotKey = getHourSlotKey(now);
 
-  // Sang mốc giờ mới (vd 8h -> 9h): reset lượt cũ (ko dùng thì mất) & cấp lượt mới
+  // Sang mốc giờ mới (vd 8h -> 9h): reset lượt click 5p + reset Quyền Làm Chậm Top 1 & cấp lượt mới
   if (currentHourSlotKey && currentHourSlotKey !== slotKey) {
     headClickBoosted = {};
+    freezeUsedBy = {};
+    slowedBy = {};
+    pendingFreezeCaster = null;
     testWindowEndMs = 0;
     currentHourSlotKey = slotKey;
+    renderFreezeBar();
     renderSidebar();
     updateTopHud();
-    showToast(`⏰ MỐC ${String(now.getHours()).padStart(2, "0")}:00! Đã reset & mở 5 phút click đầu rắn (+0.05x)!`);
-    // Đồng thời quét lại báo cáo đúng mốc giờ tròn
+    showToast(`⏰ MỐC ${String(now.getHours()).padStart(2, "0")}:00! Reset Quyền Băng Top 1 & mở 5p click đầu rắn!`);
     triggerEnergySync(false);
   } else if (!currentHourSlotKey) {
     currentHourSlotKey = slotKey;
@@ -1134,7 +1287,8 @@ function getClickWindowState() {
 
 function getEffectiveSpeedMult(pgd) {
   const bonus = headClickBoosted[pgd.code] ? HEAD_CLICK_BONUS : 0;
-  return Math.round((pgd.speedMult + bonus) * 100) / 100;
+  const penalty = slowedBy[pgd.code] ? FREEZE_PENALTY : 0;
+  return Math.round(clamp(pgd.speedMult + bonus - penalty, 0.50, 2.30) * 100) / 100;
 }
 
 function startTestClickWindow() {
@@ -1351,21 +1505,45 @@ function triggerRaceVictory(winnerPgd) {
 }
 
 /* ============================================================================
- * 6. CUSTOM 14 TẾT SNAKE RENDERER (UNIQUE PATTERNS & HEAD ORNAMENTS)
+ * 6. HD SMOOTH 14 TẾT SNAKE RENDERER + LEADER CROWN 👑 + ICE FREEZE AURA ❄️
  * ============================================================================ */
-function drawTetSnake(segments, angle, pgd, isSpotlight, boostActive, timeSec) {
-  if (!segments.length) return;
-  const baseR = isSpotlight ? 9.5 : 7.5;
+function getLeaderPgdCode() {
+  let best = null;
+  for (const p of pgdState) {
+    if (!best || p.arenaScore > best.arenaScore || (p.arenaScore === best.arenaScore && getEffectiveSpeedMult(p) > getEffectiveSpeedMult(best))) {
+      best = p;
+    }
+  }
+  return best ? best.code : null;
+}
 
-  // Draw body from tail to head
+function drawTetSnake(segments, angle, pgd, isSpotlight, boostActive, timeSec, isLeader) {
+  if (!segments.length) return;
+  // Bigger, sharper, smoother HD radii
+  const baseR = isSpotlight ? 14.5 : 12.0;
+  const isSlowed = !!slowedBy[pgd.code];
+
+  // Soft outer neon ribbon glow pass for silky smoothness
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(segments[0].x, segments[0].y);
+  for (let i = 1; i < segments.length; i++) ctx.lineTo(segments[i].x, segments[i].y);
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  ctx.lineWidth = baseR * 1.9;
+  ctx.strokeStyle = isSlowed ? "rgba(56, 189, 248, 0.25)" : pgd.primary + "33";
+  ctx.stroke();
+  ctx.restore();
+
+  // Draw dense smooth body segments from tail to head
   for (let i = segments.length - 1; i >= 1; i--) {
     const seg = segments[i];
     const t = 1 - i / segments.length; // 0 at tail -> 1 near head
-    const r = Math.max(3, baseR * (0.42 + 0.58 * t));
+    const r = Math.max(4.5, baseR * (0.46 + 0.54 * t));
 
     let fill = pgd.primary;
     if (pgd.pattern === "rainbow") {
-      const hue = ((timeSec * 120) + i * 18) % 360;
+      const hue = ((timeSec * 120) + i * 14) % 360;
       fill = `hsl(${hue}, 95%, 60%)`;
     } else if (pgd.pattern === "stripe" || pgd.pattern === "tiger") {
       fill = i % 3 === 0 ? pgd.secondary : pgd.primary;
@@ -1378,38 +1556,51 @@ function drawTetSnake(segments, angle, pgd, isSpotlight, boostActive, timeSec) {
     ctx.save();
     ctx.beginPath();
     if (pgd.pattern === "square" || pgd.pattern === "envelope") {
-      // Bánh chưng / Lì xì diamond-square segments
       ctx.translate(seg.x, seg.y);
       ctx.rotate(Math.PI / 4);
       ctx.fillStyle = fill;
-      ctx.fillRect(-r * 0.9, -r * 0.9, r * 1.8, r * 1.8);
+      ctx.fillRect(-r * 0.88, -r * 0.88, r * 1.76, r * 1.76);
+      ctx.strokeStyle = isSlowed ? "#7dd3fc" : "rgba(8,4,20,0.55)";
+      ctx.lineWidth = 1.4;
+      ctx.strokeRect(-r * 0.88, -r * 0.88, r * 1.76, r * 1.76);
       if (i % 2 === 0) {
         ctx.strokeStyle = pgd.secondary;
         ctx.lineWidth = 1.2;
-        ctx.strokeRect(-r * 0.9, -r * 0.9, r * 1.8, r * 1.8);
+        ctx.strokeRect(-r * 0.55, -r * 0.55, r * 1.1, r * 1.1);
       }
     } else {
       ctx.fillStyle = fill;
       if (boostActive || pgd.tier === "overdrive") {
-        ctx.shadowColor = pgd.secondary;
-        ctx.shadowBlur = isSpotlight ? 16 : 9;
+        ctx.shadowColor = isSlowed ? "#38bdf8" : pgd.secondary;
+        ctx.shadowBlur = isSpotlight ? 18 : 10;
       }
       ctx.arc(seg.x, seg.y, r, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Crisp dark outline + subtle 3D specular highlight for ultra-sharp smoothness
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = isSlowed ? "rgba(125, 211, 252, 0.75)" : "rgba(6, 3, 18, 0.48)";
+      ctx.lineWidth = 1.3;
+      ctx.stroke();
+
+      ctx.fillStyle = "rgba(255,255,255,0.22)";
+      ctx.beginPath();
+      ctx.arc(seg.x - r * 0.26, seg.y - r * 0.26, r * 0.36, 0, Math.PI * 2);
       ctx.fill();
 
       // Pattern accents
       if (pgd.pattern === "blossom" && i % 3 === 0) {
         ctx.fillStyle = pgd.secondary;
-        ctx.beginPath(); ctx.arc(seg.x, seg.y, r * 0.42, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(seg.x, seg.y, r * 0.4, 0, Math.PI * 2); ctx.fill();
       } else if (pgd.pattern === "coins" && i % 2 === 0) {
-        ctx.strokeStyle = "#fff8c4"; ctx.lineWidth = 1.2;
+        ctx.strokeStyle = "#fff8c4"; ctx.lineWidth = 1.4;
         ctx.strokeRect(seg.x - r * 0.35, seg.y - r * 0.35, r * 0.7, r * 0.7);
       } else if (pgd.pattern === "scales" && i % 2 === 0) {
-        ctx.strokeStyle = "rgba(255,255,255,0.5)"; ctx.lineWidth = 1;
+        ctx.strokeStyle = "rgba(255,255,255,0.55)"; ctx.lineWidth = 1.2;
         ctx.beginPath(); ctx.arc(seg.x, seg.y, r * 0.65, 0, Math.PI); ctx.stroke();
       } else if (pgd.pattern === "phoenix" && i % 3 === 0) {
         ctx.fillStyle = "#fff";
-        ctx.beginPath(); ctx.arc(seg.x, seg.y, r * 0.35, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(seg.x, seg.y, r * 0.34, 0, Math.PI * 2); ctx.fill();
       }
     }
     ctx.restore();
@@ -1421,97 +1612,145 @@ function drawTetSnake(segments, angle, pgd, isSpotlight, boostActive, timeSec) {
   ctx.translate(head.x, head.y);
   ctx.rotate(angle);
 
-  ctx.shadowColor = boostActive ? "#ffd13b" : pgd.primary;
-  ctx.shadowBlur = isSpotlight ? 22 : 13;
+  ctx.shadowColor = isSlowed ? "#38bdf8" : (boostActive ? "#ffd13b" : pgd.primary);
+  ctx.shadowBlur = isSpotlight ? 24 : 15;
 
-  // Head ornament by type
   if (pgd.headType === "dragon") {
-    // Dragon horns
-    ctx.strokeStyle = "#ffd13b"; ctx.lineWidth = 2.2;
+    ctx.strokeStyle = "#ffd13b"; ctx.lineWidth = 2.8;
     ctx.beginPath();
-    ctx.moveTo(-2, -baseR * 0.7); ctx.lineTo(-10, -baseR * 1.5);
-    ctx.moveTo(-2, baseR * 0.7); ctx.lineTo(-10, baseR * 1.5);
+    ctx.moveTo(-2, -baseR * 0.7); ctx.lineTo(-13, -baseR * 1.45);
+    ctx.moveTo(-2, baseR * 0.7); ctx.lineTo(-13, baseR * 1.45);
     ctx.stroke();
   } else if (pgd.headType === "lion") {
-    // Lân mane
     ctx.fillStyle = "#ffd13b";
     for (let k = -2; k <= 2; k++) {
-      ctx.beginPath(); ctx.arc(-4, k * 3.8, 3.2, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(-5, k * 4.8, 4.2, 0, Math.PI * 2); ctx.fill();
     }
   } else if (pgd.headType === "phoenix") {
-    // Flame wings
     ctx.fillStyle = "#fde047";
     ctx.beginPath();
-    ctx.moveTo(0, -baseR); ctx.lineTo(-12, -baseR * 1.9); ctx.lineTo(-4, -baseR * 0.5); ctx.closePath(); ctx.fill();
+    ctx.moveTo(0, -baseR); ctx.lineTo(-15, -baseR * 1.85); ctx.lineTo(-5, -baseR * 0.5); ctx.closePath(); ctx.fill();
     ctx.beginPath();
-    ctx.moveTo(0, baseR); ctx.lineTo(-12, baseR * 1.9); ctx.lineTo(-4, baseR * 0.5); ctx.closePath(); ctx.fill();
+    ctx.moveTo(0, baseR); ctx.lineTo(-15, baseR * 1.85); ctx.lineTo(-5, baseR * 0.5); ctx.closePath(); ctx.fill();
   } else if (pgd.headType === "crown") {
-    // Golden crown / Thần tài hat
     ctx.fillStyle = "#ffd13b";
     ctx.beginPath();
-    ctx.moveTo(-6, -baseR); ctx.lineTo(-11, -baseR * 0.5); ctx.lineTo(-7, 0);
-    ctx.lineTo(-11, baseR * 0.5); ctx.lineTo(-6, baseR); ctx.closePath(); ctx.fill();
+    ctx.moveTo(-7, -baseR); ctx.lineTo(-14, -baseR * 0.5); ctx.lineTo(-9, 0);
+    ctx.lineTo(-14, baseR * 0.5); ctx.lineTo(-7, baseR); ctx.closePath(); ctx.fill();
   } else if (pgd.headType === "ears") {
-    // Tiger ears
     ctx.fillStyle = pgd.secondary;
-    ctx.beginPath(); ctx.arc(-3, -baseR * 0.95, 3.6, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(-3, baseR * 0.95, 3.6, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(-4, -baseR * 0.92, 4.6, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(-4, baseR * 0.92, 4.6, 0, Math.PI * 2); ctx.fill();
   }
 
-  // Head main shape
+  // Head main shape with crisp border & highlight
   ctx.fillStyle = pgd.primary;
   ctx.beginPath();
-  ctx.ellipse(1, 0, baseR * 1.25, baseR * 1.05, 0, 0, Math.PI * 2);
+  ctx.ellipse(1.5, 0, baseR * 1.24, baseR * 1.05, 0, 0, Math.PI * 2);
   ctx.fill();
-
-  // Glowing neon eyes
   ctx.shadowBlur = 0;
+  ctx.strokeStyle = isSlowed ? "#bae6fd" : "rgba(6,3,18,0.65)";
+  ctx.lineWidth = 1.8;
+  ctx.stroke();
+
+  // Sharp expressive neon eyes
   ctx.fillStyle = "#ffffff";
   ctx.beginPath();
-  ctx.arc(baseR * 0.45, -baseR * 0.42, 2.3, 0, Math.PI * 2);
-  ctx.arc(baseR * 0.45, baseR * 0.42, 2.3, 0, Math.PI * 2);
+  ctx.arc(baseR * 0.45, -baseR * 0.42, 3.3, 0, Math.PI * 2);
+  ctx.arc(baseR * 0.45, baseR * 0.42, 3.3, 0, Math.PI * 2);
   ctx.fill();
   ctx.fillStyle = "#080312";
   ctx.beginPath();
-  ctx.arc(baseR * 0.58, -baseR * 0.42, 1.1, 0, Math.PI * 2);
-  ctx.arc(baseR * 0.58, baseR * 0.42, 1.1, 0, Math.PI * 2);
+  ctx.arc(baseR * 0.58, -baseR * 0.42, 1.6, 0, Math.PI * 2);
+  ctx.arc(baseR * 0.58, baseR * 0.42, 1.6, 0, Math.PI * 2);
   ctx.fill();
 
   ctx.restore();
 
+  // Ice Freeze Ring ❄️ when slowed by a Top 1 PGD
+  if (isSlowed) {
+    ctx.save();
+    ctx.strokeStyle = "#38bdf8";
+    ctx.lineWidth = 2.4;
+    ctx.shadowColor = "#38bdf8"; ctx.shadowBlur = 14;
+    ctx.beginPath();
+    ctx.arc(head.x, head.y, baseR * 1.55 + Math.sin(timeSec * 6) * 2, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Target reticle when in Freeze Target Mode
+  if (pendingFreezeCaster && pendingFreezeCaster !== pgd.code && !isSlowed && currentMode === "arena") {
+    const tr = baseR * 2.0 + Math.sin(timeSec * 10) * 3;
+    ctx.save();
+    ctx.strokeStyle = "#38bdf8";
+    ctx.lineWidth = 2.2;
+    ctx.setLineDash([5, 4]);
+    ctx.beginPath(); ctx.arc(head.x, head.y, tr, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+  }
+
   // Glowing halo ring around snake head when 5-min click window is OPEN & not yet clicked
   const winState = getClickWindowState();
-  const canClickNow = currentMode === "arena" && winState.open && !headClickBoosted[pgd.code];
+  const canClickNow = currentMode === "arena" && winState.open && !headClickBoosted[pgd.code] && !pendingFreezeCaster;
   if (canClickNow) {
-    const pulseR = baseR * 1.9 + Math.sin(timeSec * 8) * 3;
+    const pulseR = baseR * 1.85 + Math.sin(timeSec * 8) * 3;
     ctx.save();
     ctx.strokeStyle = "#ffd13b";
-    ctx.lineWidth = 2;
+    ctx.lineWidth = 2.4;
     ctx.shadowColor = "#ffd13b";
-    ctx.shadowBlur = 12;
-    ctx.setLineDash([4, 3]);
+    ctx.shadowBlur = 14;
+    ctx.setLineDash([5, 4]);
     ctx.beginPath();
     ctx.arc(head.x, head.y, pulseR, 0, Math.PI * 2);
     ctx.stroke();
     ctx.restore();
   }
 
-  // Floating PGD label above head in Arena mode
+  // Floating Animated Golden Crown 👑 for the current #1 Race Leader!
+  if (isLeader && currentMode === "arena") {
+    const crownY = head.y - baseR - 34 + Math.sin(timeSec * 5) * 3;
+    ctx.save();
+    ctx.translate(head.x, crownY);
+    ctx.shadowColor = "#ffd13b";
+    ctx.shadowBlur = 18;
+    // Draw crisp vector Golden Crown
+    ctx.fillStyle = "#ffd13b";
+    ctx.strokeStyle = "#fff7c2";
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(-12, 6);
+    ctx.lineTo(-14, -6);
+    ctx.lineTo(-6, 0);
+    ctx.lineTo(0, -10);
+    ctx.lineTo(6, 0);
+    ctx.lineTo(14, -6);
+    ctx.lineTo(12, 6);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    // Ruby jewel in center
+    ctx.fillStyle = "#ff2a55";
+    ctx.beginPath(); ctx.arc(0, 1.5, 2.3, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
+  // Crisp HD PGD label pill above head in Arena mode
   if (currentMode === "arena") {
     const effSpd = getEffectiveSpeedMult(pgd);
-    const boostedMark = headClickBoosted[pgd.code] ? " ⚡" : "";
+    const marks = (headClickBoosted[pgd.code] ? " ⚡" : "") + (isSlowed ? " ❄️" : "");
     ctx.save();
-    ctx.font = isSpotlight ? "800 11.5px Segoe UI" : "700 9.5px Segoe UI";
+    ctx.font = isSpotlight || isLeader ? "800 12px Segoe UI" : "700 11px Segoe UI";
     ctx.textAlign = "center";
-    const lbl = `${pgd.icon} ${pgd.short.split(" ")[0]} · ${effSpd.toFixed(2)}x${boostedMark}`;
-    const tw = ctx.measureText(lbl).width + 10;
-    ctx.fillStyle = isSpotlight ? "rgba(0, 245, 255, 0.25)" : "rgba(8, 4, 20, 0.7)";
-    ctx.strokeStyle = isSpotlight ? "#00f5ff" : (headClickBoosted[pgd.code] ? "#ffd13b" : pgd.primary);
-    ctx.lineWidth = isSpotlight ? 1.5 : 0.9;
+    const lbl = `${isLeader ? "👑 " : ""}${pgd.icon} ${pgd.short.split(" ")[0]} · ${effSpd.toFixed(2)}x${marks}`;
+    const tw = ctx.measureText(lbl).width + 14;
+    ctx.fillStyle = isLeader ? "rgba(45, 24, 0, 0.88)" : (isSpotlight ? "rgba(0, 35, 50, 0.88)" : "rgba(8, 4, 20, 0.82)");
+    ctx.strokeStyle = isLeader ? "#ffd13b" : (isSlowed ? "#38bdf8" : (isSpotlight ? "#00f5ff" : pgd.primary));
+    ctx.lineWidth = isLeader || isSpotlight ? 1.8 : 1.1;
     ctx.beginPath();
-    ctx.roundRect(head.x - tw / 2, head.y - baseR - 21, tw, 15, 5);
+    ctx.roundRect(head.x - tw / 2, head.y - baseR - 23, tw, 18, 6);
     ctx.fill(); ctx.stroke();
-    ctx.fillStyle = isSpotlight ? "#ffffff" : "#efe9ff";
+    ctx.fillStyle = isLeader ? "#ffe57f" : "#ffffff";
     ctx.fillText(lbl, head.x, head.y - baseR - 10);
     ctx.restore();
   }
@@ -1703,8 +1942,8 @@ function updateArena(dt) {
     const nx = clamp(head.x + Math.cos(s.angle) * speedPx * dt, 16, W - 16);
     const ny = clamp(head.y + Math.sin(s.angle) * speedPx * dt, 16, H - 16);
 
-    // Move head and follow segments smoothly
-    const spacing = 7.2;
+    // Move head and follow segments with tighter spacing (5.2px) for silky-smooth HD curves
+    const spacing = 5.2;
     s.segments[0].x = nx;
     s.segments[0].y = ny;
     for (let i = 1; i < s.segments.length; i++) {
@@ -1833,26 +2072,47 @@ function renderLoop(ts) {
   if (currentMode === "arena") {
     updateArena(dt);
 
-    // Draw foods
+    // Draw foods (larger, crisper HD emojis with glowing neon halo underneath)
     arenaFoods.forEach(f => {
-      const bob = Math.sin(timeSec * 4 + f.pulse) * 2.5;
+      const bob = Math.sin(timeSec * 4 + f.pulse) * 2.8;
       ctx.save();
-      ctx.shadowColor = f.color; ctx.shadowBlur = 14;
-      ctx.font = "17px Segoe UI Emoji, Apple Color Emoji, sans-serif";
+      ctx.fillStyle = f.color + "28";
+      ctx.beginPath(); ctx.arc(f.x, f.y + bob, f.pts >= 25 ? 16 : 12, 0, Math.PI * 2); ctx.fill();
+      ctx.shadowColor = f.color; ctx.shadowBlur = 16;
+      ctx.font = `${f.pts >= 25 ? 24 : 20}px Segoe UI Emoji, Apple Color Emoji, sans-serif`;
       ctx.textAlign = "center"; ctx.textBaseline = "middle";
       ctx.fillText(f.emoji, f.x, f.y + bob);
       ctx.restore();
     });
 
-    // Draw non-spotlight snakes first, spotlight snake on top
+    // Draw Ice Freeze Beams (from Top 1 caster to target)
+    for (let i = iceBeams.length - 1; i >= 0; i--) {
+      const b = iceBeams[i];
+      b.life -= dt;
+      if (b.life <= 0) { iceBeams.splice(i, 1); continue; }
+      ctx.save();
+      ctx.globalAlpha = clamp(b.life / 0.75, 0, 1);
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 4;
+      ctx.shadowColor = "#38bdf8"; ctx.shadowBlur = 20;
+      ctx.beginPath(); ctx.moveTo(b.x1, b.y1); ctx.lineTo(b.x2, b.y2); ctx.stroke();
+      ctx.restore();
+    }
+
+    // Draw non-spotlight snakes first, spotlight & leader snake on top
+    const leaderCode = getLeaderPgdCode();
     arenaSnakes.forEach(s => {
-      if (s.pgd.code !== selectedPgdCode) {
-        drawTetSnake(s.segments, s.angle, s.pgd, false, s.boostTimer > 0, timeSec);
+      if (s.pgd.code !== selectedPgdCode && s.pgd.code !== leaderCode) {
+        drawTetSnake(s.segments, s.angle, s.pgd, false, s.boostTimer > 0, timeSec, false);
       }
     });
     const spot = arenaSnakes.find(s => s.pgd.code === selectedPgdCode);
-    if (spot) {
-      drawTetSnake(spot.segments, spot.angle, spot.pgd, true, spot.boostTimer > 0, timeSec);
+    if (spot && spot.pgd.code !== leaderCode) {
+      drawTetSnake(spot.segments, spot.angle, spot.pgd, true, spot.boostTimer > 0, timeSec, false);
+    }
+    const leadSnake = arenaSnakes.find(s => s.pgd.code === leaderCode);
+    if (leadSnake) {
+      drawTetSnake(leadSnake.segments, leadSnake.angle, leadSnake.pgd, leadSnake.pgd.code === selectedPgdCode, leadSnake.boostTimer > 0, timeSec, true);
     }
   } else {
     updateSolo(dt);
@@ -1966,6 +2226,7 @@ function updateTopHud() {
 
 function renderSidebar() {
   const sorted = [...pgdState].sort((a, b) => (b.arenaScore - a.arenaScore) || (getEffectiveSpeedMult(b) - getEffectiveSpeedMult(a)));
+  const leaderCode = getLeaderPgdCode();
   const listEl = document.getElementById("pgdList");
   listEl.innerHTML = sorted.map((p, idx) => {
     const rankCls = idx === 0 ? "rank-1" : idx === 1 ? "rank-2" : idx === 2 ? "rank-3" : "";
@@ -1973,7 +2234,10 @@ function renderSidebar() {
     const barPct = clamp(Math.round((p.arenaScore / RACE_TARGET_PTS) * 100), 4, 100);
     const effSpd = getEffectiveSpeedMult(p);
     const clickMark = headClickBoosted[p.code] ? " ⚡" : "";
+    const slowMark = slowedBy[p.code] ? " ❄️" : "";
+    const crownMark = p.code === leaderCode ? "👑 " : "";
     const cupMark = p.wins > 0 ? ` 🏆×${p.wins}` : "";
+    const canFreezeThis = pendingFreezeCaster && pendingFreezeCaster !== p.code && !slowedBy[p.code];
     return `
       <div class="pgd-card ${p.code === selectedPgdCode ? "selected" : ""}" onclick="selectPgd('${p.code}')">
         <div class="pgd-top">
@@ -1981,16 +2245,20 @@ function renderSidebar() {
             <span class="rank-num ${rankCls}">${idx + 1}</span>
             <span class="swatch" style="background:${p.primary};color:${p.primary}"></span>
             <div style="min-width:0">
-              <div class="pgd-name">${p.icon} ${p.short}${cupMark}</div>
-              <div class="pgd-theme">${p.theme} · ${p.tierLabel}${headClickBoosted[p.code] ? " · +0.05x Đầu rắn" : ""}</div>
+              <div class="pgd-name">${crownMark}${p.icon} ${p.short}${cupMark}</div>
+              <div class="pgd-theme">${p.theme} · ${p.tierLabel}${slowedBy[p.code] ? ` · ❄️ Bị chậm (-0.20x bởi ${slowedBy[p.code]})` : ""}</div>
             </div>
           </div>
-          <span class="speed-badge ${tierCls}">${effSpd.toFixed(2)}x${clickMark}</span>
+          <div style="display:flex;align-items:center">
+            <span class="speed-badge ${tierCls}">${effSpd.toFixed(2)}x${clickMark}${slowMark}</span>
+            ${canFreezeThis ? `<button class="btn-freeze-target" onclick="event.stopPropagation();applyFreezeSlow('${pendingFreezeCaster}','${p.code}')">❄️ Đóng băng</button>` : ""}
+          </div>
         </div>
         <div class="pgd-metrics">
           <span>Net: <b class="${p.net >= 0 ? "pos" : "neg"}">${p.net >= 0 ? "+" : ""}${p.net}</b>/${p.netMt}</span>
+          <span>GNN: <b style="color:#c084fc">${p.gnn}</b>/${p.gnnMt}</span>
           <span>KHM: <b style="color:var(--cyan)">${p.khm}</b>/${p.khmMt}</span>
-          <span style="text-align:right">Đua: <b style="color:var(--gold)">${p.arenaScore}</b>/${RACE_TARGET_PTS}</span>
+          <span style="text-align:right">Đua: <b style="color:var(--gold)">${p.arenaScore}</b></span>
         </div>
         <div class="energy-track">
           <div class="energy-fill" style="width:${barPct}%;background:linear-gradient(90deg,${p.primary},${p.secondary})"></div>
@@ -2031,16 +2299,33 @@ function resetBaselineData() {
   triggerSurgeVisual("↺ ĐÃ KHÔI PHỤC SỐ CHUẨN KV 5.6 (23/12/2026)");
 }
 
-// Click on snake head in Arena mode during the 5-minute hourly window
-// Mỗi con rắn có đúng 1 lượt nạp/giờ (tổng 14 lượt/giờ) — luôn ưu tiên bắt đầu con CHƯA NẠP!
+// Click on snake head in Arena mode:
+// (A) Nếu đang ở chế độ Chọn Mục Tiêu Làm Chậm Top 1 -> đóng băng con rắn vừa bấm!
+// (B) Ngược lại -> nạp năng lượng 5 phút đầu giờ (+0.05x, 1 lượt/con, tổng 14 lượt/tiếng)
 canvas.addEventListener("click", e => {
   if (currentMode !== "arena") return;
   const rect = canvas.getBoundingClientRect();
   const cx = e.clientX - rect.left;
   const cy = e.clientY - rect.top;
 
-  // 1. Ưu tiên tìm đầu rắn CHƯA NẠP trong bán kính 42px
-  let hitSnake = null, bestD = 42;
+  // (A) Chế độ Đóng Băng Top 1
+  if (pendingFreezeCaster) {
+    let targetSnake = null, bestFreezeD = 48;
+    for (const s of arenaSnakes) {
+      for (let i = 0; i < Math.min(8, s.segments.length); i++) {
+        const d = Math.hypot(s.segments[i].x - cx, s.segments[i].y - cy);
+        if (d < bestFreezeD) { bestFreezeD = d; targetSnake = s; }
+      }
+    }
+    if (targetSnake) {
+      applyFreezeSlow(pendingFreezeCaster, targetSnake.pgd.code);
+    }
+    return;
+  }
+
+  // (B) Chế độ Nạp Đầu Rắn 5 phút đầu giờ
+  // 1. Ưu tiên tìm đầu rắn CHƯA NẠP trong bán kính 44px
+  let hitSnake = null, bestD = 44;
   for (const s of arenaSnakes) {
     if (headClickBoosted[s.pgd.code]) continue;
     const h = s.segments[0];
@@ -2104,6 +2389,7 @@ canvas.addEventListener("mousemove", e => {
 initArena();
 updateTopHud();
 updateClickWindowHud();
+renderFreezeBar();
 renderSidebar();
 renderSimList();
 requestAnimationFrame(renderLoop);
