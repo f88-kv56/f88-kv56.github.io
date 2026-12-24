@@ -266,12 +266,12 @@
     overflow: hidden;
   }
   .side-tabs {
-    display: grid; grid-template-columns: 1fr 1fr 1fr;
+    display: grid; grid-template-columns: 1fr 1fr 1fr 1fr;
     border-bottom: 1px solid rgba(255,255,255,0.08);
   }
   .side-tab {
     border: none; background: transparent; color: var(--muted);
-    padding: 9px 6px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+    padding: 9px 4px; font-size: 11px; font-weight: 700; cursor: pointer;
     border-bottom: 2px solid transparent; transition: all 0.2s;
   }
   .side-tab.active {
@@ -552,8 +552,9 @@
     <!-- RIGHT SIDEBAR -->
     <aside class="sidebar">
       <div class="side-tabs">
-        <button class="side-tab active" id="stRank" onclick="setSideTab('rank')">🏆 14 Rắn PGD</button>
-        <button class="side-tab" id="stSync" onclick="setSideTab('sync')">🔗 Link 60p</button>
+        <button class="side-tab active" id="stRank" onclick="setSideTab('rank')">🏆 14 Rắn</button>
+        <button class="side-tab" id="stHistory" onclick="setSideTab('history')">📅 Thưởng</button>
+        <button class="side-tab" id="stSync" onclick="setSideTab('sync')">🔗 Link</button>
         <button class="side-tab" id="stSim" onclick="setSideTab('sim')">🎛️ Thử Số</button>
       </div>
 
@@ -565,6 +566,36 @@
           <button class="btn sm cyan" onclick="resetArenaScores()">↺ Reset điểm</button>
         </div>
         <div id="pgdList"></div>
+      </div>
+
+      <!-- TAB 1B: DAILY RESULTS & REWARD LEDGER (TOP 1 = 100K, TOP 2 = 50K) -->
+      <div class="side-content" id="panelHistory" style="display:none">
+        <div class="info-box" style="border-color:rgba(255,209,59,0.35);background:rgba(255,209,59,0.07)">
+          <b style="color:var(--gold)">💰 Cơ cấu thưởng ngày · Đấu Trường KV 5.6</b><br/>
+          • 🥇 <b>Top 1 Ngày:</b> <b style="color:var(--green)">100.000đ (100k)</b><br/>
+          • 🥈 <b>Top 2 Ngày:</b> <b style="color:var(--cyan)">50.000đ (50k)</b><br/>
+          <span style="font-size:10.5px;color:var(--muted)">Tự động lưu khi chốt chặng 2.027 điểm, hoặc bấm Chốt Sổ Ngày lúc 19h00.</span>
+        </div>
+
+        <div class="form-group">
+          <label>🔎 Truy xuất kết quả theo ngày</label>
+          <div style="display:flex;gap:6px">
+            <input class="input" type="date" id="historyDatePicker" onchange="renderHistoryPanel()" />
+            <button class="btn sm" onclick="saveTodaySnapshot(true)" title="Chốt kết quả ngày hôm nay theo BXH hiện tại">💾 Chốt hôm nay</button>
+          </div>
+        </div>
+
+        <div id="dailyResultCard" style="margin-bottom:10px"></div>
+
+        <div style="display:flex;gap:6px;margin-bottom:12px">
+          <button class="btn sm cyan" style="flex:1;justify-content:center" onclick="copyZaloDailyReport()">📋 Copy Zalo Ngày Này</button>
+          <button class="btn sm" style="flex:1;justify-content:center" onclick="exportRewardsCsv()">⬇️ Xuất CSV Quỹ</button>
+        </div>
+
+        <div style="font-size:11.5px;font-weight:800;color:var(--gold);margin-bottom:6px">
+          📊 Tổng hợp tiền thưởng lũy kế (<span id="totalPoolTxt">0k</span>)
+        </div>
+        <div id="rewardSummaryList"></div>
       </div>
 
       <!-- TAB 2: SYNC LINK & FORMULA -->
@@ -1487,6 +1518,7 @@ function triggerRaceVictory(winnerPgd) {
   if (raceFinished) return;
   raceFinished = true;
   winnerPgd.wins = (winnerPgd.wins || 0) + 1;
+  saveTodaySnapshot(false);
   sfxSurge();
   for (let k = 0; k < 6; k++) {
     setTimeout(() => {
@@ -2223,10 +2255,194 @@ function setMode(mode) {
 }
 
 function setSideTab(tab) {
-  ["rank", "sync", "sim"].forEach(t => {
-    document.getElementById("st" + t[0].toUpperCase() + t.slice(1)).classList.toggle("active", t === tab);
-    document.getElementById("panel" + t[0].toUpperCase() + t.slice(1)).style.display = t === tab ? "block" : "none";
+  ["rank", "history", "sync", "sim"].forEach(t => {
+    const btn = document.getElementById("st" + t[0].toUpperCase() + t.slice(1));
+    const panel = document.getElementById("panel" + t[0].toUpperCase() + t.slice(1));
+    if (btn) btn.classList.toggle("active", t === tab);
+    if (panel) panel.style.display = t === tab ? "block" : "none";
   });
+  if (tab === "history") renderHistoryPanel();
+}
+
+/* ============================================================================
+ * 10B. DAILY RESULTS LOOKUP & REWARD LEDGER (TOP 1 = 100K/DAY, TOP 2 = 50K/DAY)
+ * ============================================================================ */
+const DAILY_STORAGE_KEY = "kv56_tet_snake_daily_v1";
+const PRIZE_TOP1 = 100; // 100k/ngày
+const PRIZE_TOP2 = 50;  // 50k/ngày
+
+function getTodayIsoDate() {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
+function loadDailyArchive() {
+  try {
+    return JSON.parse(localStorage.getItem(DAILY_STORAGE_KEY) || "{}");
+  } catch (e) {
+    return {};
+  }
+}
+
+function saveDailyArchive(obj) {
+  localStorage.setItem(DAILY_STORAGE_KEY, JSON.stringify(obj));
+}
+
+function saveTodaySnapshot(showNotif = true) {
+  const dateKey = getTodayIsoDate();
+  const ranked = [...pgdState].sort((a, b) =>
+    ((b.wins || 0) - (a.wins || 0)) ||
+    (b.arenaScore - a.arenaScore) ||
+    (getEffectiveSpeedMult(b) - getEffectiveSpeedMult(a))
+  );
+  const top1 = ranked[0];
+  const top2 = ranked[1];
+  const nowStr = new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
+
+  const archive = loadDailyArchive();
+  archive[dateKey] = {
+    date: dateKey,
+    savedAt: nowStr,
+    slot: getSlotLabel(resolveActiveSlot()),
+    top1: top1 ? { code: top1.code, short: top1.short, icon: top1.icon, wins: top1.wins || 0, score: top1.arenaScore, net: top1.net, gnn: top1.gnn, khm: top1.khm, prize: PRIZE_TOP1 } : null,
+    top2: top2 ? { code: top2.code, short: top2.short, icon: top2.icon, wins: top2.wins || 0, score: top2.arenaScore, net: top2.net, gnn: top2.gnn, khm: top2.khm, prize: PRIZE_TOP2 } : null,
+    standings: ranked.map((p, idx) => ({
+      rank: idx + 1,
+      code: p.code,
+      short: p.short,
+      icon: p.icon,
+      wins: p.wins || 0,
+      score: p.arenaScore,
+      net: p.net,
+      gnn: p.gnn,
+      khm: p.khm,
+      prize: idx === 0 ? PRIZE_TOP1 : (idx === 1 ? PRIZE_TOP2 : 0)
+    }))
+  };
+  saveDailyArchive(archive);
+  const picker = document.getElementById("historyDatePicker");
+  if (picker && !picker.value) picker.value = dateKey;
+  renderHistoryPanel();
+  if (showNotif && top1 && top2) {
+    showToast(`💾 Đã chốt ngày ${dateKey}: 🥇 ${top1.short} (+100k) · 🥈 ${top2.short} (+50k)!`);
+  }
+}
+
+function renderHistoryPanel() {
+  const picker = document.getElementById("historyDatePicker");
+  if (picker && !picker.value) picker.value = getTodayIsoDate();
+  const selDate = picker ? picker.value : getTodayIsoDate();
+  const archive = loadDailyArchive();
+  const rec = archive[selDate];
+  const cardEl = document.getElementById("dailyResultCard");
+
+  if (!rec) {
+    const savedDates = Object.keys(archive).sort().reverse();
+    const quickBtns = savedDates.slice(0, 6).map(d =>
+      `<button class="freeze-chip" onclick="document.getElementById('historyDatePicker').value='${d}';renderHistoryPanel()">${d}</button>`
+    ).join("");
+    cardEl.innerHTML = `
+      <div class="info-box" style="margin-bottom:0;text-align:center;color:#9b8ec4">
+        Chưa có kết quả chốt sổ cho ngày <b>${selDate}</b>.<br/>
+        Bấm <b>💾 Chốt hôm nay</b> để lưu Top 1 (100k) &amp; Top 2 (50k)!
+        ${quickBtns ? `<div style="margin-top:8px;font-size:10px">Các ngày đã lưu:</div><div class="freeze-chips" style="justify-content:center">${quickBtns}</div>` : ""}
+      </div>
+    `;
+  } else {
+    const rowsHtml = (rec.standings || []).slice(0, 6).map(r => `
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-bottom:1px dashed rgba(255,255,255,0.07);font-size:11px">
+        <span><b>#${r.rank}</b> ${r.icon} ${r.short} <span style="color:#9b8ec4">(🏆${r.wins} · ${r.score}đ)</span></span>
+        <b style="color:${r.prize === 100 ? "#00ff9d" : (r.prize === 50 ? "#00f5ff" : "#64748b")}">${r.prize > 0 ? `+${r.prize}k` : "—"}</b>
+      </div>
+    `).join("");
+    cardEl.innerHTML = `
+      <div class="info-box" style="margin-bottom:0;border-color:rgba(0,255,157,0.35);background:rgba(0,255,157,0.05)">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+          <b style="color:var(--gold)">📅 Ngày ${rec.date}</b>
+          <span style="font-size:10px;color:#9b8ec4">Chốt ${rec.savedAt} · ${rec.slot}</span>
+        </div>
+        <div style="padding:6px 8px;border-radius:7px;background:rgba(255,209,59,0.12);border:1px solid rgba(255,209,59,0.4);margin-bottom:5px;font-size:11.5px">
+          🥇 <b>TOP 1 (+100k):</b> ${rec.top1 ? `${rec.top1.icon} ${rec.top1.short} (Net ${rec.top1.net>=0?"+":""}${rec.top1.net} · KHM ${rec.top1.khm})` : "—"}
+        </div>
+        <div style="padding:6px 8px;border-radius:7px;background:rgba(0,245,255,0.09);border:1px solid rgba(0,245,255,0.35);margin-bottom:6px;font-size:11.5px">
+          🥈 <b>TOP 2 (+50k):</b> ${rec.top2 ? `${rec.top2.icon} ${rec.top2.short} (Net ${rec.top2.net>=0?"+":""}${rec.top2.net} · KHM ${rec.top2.khm})` : "—"}
+        </div>
+        ${rowsHtml}
+      </div>
+    `;
+  }
+
+  // Tổng hợp lũy kế tiền thưởng tất cả các ngày đã lưu
+  const totals = {};
+  let grandTotal = 0;
+  Object.values(archive).forEach(day => {
+    [day.top1, day.top2].forEach(w => {
+      if (!w || !w.prize) return;
+      if (!totals[w.code]) totals[w.code] = { short: w.short, icon: w.icon, t1: 0, t2: 0, money: 0 };
+      if (w.prize === PRIZE_TOP1) totals[w.code].t1++;
+      else if (w.prize === PRIZE_TOP2) totals[w.code].t2++;
+      totals[w.code].money += w.prize;
+      grandTotal += w.prize;
+    });
+  });
+
+  document.getElementById("totalPoolTxt").textContent = `${grandTotal.toLocaleString("vi-VN")}k`;
+  const sumList = Object.values(totals).sort((a, b) => b.money - a.money);
+  const sumEl = document.getElementById("rewardSummaryList");
+  if (!sumList.length) {
+    sumEl.innerHTML = `<div style="font-size:11px;color:#9b8ec4">Chưa có dữ liệu lũy kế. Bấm <b>💾 Chốt hôm nay</b> để bắt đầu tính quỹ thưởng!</div>`;
+  } else {
+    sumEl.innerHTML = sumList.map((t, i) => `
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);margin-bottom:5px;font-size:11.5px">
+        <span><b>${i + 1}.</b> ${t.icon} ${t.short} <span style="font-size:10px;color:#9b8ec4">(🥇${t.t1} · 🥈${t.t2})</span></span>
+        <b style="color:var(--green)">${t.money.toLocaleString("vi-VN")}k</b>
+      </div>
+    `).join("");
+  }
+}
+
+function copyZaloDailyReport() {
+  const picker = document.getElementById("historyDatePicker");
+  const selDate = picker ? picker.value : getTodayIsoDate();
+  const archive = loadDailyArchive();
+  const rec = archive[selDate];
+  if (!rec) {
+    showToast("⚠️ Chưa có dữ liệu ngày này — bấm Chốt hôm nay trước!");
+    return;
+  }
+  const msg = [
+    `🐉 KẾT QUẢ ĐẤU TRƯỜNG RẮN TẾT F88 KV 5.6 · NGÀY ${rec.date}`,
+    `🥇 TOP 1 (+100k): ${rec.top1.icon} ${rec.top1.short} (Cúp 🏆${rec.top1.wins} | Net ${rec.top1.net>=0?"+":""}${rec.top1.net}tr | GNN ${rec.top1.gnn}tr | KHM ${rec.top1.khm})`,
+    `🥈 TOP 2 (+50k): ${rec.top2.icon} ${rec.top2.short} (Cúp 🏆${rec.top2.wins} | Net ${rec.top2.net>=0?"+":""}${rec.top2.net}tr | GNN ${rec.top2.gnn}tr | KHM ${rec.top2.khm})`,
+    `🔗 Xem live: https://f88-kv56.github.io/tet-snake/`
+  ].join("\n");
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(msg).then(() => showToast("📋 Đã copy báo cáo thưởng Zalo — dán vào nhóm KV 5.6 ngay!"));
+  } else {
+    prompt("Copy nội dung gửi Zalo:", msg);
+  }
+}
+
+function exportRewardsCsv() {
+  const archive = loadDailyArchive();
+  const dates = Object.keys(archive).sort();
+  if (!dates.length) { showToast("⚠️ Chưa có ngày nào được chốt để xuất CSV!"); return; }
+  const lines = ["Ngay,ChotLuc,Hang,MaPGD,TenPGD,Cup,DiemDua,Net,GNN,KHM,TienThuong_k"];
+  dates.forEach(d => {
+    const rec = archive[d];
+    (rec.standings || []).forEach(r => {
+      lines.push([d, rec.savedAt, r.rank, r.code, `"${r.short}"`, r.wins, r.score, r.net, r.gnn, r.khm, r.prize].join(","));
+    });
+  });
+  const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `kv56-thuong-ran-tet-${getTodayIsoDate()}.csv`;
+  a.click();
+  showToast("⬇️ Đã xuất file CSV lịch sử thưởng hàng ngày!");
 }
 
 function selectPgd(code) {
