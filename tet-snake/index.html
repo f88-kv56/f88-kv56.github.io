@@ -1446,6 +1446,9 @@ function initArena() {
       targetLen: segCount,
       boostTimer: 0,
       selfSlowTimer: 0,
+      bounceVx: 0,
+      bounceVy: 0,
+      bounceCd: 0,
       trailTick: 0
     };
   });
@@ -1964,11 +1967,16 @@ function updateArena(dt) {
       s.angle += clamp(diff, -turnRate * dt, turnRate * dt);
     }
 
-    // SPEED DIRECTLY DRIVEN BY NET (55%) + KHM (30%) + GNN (15%) + HEAD-CLICK + FREEZE + TRAP!
+    // SPEED DIRECTLY DRIVEN BY MARKET HANDICAP + NET/GNN/KHM + HEAD-CLICK + FREEZE + TRAP + BOUNCE!
+    if (s.bounceCd > 0) s.bounceCd = Math.max(0, s.bounceCd - dt);
     const trapFactor = s.selfSlowTimer > 0 ? 0.65 : 1.0;
     const speedPx = 88 * effMult * (s.boostTimer > 0 ? 1.42 : 1.0) * trapFactor;
-    const nx = clamp(head.x + Math.cos(s.angle) * speedPx * dt, 16, W - 16);
-    const ny = clamp(head.y + Math.sin(s.angle) * speedPx * dt, 16, H - 16);
+    const nx = clamp(head.x + (Math.cos(s.angle) * speedPx + s.bounceVx) * dt, 18, W - 18);
+    const ny = clamp(head.y + (Math.sin(s.angle) * speedPx + s.bounceVy) * dt, 18, H - 18);
+    // Smooth exponential damping of knockback bounce velocity
+    const damp = Math.pow(0.06, dt);
+    s.bounceVx *= damp;
+    s.bounceVy *= damp;
 
     // Move head and follow segments with tighter spacing (5.2px) for silky-smooth HD curves
     const spacing = 5.2;
@@ -2031,6 +2039,68 @@ function updateArena(dt) {
       }
     }
   });
+
+  // Snake-to-snake elastic bounce physics (Head-to-Head & Head-to-Body)
+  for (let i = 0; i < arenaSnakes.length; i++) {
+    const a = arenaSnakes[i];
+    const ha = a.segments[0];
+    if (!ha || a.bounceCd > 0) continue;
+
+    for (let j = 0; j < arenaSnakes.length; j++) {
+      if (i === j) continue;
+      const b = arenaSnakes[j];
+      const hb = b.segments[0];
+      if (!hb) continue;
+
+      // 1. Head-to-Head bounce
+      const dxH = ha.x - hb.x;
+      const dyH = ha.y - hb.y;
+      const dH = Math.hypot(dxH, dyH);
+      if (dH > 0.01 && dH < 28) {
+        const ux = dxH / dH, uy = dyH / dH;
+        const push = (28 - dH) * 0.6;
+        ha.x = clamp(ha.x + ux * push, 18, W - 18);
+        ha.y = clamp(ha.y + uy * push, 18, H - 18);
+        hb.x = clamp(hb.x - ux * push, 18, W - 18);
+        hb.y = clamp(hb.y - uy * push, 18, H - 18);
+
+        a.bounceVx = ux * 260; a.bounceVy = uy * 260;
+        b.bounceVx = -ux * 260; b.bounceVy = -uy * 260;
+        a.angle = Math.atan2(uy, ux) + (Math.random() - 0.5) * 0.35;
+        b.angle = Math.atan2(-uy, -ux) + (Math.random() - 0.5) * 0.35;
+        a.bounceCd = 0.28;
+        b.bounceCd = 0.28;
+
+        const mx = (ha.x + hb.x) * 0.5, my = (ha.y + hb.y) * 0.5;
+        spawnParticles(mx, my, "#ffffff", 7);
+        spawnParticles(mx, my, "#ffd13b", 5);
+        playTone(260, 0.05, "triangle", 0.03, 420);
+        break;
+      }
+
+      // 2. Head-to-Body bounce (check every 2nd segment for smooth performance)
+      let hitBody = false;
+      for (let k = 2; k < b.segments.length; k += 2) {
+        const seg = b.segments[k];
+        const dx = ha.x - seg.x;
+        const dy = ha.y - seg.y;
+        const d = Math.hypot(dx, dy);
+        if (d > 0.01 && d < 23) {
+          const ux = dx / d, uy = dy / d;
+          ha.x = clamp(ha.x + ux * (23 - d + 2), 18, W - 18);
+          ha.y = clamp(ha.y + uy * (23 - d + 2), 18, H - 18);
+          a.bounceVx = ux * 230;
+          a.bounceVy = uy * 230;
+          a.angle = Math.atan2(uy, ux) + (Math.random() - 0.5) * 0.3;
+          a.bounceCd = 0.24;
+          spawnParticles(ha.x - ux * 8, ha.y - uy * 8, a.pgd.primary, 5);
+          hitBody = true;
+          break;
+        }
+      }
+      if (hitBody) break;
+    }
+  }
 
   rankRefreshTimer += dt;
   if (rankRefreshTimer > 0.9) {
