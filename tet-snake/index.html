@@ -1701,10 +1701,11 @@ function initArena() {
     const angle = (idx / 14) * Math.PI * 2;
     const cx = W * 0.5 + Math.cos(angle) * Math.min(W, H) * 0.3;
     const cy = H * 0.5 + Math.sin(angle) * Math.min(W, H) * 0.3;
-    const segCount = 12 + Math.floor(pgd.energy / 16);
+    // Dài hơn & uyển chuyển hơn: 28 -> 42 đốt khởi đầu
+    const segCount = 28 + Math.floor(pgd.energy / 14);
     const segments = [];
     for (let i = 0; i < segCount; i++) {
-      segments.push({ x: cx - Math.cos(angle) * i * 7, y: cy - Math.sin(angle) * i * 7 });
+      segments.push({ x: cx - Math.cos(angle) * i * 5.2, y: cy - Math.sin(angle) * i * 5.2 });
     }
     return {
       pgd,
@@ -1757,7 +1758,7 @@ function resetArenaScores(forceInternal = false) {
   raceFinished = false;
   document.getElementById("arenaWinModal").classList.remove("show");
   pgdState.forEach(p => { p.arenaScore = 0; });
-  arenaSnakes.forEach(s => { s.targetLen = 12 + Math.floor(s.pgd.energy / 16); });
+  arenaSnakes.forEach(s => { s.targetLen = 28 + Math.floor(s.pgd.energy / 14); });
   renderSidebar();
 }
 
@@ -1810,10 +1811,11 @@ function getLeaderPgdCode() {
   return getTop2PgdCodes().top1;
 }
 
-function drawTetSnake(segments, angle, pgd, isSpotlight, boostActive, timeSec, rankCrown = 0) {
+function drawTetSnake(segments, angle, pgd, isSpotlight, boostActive, timeSec, rankCrown = 0, rankPos = 7) {
   if (!segments.length) return;
-  // Bigger, sharper, smoother HD radii
-  const baseR = isSpotlight ? 14.5 : 12.0;
+  // Chênh lệch kích thước đúng +2% cho mỗi thứ hạng cao hơn (Hạng 14 = 1.00x -> Hạng 1 = 1.26x)
+  const rankScale = 1.0 + Math.max(0, 14 - rankPos) * 0.02;
+  const baseR = (isSpotlight ? 12.2 : 11.2) * rankScale;
   const isSlowed = !!slowedBy[pgd.code];
 
   // Soft outer neon ribbon glow pass for silky smoothness
@@ -2481,8 +2483,8 @@ function updateArena(dt) {
       }
     }
 
-    // Grow snake up to targetLen
-    while (s.segments.length < s.targetLen && s.segments.length < 44) {
+    // Grow snake up to targetLen (longer majestic snakes: up to 74 segments!)
+    while (s.segments.length < s.targetLen && s.segments.length < 74) {
       const tail = s.segments[s.segments.length - 1];
       s.segments.push({ x: tail.x, y: tail.y });
     }
@@ -2510,7 +2512,7 @@ function updateArena(dt) {
           playTone(320, 0.16, "sawtooth", 0.05, 130);
         } else {
           s.pgd.arenaScore += f.pts;
-          s.targetLen = Math.min(44, s.targetLen + (f.pts >= 25 ? 2 : 1));
+          s.targetLen = Math.min(74, s.targetLen + (f.pts >= 25 ? 3 : 1));
           if (f.boost > 0) s.boostTimer = f.boost;
           spawnParticles(f.x, f.y, f.color, f.pts >= 25 ? 16 : 8);
           if (s.pgd.code === selectedPgdCode || f.pts >= 30) {
@@ -2742,25 +2744,31 @@ function renderLoop(ts) {
       }
     }
 
-    // Draw snakes (normal first, then spotlight, Top 2 Queen, Top 1 King on top)
-    const { top1, top2 } = getTop2PgdCodes();
-    const getCrown = (code) => code === top1 ? 1 : (code === top2 ? 2 : 0);
+    // Draw snakes (normal first, then spotlight, Top 2 Queen, Top 1 King on top) with +2%/rank size scaling
+    const sortedForDraw = [...pgdState].sort((a, b) =>
+      (b.arenaScore - a.arenaScore) || (getEffectiveSpeedMult(b) - getEffectiveSpeedMult(a))
+    );
+    const drawRankMap = {};
+    sortedForDraw.forEach((p, idx) => { drawRankMap[p.code] = idx + 1; });
+    const top1 = sortedForDraw[0] ? sortedForDraw[0].code : null;
+    const top2 = sortedForDraw[1] ? sortedForDraw[1].code : null;
+
     arenaSnakes.forEach(s => {
       if (s.pgd.code !== selectedPgdCode && s.pgd.code !== top1 && s.pgd.code !== top2) {
-        drawTetSnake(s.segments, s.angle, s.pgd, false, s.boostTimer > 0, timeSec, 0);
+        drawTetSnake(s.segments, s.angle, s.pgd, false, s.boostTimer > 0, timeSec, 0, drawRankMap[s.pgd.code] || 7);
       }
     });
     const spot = arenaSnakes.find(s => s.pgd.code === selectedPgdCode);
     if (spot && spot.pgd.code !== top1 && spot.pgd.code !== top2) {
-      drawTetSnake(spot.segments, spot.angle, spot.pgd, true, spot.boostTimer > 0, timeSec, 0);
+      drawTetSnake(spot.segments, spot.angle, spot.pgd, true, spot.boostTimer > 0, timeSec, 0, drawRankMap[spot.pgd.code] || 7);
     }
     const qSnake = arenaSnakes.find(s => s.pgd.code === top2);
     if (qSnake) {
-      drawTetSnake(qSnake.segments, qSnake.angle, qSnake.pgd, qSnake.pgd.code === selectedPgdCode, qSnake.boostTimer > 0, timeSec, 2);
+      drawTetSnake(qSnake.segments, qSnake.angle, qSnake.pgd, qSnake.pgd.code === selectedPgdCode, qSnake.boostTimer > 0, timeSec, 2, 2);
     }
     const kSnake = arenaSnakes.find(s => s.pgd.code === top1);
     if (kSnake) {
-      drawTetSnake(kSnake.segments, kSnake.angle, kSnake.pgd, kSnake.pgd.code === selectedPgdCode, kSnake.boostTimer > 0, timeSec, 1);
+      drawTetSnake(kSnake.segments, kSnake.angle, kSnake.pgd, kSnake.pgd.code === selectedPgdCode, kSnake.boostTimer > 0, timeSec, 1, 1);
     }
   } else {
     updateSolo(dt);
