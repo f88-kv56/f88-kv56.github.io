@@ -1213,11 +1213,15 @@ async function triggerEnergySync(manual = false) {
         const net19 = parseVnNum(getVal(row, "AA"));
 
         const s14 = { gnn: gnn14 ?? 0, khm: khm14 ?? 0, net: net14 ?? 0 };
-        const s19 = {
-          gnn: gnn19 !== null ? gnn19 : s14.gnn,
-          khm: khm19 !== null ? khm19 : s14.khm,
+        // Phương án B (sát thực tế):
+        // - Nếu khung 19h CHƯA điền gì (trống hoặc toàn 0) -> giữ nguyên khung 14h (không bị tụt về 0 oan)
+        // - Nếu khung 19h ĐÃ có số liệu -> GNN & KHM lấy max(14h, 19h), còn Tăng trưởng Net lấy đúng Net 19h thực tế!
+        const has19Data = (gnn19 !== null && gnn19 !== 0) || (khm19 !== null && khm19 !== 0) || (net19 !== null && net19 !== 0);
+        const s19 = has19Data ? {
+          gnn: Math.max(s14.gnn, gnn19 ?? 0),
+          khm: Math.max(s14.khm, khm19 ?? 0),
           net: net19 !== null ? net19 : s14.net
-        };
+        } : { ...s14 };
         const chosen = activeSlot === "slot14" ? s14 : s19;
 
         patchMap[code] = {
