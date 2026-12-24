@@ -2070,128 +2070,156 @@ function drawTetSnake(segments, angle, pgd, isSpotlight, boostActive, timeSec, r
     ctx.restore();
   }
 
-  // Sculpted Fierce Cyber-Viper / Dragon Head (no more egg shape!)
+  // ADORABLE KAWAII CHIBI TẾT HEADS (9 distinct cute styles: big sparkling eyes, rosy cheeks, cute hats/ears/flowers!)
   const head = segments[0];
   ctx.save();
   ctx.translate(head.x, head.y);
   ctx.rotate(angle);
 
+  const r = baseR;
   ctx.shadowColor = isSlowed ? "#38bdf8" : (boostActive ? "#ffd13b" : pgd.primary);
-  ctx.shadowBlur = isSpotlight ? 22 : 13;
+  ctx.shadowBlur = isSpotlight ? 18 : 11;
 
-  // Flickering neon forked tongue (thè lưỡi chẻ đôi sống động!)
-  const tongueWave = Math.sin(timeSec * 14 + pgd.short.length);
-  if (tongueWave > 0.15) {
-    const tLen = baseR * (1.45 + tongueWave * 0.55);
-    ctx.save();
-    ctx.shadowBlur = 0;
-    ctx.strokeStyle = "#ff2a55";
-    ctx.lineWidth = 1.8;
-    ctx.lineCap = "round";
-    ctx.beginPath();
-    ctx.moveTo(baseR * 1.15, 0);
-    ctx.lineTo(tLen, 0);
-    ctx.moveTo(tLen, 0);
-    ctx.lineTo(tLen + 4.5, -3.2);
-    ctx.moveTo(tLen, 0);
-    ctx.lineTo(tLen + 4.5, 3.2);
-    ctx.stroke();
-    ctx.restore();
-  }
-
-  // Head ornaments by type
-  if (pgd.headType === "dragon") {
-    ctx.strokeStyle = "#ffd13b"; ctx.lineWidth = 2.6;
-    ctx.beginPath();
-    ctx.moveTo(-4, -baseR * 0.65); ctx.lineTo(-14, -baseR * 1.45);
-    ctx.moveTo(-4, baseR * 0.65); ctx.lineTo(-14, baseR * 1.45);
-    ctx.stroke();
-  } else if (pgd.headType === "lion") {
+  // --- Back accessories (drawn behind the cute round face) ---
+  if (pgd.headType === "lion") {
+    // 🦁 Bờm Lân bông xù tròn mềm mại màu vàng
     ctx.fillStyle = "#ffd13b";
     for (let k = -2; k <= 2; k++) {
-      ctx.beginPath(); ctx.arc(-6, k * 4.6, 3.8, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(-r * 0.48, k * r * 0.42, r * 0.36, 0, Math.PI * 2); ctx.fill();
     }
-  } else if (pgd.headType === "phoenix") {
-    ctx.fillStyle = "#fde047";
+    ctx.fillStyle = "#fff7c2";
+    ctx.beginPath(); ctx.arc(-r * 0.72, -r * 0.68, r * 0.22, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(-r * 0.72, r * 0.68, r * 0.22, 0, Math.PI * 2); ctx.fill();
+  } else if (pgd.headType === "dragon") {
+    // 🐉 Sừng bé Rồng chibi bo tròn + râu rồng uốn cong dễ thương
+    ctx.strokeStyle = "#fde047"; ctx.lineWidth = 3.2; ctx.lineCap = "round";
     ctx.beginPath();
-    ctx.moveTo(-2, -baseR * 0.9); ctx.lineTo(-16, -baseR * 1.8); ctx.lineTo(-6, -baseR * 0.4); ctx.closePath(); ctx.fill();
+    ctx.moveTo(-r * 0.25, -r * 0.75); ctx.quadraticCurveTo(-r * 0.85, -r * 1.35, -r * 1.15, -r * 1.05);
+    ctx.moveTo(-r * 0.25, r * 0.75); ctx.quadraticCurveTo(-r * 0.85, r * 1.35, -r * 1.15, r * 1.05);
+    ctx.stroke();
+    // Râu rồng nhỏ xinh
+    ctx.strokeStyle = "#bae6fd"; ctx.lineWidth = 1.6;
     ctx.beginPath();
-    ctx.moveTo(-2, baseR * 0.9); ctx.lineTo(-16, baseR * 1.8); ctx.lineTo(-6, baseR * 0.4); ctx.closePath(); ctx.fill();
-  } else if (pgd.headType === "crown") {
-    ctx.fillStyle = "#ffd13b";
-    ctx.beginPath();
-    ctx.moveTo(-7, -baseR * 0.9); ctx.lineTo(-14, -baseR * 0.45); ctx.lineTo(-9, 0);
-    ctx.lineTo(-14, baseR * 0.45); ctx.lineTo(-7, baseR * 0.9); ctx.closePath(); ctx.fill();
+    ctx.moveTo(r * 0.55, -r * 0.6); ctx.quadraticCurveTo(r * 0.95, -r * 1.15, r * 0.65, -r * 1.3);
+    ctx.moveTo(r * 0.55, r * 0.6); ctx.quadraticCurveTo(r * 0.95, r * 1.15, r * 0.65, r * 1.3);
+    ctx.stroke();
   } else if (pgd.headType === "ears") {
-    ctx.fillStyle = pgd.secondary;
-    ctx.beginPath();
-    ctx.moveTo(-2, -baseR * 0.8); ctx.lineTo(-10, -baseR * 1.35); ctx.lineTo(-8, -baseR * 0.55); ctx.closePath(); ctx.fill();
-    ctx.beginPath();
-    ctx.moveTo(-2, baseR * 0.8); ctx.lineTo(-10, baseR * 1.35); ctx.lineTo(-8, baseR * 0.55); ctx.closePath(); ctx.fill();
+    // 🐯 Tai mèo/hổ chibi bo tròn có lòng tai hồng phấn
+    [-1, 1].forEach(side => {
+      ctx.fillStyle = pgd.primary;
+      ctx.beginPath(); ctx.arc(-r * 0.2, side * r * 0.92, r * 0.44, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = pgd.secondary; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.fillStyle = "#fda4af";
+      ctx.beginPath(); ctx.arc(-r * 0.16, side * r * 0.92, r * 0.23, 0, Math.PI * 2); ctx.fill();
+    });
+  } else if (pgd.headType === "crown") {
+    // 🪙🧧🍡 Mũ Cánh Chuồn Thần Tài mini 2 bên lắc lư đáng yêu
+    ctx.fillStyle = "#dc2626";
+    ctx.strokeStyle = "#fde047"; ctx.lineWidth = 1.5;
+    [-1, 1].forEach(side => {
+      ctx.beginPath();
+      ctx.ellipse(-r * 0.35, side * r * 1.15, r * 0.24, r * 0.46, side * 0.25, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+    });
+  } else if (pgd.headType === "phoenix") {
+    // 🔥 Đôi cánh thiên thần lửa mini mềm mại 2 bên má
+    ctx.fillStyle = "#fde047";
+    [-1, 1].forEach(side => {
+      ctx.beginPath();
+      ctx.ellipse(-r * 0.35, side * r * 1.08, r * 0.55, r * 0.28, side * 0.55, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#fb923c";
+      ctx.beginPath();
+      ctx.ellipse(-r * 0.5, side * r * 0.92, r * 0.38, r * 0.2, side * 0.4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#fde047";
+    });
+  } else if (pgd.headType === "leaf") {
+    // 🍉🍵 2 chiếc mầm lá xanh non xinh xắn trên đỉnh đầu
+    ctx.fillStyle = "#4ade80";
+    ctx.strokeStyle = "#166534"; ctx.lineWidth = 1.2;
+    [-1, 1].forEach(side => {
+      ctx.beginPath();
+      ctx.ellipse(-r * 0.65, side * r * 0.48, r * 0.46, r * 0.24, side * -0.55, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+    });
+  } else if (pgd.headType === "lantern") {
+    // 🏮 Tua rua đèn lồng vàng xinh 2 bên
+    ctx.fillStyle = "#ffd13b";
+    ctx.fillRect(-r * 0.85, -r * 0.55, r * 0.32, r * 1.1);
   }
 
-  // Sculpted angular Cyber-Viper head silhouette (tapered snout + flared cheekbones + armored crest)
-  const r = baseR;
+  // --- Cute Chibi Plump Head Base (tròn bầu bĩnh dễ thương, khác hoàn toàn trứng dài) ---
   ctx.fillStyle = pgd.primary;
   ctx.beginPath();
-  ctx.moveTo(r * 1.48, 0);                 // Sharp tapered viper nose
-  ctx.lineTo(r * 0.72, -r * 0.78);         // Upper snout slope
-  ctx.lineTo(-r * 0.25, -r * 1.15);        // Flared left cheek
-  ctx.lineTo(-r * 1.05, -r * 0.75);        // Rear jaw angle
-  ctx.lineTo(-r * 0.78, 0);                // Neck notch
-  ctx.lineTo(-r * 1.05, r * 0.75);         // Rear right jaw
-  ctx.lineTo(-r * 0.25, r * 1.15);         // Flared right cheek
-  ctx.lineTo(r * 0.72, r * 0.78);          // Lower snout slope
-  ctx.closePath();
+  ctx.arc(0, 0, r * 1.08, 0, Math.PI * 2);
   ctx.fill();
-
   ctx.shadowBlur = 0;
-  ctx.strokeStyle = isSlowed ? "#bae6fd" : "rgba(6,3,18,0.72)";
+  ctx.strokeStyle = isSlowed ? "#bae6fd" : "rgba(255,255,255,0.45)";
   ctx.lineWidth = 1.6;
   ctx.stroke();
 
-  // Inner forehead cyber crest / ridge (adds depth & sharpness)
-  ctx.fillStyle = pgd.secondary;
-  ctx.globalAlpha = 0.75;
+  // Soft glossy top forehead shine (kiểu sticker chibi bóng mịn)
+  ctx.fillStyle = "rgba(255,255,255,0.22)";
   ctx.beginPath();
-  ctx.moveTo(r * 0.85, 0);
-  ctx.lineTo(-r * 0.15, -r * 0.36);
-  ctx.lineTo(-r * 0.65, 0);
-  ctx.lineTo(-r * 0.15, r * 0.36);
-  ctx.closePath();
+  ctx.ellipse(-r * 0.12, -r * 0.35, r * 0.48, r * 0.28, -0.3, 0, Math.PI * 2);
   ctx.fill();
-  ctx.globalAlpha = 1;
 
-  // Fierce angled cyber-reptile eyes (slanted glowing yellow/white with dark slit pupil)
-  [-1, 1].forEach(side => {
+  // --- Front cute hair/flower/star accessories ---
+  if (pgd.headType === "flower") {
+    // 🌸🌼 Bông hoa 5 cánh nhỏ cài nghiêng 1 bên đầu cực xinh
     ctx.save();
-    ctx.translate(r * 0.32, side * r * 0.56);
-    ctx.rotate(side * -0.28);
-    ctx.fillStyle = "#fffbeb";
-    ctx.beginPath();
-    ctx.ellipse(0, 0, r * 0.34, r * 0.19, 0, 0, Math.PI * 2);
-    ctx.fill();
-    // Vertical reptile slit pupil
-    ctx.fillStyle = "#090314";
-    ctx.beginPath();
-    ctx.ellipse(r * 0.06, 0, r * 0.12, r * 0.17, 0, 0, Math.PI * 2);
-    ctx.fill();
-    // Sharp brow line
-    ctx.strokeStyle = "#090314";
-    ctx.lineWidth = 1.4;
-    ctx.beginPath();
-    ctx.moveTo(-r * 0.35, -side * r * 0.14);
-    ctx.lineTo(r * 0.35, -side * r * 0.04);
-    ctx.stroke();
+    ctx.translate(-r * 0.32, -r * 0.72);
+    drawFlower5(r * 0.52, pgd.primary === "#ffd60a" ? "#fff7c2" : "#fbcfe8", "#f59e0b");
     ctx.restore();
+  } else if (pgd.headType === "star") {
+    // 🎆🌈 Kẹp ngôi sao vàng lấp lánh trên trán
+    ctx.save();
+    ctx.translate(-r * 0.35, -r * 0.62);
+    ctx.rotate(timeSec * 2);
+    drawStarShape(r * 0.48, r * 0.22);
+    ctx.fillStyle = "#fde047"; ctx.fill();
+    ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1; ctx.stroke();
+    ctx.restore();
+  } else if (pgd.headType === "ears") {
+    // Vằn nhỏ dễ thương trên trán bé Bạch Hổ
+    ctx.strokeStyle = pgd.secondary; ctx.lineWidth = 1.6; ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(-r * 0.55, -r * 0.22); ctx.lineTo(-r * 0.25, -r * 0.14);
+    ctx.moveTo(-r * 0.55, r * 0.22); ctx.lineTo(-r * 0.25, r * 0.14);
+    ctx.stroke();
+  }
+
+  // --- Rosy Blushed Cheeks (má hồng siêu cute!) ---
+  ctx.fillStyle = "rgba(255, 110, 165, 0.52)";
+  ctx.beginPath();
+  ctx.ellipse(r * 0.15, -r * 0.68, r * 0.22, r * 0.14, 0, 0, Math.PI * 2);
+  ctx.ellipse(r * 0.15, r * 0.68, r * 0.22, r * 0.14, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // --- Big Glossy Kawaii Anime Eyes (mắt to tròn đen láy + 2 chấm sáng long lanh!) ---
+  [-1, 1].forEach(side => {
+    const ex = r * 0.38;
+    const ey = side * r * 0.42;
+    // White sclera rim
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath(); ctx.arc(ex, ey, r * 0.31, 0, Math.PI * 2); ctx.fill();
+    // Big cute dark iris
+    ctx.fillStyle = "#120824";
+    ctx.beginPath(); ctx.arc(ex + r * 0.05, ey, r * 0.23, 0, Math.PI * 2); ctx.fill();
+    // Big sparkle highlight + tiny secondary sparkle
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath(); ctx.arc(ex + r * 0.11, ey - r * 0.09, r * 0.095, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(ex - r * 0.04, ey + r * 0.08, r * 0.045, 0, Math.PI * 2); ctx.fill();
   });
 
-  // Tiny nostrils near snout tip
-  ctx.fillStyle = "rgba(9, 3, 20, 0.75)";
+  // --- Tiny Cute Smile (miệng cười nhỏ xinh ':3' / '◡') ---
+  ctx.strokeStyle = "#1e092e";
+  ctx.lineWidth = 1.5;
+  ctx.lineCap = "round";
   ctx.beginPath();
-  ctx.arc(r * 1.05, -r * 0.18, 1.2, 0, Math.PI * 2);
-  ctx.arc(r * 1.05, r * 0.18, 1.2, 0, Math.PI * 2);
-  ctx.fill();
+  ctx.arc(r * 0.72, 0, r * 0.16, -0.8, 0.8);
+  ctx.stroke();
 
   ctx.restore();
 
