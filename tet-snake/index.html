@@ -442,7 +442,7 @@
       <span class="brand-badge">F88 · KV 5.6</span>
       <div>
         <div class="brand-title">CYBER TẾT 2027 · ĐẤU TRƯỜNG 14 RẮN PGD</div>
-        <div class="brand-sub">Tốc độ nạp từ Giải ngân Net (55%) + KHM (30%) + GNN (15%) · Vương miện #1 · Quyền Băng Top 1</div>
+        <div class="brand-sub">Tốc độ = Nền Thị Trường (nghịch đảo tỷ trọng GNN) + Thực chiến Net · GNN · KHM · Vương miện #1</div>
       </div>
     </div>
 
@@ -601,12 +601,14 @@
       <!-- TAB 2: SYNC LINK & FORMULA -->
       <div class="side-content" id="panelSync" style="display:none">
         <div class="info-box">
-          <b style="color:var(--gold)">📐 Quy tắc quét, Năng lượng & Quyền Làm Chậm</b><br/>
-          • <b>Trước 14h00</b>: Quét khung <b>Kết quả 14h00</b> (<code>K</code> GNN · <code>L</code> KHM · <code>R</code> Net).<br/>
-          • <b>Từ 14h00 trở đi</b>: Quét khung <b>Kết quả 19h00</b> (<code>T</code> GNN · <code>U</code> KHM · <code>AA</code> Net).<br/>
-          • <b>Năng lượng E</b> = <code>55% × %HT Net + 30% × %HT KHM + 15% × %HT GNN</code> (thang <code>10 → 200</code>) → tốc độ <code>0.65x → 2.10x</code>.<br/>
-          • <b>👑 Vương miện</b>: Con rắn đang dẫn đầu điểm đua tự động đội vương miện vàng.<br/>
-          • <b>🧊 Quyền Làm Chậm Top 1</b>: Mỗi tiếng, <b>Top 1 Net</b>, <b>Top 1 GNN</b>, <b>Top 1 KHM</b> (bằng KHM thì tất cả đều được) có <b>1 quyền</b> làm chậm <code>-0.20x</code> 1 con rắn bất kỳ. Mỗi con rắn bị làm chậm tối đa <b>1 lần/tiếng</b>!
+          <b style="color:var(--gold)">📐 Công thức Công Bằng Thị Trường (Không dùng Mục tiêu ngày)</b><br/>
+          • <b>Tốc độ nền theo năng lực thị trường</b> (dựa vào tỷ trọng chia MT GNN tháng 14 PGD, tổng 19.191 tr): thị trường càng yếu → tốc độ nền càng cao (<code>0.72x</code> cho shop lớn nhất 87A 9,4% → <code>1.11x</code> cho tân binh 175 CD 2,0%).<br/>
+          • <b>Cộng thưởng thực chiến từ Google Sheet:</b><br/>
+            – <b>Giải ngân Net:</b> <code>+0.22x</code> mỗi +100tr (tối đa <code>+0.55x</code>; âm Net trừ nhẹ tối đa <code>-0.18x</code>).<br/>
+            – <b>GNN:</b> <code>+0.10x</code> mỗi +50tr (tối đa <code>+0.25x</code>).<br/>
+            – <b>KHM:</b> <code>+0.12x</code> mỗi +1 HĐ (tối đa <code>+0.40x</code> — đòn bẩy vàng cho shop thị trường yếu!).<br/>
+          • <b>Trước 14h00</b> quét khung <code>K–R</code> · <b>Từ 14h00</b> quét khung <code>T–AA</code>.<br/>
+          • <b>🧊 Quyền Làm Chậm Top 1</b>: Top 1 Net, GNN, KHM (bằng KHM tất cả đều được) có 1 quyền <code>-0.20x</code>/tiếng; mỗi rắn bị làm chậm tối đa 1 lần/tiếng!
         </div>
 
         <div class="form-group">
@@ -678,102 +680,89 @@ const SHEET_ID_MAP = {
   "175": "GLI26014.175"
 };
 
-// Snapshot mặc định khớp đúng Google Sheet ngày hiện tại (khung 19h00 & 14h00)
+// Snapshot mặc định khớp đúng Google Sheet ngày hiện tại + Tỷ trọng MT GNN tháng (tổng 19.191 tr) để tính Năng lực thị trường
+const TOTAL_KV_GNN_MT_MONTH = 19191;
 const BASELINE_PGDS = [
   {
-    code: "BDH21001.294", sheetKey: "294", short: "294 Trần Phú",
-    netMt: 73, gnnMt: 52, khmMt: 2,
+    code: "BDH21001.294", sheetKey: "294", short: "294 Trần Phú", gnnMtMonth: 1463,
     s14: { gnn: 84, khm: 3, net: 84 }, s19: { gnn: 95, khm: 3, net: 96 },
     net: 96, gnn: 95, khm: 3,
     theme: "Lân Đỏ Neon", icon: "🦁", primary: "#ff2a55", secondary: "#ffd13b", pattern: "lion", headType: "lion"
   },
   {
-    code: "BDH21002.18", sheetKey: "18", short: "18 Huỳnh Đăng Thơ",
-    netMt: 207, gnnMt: 137, khmMt: 2,
+    code: "BDH21002.18", sheetKey: "18", short: "18 Huỳnh Đăng Thơ", gnnMtMonth: 1474,
     s14: { gnn: 9, khm: 0, net: 9 }, s19: { gnn: 15, khm: 0, net: 24 },
     net: 24, gnn: 15, khm: 0,
     theme: "Hoa Mai Vàng", icon: "🌼", primary: "#ffd13b", secondary: "#ff7b00", pattern: "blossom", headType: "flower"
   },
   {
-    code: "BDH21003.74", sheetKey: "74", short: "74 Quang Trung",
-    netMt: 76, gnnMt: 59, khmMt: 2,
+    code: "BDH21003.74", sheetKey: "74", short: "74 Quang Trung", gnnMtMonth: 1563,
     s14: { gnn: 25, khm: 0, net: 25.3 }, s19: { gnn: 26, khm: 0, net: 26 },
     net: 26, gnn: 26, khm: 0,
     theme: "Hoa Đào Hồng", icon: "🌸", primary: "#ff66c4", secondary: "#ff2cf5", pattern: "blossom", headType: "flower"
   },
   {
-    code: "BDH21004.01", sheetKey: "1", short: "01 Quang Trung",
-    netMt: 91, gnnMt: 40, khmMt: 3,
+    code: "BDH21004.01", sheetKey: "1", short: "01 Quang Trung", gnnMtMonth: 1478,
     s14: { gnn: 12, khm: 0, net: 154 }, s19: { gnn: 12, khm: 0, net: 171 },
     net: 171, gnn: 12, khm: 0,
     theme: "Bánh Chưng Ngọc", icon: "🍡", primary: "#00e676", secondary: "#ffd13b", pattern: "square", headType: "crown"
   },
   {
-    code: "BDH21006.138", sheetKey: "138", short: "138 Lạc Long Quân",
-    netMt: 105, gnnMt: 10, khmMt: 1,
+    code: "BDH21006.138", sheetKey: "138", short: "138 Lạc Long Quân", gnnMtMonth: 1640,
     s14: { gnn: 34, khm: 0, net: 34 }, s19: { gnn: 35, khm: 0, net: 35 },
     net: 35, gnn: 35, khm: 0,
     theme: "Rồng Lạc Việt", icon: "🐉", primary: "#00f5ff", secondary: "#3b82f6", pattern: "scales", headType: "dragon"
   },
   {
-    code: "BDH21007.756A", sheetKey: "756", short: "756A Trần Hưng Đạo",
-    netMt: 144, gnnMt: 32, khmMt: 2,
+    code: "BDH21007.756A", sheetKey: "756", short: "756A Trần Hưng Đạo", gnnMtMonth: 1721,
     s14: { gnn: 22, khm: 0, net: 22 }, s19: { gnn: 52, khm: 1, net: 48 },
     net: 48, gnn: 52, khm: 1,
     theme: "Pháo Hoa Tím", icon: "🎆", primary: "#a855f7", secondary: "#f43f5e", pattern: "spark", headType: "star"
   },
   {
-    code: "BDH21008.87A", sheetKey: "87", short: "87A Nguyễn Thái Học",
-    netMt: 59, gnnMt: 10, khmMt: 2,
+    code: "BDH21008.87A", sheetKey: "87", short: "87A Nguyễn Thái Học", gnnMtMonth: 1811,
     s14: { gnn: 5, khm: 0, net: 10 }, s19: { gnn: 49, khm: 2, net: 47 },
     net: 47, gnn: 49, khm: 2,
     theme: "Thần Tài Kim", icon: "🪙", primary: "#fbbf24", secondary: "#fef08a", pattern: "coins", headType: "crown"
   },
   {
-    code: "BDH22009.772", sheetKey: "772", short: "772 Quang Trung",
-    netMt: 240, gnnMt: 151, khmMt: 4,
+    code: "BDH22009.772", sheetKey: "772", short: "772 Quang Trung", gnnMtMonth: 1410,
     s14: { gnn: 3, khm: 0, net: 39 }, s19: { gnn: 15, khm: 0, net: 336 },
     net: 336, gnn: 15, khm: 0,
     theme: "Đèn Lồng Cam", icon: "🏮", primary: "#ff6b35", secondary: "#ff2a55", pattern: "lantern", headType: "lantern"
   },
   {
-    code: "BDH22010.439", sheetKey: "439", short: "439 Nguyễn Huệ",
-    netMt: 90, gnnMt: 68, khmMt: 3,
+    code: "BDH22010.439", sheetKey: "439", short: "439 Nguyễn Huệ", gnnMtMonth: 1442,
     s14: { gnn: 2, khm: 1, net: 5 }, s19: { gnn: 35, khm: 1, net: 36 },
     net: 36, gnn: 35, khm: 1,
     theme: "Dưa Hấu Xuân", icon: "🍉", primary: "#10b981", secondary: "#fb7185", pattern: "stripe", headType: "leaf"
   },
   {
-    code: "BDH22011.281", sheetKey: "281", short: "281 Quang Trung",
-    netMt: 27, gnnMt: 10, khmMt: 2,
+    code: "BDH22011.281", sheetKey: "281", short: "281 Quang Trung", gnnMtMonth: 1169,
     s14: { gnn: 7, khm: 0, net: 7 }, s19: { gnn: 14, khm: 0, net: 14 },
     net: 14, gnn: 14, khm: 0,
     theme: "Bạch Hổ Xuân", icon: "🐯", primary: "#e0f2fe", secondary: "#38bdf8", pattern: "tiger", headType: "ears"
   },
   {
-    code: "BDH23012", sheetKey: "273", short: "273 Vòng Xoay QT",
-    netMt: 202, gnnMt: 102, khmMt: 4,
+    code: "BDH23012", sheetKey: "273", short: "273 Vòng Xoay QT", gnnMtMonth: 1328,
     s14: { gnn: 2, khm: 0, net: 0 }, s19: { gnn: 7, khm: 0, net: -11 },
     net: -11, gnn: 7, khm: 0,
     theme: "Mâm Ngũ Quả", icon: "🌈", primary: "#22d3ee", secondary: "#f472b6", pattern: "rainbow", headType: "star"
   },
   {
-    code: "BDH23013.161", sheetKey: "161", short: "161 Nguyễn Huệ",
-    netMt: 61, gnnMt: 15, khmMt: 2,
+    code: "BDH23013.161", sheetKey: "161", short: "161 Nguyễn Huệ", gnnMtMonth: 980,
     s14: { gnn: 0, khm: 0, net: 0 }, s19: { gnn: 0, khm: 0, net: 0 },
     net: 0, gnn: 0, khm: 0,
     theme: "Trà Xuân Bích", icon: "🍵", primary: "#34d399", secondary: "#a3e635", pattern: "wave", headType: "leaf"
   },
   {
-    code: "BDH24014.254", sheetKey: "254", short: "254 Quang Trung",
-    netMt: 98, gnnMt: 37, khmMt: 1,
+    code: "BDH24014.254", sheetKey: "254", short: "254 Quang Trung", gnnMtMonth: 1322,
     s14: { gnn: 9, khm: 1, net: 27 }, s19: { gnn: 13, khm: 1, net: 47 },
     net: 47, gnn: 13, khm: 1,
     theme: "Lì Xì Hoàng Kim", icon: "🧧", primary: "#ef4444", secondary: "#facc15", pattern: "envelope", headType: "crown"
   },
   {
-    code: "GLI26014.175", sheetKey: "175", short: "175 Chương Dương",
-    netMt: 25, gnnMt: 16, khmMt: 1,
+    code: "GLI26014.175", sheetKey: "175", short: "175 Chương Dương", gnnMtMonth: 390,
     s14: { gnn: 0, khm: 0, net: 0 }, s19: { gnn: 0, khm: 0, net: 0 },
     net: 0, gnn: 0, khm: 0,
     theme: "Phượng Hoàng Tân Binh", icon: "🔥", primary: "#f97316", secondary: "#fde047", pattern: "phoenix", headType: "phoenix"
@@ -781,41 +770,38 @@ const BASELINE_PGDS = [
 ];
 
 /* ============================================================================
- * 2. ENERGY & SPEED CALCULATOR (55% NET + 30% KHM + 15% GNN)
+ * 2. MARKET-HANDICAP SPEED ENGINE (NO DAILY TARGETS!)
+ *    - Tỷ trọng GNN tháng càng nhỏ (thị trường yếu hơn) -> Tốc độ cơ bản càng cao (0.72x -> 1.12x)
+ *    - Cộng trực tiếp thực chiến trong ngày: Net + GNN + KHM
  * ============================================================================ */
 function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
 
 function computeSnakeEnergy(pgd) {
-  const netPctRaw = pgd.netMt > 0 ? (pgd.net / pgd.netMt) * 100 : 0;
-  const khmPctRaw = pgd.khmMt > 0 ? (pgd.khm / pgd.khmMt) * 100 : 0;
-  const gnnPctRaw = pgd.gnnMt > 0 ? (pgd.gnn / pgd.gnnMt) * 100 : 0;
+  const gnnShare = (pgd.gnnMtMonth || 1371) / TOTAL_KV_GNN_MT_MONTH; // Trung bình = 1/14 = 7.14%
+  const avgShare = 1 / 14;
 
-  // Net score clamped [-50, 200] so âm Net vẫn chạy chậm chứ không đứng im
-  const netScore = clamp(netPctRaw, -50, 200);
-  const khmScore = clamp(khmPctRaw, 0, 200);
-  const gnnScore = clamp(gnnPctRaw, 0, 200);
+  // Tốc độ cơ bản nghịch đảo năng lực thị trường:
+  // Shop mạnh nhất (87A ~9.44%) -> 0.72x | Trung bình (7.14%) -> 0.84x | Shop yếu (161 NH 5.1%) -> 0.95x | Tân binh (175 CD 2.0%) -> 1.11x
+  const baseSpeed = Math.round(clamp(0.84 + (avgShare - gnnShare) * 5.2, 0.72, 1.12) * 100) / 100;
 
-  // Energy E in [10, 200]: Giải ngân Net là động cơ chính (55%) + KHM (30%) + GNN (15%)
-  const energy = Math.round(clamp(0.55 * netScore + 0.30 * khmScore + 0.15 * gnnScore, 10, 200));
+  // Cộng thực chiến trực tiếp (không phụ thuộc mục tiêu ngày!)
+  const netBoost = pgd.net >= 0
+    ? clamp((pgd.net / 100) * 0.22, 0, 0.55)
+    : clamp((pgd.net / 100) * 0.15, -0.18, 0);
+  const gnnBoost = clamp((Math.max(0, pgd.gnn) / 50) * 0.10, 0, 0.25);
+  const khmBoost = clamp(Math.max(0, pgd.khm) * 0.12, 0, 0.40);
 
-  // Speed multiplier: 0.65x (E=10) -> 1.40x (E=100) -> 2.10x (E=200)
-  let speedMult;
-  if (energy <= 100) {
-    speedMult = 0.65 + ((energy - 10) / 90) * 0.75; // 0.65 -> 1.40
-  } else {
-    speedMult = 1.40 + ((energy - 100) / 100) * 0.70; // 1.40 -> 2.10
-  }
-  speedMult = Math.round(speedMult * 100) / 100;
+  const speedMult = Math.round(clamp(baseSpeed + netBoost + gnnBoost + khmBoost, 0.55, 2.20) * 100) / 100;
+  const energy = Math.round(clamp(((speedMult - 0.55) / (2.20 - 0.55)) * 190 + 10, 10, 200));
 
-  let tier = "low", tierLabel = "Tiết kiệm pin";
-  if (energy >= 130) { tier = "overdrive"; tierLabel = "HYPER TẾT"; }
-  else if (energy >= 95) { tier = "turbo"; tierLabel = "Bứt tốc"; }
-  else if (energy >= 55) { tier = "cruise"; tierLabel = "Ổn định"; }
+  let tier = "low", tierLabel = `Nền ${baseSpeed.toFixed(2)}x`;
+  if (speedMult >= 1.45) { tier = "overdrive"; tierLabel = `HYPER · Nền ${baseSpeed.toFixed(2)}x`; }
+  else if (speedMult >= 1.15) { tier = "turbo"; tierLabel = `Bứt tốc · Nền ${baseSpeed.toFixed(2)}x`; }
+  else if (speedMult >= 0.90) { tier = "cruise"; tierLabel = `Ổn định · Nền ${baseSpeed.toFixed(2)}x`; }
 
   return {
-    netPct: Math.round(netPctRaw),
-    khmPct: Math.round(khmPctRaw),
-    gnnPct: Math.round(gnnPctRaw),
+    gnnSharePct: Math.round(gnnShare * 1000) / 10,
+    baseSpeed,
     energy,
     speedMult,
     tier,
@@ -1083,9 +1069,6 @@ async function triggerEnergySync(manual = false) {
         const chosen = activeSlot === "slot14" ? s14 : s19;
 
         patchMap[code] = {
-          netMt: netMt && netMt > 0 ? netMt : undefined,
-          gnnMt: gnnMt && gnnMt > 0 ? gnnMt : undefined,
-          khmMt: khmMt && khmMt > 0 ? khmMt : undefined,
           s14, s19,
           gnn: chosen.gnn,
           khm: chosen.khm,
@@ -2494,9 +2477,9 @@ function renderSidebar() {
           </div>
         </div>
         <div class="pgd-metrics">
-          <span>Net: <b class="${p.net >= 0 ? "pos" : "neg"}">${p.net >= 0 ? "+" : ""}${p.net}</b>/${p.netMt}</span>
-          <span>GNN: <b style="color:#c084fc">${p.gnn}</b>/${p.gnnMt}</span>
-          <span>KHM: <b style="color:var(--cyan)">${p.khm}</b>/${p.khmMt}</span>
+          <span>Net: <b class="${p.net >= 0 ? "pos" : "neg"}">${p.net >= 0 ? "+" : ""}${p.net}</b></span>
+          <span>GNN: <b style="color:#c084fc">${p.gnn}</b></span>
+          <span>KHM: <b style="color:var(--cyan)">${p.khm}</b></span>
           <span style="text-align:right">Đua: <b style="color:var(--gold)">${p.arenaScore}</b></span>
         </div>
         <div class="energy-track">
