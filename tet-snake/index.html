@@ -498,6 +498,18 @@
           </div>
         </div>
       </div>
+
+      <!-- Arena Championship Podium Modal (Race to 2027) -->
+      <div class="center-modal" id="arenaWinModal">
+        <div class="modal-box">
+          <h2>🏆 QUÁN QUÂN CHẶNG ĐUA 2027!</h2>
+          <p id="arenaWinDesc"></p>
+          <div id="arenaPodiumList" style="text-align:left;margin:10px 0 16px;display:flex;flex-direction:column;gap:6px"></div>
+          <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+            <button class="btn" onclick="startNextRace()">🚀 Đua Chặng Kế Tiếp</button>
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- RIGHT SIDEBAR -->
@@ -738,7 +750,10 @@ function computeSnakeEnergy(pgd) {
   };
 }
 
-let pgdState = BASELINE_PGDS.map(p => ({ ...p, ...computeSnakeEnergy(p), arenaScore: 0 }));
+let pgdState = BASELINE_PGDS.map(p => ({ ...p, ...computeSnakeEnergy(p), arenaScore: 0, wins: 0 }));
+const RACE_TARGET_PTS = 2027;
+let raceFinished = false;
+let raceRound = 1;
 
 /* ============================================================================
  * 3. WEB AUDIO SYNTH SFX (ZERO EXTERNAL FILES)
@@ -1144,12 +1159,14 @@ function updateClickWindowHud() {
     dot.style.background = "#ffd13b";
     dot.style.boxShadow = "0 0 10px #ffd13b";
     const countDone = Object.keys(headClickBoosted).length;
-    txt.innerHTML = `⚡ CLICK ĐẦU RẮN (${st.hourLabel}): <b>${mm}:${ss}</b> · ${countDone}/14`;
+    const remSnakes = Math.max(0, 14 - countDone);
+    txt.innerHTML = `⚡ CLICK ĐẦU RẮN (${st.hourLabel}): <b>${mm}:${ss}</b> · Đã nạp <b>${countDone}/14</b> (còn ${remSnakes})`;
   } else {
     pill.classList.remove("gold");
     dot.style.background = "#64748b";
     dot.style.boxShadow = "none";
-    txt.innerHTML = `🔒 Hết 5p · Mở lại <b>${st.nextHourLabel}</b> (${mm}:${ss})`;
+    const countDone = Object.keys(headClickBoosted).length;
+    txt.innerHTML = `🔒 Hết 5p (${countDone}/14) · Mở lại <b>${st.nextHourLabel}</b> (${mm}:${ss})`;
   }
 }
 
@@ -1273,19 +1290,63 @@ function syncArenaPgdRefs() {
 }
 
 function spawnArenaFood() {
-  const pad = 42;
+  const pad = 44;
   const f = pickFoodType();
+  let x, y;
+  // Quà xịn (Bánh Chưng +50, Kim Nguyên Bảo +30, Pháo Hoa) ưu tiên rơi trong Vòng Trung Tâm Vàng (Hot Zone)
+  // để rắn tốc độ cao (Net + KHM tốt) có lợi thế tranh đoạt rõ rệt!
+  if (f.pts >= 25) {
+    const r = Math.min(W, H) * 0.24 * Math.sqrt(Math.random());
+    const a = Math.random() * Math.PI * 2;
+    x = W * 0.5 + Math.cos(a) * r;
+    y = H * 0.5 + Math.sin(a) * r;
+  } else {
+    x = pad + Math.random() * Math.max(80, W - pad * 2);
+    y = pad + Math.random() * Math.max(80, H - pad * 2);
+  }
   arenaFoods.push({
-    x: pad + Math.random() * Math.max(80, W - pad * 2),
-    y: pad + Math.random() * Math.max(80, H - pad * 2),
+    x, y,
     ...f,
     pulse: Math.random() * Math.PI * 2
   });
 }
 
 function resetArenaScores() {
+  raceFinished = false;
+  document.getElementById("arenaWinModal").classList.remove("show");
   pgdState.forEach(p => { p.arenaScore = 0; });
   arenaSnakes.forEach(s => { s.targetLen = 12 + Math.floor(s.pgd.energy / 16); });
+  renderSidebar();
+}
+
+function startNextRace() {
+  raceRound++;
+  resetArenaScores();
+  initArena();
+  triggerSurgeVisual(`🚀 BẮT ĐẦU CHẶNG ${raceRound} — ĐUA CHẠM MỐC ${RACE_TARGET_PTS.toLocaleString("vi-VN")} ĐIỂM!`);
+}
+
+function triggerRaceVictory(winnerPgd) {
+  if (raceFinished) return;
+  raceFinished = true;
+  winnerPgd.wins = (winnerPgd.wins || 0) + 1;
+  sfxSurge();
+  for (let k = 0; k < 6; k++) {
+    setTimeout(() => {
+      spawnParticles(W * (0.2 + Math.random() * 0.6), H * (0.2 + Math.random() * 0.5), k % 2 === 0 ? "#ffd13b" : "#ff2a55", 24);
+    }, k * 140);
+  }
+  const top3 = [...pgdState].sort((a, b) => b.arenaScore - a.arenaScore).slice(0, 3);
+  document.getElementById("arenaWinDesc").innerHTML =
+    `Chặng #${raceRound} khép lại! <b style="color:#ffd13b;font-size:16px">${winnerPgd.icon} ${winnerPgd.short}</b> (${winnerPgd.theme}) cán mốc <b>${winnerPgd.arenaScore.toLocaleString("vi-VN")} điểm</b> đầu tiên và giành <b>Cúp 🏆 #${winnerPgd.wins}</b>!`;
+  const medals = ["🥇 HẠNG 1", "🥈 HẠNG 2", "🥉 HẠNG 3"];
+  document.getElementById("arenaPodiumList").innerHTML = top3.map((p, i) => `
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:7px 10px;border-radius:8px;background:rgba(255,255,255,0.06);border:1px solid ${i===0?'rgba(255,209,59,0.5)':'rgba(255,255,255,0.1)'};font-size:12.5px">
+      <span><b>${medals[i]}</b> · ${p.icon} ${p.short} <span style="color:#9b8ec4">(${getEffectiveSpeedMult(p).toFixed(2)}x)</span></span>
+      <b style="color:#ffd13b">${p.arenaScore.toLocaleString("vi-VN")} pts</b>
+    </div>
+  `).join("");
+  document.getElementById("arenaWinModal").classList.add("show");
   renderSidebar();
 }
 
@@ -1600,17 +1661,26 @@ function updateSolo(dt) {
 let rankRefreshTimer = 0;
 
 function updateArena(dt) {
-  arenaSnakes.forEach(s => {
+  if (raceFinished) return;
+  // Track which foods are already claimed by faster snakes so fast snakes don't all pile on 1 item
+  const claimedFoods = new Set();
+  const orderedSnakes = [...arenaSnakes].sort((a, b) => getEffectiveSpeedMult(b.pgd) - getEffectiveSpeedMult(a.pgd));
+
+  orderedSnakes.forEach(s => {
     const head = s.segments[0];
     if (s.boostTimer > 0) s.boostTimer = Math.max(0, s.boostTimer - dt);
+    const effMult = getEffectiveSpeedMult(s.pgd);
 
-    // Find best nearby Tết food
+    // Smart target selection: faster snakes prioritize high-value gifts & avoid crowding claimed food
     let bestFood = null, bestScore = -1e9;
     for (const f of arenaFoods) {
       const d = Math.hypot(f.x - head.x, f.y - head.y);
-      const val = f.pts * 12 - d;
+      const priorityBias = f.pts * (10 + effMult * 6);
+      const crowdPenalty = claimedFoods.has(f) ? 130 : 0;
+      const val = priorityBias - d - crowdPenalty;
       if (val > bestScore) { bestScore = val; bestFood = f; }
     }
+    if (bestFood) claimedFoods.add(bestFood);
 
     if (bestFood) {
       let desired = Math.atan2(bestFood.y - head.y, bestFood.x - head.x);
@@ -1624,12 +1694,11 @@ function updateArena(dt) {
       let diff = desired - s.angle;
       while (diff > Math.PI) diff -= Math.PI * 2;
       while (diff < -Math.PI) diff += Math.PI * 2;
-      const turnRate = 4.2 + s.pgd.speedMult * 1.4;
+      const turnRate = 4.2 + effMult * 1.6;
       s.angle += clamp(diff, -turnRate * dt, turnRate * dt);
     }
 
     // SPEED DIRECTLY DRIVEN BY NET (60%) + KHM (40%) + OPTIONAL +0.05x HOURLY HEAD-CLICK!
-    const effMult = getEffectiveSpeedMult(s.pgd);
     const speedPx = 88 * effMult * (s.boostTimer > 0 ? 1.42 : 1.0);
     const nx = clamp(head.x + Math.cos(s.angle) * speedPx * dt, 16, W - 16);
     const ny = clamp(head.y + Math.sin(s.angle) * speedPx * dt, 16, H - 16);
@@ -1664,10 +1733,11 @@ function updateArena(dt) {
       spawnParticles(tail.x, tail.y, s.pgd.secondary, 1);
     }
 
-    // Check eating food
+    // Magnet pickup radius scales gently with speedMult (16px -> 27px)
+    const pickupR = 14 + effMult * 7;
     for (let fi = arenaFoods.length - 1; fi >= 0; fi--) {
       const f = arenaFoods[fi];
-      if (Math.hypot(f.x - nx, f.y - ny) < 18) {
+      if (Math.hypot(f.x - nx, f.y - ny) < pickupR) {
         s.pgd.arenaScore += f.pts;
         s.targetLen = Math.min(44, s.targetLen + (f.pts >= 25 ? 2 : 1));
         if (f.boost > 0) s.boostTimer = f.boost;
@@ -1677,12 +1747,16 @@ function updateArena(dt) {
         }
         arenaFoods.splice(fi, 1);
         spawnArenaFood();
+        if (s.pgd.arenaScore >= RACE_TARGET_PTS) {
+          triggerRaceVictory(s.pgd);
+          return;
+        }
       }
     }
   });
 
   rankRefreshTimer += dt;
-  if (rankRefreshTimer > 1.2) {
+  if (rankRefreshTimer > 0.9) {
     rankRefreshTimer = 0;
     renderSidebar();
   }
@@ -1716,6 +1790,23 @@ function renderBackground(timeSec) {
     ctx.fillStyle = grad;
     ctx.beginPath(); ctx.arc(lx, ly, l.r * 2.4, 0, Math.PI * 2); ctx.fill();
   });
+
+  // Draw Golden Hot Zone ring in center (where high-value Tết gifts spawn)
+  if (currentMode === "arena") {
+    const hzR = Math.min(W, H) * 0.25;
+    ctx.save();
+    ctx.strokeStyle = "rgba(255, 209, 59, 0.16)";
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([8, 6]);
+    ctx.beginPath();
+    ctx.arc(W * 0.5, H * 0.5, hzR, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = "rgba(255, 209, 59, 0.22)";
+    ctx.font = "700 10px Segoe UI";
+    ctx.textAlign = "center";
+    ctx.fillText(`🎯 VÙNG QUÀ VÀNG · ĐUA CHẠM ${RACE_TARGET_PTS.toLocaleString("vi-VN")} ĐIỂM`, W * 0.5, H * 0.5 - hzR - 8);
+    ctx.restore();
+  }
 
   // Energy Surge Wave (when 60-min scan completes)
   if (surgeWaveActive) {
@@ -1874,14 +1965,15 @@ function updateTopHud() {
 }
 
 function renderSidebar() {
-  const sorted = [...pgdState].sort((a, b) => (getEffectiveSpeedMult(b) - getEffectiveSpeedMult(a)) || (b.energy - a.energy) || (b.arenaScore - a.arenaScore));
+  const sorted = [...pgdState].sort((a, b) => (b.arenaScore - a.arenaScore) || (getEffectiveSpeedMult(b) - getEffectiveSpeedMult(a)));
   const listEl = document.getElementById("pgdList");
   listEl.innerHTML = sorted.map((p, idx) => {
     const rankCls = idx === 0 ? "rank-1" : idx === 1 ? "rank-2" : idx === 2 ? "rank-3" : "";
     const tierCls = `tier-${p.tier}`;
-    const barPct = clamp(Math.round((p.energy / 200) * 100), 6, 100);
+    const barPct = clamp(Math.round((p.arenaScore / RACE_TARGET_PTS) * 100), 4, 100);
     const effSpd = getEffectiveSpeedMult(p);
     const clickMark = headClickBoosted[p.code] ? " ⚡" : "";
+    const cupMark = p.wins > 0 ? ` 🏆×${p.wins}` : "";
     return `
       <div class="pgd-card ${p.code === selectedPgdCode ? "selected" : ""}" onclick="selectPgd('${p.code}')">
         <div class="pgd-top">
@@ -1889,7 +1981,7 @@ function renderSidebar() {
             <span class="rank-num ${rankCls}">${idx + 1}</span>
             <span class="swatch" style="background:${p.primary};color:${p.primary}"></span>
             <div style="min-width:0">
-              <div class="pgd-name">${p.icon} ${p.short}</div>
+              <div class="pgd-name">${p.icon} ${p.short}${cupMark}</div>
               <div class="pgd-theme">${p.theme} · ${p.tierLabel}${headClickBoosted[p.code] ? " · +0.05x Đầu rắn" : ""}</div>
             </div>
           </div>
@@ -1898,7 +1990,7 @@ function renderSidebar() {
         <div class="pgd-metrics">
           <span>Net: <b class="${p.net >= 0 ? "pos" : "neg"}">${p.net >= 0 ? "+" : ""}${p.net}</b>/${p.netMt}</span>
           <span>KHM: <b style="color:var(--cyan)">${p.khm}</b>/${p.khmMt}</span>
-          <span style="text-align:right">Đấu trường: <b style="color:var(--gold)">${p.arenaScore}</b></span>
+          <span style="text-align:right">Đua: <b style="color:var(--gold)">${p.arenaScore}</b>/${RACE_TARGET_PTS}</span>
         </div>
         <div class="energy-track">
           <div class="energy-fill" style="width:${barPct}%;background:linear-gradient(90deg,${p.primary},${p.secondary})"></div>
@@ -1940,40 +2032,54 @@ function resetBaselineData() {
 }
 
 // Click on snake head in Arena mode during the 5-minute hourly window
+// Mỗi con rắn có đúng 1 lượt nạp/giờ (tổng 14 lượt/giờ) — luôn ưu tiên bắt đầu con CHƯA NẠP!
 canvas.addEventListener("click", e => {
   if (currentMode !== "arena") return;
   const rect = canvas.getBoundingClientRect();
   const cx = e.clientX - rect.left;
   const cy = e.clientY - rect.top;
 
-  // Find closest snake head within 30px
-  let hitSnake = null, bestD = 30;
+  // 1. Ưu tiên tìm đầu rắn CHƯA NẠP trong bán kính 42px
+  let hitSnake = null, bestD = 42;
   for (const s of arenaSnakes) {
+    if (headClickBoosted[s.pgd.code]) continue;
     const h = s.segments[0];
     if (!h) continue;
     const d = Math.hypot(h.x - cx, h.y - cy);
     if (d < bestD) { bestD = d; hitSnake = s; }
+  }
+  // 2. Nếu không có con chưa nạp gần đó mới kiểm tra con đã nạp (bán kính 32px)
+  if (!hitSnake) {
+    let bestDoneD = 32;
+    for (const s of arenaSnakes) {
+      const h = s.segments[0];
+      if (!h) continue;
+      const d = Math.hypot(h.x - cx, h.y - cy);
+      if (d < bestDoneD) { bestDoneD = d; hitSnake = s; }
+    }
   }
   if (!hitSnake) return;
 
   const st = getClickWindowState();
   const h = hitSnake.segments[0];
   if (!st.open) {
-    spawnFloatText(h.x, h.y - 14, `🔒 Đã đóng 5p · Mở lúc ${st.nextHourLabel}`, "#94a3b8");
+    spawnFloatText(h.x, h.y - 14, `🔒 Hết 5p · Mở lại lúc ${st.nextHourLabel}`, "#94a3b8");
     playTone(220, 0.08, "square", 0.04, 160);
     return;
   }
   if (headClickBoosted[hitSnake.pgd.code]) {
-    spawnFloatText(h.x, h.y - 14, `✅ Đã nạp khung giờ này`, "#00f5ff");
+    const rem = Math.max(0, 14 - Object.keys(headClickBoosted).length);
+    spawnFloatText(h.x, h.y - 14, `✅ Con này đã nạp · Còn ${rem} con khác!`, "#00f5ff");
     return;
   }
 
-  // Grant gentle +0.05x speed boost for this 60-minute cycle
+  // Grant gentle +0.05x speed boost for this 60-minute cycle (1 per snake, 14 total/hour)
   headClickBoosted[hitSnake.pgd.code] = true;
   selectedPgdCode = hitSnake.pgd.code;
+  const doneCount = Object.keys(headClickBoosted).length;
   spawnParticles(h.x, h.y, "#ffd13b", 22);
   spawnParticles(h.x, h.y, hitSnake.pgd.primary, 12);
-  spawnFloatText(h.x, h.y - 16, `⚡ ${hitSnake.pgd.short.split(" ")[0]} +0.05x!`, "#ffd13b");
+  spawnFloatText(h.x, h.y - 16, `⚡ ${hitSnake.pgd.short.split(" ")[0]} +0.05x (${doneCount}/14)`, "#ffd13b");
   sfxEat(true);
   updateClickWindowHud();
   renderSidebar();
@@ -1989,7 +2095,7 @@ canvas.addEventListener("mousemove", e => {
   const cy = e.clientY - rect.top;
   const over = arenaSnakes.some(s => {
     const h = s.segments[0];
-    return h && !headClickBoosted[s.pgd.code] && Math.hypot(h.x - cx, h.y - cy) < 30;
+    return h && !headClickBoosted[s.pgd.code] && Math.hypot(h.x - cx, h.y - cy) < 42;
   });
   canvas.style.cursor = over ? "pointer" : "default";
 });
