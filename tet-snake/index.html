@@ -1903,6 +1903,97 @@ function drawTetSnake(segments, angle, pgd, isSpotlight, boostActive, timeSec, r
     ctx.beginPath(); ctx.arc(0, 0, r * 0.34, 0, Math.PI * 2); ctx.fill();
   };
 
+  // Draw Matching Cute Chibi Tết Tail at segments[last] (khớp 100% với 9 kiểu đầu cute!)
+  if (segments.length >= 2) {
+    const tail = segments[segments.length - 1];
+    const prevT = segments[segments.length - 2];
+    const tailAng = Math.atan2(tail.y - prevT.y, tail.x - prevT.x);
+    const tr = Math.max(5.5, baseR * 0.56);
+    const wag = Math.sin(timeSec * 8 + pgd.short.length) * 0.22;
+
+    ctx.save();
+    ctx.translate(tail.x, tail.y);
+    ctx.rotate(tailAng + wag);
+
+    if (pgd.headType === "lion") {
+      // 🦁 Cục bông đuôi Lân tròn xù vàng-đỏ
+      ctx.fillStyle = "#ffd13b";
+      for (let k = -1; k <= 1; k++) {
+        ctx.beginPath(); ctx.arc(tr * 0.7, k * tr * 0.45, tr * 0.58, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.fillStyle = "#ff2a55";
+      ctx.beginPath(); ctx.arc(tr * 0.95, 0, tr * 0.42, 0, Math.PI * 2); ctx.fill();
+    } else if (pgd.headType === "flower") {
+      // 🌸🌼 Bông hoa 5 cánh nhỏ nở ở chóp đuôi
+      ctx.translate(tr * 0.65, 0);
+      ctx.rotate(timeSec * 2);
+      drawFlower5(tr * 0.95, pgd.primary === "#ffd60a" ? "#ffd60a" : "#fbcfe8", "#f59e0b");
+    } else if (pgd.headType === "dragon") {
+      // 🐉 Vây quạt đuôi Rồng chibi ánh vàng-cyan
+      ctx.fillStyle = "#fde047";
+      ctx.strokeStyle = "#00f5ff"; ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(tr * 1.4, -tr * 1.05);
+      ctx.lineTo(tr * 1.85, 0);
+      ctx.lineTo(tr * 1.4, tr * 1.05);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+    } else if (pgd.headType === "ears") {
+      // 🐯 Đuôi mèo/hổ bo tròn mềm có khoanh vằn xanh
+      ctx.strokeStyle = pgd.primary; ctx.lineWidth = tr * 1.1; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(tr * 1.0, tr * 0.5, tr * 1.65, 0); ctx.stroke();
+      ctx.strokeStyle = pgd.secondary; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(tr * 0.7, -tr * 0.35); ctx.lineTo(tr * 0.7, tr * 0.55); ctx.stroke();
+      ctx.fillStyle = "#fda4af";
+      ctx.beginPath(); ctx.arc(tr * 1.65, 0, tr * 0.42, 0, Math.PI * 2); ctx.fill();
+    } else if (pgd.headType === "crown") {
+      // 🪙🧧🍡 Dây tua rua Tết (nút ngọc vàng + 3 sợi tua đỏ)
+      ctx.fillStyle = "#fde047";
+      ctx.beginPath(); ctx.arc(tr * 0.35, 0, tr * 0.45, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "#ef4444"; ctx.lineWidth = 2; ctx.lineCap = "round";
+      [-0.45, 0, 0.45].forEach(sp => {
+        ctx.beginPath(); ctx.moveTo(tr * 0.6, 0); ctx.lineTo(tr * 1.8, sp * tr * 1.3); ctx.stroke();
+      });
+    } else if (pgd.headType === "phoenix") {
+      // 🔥 3 chiếc lông đuôi Phượng Hoàng xòe quạt cam-vàng rực rỡ
+      [-0.48, 0, 0.48].forEach((a, idx) => {
+        ctx.save();
+        ctx.rotate(a);
+        ctx.fillStyle = idx === 1 ? "#fde047" : "#fb923c";
+        ctx.beginPath();
+        ctx.ellipse(tr * 1.15, 0, tr * 1.1, tr * 0.36, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+    } else if (pgd.headType === "leaf") {
+      // 🍉🍵 2 chiếc lá xanh non xòe cuối đuôi
+      ctx.fillStyle = "#4ade80";
+      ctx.strokeStyle = "#166534"; ctx.lineWidth = 1.1;
+      [-1, 1].forEach(side => {
+        ctx.beginPath();
+        ctx.ellipse(tr * 0.9, side * tr * 0.48, tr * 0.8, tr * 0.36, side * 0.45, 0, Math.PI * 2);
+        ctx.fill(); ctx.stroke();
+      });
+    } else if (pgd.headType === "star") {
+      // 🎆🌈 Ngôi sao vàng xoay lấp lánh ở chóp đuôi
+      ctx.translate(tr * 0.8, 0);
+      ctx.rotate(timeSec * 3.5);
+      drawStarShape(tr * 1.05, tr * 0.45);
+      ctx.fillStyle = "#fde047"; ctx.fill();
+      ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1; ctx.stroke();
+    } else if (pgd.headType === "lantern") {
+      // 🏮 Chùm tua rua đèn lồng vàng-cam mềm mại
+      ctx.fillStyle = "#ff5400";
+      ctx.fillRect(0, -tr * 0.45, tr * 0.5, tr * 0.9);
+      ctx.strokeStyle = "#ffd13b"; ctx.lineWidth = 1.8; ctx.lineCap = "round";
+      [-0.5, -0.15, 0.15, 0.5].forEach(sp => {
+        ctx.beginPath(); ctx.moveTo(tr * 0.5, sp * tr * 0.5); ctx.lineTo(tr * 1.85, sp * tr * 1.2); ctx.stroke();
+      });
+    }
+    ctx.restore();
+  }
+
   // Draw 14 UNMISTAKABLE SILHOUETTE BODY DESIGNS from tail to head
   const skin = pgd.skinId || pgd.pattern;
   for (let i = segments.length - 1; i >= 1; i--) {
