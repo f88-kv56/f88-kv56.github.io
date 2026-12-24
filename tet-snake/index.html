@@ -2234,6 +2234,169 @@ function drawTetSnake(segments, angle, pgd, isSpotlight, boostActive, timeSec, r
 }
 
 /* ============================================================================
+ * 6B. ULTRA-CRISP VECTOR TẾT ITEM RENDERER (DISTINCT SHAPES & VALUE BADGES)
+ * ============================================================================ */
+function drawTetItem(x, y, f, timeSec) {
+  ctx.save();
+  ctx.translate(x, y);
+
+  if (f.id === "banh") {
+    // ★ BÁNH CHƯNG HOÀNG GIA (+50) — LỚN NHẤT, 2 VÒNG HÀO QUANG LỤC BẢO & VÀNG
+    ctx.save();
+    ctx.rotate(timeSec * 1.6);
+    ctx.strokeStyle = "rgba(0, 255, 157, 0.7)";
+    ctx.lineWidth = 1.8;
+    ctx.setLineDash([6, 4]);
+    ctx.beginPath(); ctx.arc(0, 0, 22, 0, Math.PI * 2); ctx.stroke();
+    ctx.rotate(-timeSec * 3.2);
+    ctx.strokeStyle = "rgba(255, 209, 59, 0.85)";
+    ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.arc(0, 0, 17, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+
+    ctx.shadowColor = "#00ff9d"; ctx.shadowBlur = 18;
+    ctx.fillStyle = "#15803d";
+    ctx.strokeStyle = "#4ade80"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect(-12, -12, 24, 24, 4); ctx.fill(); ctx.stroke();
+    ctx.shadowBlur = 0;
+    // Dây lạt chữ thập vàng sắc nét
+    ctx.strokeStyle = "#fde047"; ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.moveTo(-12, 0); ctx.lineTo(12, 0);
+    ctx.moveTo(0, -12); ctx.lineTo(0, 12);
+    ctx.stroke();
+    ctx.fillStyle = "#fef08a";
+    ctx.beginPath(); ctx.arc(0, 0, 3.2, 0, Math.PI * 2); ctx.fill();
+    drawItemBadge("★ +50", "#00ff9d", "#032617", 24);
+  } else if (f.id === "vang") {
+    // 🪙 KIM NGUYÊN BẢO (+30) — THỎI VÀNG 24K SÁNG CHÓI
+    ctx.save();
+    ctx.rotate(-timeSec * 1.4);
+    ctx.strokeStyle = "rgba(255, 209, 59, 0.65)";
+    ctx.lineWidth = 1.6;
+    ctx.setLineDash([5, 4]);
+    ctx.beginPath(); ctx.arc(0, 0, 18, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+
+    ctx.shadowColor = "#ffd13b"; ctx.shadowBlur = 16;
+    // Đế thuyền vàng
+    ctx.fillStyle = "#f59e0b";
+    ctx.strokeStyle = "#fef08a"; ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(-13, -1);
+    ctx.quadraticCurveTo(0, 11, 13, -1);
+    ctx.lineTo(10, 8);
+    ctx.quadraticCurveTo(0, 13, -10, 8);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    // Khối tròn giữa thỏi vàng
+    ctx.fillStyle = "#fde047";
+    ctx.beginPath(); ctx.ellipse(0, -2, 7.5, 5.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    // Ánh lóe trắng
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath(); ctx.arc(-3, -4, 2, 0, Math.PI * 2); ctx.fill();
+    drawItemBadge("+30", "#ffd13b", "#261700", 20);
+  } else if (f.id === "phao") {
+    // 🧨 PHÁO HOA HYPER (+25 · TĂNG TỐC) — ỐNG PHÁO ĐỎ + NGÒI CHÁY TIA LỬA
+    ctx.save();
+    ctx.rotate(-0.35);
+    ctx.shadowColor = "#ff7b00"; ctx.shadowBlur = 16;
+    ctx.fillStyle = "#dc2626";
+    ctx.strokeStyle = "#fde047"; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.roundRect(-6.5, -11, 13, 22, 3); ctx.fill(); ctx.stroke();
+    // Vạch vàng buộc pháo
+    ctx.strokeStyle = "#fde047"; ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(-6.5, -4); ctx.lineTo(6.5, -4);
+    ctx.moveTo(-6.5, 4); ctx.lineTo(6.5, 4);
+    ctx.stroke();
+    // Dây ngòi & tia lửa nhấp nháy
+    ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(0, -11); ctx.quadraticCurveTo(5, -16, 9, -14); ctx.stroke();
+    const spR = 3 + Math.sin(timeSec * 22) * 1.6;
+    ctx.fillStyle = "#fef08a";
+    ctx.beginPath(); ctx.arc(9, -14, spR, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    drawItemBadge("⚡HYPER", "#ff9e00", "#290d00", 21);
+  } else if (f.id === "hoa") {
+    // 🌸 HOA ĐÀO / MAI (+15) — BÔNG HOA 5 CÁNH SẮC NÉT XOAY NHẸ
+    ctx.save();
+    ctx.rotate(timeSec * 1.2);
+    ctx.shadowColor = "#ff66c4"; ctx.shadowBlur = 12;
+    ctx.fillStyle = "#ff70c8";
+    for (let k = 0; k < 5; k++) {
+      const a = (k * Math.PI * 2) / 5;
+      ctx.beginPath();
+      ctx.arc(Math.cos(a) * 6.2, Math.sin(a) * 6.2, 5.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = "#fde047";
+    ctx.beginPath(); ctx.arc(0, 0, 3.8, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    drawItemBadge("+15", "#ff85d0", "#2b0620", 17);
+  } else if (f.id === "ruou") {
+    // 🍶 BẪY SAY RƯỢU TẾT (-35% 5s) — BÌNH RƯỢU TÍM + VÒNG CẢNH BÁO ĐỎ-TÍM
+    ctx.save();
+    ctx.rotate(timeSec * 2.2);
+    ctx.strokeStyle = "rgba(192, 132, 252, 0.85)";
+    ctx.lineWidth = 1.8;
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.arc(0, 0, 16, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+
+    ctx.shadowColor = "#a855f7"; ctx.shadowBlur = 14;
+    // Thân bình rượu tròn + cổ bình
+    ctx.fillStyle = "#7e22ce";
+    ctx.strokeStyle = "#e9d5ff"; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.arc(0, 3, 8.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillRect(-3.5, -10, 7, 7);
+    ctx.strokeRect(-3.5, -10, 7, 7);
+    // Dấu X cảnh báo trên bình
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = "#ff4d6d"; ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-3.5, 0); ctx.lineTo(3.5, 6.5);
+    ctx.moveTo(3.5, 0); ctx.lineTo(-3.5, 6.5);
+    ctx.stroke();
+    drawItemBadge("⚠️-35%", "#e879f9", "#240533", 20);
+  } else {
+    // 🧧 BAO LÌ XÌ (+10) — PHONG BAO ĐỎ TƯƠI VIỀN VÀNG GỌN NÉT
+    ctx.shadowColor = "#ff2a55"; ctx.shadowBlur = 10;
+    ctx.fillStyle = "#e11d48";
+    ctx.strokeStyle = "#ffd13b"; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.roundRect(-7.5, -9.5, 15, 19, 3); ctx.fill(); ctx.stroke();
+    ctx.shadowBlur = 0;
+    // Nắp tam giác phong bao
+    ctx.strokeStyle = "#fde047"; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(-7.5, -5.5); ctx.lineTo(0, -0.5); ctx.lineTo(7.5, -5.5); ctx.stroke();
+    // Đồng xu vàng giữa bao
+    ctx.fillStyle = "#ffd13b";
+    ctx.beginPath(); ctx.arc(0, 2, 3, 0, Math.PI * 2); ctx.fill();
+    drawItemBadge("+10", "#fda4af", "#2b0510", 16);
+  }
+
+  ctx.restore();
+}
+
+function drawItemBadge(text, color, bg, yOff) {
+  ctx.save();
+  ctx.font = "800 9.5px Segoe UI";
+  ctx.textAlign = "center";
+  const tw = ctx.measureText(text).width + 8;
+  ctx.fillStyle = bg;
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.roundRect(-tw / 2, yOff - 7, tw, 13, 4);
+  ctx.fill(); ctx.stroke();
+  ctx.fillStyle = color;
+  ctx.fillText(text, 0, yOff + 2.5);
+  ctx.restore();
+}
+
+/* ============================================================================
  * 7. MODE 2: SOLO CYBER-TẾT SNAKE (GRID + SMOOTH INTERPOLATION)
  * ============================================================================ */
 let solo = {
@@ -2694,17 +2857,9 @@ function renderLoop(ts) {
   if (currentMode === "arena") {
     updateArena(dt);
 
-    // Draw foods (larger, crisper HD emojis with glowing neon halo underneath)
+    // Draw crisp custom HD vector Tết items (clear visual hierarchy & value badges!)
     arenaFoods.forEach(f => {
-      const bob = Math.sin(timeSec * 4 + f.pulse) * 2.8;
-      ctx.save();
-      ctx.fillStyle = f.color + "28";
-      ctx.beginPath(); ctx.arc(f.x, f.y + bob, f.pts >= 25 ? 16 : 12, 0, Math.PI * 2); ctx.fill();
-      ctx.shadowColor = f.color; ctx.shadowBlur = 16;
-      ctx.font = `${f.pts >= 25 ? 24 : 20}px Segoe UI Emoji, Apple Color Emoji, sans-serif`;
-      ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      ctx.fillText(f.emoji, f.x, f.y + bob);
-      ctx.restore();
+      drawTetItem(f.x, f.y + Math.sin(timeSec * 4 + f.pulse) * 3, f, timeSec);
     });
 
     // Draw Ice Freeze Beams (from Top 1 caster to target)
