@@ -244,6 +244,60 @@
   }
   .modal-box p { font-size: 13px; color: #d6ccef; line-height: 1.5; margin-bottom: 14px; }
 
+  /* Gala Celebration Award Board Modal */
+  .gala-box {
+    background: radial-gradient(circle at 50% 0%, #2d1042 0%, #120722 55%, #090313 100%);
+    border: 2px solid rgba(255, 209, 59, 0.75);
+    border-radius: 20px;
+    padding: 20px 24px;
+    max-width: 720px; width: 95%; max-height: 90vh; overflow-y: auto;
+    box-shadow: 0 0 60px rgba(255, 209, 59, 0.35), 0 0 110px rgba(255, 42, 85, 0.25);
+    text-align: center;
+    position: relative;
+  }
+  .gala-header {
+    font-size: 22px; font-weight: 900; letter-spacing: 1px;
+    background: linear-gradient(90deg, #fff7c2, #ffd13b, #ff5e84, #ffd13b);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    margin-bottom: 4px;
+  }
+  .gala-sub { font-size: 12px; color: #d6ccef; margin-bottom: 14px; }
+  .gala-podium {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px;
+  }
+  .gala-card {
+    border-radius: 14px; padding: 14px 12px; position: relative; overflow: hidden;
+  }
+  .gala-card.top1 {
+    background: linear-gradient(155deg, rgba(255, 209, 59, 0.24), rgba(255, 115, 0, 0.14), rgba(20, 8, 30, 0.9));
+    border: 1.8px solid #ffd13b;
+    box-shadow: 0 0 28px rgba(255, 209, 59, 0.32);
+  }
+  .gala-card.top2 {
+    background: linear-gradient(155deg, rgba(244, 114, 182, 0.2), rgba(148, 163, 184, 0.14), rgba(20, 8, 30, 0.9));
+    border: 1.8px solid #f472b6;
+    box-shadow: 0 0 24px rgba(244, 114, 182, 0.26);
+  }
+  .gala-prize {
+    display: inline-block; margin-top: 6px; padding: 4px 12px; border-radius: 999px;
+    font-size: 14px; font-weight: 900;
+  }
+  .gala-card.top1 .gala-prize { background: linear-gradient(90deg, #ffd13b, #ff9e00); color: #1a0900; }
+  .gala-card.top2 .gala-prize { background: linear-gradient(90deg, #f9a8d4, #e2e8f0); color: #1f0518; }
+  .gala-grid14 {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 5px 10px;
+    text-align: left; background: rgba(0, 0, 0, 0.32);
+    border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 12px;
+    padding: 10px 12px; margin-bottom: 14px; font-size: 11px;
+  }
+  .gala-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 3px 4px; border-bottom: 1px dashed rgba(255,255,255,0.07);
+  }
+  @media (max-width: 640px) {
+    .gala-podium, .gala-grid14 { grid-template-columns: 1fr; }
+  }
+
   /* Surge Toast */
   .surge-toast {
     position: absolute; top: 64px; left: 50%; transform: translateX(-50%) scale(0.9);
@@ -474,13 +528,14 @@
         <span class="dot-live" id="clickWindowDot"></span>
         <span id="clickWindowText">🔒 Nạp đầu rắn: --:--</span>
       </div>
-      <button class="btn sm cyan" id="btnTestWindow" onclick="startTestClickWindow()" title="Mở thử cửa sổ 5 phút ngay để test click đầu rắn">🧪 Test 5p</button>
+      <button class="btn sm cyan" id="btnTestWindow" style="display:none" onclick="startTestClickWindow()" title="Chỉ QLKV: Mở thử cửa sổ 5 phút ngay để test click đầu rắn">🧪 Test 5p</button>
       <div class="pill" title="Tự động quét lại link Google Sheet mỗi 60 phút">
         <span class="dot-live"></span>
         <span>Quét kế: <b id="syncCountdown">60:00</b></span>
       </div>
       <button class="btn" onclick="triggerEnergySync(true)">⚡ Quét & Nạp Năng Lượng</button>
       <button class="btn cyan sm" id="btnAudio" onclick="toggleAudio()">🔊 SFX: BẬT</button>
+      <button class="btn cyan sm" id="btnTvMode" onclick="toggleFullscreen()" title="Bật/tắt chế độ Toàn Màn Hình chiếu TV phòng họp">⛶ TV Mode</button>
     </div>
   </header>
 
@@ -504,18 +559,7 @@
         </div>
       </div>
 
-      <!-- Solo Mode HUD -->
-      <div class="solo-banner" id="soloHud">
-        <div class="hud-card" style="text-align:right">
-          <div style="font-size:11px;color:var(--muted)">Đang lái: <b id="soloPgdName" style="color:var(--gold)">--</b></div>
-          <div style="font-size:20px;font-weight:900;color:var(--cyan)" id="soloScore">0 PTS</div>
-          <div style="font-size:11px;color:#ccc">Tốc độ: <b id="soloSpeedTxt" style="color:var(--green)">1.0x</b> · Kỷ lục: <b id="soloBest">0</b></div>
-          <div style="margin-top:5px;font-size:10px;color:var(--gold)">SPACE: Lì Xì Overdrive</div>
-          <div class="boost-bar-wrap"><div class="boost-bar-fill" id="soloBoostFill"></div></div>
-        </div>
-      </div>
-
-      <!-- Bottom Legend & Mobile D-pad -->
+      <!-- Bottom Legend -->
       <div class="hud-bottom">
         <div class="legend" id="arenaLegend">
           <span>🧧 Lì Xì (+10)</span>
@@ -526,37 +570,19 @@
           <span style="color:#a78bfa">🍶 Say Rượu (Bẫy -35% 5s)</span>
           <span style="color:var(--gold)">· ⚡ Đầu giờ mở 5p: Click đầu rắn +0.05x</span>
         </div>
-
-        <div class="dpad" id="mobileDpad">
-          <div></div>
-          <button onclick="soloSetDir(0,-1)">▲</button>
-          <div></div>
-          <button onclick="soloSetDir(-1,0)">◀</button>
-          <button onclick="soloSetDir(0,1)">▼</button>
-          <button onclick="soloSetDir(1,0)">▶</button>
-        </div>
       </div>
 
-      <!-- Solo Game Over Modal -->
-      <div class="center-modal" id="soloOverModal">
-        <div class="modal-box">
-          <h2>💥 HẾT NĂNG LƯỢNG ĐƯỜNG ĐUA!</h2>
-          <p id="soloOverDesc">Điểm số của bạn đã được ghi nhận.</p>
-          <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
-            <button class="btn" onclick="startSolo(selectedPgdCode)">🔄 Chơi Lại Ngay</button>
-            <button class="btn cyan" onclick="setMode('arena')">🐉 Về Đấu Trường 14 Rắn</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Arena Championship Podium Modal (Race to 2027) -->
-      <div class="center-modal" id="arenaWinModal">
-        <div class="modal-box">
-          <h2>🏆 QUÁN QUÂN CHẶNG ĐUA 2027!</h2>
-          <p id="arenaWinDesc"></p>
-          <div id="arenaPodiumList" style="text-align:left;margin:10px 0 16px;display:flex;flex-direction:column;gap:6px"></div>
-          <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
-            <button class="btn" onclick="startNextRace()">🚀 Đua Chặng Kế Tiếp</button>
+      <!-- Gala Daily Award & Result Board Modal (Auto opens on finish or 19:00 cutoff) -->
+      <div class="center-modal" id="galaBoardModal">
+        <div class="gala-box">
+          <div class="gala-header">✨ BẢNG VINH DANH &amp; TỔNG HỢP KẾT QUẢ NGÀY ✨</div>
+          <div class="gala-sub" id="galaBoardSub">F88 Khu Vực 5.6 · Đấu Trường 14 Rắn Tết 2027</div>
+          <div class="gala-podium" id="galaPodium"></div>
+          <div class="gala-grid14" id="galaGrid14"></div>
+          <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+            <button class="btn" onclick="copyZaloDailyReport()">📋 Copy Báo Cáo Zalo</button>
+            <button class="btn cyan" onclick="exportRewardsCsv()">⬇️ Xuất CSV Quỹ</button>
+            <button class="btn sm cyan" onclick="closeGalaBoard()">Đóng bảng</button>
           </div>
         </div>
       </div>
@@ -593,7 +619,7 @@
       <div class="side-content" id="panelRank">
         <div class="freeze-bar" id="freezeBar"></div>
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:11px;color:var(--muted)">
-          <span>Đích ngày: <b style="color:var(--gold)">202.700đ (~17h)</b> · ♔ #1 · ♕ #2</span>
+          <span>Đích: <b style="color:var(--gold)">202.700đ · Chốt 19h00</b> · ♔ #1 · ♕ #2</span>
           <button class="btn sm cyan" onclick="resetArenaScores()">↺ Reset điểm</button>
         </div>
         <div id="pgdList"></div>
@@ -602,25 +628,25 @@
       <!-- TAB 1B: DAILY RESULTS & REWARD LEDGER (TOP 1 = 100K, TOP 2 = 50K) -->
       <div class="side-content" id="panelHistory" style="display:none">
         <div class="info-box" style="border-color:rgba(255,209,59,0.35);background:rgba(255,209,59,0.07)">
-          <b style="color:var(--gold)">💰 Cơ cấu thưởng ngày · Đấu Trường KV 5.6</b><br/>
-          • 🥇 <b>Top 1 Ngày:</b> <b style="color:var(--green)">100.000đ (100k)</b><br/>
-          • 🥈 <b>Top 2 Ngày:</b> <b style="color:var(--cyan)">50.000đ (50k)</b><br/>
-          <span style="font-size:10.5px;color:var(--muted)">Tự động lưu khi chốt chặng 2.027 điểm, hoặc bấm Chốt Sổ Ngày lúc 19h00.</span>
+          <b style="color:var(--gold)">💰 Luật Chốt Giải Ngày · Đấu Trường KV 5.6</b><br/>
+          • 🥇 <b>Giải Nhất (♔):</b> <b style="color:var(--green)">100.000đ</b> · 🥈 <b>Giải Nhì (♕):</b> <b style="color:var(--cyan)">50.000đ</b><br/>
+          • Chạy đến <b>19h00</b>: ai chạm đích <b>202.700đ</b> trước đoạt giải ngay; tới <b>19h00</b> chưa ai chạm đích thì <b>Top 1 &amp; Top 2</b> hiện tại nhận giải!
         </div>
 
         <div class="form-group">
-          <label>🔎 Truy xuất kết quả theo ngày</label>
+          <label>🔎 Truy xuất kết quả theo ngày (Đồng bộ Cloud KV 5.6)</label>
           <div style="display:flex;gap:6px">
             <input class="input" type="date" id="historyDatePicker" onchange="renderHistoryPanel()" />
-            <button class="btn sm" onclick="saveTodaySnapshot(true)" title="Chốt kết quả ngày hôm nay theo BXH hiện tại">💾 Chốt hôm nay</button>
+            <button class="btn sm" onclick="saveTodaySnapshot(true, 'Chốt tay QLKV')" title="Chốt sổ & mở Bảng Vinh Danh lung linh">💾 Chốt hôm nay</button>
           </div>
         </div>
 
         <div id="dailyResultCard" style="margin-bottom:10px"></div>
 
-        <div style="display:flex;gap:6px;margin-bottom:12px">
-          <button class="btn sm cyan" style="flex:1;justify-content:center" onclick="copyZaloDailyReport()">📋 Copy Zalo Ngày Này</button>
-          <button class="btn sm" style="flex:1;justify-content:center" onclick="exportRewardsCsv()">⬇️ Xuất CSV Quỹ</button>
+        <div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap">
+          <button class="btn sm" style="flex:1;justify-content:center" onclick="openGalaBoardForSelectedDate()">✨ Xem Bảng Vinh Danh</button>
+          <button class="btn sm cyan" style="flex:1;justify-content:center" onclick="copyZaloDailyReport()">📋 Copy Zalo</button>
+          <button class="btn sm cyan" onclick="exportRewardsCsv()" title="Xuất file CSV quỹ thưởng">⬇️ CSV</button>
         </div>
 
         <div style="font-size:11.5px;font-weight:800;color:var(--gold);margin-bottom:6px">
@@ -842,6 +868,10 @@ function applyAdminLockUI() {
     txt.style.color = isAdminUnlocked ? "#00ff9d" : "#ffd13b";
     btn.textContent = isAdminUnlocked ? "🔒 Khóa lại" : "🔑 Mở khóa QLKV";
   }
+
+  // Ẩn nút 🧪 Test 5p ở chế độ Xem (PGD) — chỉ hiện khi đã mở khóa QLKV!
+  const testBtn = document.getElementById("btnTestWindow");
+  if (testBtn) testBtn.style.display = isAdminUnlocked ? "inline-flex" : "none";
 
   // Khóa / mở các ô nhập thông số trong tab Link & tab Thử Số
   const urlInp = document.getElementById("reportUrlInput");
@@ -1546,7 +1576,33 @@ setInterval(() => {
     `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
   updateClickWindowHud();
   updatePilotHud();
+  check19hCutoff();
 }, 1000);
+
+function toggleFullscreen() {
+  if (!document.fullscreenElement) {
+    document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
+  } else {
+    document.exitFullscreen && document.exitFullscreen();
+  }
+}
+
+function check19hCutoff() {
+  // Đúng 19h00:00 (và chưa chốt giải ngày hôm nay) -> tự động nổi còi chốt sổ trao giải Top 1 (100k) & Top 2 (50k)!
+  if (raceFinished) return;
+  const now = new Date();
+  if (now.getHours() >= 19) {
+    const archive = loadDailyArchive();
+    if (!archive[_todayDateStr] && pgdState.some(p => p.arenaScore > 0)) {
+      raceFinished = true;
+      const top1 = [...pgdState].sort((a, b) => (b.arenaScore - a.arenaScore) || (getEffectiveSpeedMult(b) - getEffectiveSpeedMult(a)))[0];
+      if (top1) top1.wins = (top1.wins || 0) + 1;
+      saveTodaySnapshot(false, "Chốt giờ 19h00");
+      openGalaBoard(_todayDateStr);
+      sfxSurge();
+    }
+  }
+}
 
 /* ============================================================================
  * 5. CANVAS ENGINE: MODE 1 (14-SNAKE ARENA) & MODE 2 (SOLO PLAY)
@@ -1796,42 +1852,27 @@ function spawnArenaFood() {
 function resetArenaScores(forceInternal = false) {
   if (!forceInternal && !requireAdmin(() => resetArenaScores(true))) return;
   raceFinished = false;
-  document.getElementById("arenaWinModal").classList.remove("show");
+  closeGalaBoard();
   pgdState.forEach(p => { p.arenaScore = 0; });
   arenaSnakes.forEach(s => { s.targetLen = computeTargetSnakeLen(s.pgd); });
   saveDailyProgress();
   renderSidebar();
 }
 
-function startNextRace() {
-  raceRound++;
-  resetArenaScores(true);
-  initArena();
-  triggerSurgeVisual(`🚀 BẮT ĐẦU CHẶNG ${raceRound} — ĐUA CHẠM MỐC ${RACE_TARGET_PTS.toLocaleString("vi-VN")} ĐIỂM!`);
-}
-
 function triggerRaceVictory(winnerPgd) {
   if (raceFinished) return;
   raceFinished = true;
   winnerPgd.wins = (winnerPgd.wins || 0) + 1;
-  saveTodaySnapshot(false);
+  saveDailyProgress();
+  saveTodaySnapshot(false, `Về đích sớm ${RACE_TARGET_PTS.toLocaleString("vi-VN")}đ`);
   sfxSurge();
-  for (let k = 0; k < 6; k++) {
+  for (let k = 0; k < 8; k++) {
     setTimeout(() => {
-      spawnParticles(W * (0.2 + Math.random() * 0.6), H * (0.2 + Math.random() * 0.5), k % 2 === 0 ? "#ffd13b" : "#ff2a55", 24);
+      spawnParticles(W * (0.15 + Math.random() * 0.7), H * (0.15 + Math.random() * 0.6), k % 2 === 0 ? "#ffd13b" : "#ff2a55", 26, "spark");
+      spawnShockwave(W * (0.2 + Math.random() * 0.6), H * (0.2 + Math.random() * 0.5), "#ffd13b", 90);
     }, k * 140);
   }
-  const top3 = [...pgdState].sort((a, b) => b.arenaScore - a.arenaScore).slice(0, 3);
-  document.getElementById("arenaWinDesc").innerHTML =
-    `Chặng #${raceRound} khép lại! <b style="color:#ffd13b;font-size:16px">${winnerPgd.icon} ${winnerPgd.short}</b> (${winnerPgd.theme}) cán mốc <b>${winnerPgd.arenaScore.toLocaleString("vi-VN")} điểm</b> đầu tiên và giành <b>Cúp 🏆 #${winnerPgd.wins}</b>!`;
-  const medals = ["🥇 HẠNG 1", "🥈 HẠNG 2", "🥉 HẠNG 3"];
-  document.getElementById("arenaPodiumList").innerHTML = top3.map((p, i) => `
-    <div style="display:flex;justify-content:space-between;align-items:center;padding:7px 10px;border-radius:8px;background:rgba(255,255,255,0.06);border:1px solid ${i===0?'rgba(255,209,59,0.5)':'rgba(255,255,255,0.1)'};font-size:12.5px">
-      <span><b>${medals[i]}</b> · ${p.icon} ${p.short} <span style="color:#9b8ec4">(${getEffectiveSpeedMult(p).toFixed(2)}x)</span></span>
-      <b style="color:#ffd13b">${p.arenaScore.toLocaleString("vi-VN")} pts</b>
-    </div>
-  `).join("");
-  document.getElementById("arenaWinModal").classList.add("show");
+  openGalaBoard(_todayDateStr);
   renderSidebar();
 }
 
@@ -2621,146 +2662,6 @@ function drawItemBadge(text, color, bg, yOff) {
 }
 
 /* ============================================================================
- * 7. MODE 2: SOLO CYBER-TẾT SNAKE (GRID + SMOOTH INTERPOLATION)
- * ============================================================================ */
-let solo = {
-  active: false,
-  cell: 24,
-  cols: 30,
-  rows: 20,
-  offsetX: 0,
-  offsetY: 0,
-  body: [],
-  dir: { x: 1, y: 0 },
-  nextDir: { x: 1, y: 0 },
-  food: null,
-  score: 0,
-  best: Number(localStorage.getItem("kv56_solo_best") || 0),
-  boostEnergy: 100,
-  boosting: false,
-  tickAccum: 0,
-  pgd: null
-};
-
-function startSolo(code) {
-  selectedPgdCode = code || selectedPgdCode;
-  const pgd = pgdState.find(p => p.code === selectedPgdCode) || pgdState[0];
-  solo.pgd = pgd;
-  solo.cell = Math.max(18, Math.min(26, Math.floor(Math.min(W, H) / 24)));
-  solo.cols = Math.floor((W - 32) / solo.cell);
-  solo.rows = Math.floor((H - 86) / solo.cell);
-  solo.offsetX = Math.floor((W - solo.cols * solo.cell) / 2);
-  solo.offsetY = Math.floor((H - solo.rows * solo.cell) / 2) + 12;
-
-  const sx = Math.floor(solo.cols / 2);
-  const sy = Math.floor(solo.rows / 2);
-  solo.body = [];
-  for (let i = 0; i < 6; i++) solo.body.push({ x: sx - i, y: sy });
-  solo.dir = { x: 1, y: 0 };
-  solo.nextDir = { x: 1, y: 0 };
-  solo.score = 0;
-  solo.boostEnergy = 100;
-  solo.boosting = false;
-  solo.tickAccum = 0;
-  solo.active = true;
-  spawnSoloFood();
-
-  document.getElementById("soloOverModal").classList.remove("show");
-  document.getElementById("soloPgdName").textContent = `${pgd.icon} ${pgd.short} (${pgd.theme})`;
-  document.getElementById("soloScore").textContent = "0 PTS";
-  document.getElementById("soloBest").textContent = solo.best;
-  document.getElementById("soloSpeedTxt").textContent = `${pgd.speedMult.toFixed(2)}x (E=${pgd.energy})`;
-  renderSidebar();
-}
-
-function spawnSoloFood() {
-  for (let tries = 0; tries < 80; tries++) {
-    const x = Math.floor(Math.random() * solo.cols);
-    const y = Math.floor(Math.random() * solo.rows);
-    if (!solo.body.some(b => b.x === x && b.y === y)) {
-      let f = pickFoodType();
-      if (f.trapSlow > 0) f = FOOD_TYPES[0]; // Solo mode always spawns positive food
-      solo.food = { x, y, ...f };
-      return;
-    }
-  }
-}
-
-function soloSetDir(dx, dy) {
-  if (!solo.active) return;
-  if (dx === -solo.dir.x && dy === -solo.dir.y) return;
-  solo.nextDir = { x: dx, y: dy };
-}
-
-window.addEventListener("keydown", e => {
-  if (currentMode !== "solo") return;
-  if (["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space"," "].includes(e.key)) e.preventDefault();
-  if (e.key === "ArrowUp" || e.key === "w" || e.key === "W") soloSetDir(0, -1);
-  else if (e.key === "ArrowDown" || e.key === "s" || e.key === "S") soloSetDir(0, 1);
-  else if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") soloSetDir(-1, 0);
-  else if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") soloSetDir(1, 0);
-  else if (e.key === " ") solo.boosting = true;
-});
-window.addEventListener("keyup", e => {
-  if (e.key === " ") solo.boosting = false;
-});
-
-function updateSolo(dt) {
-  if (!solo.active || !solo.pgd) return;
-  const pgd = solo.pgd;
-
-  // Boost drain/recharge
-  const isBoost = solo.boosting && solo.boostEnergy > 4;
-  if (isBoost) solo.boostEnergy = Math.max(0, solo.boostEnergy - dt * 42);
-  else solo.boostEnergy = Math.min(100, solo.boostEnergy + dt * (12 + pgd.energy * 0.08));
-  document.getElementById("soloBoostFill").style.width = `${solo.boostEnergy}%`;
-
-  // Ticks per second driven directly by PGD effective speedMult (Net+KHM + optional +0.05x hourly click)!
-  const baseTps = 7.2 * getEffectiveSpeedMult(pgd);
-  const tps = baseTps * (isBoost ? 1.55 : 1.0);
-  solo.tickAccum += dt * tps;
-
-  while (solo.tickAccum >= 1) {
-    solo.tickAccum -= 1;
-    solo.dir = { ...solo.nextDir };
-    const head = {
-      x: (solo.body[0].x + solo.dir.x + solo.cols) % solo.cols,
-      y: (solo.body[0].y + solo.dir.y + solo.rows) % solo.rows
-    };
-
-    // Self collision
-    if (solo.body.some(b => b.x === head.x && b.y === head.y)) {
-      solo.active = false;
-      sfxGameOver();
-      if (solo.score > solo.best) {
-        solo.best = solo.score;
-        localStorage.setItem("kv56_solo_best", String(solo.best));
-      }
-      document.getElementById("soloOverDesc").innerHTML =
-        `Rắn <b>${pgd.icon} ${pgd.short}</b> (Tốc độ <b>${pgd.speedMult.toFixed(2)}x</b> · Net ${pgd.net >= 0 ? "+" : ""}${pgd.net}tr · KHM ${pgd.khm}) đạt <b style="color:#ffd13b;font-size:17px">${solo.score} PTS</b>!`;
-      document.getElementById("soloOverModal").classList.add("show");
-      return;
-    }
-
-    solo.body.unshift(head);
-
-    if (solo.food && head.x === solo.food.x && head.y === solo.food.y) {
-      const gained = solo.food.pts * (isBoost ? 2 : 1);
-      solo.score += gained;
-      document.getElementById("soloScore").textContent = `${solo.score} PTS`;
-      const fx = solo.offsetX + (head.x + 0.5) * solo.cell;
-      const fy = solo.offsetY + (head.y + 0.5) * solo.cell;
-      spawnParticles(fx, fy, solo.food.color, 18);
-      spawnFloatText(fx, fy - 8, `+${gained}${isBoost ? " 🔥" : ""}`, solo.food.color);
-      sfxEat(solo.food.pts >= 25);
-      spawnSoloFood();
-    } else {
-      solo.body.pop();
-    }
-  }
-}
-
-/* ============================================================================
  * 8. ARENA AI UPDATE LOOP (14 SNAKES RACING BY NET + KHM SPEED)
  * ============================================================================ */
 let rankRefreshTimer = 0;
@@ -3375,18 +3276,6 @@ function renderLoop(ts) {
 /* ============================================================================
  * 10. UI & SIDEBAR INTERACTIONS
  * ============================================================================ */
-function setMode(mode) {
-  currentMode = mode;
-  document.getElementById("btnModeArena").classList.toggle("active", mode === "arena");
-  document.getElementById("btnModeSolo").classList.toggle("active", mode === "solo");
-  document.getElementById("soloHud").classList.toggle("show", mode === "solo");
-  document.getElementById("mobileDpad").classList.toggle("solo-on", mode === "solo");
-  document.getElementById("soloOverModal").classList.remove("show");
-  if (mode === "solo") {
-    startSolo(selectedPgdCode);
-  }
-}
-
 function setSideTab(tab) {
   ["rank", "history", "sync", "sim"].forEach(t => {
     const btn = document.getElementById("st" + t[0].toUpperCase() + t.slice(1));
@@ -3398,9 +3287,11 @@ function setSideTab(tab) {
 }
 
 /* ============================================================================
- * 10B. DAILY RESULTS LOOKUP & REWARD LEDGER (TOP 1 = 100K/DAY, TOP 2 = 50K/DAY)
+ * 10B. DAILY RESULTS LOOKUP, GALA AWARD BOARD & CLOUD SYNC (TOP 1=100K, TOP 2=50K)
  * ============================================================================ */
 const DAILY_STORAGE_KEY = "kv56_tet_snake_daily_v1";
+const CLOUD_SYNC_URL = "https://script.google.com/macros/s/AKfycbxSENqifDoPf3ch-qQv2djHGw_ef7chWQQd3LiY8miVBAzsz22lPE-0paPJN1zI8Dm9lA/exec";
+const CLOUD_ARCHIVE_KEY = "kv56-snake-daily-v1";
 const PRIZE_TOP1 = 100; // 100k/ngày
 const PRIZE_TOP2 = 50;  // 50k/ngày
 
@@ -3424,12 +3315,91 @@ function saveDailyArchive(obj) {
   localStorage.setItem(DAILY_STORAGE_KEY, JSON.stringify(obj));
 }
 
-function saveTodaySnapshot(showNotif = true) {
-  if (showNotif && !requireAdmin(() => saveTodaySnapshot(true))) return;
+async function pullCloudRewards() {
+  try {
+    const resp = await fetch(CLOUD_SYNC_URL, { method: "GET", cache: "no-store" });
+    if (!resp.ok) return;
+    const data = await resp.json();
+    if (data && data.entries && data.entries[CLOUD_ARCHIVE_KEY]) {
+      const remote = JSON.parse(data.entries[CLOUD_ARCHIVE_KEY]);
+      if (remote && typeof remote === "object") {
+        const merged = { ...loadDailyArchive(), ...remote };
+        saveDailyArchive(merged);
+        renderHistoryPanel();
+      }
+    }
+  } catch (e) {}
+}
+
+async function pushCloudRewards(archiveObj) {
+  try {
+    await fetch(CLOUD_SYNC_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({
+        action: "upsert",
+        actor: "QLKV 5.6 · Rắn Tết",
+        entries: { [CLOUD_ARCHIVE_KEY]: JSON.stringify(archiveObj) }
+      })
+    });
+  } catch (e) {}
+}
+
+function openGalaBoardForSelectedDate() {
+  const picker = document.getElementById("historyDatePicker");
+  const selDate = picker && picker.value ? picker.value : getTodayIsoDate();
+  openGalaBoard(selDate);
+}
+
+function openGalaBoard(dateKey) {
+  const archive = loadDailyArchive();
+  const rec = archive[dateKey];
+  if (!rec) {
+    showToast("⚠️ Chưa có kết quả chốt cho ngày này — QLKV bấm Chốt hôm nay trước!");
+    return;
+  }
+  document.getElementById("galaBoardSub").innerHTML =
+    `Ngày <b>${rec.date}</b> · Chốt lúc <b>${rec.savedAt}</b> · ${rec.reason || rec.slot || "Tổng kết ngày"} · Tổng quỹ ngày: <b style="color:#ffd13b">150.000đ</b>`;
+
+  const t1 = rec.top1, t2 = rec.top2;
+  document.getElementById("galaPodium").innerHTML = `
+    <div class="gala-card top1">
+      <div style="font-size:11px;font-weight:800;color:#ffe57f;letter-spacing:1px">♔ QUÁN QUÂN NGÀY · TOP 1</div>
+      <div style="font-size:20px;font-weight:900;color:#fff;margin:5px 0">${t1 ? `${t1.icon} ${t1.short}` : "—"}</div>
+      <div style="font-size:11px;color:#fef08a">Net: <b>${t1 && t1.net>=0?"+":""}${t1?t1.net:0}tr</b> · GNN: <b>${t1?t1.gnn:0}tr</b> · KHM: <b>${t1?t1.khm:0}</b></div>
+      <div style="font-size:11px;color:#e2d9ff;margin-top:2px">Điểm đua: <b>${t1 ? t1.score.toLocaleString("vi-VN") : 0}</b></div>
+      <span class="gala-prize">💰 THƯỞNG 100.000đ</span>
+    </div>
+    <div class="gala-card top2">
+      <div style="font-size:11px;font-weight:800;color:#fbcfe8;letter-spacing:1px">♕ Á QUÂN NGÀY · TOP 2</div>
+      <div style="font-size:20px;font-weight:900;color:#fff;margin:5px 0">${t2 ? `${t2.icon} ${t2.short}` : "—"}</div>
+      <div style="font-size:11px;color:#fbcfe8">Net: <b>${t2 && t2.net>=0?"+":""}${t2?t2.net:0}tr</b> · GNN: <b>${t2?t2.gnn:0}tr</b> · KHM: <b>${t2?t2.khm:0}</b></div>
+      <div style="font-size:11px;color:#e2d9ff;margin-top:2px">Điểm đua: <b>${t2 ? t2.score.toLocaleString("vi-VN") : 0}</b></div>
+      <span class="gala-prize">💰 THƯỞNG 50.000đ</span>
+    </div>
+  `;
+
+  document.getElementById("galaGrid14").innerHTML = (rec.standings || []).map(r => `
+    <div class="gala-row">
+      <span><b style="color:${r.rank===1?'#ffd13b':(r.rank===2?'#f472b6':'#94a3b8')}">#${r.rank}</b> ${r.icon} <b>${r.short}</b></span>
+      <span style="color:#cfc7e8">${r.score.toLocaleString("vi-VN")}đ · <b style="color:${r.prize===100?'#00ff9d':(r.prize===50?'#00f5ff':'#64748b')}">${r.prize>0?`+${r.prize}k`:"—"}</b></span>
+    </div>
+  `).join("");
+
+  document.getElementById("galaBoardModal").classList.add("show");
+}
+
+function closeGalaBoard() {
+  const el = document.getElementById("galaBoardModal");
+  if (el) el.classList.remove("show");
+}
+
+function saveTodaySnapshot(showNotif = true, reason = "Chốt sổ ngày") {
+  if (showNotif && !requireAdmin(() => saveTodaySnapshot(true, reason))) return;
   const dateKey = getTodayIsoDate();
   const ranked = [...pgdState].sort((a, b) =>
-    ((b.wins || 0) - (a.wins || 0)) ||
     (b.arenaScore - a.arenaScore) ||
+    ((b.wins || 0) - (a.wins || 0)) ||
     (getEffectiveSpeedMult(b) - getEffectiveSpeedMult(a))
   );
   const top1 = ranked[0];
@@ -3440,6 +3410,7 @@ function saveTodaySnapshot(showNotif = true) {
   archive[dateKey] = {
     date: dateKey,
     savedAt: nowStr,
+    reason,
     slot: getSlotLabel(resolveActiveSlot()),
     top1: top1 ? { code: top1.code, short: top1.short, icon: top1.icon, wins: top1.wins || 0, score: top1.arenaScore, net: top1.net, gnn: top1.gnn, khm: top1.khm, prize: PRIZE_TOP1 } : null,
     top2: top2 ? { code: top2.code, short: top2.short, icon: top2.icon, wins: top2.wins || 0, score: top2.arenaScore, net: top2.net, gnn: top2.gnn, khm: top2.khm, prize: PRIZE_TOP2 } : null,
@@ -3457,11 +3428,13 @@ function saveTodaySnapshot(showNotif = true) {
     }))
   };
   saveDailyArchive(archive);
+  pushCloudRewards(archive);
   const picker = document.getElementById("historyDatePicker");
-  if (picker && !picker.value) picker.value = dateKey;
+  if (picker) picker.value = dateKey;
   renderHistoryPanel();
   if (showNotif && top1 && top2) {
-    showToast(`💾 Đã chốt ngày ${dateKey}: 🥇 ${top1.short} (+100k) · 🥈 ${top2.short} (+50k)!`);
+    openGalaBoard(dateKey);
+    showToast(`💾 Đã chốt & đồng bộ Cloud ngày ${dateKey}: ♔ ${top1.short} (+100k) · ♕ ${top2.short} (+50k)!`);
   }
 }
 
@@ -3581,8 +3554,7 @@ function exportRewardsCsv() {
 
 function selectPgd(code) {
   selectedPgdCode = code;
-  if (currentMode === "solo") startSolo(code);
-  else renderSidebar();
+  renderSidebar();
 }
 
 function updateTopHud() {
@@ -3780,7 +3752,17 @@ canvas.addEventListener("mousemove", e => {
   canvas.style.cursor = over ? "pointer" : "default";
 });
 
-// Boot & auto-scan Google Sheet immediately on load
+// Hỗ trợ vuốt cảm ứng liên tục trên điện thoại khi đang Lái 60s
+canvas.addEventListener("touchmove", e => {
+  if (!activePilotCode || Date.now() >= pilotEndMs || !e.touches || !e.touches[0]) return;
+  e.preventDefault();
+  const rect = canvas.getBoundingClientRect();
+  const tx = e.touches[0].clientX - rect.left;
+  const ty = e.touches[0].clientY - rect.top;
+  pilotTarget = { x: clamp(tx, 18, W - 18), y: clamp(ty, 18, H - 18) };
+}, { passive: false });
+
+// Boot & auto-scan Google Sheet + pull Cloud Reward Archive immediately on load
 initArena();
 updateTopHud();
 updateClickWindowHud();
@@ -3788,6 +3770,7 @@ renderSimList();
 applyAdminLockUI();
 requestAnimationFrame(renderLoop);
 triggerEnergySync(false);
+pullCloudRewards();
 </script>
 </body>
 </html>
