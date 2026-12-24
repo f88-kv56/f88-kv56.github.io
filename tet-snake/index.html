@@ -580,9 +580,9 @@
         <span id="clickWindowText">🔒 Nạp đầu rắn: --:--</span>
       </div>
       <button class="btn sm cyan" id="btnTestWindow" style="display:none" onclick="startTestClickWindow()" title="Chỉ QLKV: Mở thử cửa sổ 5 phút ngay để test click đầu rắn">🧪 Test 5p</button>
-      <div class="pill" title="Tự động quét lại link Google Sheet mỗi 60 phút">
+      <div class="pill" title="Tự động quét ngầm Google Sheet mỗi 2 phút (không cần F5)">
         <span class="dot-live"></span>
-        <span>Quét kế: <b id="syncCountdown">60:00</b></span>
+        <span>Quét kế: <b id="syncCountdown">02:00</b></span>
       </div>
       <button class="btn" onclick="triggerEnergySync(true)">⚡ Quét & Nạp Năng Lượng</button>
       <button class="btn cyan sm" id="btnAudio" onclick="toggleAudio()">🔊 SFX: BẬT</button>
@@ -733,8 +733,8 @@
         </div>
 
         <div class="form-group">
-          <label>⏱️ Chu kỳ quét tự động (phút)</label>
-          <input class="input" id="syncIntervalInput" type="number" min="1" max="240" value="60" />
+          <label>⏱️ Chu kỳ quét ngầm Google Sheet (phút · mặc định 2p, tách biệt rule 60p)</label>
+          <input class="input" id="syncIntervalInput" type="number" min="1" max="240" value="2" />
         </div>
 
         <div style="display:flex;gap:8px;margin-bottom:12px">
@@ -1072,10 +1072,11 @@ function toggleAudio() {
 /* ============================================================================
  * 4. 60-MINUTE AUTO-SCANNER FROM GOOGLE SHEET (JSONP · ZERO CORS) + 14H00 SLOT LOGIC
  * ============================================================================ */
-let syncIntervalMin = Number(localStorage.getItem("kv56_snake_interval") || 60);
+let syncIntervalMin = Number(localStorage.getItem("kv56_snake_interval_v2") || 2);
 let reportUrl = localStorage.getItem("kv56_snake_url_v2") || DEFAULT_REPORT_URL;
 let slotMode = localStorage.getItem("kv56_snake_slot") || "auto"; // "auto" | "slot14" | "slot19"
 let syncSecondsLeft = syncIntervalMin * 60;
+let lastDataSignature = "";
 let surgeWaveRadius = 0;
 let surgeWaveActive = false;
 let lastSyncSource = "Sheet Ngày (Khởi động)";
@@ -1302,9 +1303,14 @@ async function triggerEnergySync(manual = false) {
 
     const hits = Object.keys(patchMap).length;
     if (hits > 0) {
+      const sig = JSON.stringify(Object.keys(patchMap).sort().map(k => [k, patchMap[k].net, patchMap[k].gnn, patchMap[k].khm]));
+      const changed = (sig !== lastDataSignature);
+      lastDataSignature = sig;
       applyExternalPatch(patchMap, `${slotLbl} · ${nowStr}`);
-      statusEl.innerHTML = `✅ Quét live thành công lúc <b>${nowStr}</b> · <b>${slotLbl}</b> · Nạp năng lượng cho <b>${hits}/14 PGD</b>!`;
-      triggerSurgeVisual(`⚡ QUÉT LIVE ${slotLbl.toUpperCase()} (${hits}/14 PGD) · ${nowStr}`);
+      statusEl.innerHTML = `✅ Quét live thành công lúc <b>${nowStr}</b> · <b>${slotLbl}</b> · <b>${hits}/14 PGD</b>${changed ? " (Có số mới!)" : " (Không đổi)"}.`;
+      if (manual || changed) {
+        triggerSurgeVisual(`⚡ CẬP NHẬT SỐ MỚI ${slotLbl.toUpperCase()} (${hits}/14 PGD) · ${nowStr}`);
+      }
     } else {
       throw new Error("Không tìm thấy dòng 14 PGD hợp lệ trong sheet");
     }
@@ -1326,22 +1332,22 @@ async function triggerEnergySync(manual = false) {
 function saveSyncConfig() {
   if (!requireAdmin(saveSyncConfig)) return;
   reportUrl = document.getElementById("reportUrlInput").value.trim() || DEFAULT_REPORT_URL;
-  syncIntervalMin = clamp(Number(document.getElementById("syncIntervalInput").value) || 60, 1, 240);
+  syncIntervalMin = clamp(Number(document.getElementById("syncIntervalInput").value) || 2, 1, 240);
   localStorage.setItem("kv56_snake_url_v2", reportUrl);
-  localStorage.setItem("kv56_snake_interval", String(syncIntervalMin));
+  localStorage.setItem("kv56_snake_interval_v2", String(syncIntervalMin));
   triggerEnergySync(true);
 }
 
 function restoreDefaultUrl() {
   if (!requireAdmin(restoreDefaultUrl)) return;
   reportUrl = DEFAULT_REPORT_URL;
-  syncIntervalMin = 60;
+  syncIntervalMin = 2;
   slotMode = "auto";
   document.getElementById("reportUrlInput").value = reportUrl;
-  document.getElementById("syncIntervalInput").value = 60;
+  document.getElementById("syncIntervalInput").value = 2;
   document.getElementById("slotModeSelect").value = "auto";
   localStorage.setItem("kv56_snake_url_v2", reportUrl);
-  localStorage.setItem("kv56_snake_interval", "60");
+  localStorage.setItem("kv56_snake_interval_v2", "2");
   localStorage.setItem("kv56_snake_slot", "auto");
   triggerEnergySync(true);
 }
