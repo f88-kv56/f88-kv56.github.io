@@ -1,0 +1,1826 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>F88 KV 5.6 · CYBER TẾT 2027 · ĐẤU TRƯỜNG 14 RẮN PGD</title>
+<style>
+  :root {
+    --bg-0: #05030b;
+    --bg-1: #0c0719;
+    --bg-2: #140c29;
+    --panel: rgba(14, 9, 30, 0.86);
+    --border: rgba(255, 200, 60, 0.25);
+    --cyan: #00f5ff;
+    --gold: #ffd13b;
+    --red: #ff2a55;
+    --magenta: #ff2cf5;
+    --green: #00ff9d;
+    --text: #f3f0ff;
+    --muted: #9b8ec4;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%;
+    background: radial-gradient(circle at 20% 10%, #1d092e 0%, #090414 45%, #04020a 100%);
+    color: var(--text);
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    overflow: hidden;
+    user-select: none;
+  }
+
+  /* Scanline & subtle cyber overlay */
+  body::after {
+    content: "";
+    position: fixed; inset: 0; pointer-events: none; z-index: 999;
+    background: repeating-linear-gradient(
+      0deg,
+      rgba(0, 0, 0, 0.08) 0px,
+      rgba(0, 0, 0, 0.08) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+  }
+
+  .app {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    height: 100vh;
+    width: 100vw;
+  }
+
+  /* TOP HUD BAR */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 14px;
+    background: linear-gradient(90deg, rgba(25, 8, 40, 0.96), rgba(14, 10, 30, 0.96), rgba(40, 8, 22, 0.96));
+    border-bottom: 1px solid rgba(255, 209, 59, 0.35);
+    box-shadow: 0 2px 24px rgba(255, 42, 85, 0.2);
+    z-index: 20;
+    flex-wrap: wrap;
+  }
+  .brand {
+    display: flex; align-items: center; gap: 10px;
+  }
+  .brand-badge {
+    background: linear-gradient(135deg, #ff2a55, #ffd13b);
+    color: #16040b;
+    font-weight: 900;
+    font-size: 12px;
+    padding: 4px 8px;
+    border-radius: 6px;
+    letter-spacing: 0.6px;
+    box-shadow: 0 0 14px rgba(255, 209, 59, 0.5);
+  }
+  .brand-title {
+    font-size: 15px; font-weight: 800; letter-spacing: 0.8px;
+    background: linear-gradient(90deg, #ffd13b, #ff5e84, #00f5ff);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .brand-sub {
+    font-size: 11px; color: var(--muted);
+  }
+
+  .mode-tabs {
+    display: flex; gap: 6px; background: rgba(255,255,255,0.04);
+    padding: 3px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.08);
+  }
+  .tab-btn {
+    border: none; cursor: pointer;
+    padding: 6px 12px; border-radius: 8px;
+    font-size: 12px; font-weight: 700; color: var(--muted);
+    background: transparent; transition: all 0.2s;
+  }
+  .tab-btn.active {
+    background: linear-gradient(135deg, rgba(255,42,85,0.9), rgba(255,140,0,0.9));
+    color: #fff;
+    box-shadow: 0 0 14px rgba(255,42,85,0.5);
+  }
+  .tab-btn:hover:not(.active) { color: #fff; background: rgba(255,255,255,0.07); }
+
+  .sync-bar {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 10px; border-radius: 999px;
+    font-size: 11.5px; font-weight: 700;
+    background: rgba(0, 245, 255, 0.08);
+    border: 1px solid rgba(0, 245, 255, 0.3);
+    color: var(--cyan);
+  }
+  .pill.gold {
+    background: rgba(255, 209, 59, 0.1);
+    border-color: rgba(255, 209, 59, 0.4);
+    color: var(--gold);
+  }
+  .dot-live {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 8px var(--green);
+    animation: pulse 1.4s infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.4;transform:scale(0.8)} }
+
+  .btn {
+    border: 1px solid rgba(255, 209, 59, 0.45);
+    background: linear-gradient(135deg, rgba(255, 209, 59, 0.18), rgba(255, 42, 85, 0.18));
+    color: #fff; font-size: 12px; font-weight: 700;
+    padding: 6px 11px; border-radius: 8px; cursor: pointer;
+    transition: all 0.18s; display: inline-flex; align-items: center; gap: 5px;
+  }
+  .btn:hover {
+    background: linear-gradient(135deg, rgba(255, 209, 59, 0.35), rgba(255, 42, 85, 0.35));
+    box-shadow: 0 0 14px rgba(255, 209, 59, 0.35);
+    transform: translateY(-1px);
+  }
+  .btn.cyan {
+    border-color: rgba(0,245,255,0.45);
+    background: rgba(0,245,255,0.12);
+    color: var(--cyan);
+  }
+  .btn.cyan:hover { background: rgba(0,245,255,0.25); box-shadow: 0 0 12px rgba(0,245,255,0.4); }
+  .btn.sm { padding: 4px 8px; font-size: 11px; }
+
+  /* MAIN LAYOUT */
+  .main {
+    display: grid;
+    grid-template-columns: 1fr 360px;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  /* CANVAS ARENA */
+  .stage-wrap {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: radial-gradient(circle at center, #110826 0%, #05020d 100%);
+  }
+  #gameCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  /* Floating HUD over canvas */
+  .hud-top-left {
+    position: absolute; top: 12px; left: 12px;
+    display: flex; flex-direction: column; gap: 6px;
+    pointer-events: none; z-index: 10;
+  }
+  .hud-card {
+    background: rgba(10, 6, 24, 0.78);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 209, 59, 0.28);
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-size: 12px;
+    box-shadow: 0 4px 18px rgba(0,0,0,0.45);
+  }
+  .hud-kv { display: flex; gap: 14px; align-items: center; }
+  .hud-stat { display: flex; flex-direction: column; }
+  .hud-stat .lbl { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+  .hud-stat .val { font-size: 15px; font-weight: 800; color: var(--gold); }
+  .hud-stat .val.cyan { color: var(--cyan); }
+  .hud-stat .val.green { color: var(--green); }
+  .hud-stat .val.red { color: var(--red); }
+
+  .hud-bottom {
+    position: absolute; bottom: 12px; left: 12px; right: 12px;
+    display: flex; justify-content: space-between; align-items: flex-end;
+    pointer-events: none; z-index: 10;
+  }
+  .hud-bottom > * { pointer-events: auto; }
+  .legend {
+    display: flex; gap: 10px; flex-wrap: wrap;
+    background: rgba(10, 6, 24, 0.75);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 8px; padding: 5px 10px; font-size: 11px; color: #ddd;
+  }
+  .legend span { display: inline-flex; align-items: center; gap: 4px; }
+
+  /* Solo overlay controls & Game Over */
+  .solo-banner {
+    position: absolute; top: 12px; right: 12px; z-index: 11;
+    display: none; flex-direction: column; gap: 6px; align-items: flex-end;
+  }
+  .solo-banner.show { display: flex; }
+  .boost-bar-wrap {
+    width: 190px; height: 10px; border-radius: 999px;
+    background: rgba(255,255,255,0.1); overflow: hidden;
+    border: 1px solid rgba(255,209,59,0.4);
+  }
+  .boost-bar-fill {
+    height: 100%; width: 100%;
+    background: linear-gradient(90deg, #00f5ff, #ffd13b, #ff2a55);
+    transition: width 0.1s;
+  }
+
+  .center-modal {
+    position: absolute; inset: 0;
+    display: none; align-items: center; justify-content: center;
+    background: rgba(5, 2, 14, 0.72); backdrop-filter: blur(5px);
+    z-index: 30;
+  }
+  .center-modal.show { display: flex; }
+  .modal-box {
+    background: linear-gradient(160deg, #170a2e, #0c061c);
+    border: 1px solid rgba(255, 209, 59, 0.5);
+    border-radius: 16px;
+    padding: 22px 26px;
+    max-width: 480px; width: 92%;
+    box-shadow: 0 0 40px rgba(255, 42, 85, 0.3);
+    text-align: center;
+  }
+  .modal-box h2 {
+    font-size: 20px; margin-bottom: 8px;
+    background: linear-gradient(90deg, #ffd13b, #ff4b72);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .modal-box p { font-size: 13px; color: #d6ccef; line-height: 1.5; margin-bottom: 14px; }
+
+  /* Surge Toast */
+  .surge-toast {
+    position: absolute; top: 64px; left: 50%; transform: translateX(-50%) scale(0.9);
+    background: linear-gradient(90deg, rgba(255,42,85,0.92), rgba(255,180,0,0.92));
+    color: #14030b; font-weight: 900; font-size: 13px;
+    padding: 8px 18px; border-radius: 999px;
+    box-shadow: 0 0 28px rgba(255,209,59,0.75);
+    opacity: 0; pointer-events: none; z-index: 25;
+    transition: all 0.35s cubic-bezier(.2,1.2,.3,1);
+    white-space: nowrap;
+  }
+  .surge-toast.show { opacity: 1; transform: translateX(-50%) scale(1); }
+
+  /* RIGHT SIDEBAR: 14 PGD LEADERBOARD & ENERGY PANEL */
+  .sidebar {
+    background: var(--panel);
+    border-left: 1px solid rgba(255, 209, 59, 0.25);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .side-tabs {
+    display: grid; grid-template-columns: 1fr 1fr 1fr;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  .side-tab {
+    border: none; background: transparent; color: var(--muted);
+    padding: 9px 6px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+    border-bottom: 2px solid transparent; transition: all 0.2s;
+  }
+  .side-tab.active {
+    color: var(--gold); border-bottom-color: var(--gold);
+    background: rgba(255,209,59,0.06);
+  }
+
+  .side-content {
+    flex: 1; overflow-y: auto; padding: 10px;
+  }
+  .side-content::-webkit-scrollbar { width: 5px; }
+  .side-content::-webkit-scrollbar-thumb { background: rgba(255,209,59,0.3); border-radius: 4px; }
+
+  .pgd-card {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 10px;
+    padding: 8px 10px;
+    margin-bottom: 7px;
+    cursor: pointer;
+    transition: all 0.18s;
+    position: relative;
+    overflow: hidden;
+  }
+  .pgd-card:hover {
+    border-color: rgba(255, 209, 59, 0.5);
+    background: rgba(255, 209, 59, 0.06);
+  }
+  .pgd-card.selected {
+    border-color: var(--cyan);
+    background: rgba(0, 245, 255, 0.09);
+    box-shadow: 0 0 14px rgba(0, 245, 255, 0.2);
+  }
+  .pgd-top {
+    display: flex; justify-content: space-between; align-items: center; gap: 6px;
+    margin-bottom: 4px;
+  }
+  .pgd-name-wrap { display: flex; align-items: center; gap: 7px; min-width: 0; }
+  .rank-num {
+    width: 20px; height: 20px; border-radius: 6px;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 900; flex-shrink: 0;
+    background: rgba(255,255,255,0.08); color: #ccc;
+  }
+  .rank-1 { background: linear-gradient(135deg, #ffd13b, #ff8800); color: #190800; }
+  .rank-2 { background: linear-gradient(135deg, #e2e8f0, #94a3b8); color: #0f172a; }
+  .rank-3 { background: linear-gradient(135deg, #f59e0b, #b45309); color: #fff; }
+  .swatch {
+    width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0;
+    box-shadow: 0 0 8px currentColor;
+  }
+  .pgd-name {
+    font-size: 12.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .pgd-theme { font-size: 10px; color: var(--muted); }
+  .speed-badge {
+    font-size: 11px; font-weight: 900; padding: 2px 7px; border-radius: 6px;
+    flex-shrink: 0;
+  }
+  .tier-overdrive { background: rgba(255,42,85,0.22); color: #ff6b8b; border: 1px solid rgba(255,42,85,0.5); }
+  .tier-turbo { background: rgba(255,209,59,0.18); color: var(--gold); border: 1px solid rgba(255,209,59,0.45); }
+  .tier-cruise { background: rgba(0,245,255,0.14); color: var(--cyan); border: 1px solid rgba(0,245,255,0.35); }
+  .tier-low { background: rgba(148,163,184,0.14); color: #94a3b8; border: 1px solid rgba(148,163,184,0.3); }
+
+  .pgd-metrics {
+    display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px;
+    font-size: 10.5px; color: #cfc7e8; margin-top: 4px;
+  }
+  .pgd-metrics b { font-weight: 800; }
+  .pos { color: var(--green); }
+  .neg { color: #ff627f; }
+  .energy-track {
+    height: 4px; width: 100%; background: rgba(255,255,255,0.08);
+    border-radius: 4px; margin-top: 5px; overflow: hidden;
+  }
+  .energy-fill { height: 100%; border-radius: 4px; transition: width 0.5s ease; }
+
+  /* Config & Formula Panels */
+  .form-group { margin-bottom: 11px; }
+  .form-group label { display: block; font-size: 11px; font-weight: 700; color: var(--gold); margin-bottom: 4px; }
+  .input {
+    width: 100%; padding: 7px 9px; border-radius: 8px;
+    border: 1px solid rgba(255,255,255,0.16);
+    background: rgba(0,0,0,0.38); color: #fff; font-size: 11.5px;
+    outline: none;
+  }
+  .input:focus { border-color: var(--cyan); }
+  .info-box {
+    background: rgba(0,245,255,0.06);
+    border: 1px solid rgba(0,245,255,0.22);
+    border-radius: 10px; padding: 10px; font-size: 11.5px; line-height: 1.55; color: #d8d3f0;
+    margin-bottom: 10px;
+  }
+  .info-box code {
+    background: rgba(255,255,255,0.1); padding: 1px 5px; border-radius: 4px; color: var(--gold);
+  }
+  .sim-row {
+    display: grid; grid-template-columns: 1fr 68px 54px; gap: 5px; align-items: center;
+    padding: 5px 0; border-bottom: 1px dashed rgba(255,255,255,0.08); font-size: 11px;
+  }
+  .sim-row input {
+    width: 100%; padding: 3px 5px; border-radius: 5px;
+    background: rgba(0,0,0,0.45); border: 1px solid rgba(255,255,255,0.15);
+    color: #fff; font-size: 11px; text-align: right;
+  }
+
+  /* Mobile D-pad for Solo mode */
+  .dpad {
+    display: none;
+    grid-template-columns: repeat(3, 44px);
+    grid-template-rows: repeat(2, 44px);
+    gap: 5px;
+  }
+  .dpad button {
+    border: 1px solid rgba(0,245,255,0.45);
+    background: rgba(10, 6, 24, 0.8);
+    color: var(--cyan); border-radius: 10px; font-size: 16px; font-weight: 900;
+    cursor: pointer;
+  }
+  @media (max-width: 960px) {
+    .main { grid-template-columns: 1fr; grid-template-rows: 58vh 1fr; }
+    .sidebar { border-left: none; border-top: 1px solid rgba(255,209,59,0.25); }
+    .dpad.solo-on { display: grid; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- TOP HUD -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-badge">F88 · KV 5.6</span>
+      <div>
+        <div class="brand-title">CYBER TẾT 2027 · ĐẤU TRƯỜNG 14 RẮN PGD</div>
+        <div class="brand-sub">Tốc độ & Năng lượng nạp trực tiếp từ Giải ngân Net (60%) + KHM (40%)</div>
+      </div>
+    </div>
+
+    <div class="mode-tabs">
+      <button class="tab-btn active" id="btnModeArena" onclick="setMode('arena')">🐉 Đấu Trường 14 Rắn (Live)</button>
+      <button class="tab-btn" id="btnModeSolo" onclick="setMode('solo')">🎮 Tự Lái Rắn PGD</button>
+    </div>
+
+    <div class="sync-bar">
+      <select id="slotModeSelect" class="btn cyan sm" style="background:rgba(10,6,24,0.9)" onchange="onSlotModeChange()" title="Chọn khung giờ quét Google Sheet">
+        <option value="auto">⏱️ Auto (Trước/Sau 14h)</option>
+        <option value="slot14">☀️ Khung trước 14h (K–R)</option>
+        <option value="slot19">🌙 Khung sau 14h (T–AA)</option>
+      </select>
+      <div class="pill" title="Tự động quét lại link Google Sheet mỗi 60 phút">
+        <span class="dot-live"></span>
+        <span>Quét kế: <b id="syncCountdown">60:00</b></span>
+      </div>
+      <button class="btn" onclick="triggerEnergySync(true)">⚡ Quét & Nạp Năng Lượng</button>
+      <button class="btn cyan sm" id="btnAudio" onclick="toggleAudio()">🔊 SFX: BẬT</button>
+    </div>
+  </header>
+
+  <!-- MAIN BODY -->
+  <div class="main">
+    <!-- CANVAS ARENA -->
+    <section class="stage-wrap">
+      <canvas id="gameCanvas"></canvas>
+
+      <div class="surge-toast" id="surgeToast">⚡ ĐÃ QUÉT BÁO CÁO & NẠP NĂNG LƯỢNG CHO 14 RẮN PGD!</div>
+
+      <!-- Floating HUD -->
+      <div class="hud-top-left">
+        <div class="hud-card">
+          <div class="hud-kv" id="hudAreaStats">
+            <div class="hud-stat"><span class="lbl">Tổng Net KV</span><span class="val" id="hudNet">--</span></div>
+            <div class="hud-stat"><span class="lbl">Tổng KHM</span><span class="val cyan" id="hudKhm">--</span></div>
+            <div class="hud-stat"><span class="lbl">Vua Tốc Độ</span><span class="val green" id="hudFastest">--</span></div>
+            <div class="hud-stat"><span class="lbl">Nguồn Dữ Liệu</span><span class="val" id="hudSource" style="font-size:11px;color:#e2d9ff">Chốt 23/12</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Solo Mode HUD -->
+      <div class="solo-banner" id="soloHud">
+        <div class="hud-card" style="text-align:right">
+          <div style="font-size:11px;color:var(--muted)">Đang lái: <b id="soloPgdName" style="color:var(--gold)">--</b></div>
+          <div style="font-size:20px;font-weight:900;color:var(--cyan)" id="soloScore">0 PTS</div>
+          <div style="font-size:11px;color:#ccc">Tốc độ: <b id="soloSpeedTxt" style="color:var(--green)">1.0x</b> · Kỷ lục: <b id="soloBest">0</b></div>
+          <div style="margin-top:5px;font-size:10px;color:var(--gold)">SPACE: Lì Xì Overdrive</div>
+          <div class="boost-bar-wrap"><div class="boost-bar-fill" id="soloBoostFill"></div></div>
+        </div>
+      </div>
+
+      <!-- Bottom Legend & Mobile D-pad -->
+      <div class="hud-bottom">
+        <div class="legend" id="arenaLegend">
+          <span>🧧 Lì Xì (+10)</span>
+          <span>🪙 Kim Nguyên Bảo (+30)</span>
+          <span>🌸 Hoa Mai/Đào (+15)</span>
+          <span>🧨 Pháo Hoa (Hyper x2)</span>
+          <span>🍡 Bánh Chưng (+50)</span>
+          <span style="color:var(--gold)">· Bấm vào PGD bên phải để Spotlight / Tự Lái</span>
+        </div>
+
+        <div class="dpad" id="mobileDpad">
+          <div></div>
+          <button onclick="soloSetDir(0,-1)">▲</button>
+          <div></div>
+          <button onclick="soloSetDir(-1,0)">◀</button>
+          <button onclick="soloSetDir(0,1)">▼</button>
+          <button onclick="soloSetDir(1,0)">▶</button>
+        </div>
+      </div>
+
+      <!-- Solo Game Over Modal -->
+      <div class="center-modal" id="soloOverModal">
+        <div class="modal-box">
+          <h2>💥 HẾT NĂNG LƯỢNG ĐƯỜNG ĐUA!</h2>
+          <p id="soloOverDesc">Điểm số của bạn đã được ghi nhận.</p>
+          <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+            <button class="btn" onclick="startSolo(selectedPgdCode)">🔄 Chơi Lại Ngay</button>
+            <button class="btn cyan" onclick="setMode('arena')">🐉 Về Đấu Trường 14 Rắn</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT SIDEBAR -->
+    <aside class="sidebar">
+      <div class="side-tabs">
+        <button class="side-tab active" id="stRank" onclick="setSideTab('rank')">🏆 14 Rắn PGD</button>
+        <button class="side-tab" id="stSync" onclick="setSideTab('sync')">🔗 Link 60p</button>
+        <button class="side-tab" id="stSim" onclick="setSideTab('sim')">🎛️ Thử Số</button>
+      </div>
+
+      <!-- TAB 1: LEADERBOARD -->
+      <div class="side-content" id="panelRank">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:11px;color:var(--muted)">
+          <span>Xếp theo <b style="color:var(--gold)">Năng lượng tốc độ</b></span>
+          <button class="btn sm cyan" onclick="resetArenaScores()">↺ Reset điểm</button>
+        </div>
+        <div id="pgdList"></div>
+      </div>
+
+      <!-- TAB 2: SYNC LINK & FORMULA -->
+      <div class="side-content" id="panelSync" style="display:none">
+        <div class="info-box">
+          <b style="color:var(--gold)">📐 Quy tắc quét theo khung giờ & Tốc độ</b><br/>
+          • <b>Trước 14h00 (00:00–13:59)</b>: Quét khung <b>Kết quả 14h00</b> (<code>K</code> GNN · <code>L</code> KHM · <code>R</code> Net).<br/>
+          • <b>Từ 14h00 trở đi (14:00–23:59)</b>: Quét khung <b>Kết quả 19h00</b> (<code>T</code> GNN · <code>U</code> KHM · <code>AA</code> Net; ô trống fallback từ khung 14h).<br/>
+          • <b>Mục tiêu ngày</b> đọc trực tiếp từ cột <code>I</code> (MT Net) &amp; <code>C</code> (MT KHM).<br/>
+          • <b>Năng lượng E</b> = <code>60% × %HT Net + 40% × %HT KHM</code> (thang <code>10 → 200</code>) → tốc độ <code>0.65x → 2.10x</code> (<b>HYPER TẾT</b> khi <code>E ≥ 130</code>).
+        </div>
+
+        <div class="form-group">
+          <label>🔗 Link Google Sheet Báo Cáo (tự quét mỗi 60 phút)</label>
+          <input class="input" id="reportUrlInput" placeholder="Dán link Google Sheet (/edit?gid=...), JSON hoặc Apps Script..." />
+          <div style="font-size:10.5px;color:var(--muted);margin-top:4px">
+            Đọc trực tiếp qua Google Visualization JSONP (chạy mượt cả khi mở file <code>index.html</code> offline trên máy, không lỗi CORS).
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>⏱️ Chu kỳ quét tự động (phút)</label>
+          <input class="input" id="syncIntervalInput" type="number" min="1" max="240" value="60" />
+        </div>
+
+        <div style="display:flex;gap:8px;margin-bottom:12px">
+          <button class="btn" style="flex:1;justify-content:center" onclick="saveSyncConfig()">💾 Lưu & Quét Ngay</button>
+          <button class="btn cyan" onclick="restoreDefaultUrl()">↺ Link chuẩn</button>
+        </div>
+
+        <div class="info-box" id="syncLogBox" style="font-size:11px;border-color:rgba(255,209,59,0.28);background:rgba(255,209,59,0.05)">
+          <b>📡 Trạng thái quét gần nhất:</b><br/>
+          <span id="syncStatusText">Đang khởi động quét trực tiếp từ Google Sheet báo cáo ngày...</span>
+        </div>
+      </div>
+
+      <!-- TAB 3: LIVE SIMULATOR -->
+      <div class="side-content" id="panelSim" style="display:none">
+        <div style="font-size:11px;color:var(--muted);margin-bottom:8px">
+          Thử tăng/giảm <b>Net (tr)</b> hoặc <b>KHM (HĐ)</b> rồi bấm <b>Nạp ngay</b> để xem con rắn PGD đó bứt tốc trên đấu trường!
+        </div>
+        <div class="sim-row" style="font-weight:800;color:var(--gold);border-bottom:1px solid rgba(255,209,59,0.3)">
+          <span>PGD</span><span style="text-align:right">Net (tr)</span><span style="text-align:right">KHM</span>
+        </div>
+        <div id="simList"></div>
+        <div style="display:flex;gap:8px;margin-top:10px">
+          <button class="btn" style="flex:1;justify-content:center" onclick="applySimData()">⚡ Nạp Số & Bứt Tốc</button>
+          <button class="btn cyan" onclick="resetBaselineData()">↺ Về số 23/12</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<script>
+/* ============================================================================
+ * 1. SINGLE SOURCE OF TRUTH: 14 PGD KV 5.6 (BÁO CÁO NGÀY GOOGLE SHEET) + 14 TẾT SNAKE SKINS
+ * ============================================================================ */
+const DEFAULT_REPORT_URL = "https://docs.google.com/spreadsheets/d/12mqvXx5PSGjxRz-uiYu0BpG_ufKOv26oau2cxZBJmRg/edit?gid=298771156#gid=298771156";
+
+// Map mã rút gọn ở cột A Google Sheet -> mã chuẩn PGD KV 5.6
+const SHEET_ID_MAP = {
+  "294": "BDH21001.294",
+  "18":  "BDH21002.18",
+  "74":  "BDH21003.74",
+  "1":   "BDH21004.01",
+  "01":  "BDH21004.01",
+  "138": "BDH21006.138",
+  "756": "BDH21007.756A",
+  "756a":"BDH21007.756A",
+  "87":  "BDH21008.87A",
+  "87a": "BDH21008.87A",
+  "772": "BDH22009.772",
+  "439": "BDH22010.439",
+  "281": "BDH22011.281",
+  "273": "BDH23012",
+  "161": "BDH23013.161",
+  "254": "BDH24014.254",
+  "175": "GLI26014.175"
+};
+
+// Snapshot mặc định khớp đúng Google Sheet ngày hiện tại (khung 19h00 & 14h00)
+const BASELINE_PGDS = [
+  {
+    code: "BDH21001.294", sheetKey: "294", short: "294 Trần Phú",
+    netMt: 73, gnnMt: 52, khmMt: 2,
+    s14: { gnn: 84, khm: 3, net: 84 }, s19: { gnn: 95, khm: 3, net: 96 },
+    net: 96, gnn: 95, khm: 3,
+    theme: "Lân Đỏ Neon", icon: "🦁", primary: "#ff2a55", secondary: "#ffd13b", pattern: "lion", headType: "lion"
+  },
+  {
+    code: "BDH21002.18", sheetKey: "18", short: "18 Huỳnh Đăng Thơ",
+    netMt: 207, gnnMt: 137, khmMt: 2,
+    s14: { gnn: 9, khm: 0, net: 9 }, s19: { gnn: 15, khm: 0, net: 24 },
+    net: 24, gnn: 15, khm: 0,
+    theme: "Hoa Mai Vàng", icon: "🌼", primary: "#ffd13b", secondary: "#ff7b00", pattern: "blossom", headType: "flower"
+  },
+  {
+    code: "BDH21003.74", sheetKey: "74", short: "74 Quang Trung",
+    netMt: 76, gnnMt: 59, khmMt: 2,
+    s14: { gnn: 25, khm: 0, net: 25.3 }, s19: { gnn: 26, khm: 0, net: 26 },
+    net: 26, gnn: 26, khm: 0,
+    theme: "Hoa Đào Hồng", icon: "🌸", primary: "#ff66c4", secondary: "#ff2cf5", pattern: "blossom", headType: "flower"
+  },
+  {
+    code: "BDH21004.01", sheetKey: "1", short: "01 Quang Trung",
+    netMt: 91, gnnMt: 40, khmMt: 3,
+    s14: { gnn: 12, khm: 0, net: 154 }, s19: { gnn: 12, khm: 0, net: 171 },
+    net: 171, gnn: 12, khm: 0,
+    theme: "Bánh Chưng Ngọc", icon: "🍡", primary: "#00e676", secondary: "#ffd13b", pattern: "square", headType: "crown"
+  },
+  {
+    code: "BDH21006.138", sheetKey: "138", short: "138 Lạc Long Quân",
+    netMt: 105, gnnMt: 10, khmMt: 1,
+    s14: { gnn: 34, khm: 0, net: 34 }, s19: { gnn: 35, khm: 0, net: 35 },
+    net: 35, gnn: 35, khm: 0,
+    theme: "Rồng Lạc Việt", icon: "🐉", primary: "#00f5ff", secondary: "#3b82f6", pattern: "scales", headType: "dragon"
+  },
+  {
+    code: "BDH21007.756A", sheetKey: "756", short: "756A Trần Hưng Đạo",
+    netMt: 144, gnnMt: 32, khmMt: 2,
+    s14: { gnn: 22, khm: 0, net: 22 }, s19: { gnn: 52, khm: 1, net: 48 },
+    net: 48, gnn: 52, khm: 1,
+    theme: "Pháo Hoa Tím", icon: "🎆", primary: "#a855f7", secondary: "#f43f5e", pattern: "spark", headType: "star"
+  },
+  {
+    code: "BDH21008.87A", sheetKey: "87", short: "87A Nguyễn Thái Học",
+    netMt: 59, gnnMt: 10, khmMt: 2,
+    s14: { gnn: 5, khm: 0, net: 10 }, s19: { gnn: 49, khm: 2, net: 47 },
+    net: 47, gnn: 49, khm: 2,
+    theme: "Thần Tài Kim", icon: "🪙", primary: "#fbbf24", secondary: "#fef08a", pattern: "coins", headType: "crown"
+  },
+  {
+    code: "BDH22009.772", sheetKey: "772", short: "772 Quang Trung",
+    netMt: 240, gnnMt: 151, khmMt: 4,
+    s14: { gnn: 3, khm: 0, net: 39 }, s19: { gnn: 15, khm: 0, net: 336 },
+    net: 336, gnn: 15, khm: 0,
+    theme: "Đèn Lồng Cam", icon: "🏮", primary: "#ff6b35", secondary: "#ff2a55", pattern: "lantern", headType: "lantern"
+  },
+  {
+    code: "BDH22010.439", sheetKey: "439", short: "439 Nguyễn Huệ",
+    netMt: 90, gnnMt: 68, khmMt: 3,
+    s14: { gnn: 2, khm: 1, net: 5 }, s19: { gnn: 35, khm: 1, net: 36 },
+    net: 36, gnn: 35, khm: 1,
+    theme: "Dưa Hấu Xuân", icon: "🍉", primary: "#10b981", secondary: "#fb7185", pattern: "stripe", headType: "leaf"
+  },
+  {
+    code: "BDH22011.281", sheetKey: "281", short: "281 Quang Trung",
+    netMt: 27, gnnMt: 10, khmMt: 2,
+    s14: { gnn: 7, khm: 0, net: 7 }, s19: { gnn: 14, khm: 0, net: 14 },
+    net: 14, gnn: 14, khm: 0,
+    theme: "Bạch Hổ Xuân", icon: "🐯", primary: "#e0f2fe", secondary: "#38bdf8", pattern: "tiger", headType: "ears"
+  },
+  {
+    code: "BDH23012", sheetKey: "273", short: "273 Vòng Xoay QT",
+    netMt: 202, gnnMt: 102, khmMt: 4,
+    s14: { gnn: 2, khm: 0, net: 0 }, s19: { gnn: 7, khm: 0, net: -11 },
+    net: -11, gnn: 7, khm: 0,
+    theme: "Mâm Ngũ Quả", icon: "🌈", primary: "#22d3ee", secondary: "#f472b6", pattern: "rainbow", headType: "star"
+  },
+  {
+    code: "BDH23013.161", sheetKey: "161", short: "161 Nguyễn Huệ",
+    netMt: 61, gnnMt: 15, khmMt: 2,
+    s14: { gnn: 0, khm: 0, net: 0 }, s19: { gnn: 0, khm: 0, net: 0 },
+    net: 0, gnn: 0, khm: 0,
+    theme: "Trà Xuân Bích", icon: "🍵", primary: "#34d399", secondary: "#a3e635", pattern: "wave", headType: "leaf"
+  },
+  {
+    code: "BDH24014.254", sheetKey: "254", short: "254 Quang Trung",
+    netMt: 98, gnnMt: 37, khmMt: 1,
+    s14: { gnn: 9, khm: 1, net: 27 }, s19: { gnn: 13, khm: 1, net: 47 },
+    net: 47, gnn: 13, khm: 1,
+    theme: "Lì Xì Hoàng Kim", icon: "🧧", primary: "#ef4444", secondary: "#facc15", pattern: "envelope", headType: "crown"
+  },
+  {
+    code: "GLI26014.175", sheetKey: "175", short: "175 Chương Dương",
+    netMt: 25, gnnMt: 16, khmMt: 1,
+    s14: { gnn: 0, khm: 0, net: 0 }, s19: { gnn: 0, khm: 0, net: 0 },
+    net: 0, gnn: 0, khm: 0,
+    theme: "Phượng Hoàng Tân Binh", icon: "🔥", primary: "#f97316", secondary: "#fde047", pattern: "phoenix", headType: "phoenix"
+  }
+];
+
+/* ============================================================================
+ * 2. ENERGY & SPEED CALCULATOR (60% NET + 40% KHM)
+ * ============================================================================ */
+function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+
+function computeSnakeEnergy(pgd) {
+  const netPctRaw = pgd.netMt > 0 ? (pgd.net / pgd.netMt) * 100 : 0;
+  const khmPctRaw = pgd.khmMt > 0 ? (pgd.khm / pgd.khmMt) * 100 : 0;
+
+  // Net score clamped [-50, 200] so âm Net vẫn chạy chậm chứ không đứng im
+  const netScore = clamp(netPctRaw, -50, 200);
+  const khmScore = clamp(khmPctRaw, 0, 200);
+
+  // Energy E in [10, 200]
+  const energy = Math.round(clamp(0.60 * netScore + 0.40 * khmScore, 10, 200));
+
+  // Speed multiplier: 0.65x (E=10) -> 1.40x (E=100) -> 2.10x (E=200)
+  let speedMult;
+  if (energy <= 100) {
+    speedMult = 0.65 + ((energy - 10) / 90) * 0.75; // 0.65 -> 1.40
+  } else {
+    speedMult = 1.40 + ((energy - 100) / 100) * 0.70; // 1.40 -> 2.10
+  }
+  speedMult = Math.round(speedMult * 100) / 100;
+
+  let tier = "low", tierLabel = "Tiết kiệm pin";
+  if (energy >= 130) { tier = "overdrive"; tierLabel = "HYPER TẾT"; }
+  else if (energy >= 95) { tier = "turbo"; tierLabel = "Bứt tốc"; }
+  else if (energy >= 55) { tier = "cruise"; tierLabel = "Ổn định"; }
+
+  return {
+    netPct: Math.round(netPctRaw),
+    khmPct: Math.round(khmPctRaw),
+    energy,
+    speedMult,
+    tier,
+    tierLabel
+  };
+}
+
+let pgdState = BASELINE_PGDS.map(p => ({ ...p, ...computeSnakeEnergy(p), arenaScore: 0 }));
+
+/* ============================================================================
+ * 3. WEB AUDIO SYNTH SFX (ZERO EXTERNAL FILES)
+ * ============================================================================ */
+let audioEnabled = true;
+let audioCtx = null;
+
+function ensureAudio() {
+  if (!audioEnabled) return null;
+  if (!audioCtx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (AC) audioCtx = new AC();
+  }
+  if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+  return audioCtx;
+}
+
+function playTone(freq, dur = 0.08, type = "sine", vol = 0.06, slideTo = null) {
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, ctx.currentTime);
+  if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, ctx.currentTime + dur);
+  gain.gain.setValueAtTime(vol, ctx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.0008, ctx.currentTime + dur);
+  osc.connect(gain); gain.connect(ctx.destination);
+  osc.start(); osc.stop(ctx.currentTime + dur);
+}
+
+function sfxEat(big = false) {
+  if (big) {
+    playTone(520, 0.12, "triangle", 0.09, 980);
+    setTimeout(() => playTone(780, 0.14, "sine", 0.08, 1320), 60);
+  } else {
+    playTone(460, 0.07, "sine", 0.05, 760);
+  }
+}
+
+function sfxSurge() {
+  playTone(180, 0.35, "sawtooth", 0.06, 880);
+  setTimeout(() => playTone(660, 0.25, "triangle", 0.08, 1200), 150);
+}
+
+function sfxGameOver() {
+  playTone(300, 0.35, "sawtooth", 0.09, 70);
+}
+
+function toggleAudio() {
+  audioEnabled = !audioEnabled;
+  document.getElementById("btnAudio").textContent = audioEnabled ? "🔊 SFX: BẬT" : "🔇 SFX: TẮT";
+}
+
+/* ============================================================================
+ * 4. 60-MINUTE AUTO-SCANNER FROM GOOGLE SHEET (JSONP · ZERO CORS) + 14H00 SLOT LOGIC
+ * ============================================================================ */
+let syncIntervalMin = Number(localStorage.getItem("kv56_snake_interval") || 60);
+let reportUrl = localStorage.getItem("kv56_snake_url_v2") || DEFAULT_REPORT_URL;
+let slotMode = localStorage.getItem("kv56_snake_slot") || "auto"; // "auto" | "slot14" | "slot19"
+let syncSecondsLeft = syncIntervalMin * 60;
+let surgeWaveRadius = 0;
+let surgeWaveActive = false;
+let lastSyncSource = "Sheet Ngày (Khởi động)";
+
+document.getElementById("reportUrlInput").value = reportUrl;
+document.getElementById("syncIntervalInput").value = syncIntervalMin;
+document.getElementById("slotModeSelect").value = slotMode;
+
+function resolveActiveSlot() {
+  if (slotMode === "slot14") return "slot14";
+  if (slotMode === "slot19") return "slot19";
+  // Tự động theo giờ địa phương: trước 14h00 -> khung 14h00 (K–R), từ 14h00 trở đi -> khung 19h00 (T–AA)
+  return new Date().getHours() < 14 ? "slot14" : "slot19";
+}
+
+function getSlotLabel(slot) {
+  return slot === "slot14" ? "Khung <14h (K–R)" : "Khung ≥14h (T–AA)";
+}
+
+function onSlotModeChange() {
+  slotMode = document.getElementById("slotModeSelect").value;
+  localStorage.setItem("kv56_snake_slot", slotMode);
+  // Áp ngay khung giờ mới trên dữ liệu đã có rồi quét lại
+  const activeSlot = resolveActiveSlot();
+  pgdState.forEach(p => {
+    const src = activeSlot === "slot14" ? p.s14 : p.s19;
+    if (src) {
+      p.net = src.net; p.khm = src.khm; p.gnn = src.gnn;
+    }
+    Object.assign(p, computeSnakeEnergy(p));
+  });
+  lastSyncSource = getSlotLabel(activeSlot);
+  syncArenaPgdRefs();
+  renderSidebar();
+  renderSimList();
+  updateTopHud();
+  triggerSurgeVisual(`⚡ ĐÃ CHUYỂN SANG ${getSlotLabel(activeSlot).toUpperCase()}!`);
+}
+
+function parseVnNum(v) {
+  if (v === null || v === undefined || v === "") return null;
+  if (typeof v === "number") return isNaN(v) ? null : v;
+  const s = String(v).trim().replace(/\s+/g, "").replace(",", ".");
+  if (!s) return null;
+  const n = Number(s);
+  return isNaN(n) ? null : n;
+}
+
+function extractGoogleSheetInfo(url) {
+  const mId = String(url).match(/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+  if (!mId) return null;
+  const mGid = String(url).match(/[?&#]gid=(\d+)/);
+  return { id: mId[1], gid: mGid ? mGid[1] : "0" };
+}
+
+function fetchGoogleSheetJsonp(sheetId, gid) {
+  return new Promise((resolve, reject) => {
+    const cbName = "kv56GvizCb_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
+    const script = document.createElement("script");
+    let settled = false;
+    const timer = setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      reject(new Error("Hết thời gian kết nối Google Sheet"));
+    }, 12000);
+
+    function cleanup() {
+      clearTimeout(timer);
+      try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
+      if (script.parentNode) script.parentNode.removeChild(script);
+    }
+
+    window[cbName] = (resp) => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      if (resp && resp.status === "ok" && resp.table) resolve(resp.table);
+      else reject(new Error("Google Sheet trả về lỗi hoặc chưa bật quyền xem"));
+    };
+
+    script.onerror = () => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      reject(new Error("Không tải được Google Sheet (kiểm tra mạng/quyền chia sẻ)"));
+    };
+
+    script.src = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?gid=${gid}&tqx=responseHandler:${cbName}&_=${Date.now()}`;
+    document.head.appendChild(script);
+  });
+}
+
+function showToast(msg) {
+  const el = document.getElementById("surgeToast");
+  el.textContent = msg;
+  el.classList.add("show");
+  setTimeout(() => el.classList.remove("show"), 3600);
+}
+
+function triggerSurgeVisual(msg) {
+  surgeWaveActive = true;
+  surgeWaveRadius = 10;
+  sfxSurge();
+  showToast(msg || "⚡ ĐÃ QUÉT BÁO CÁO & NẠP NĂNG LƯỢNG CHO 14 RẮN PGD!");
+  arenaSnakes.forEach(s => {
+    const h = s.segments[0];
+    if (h) spawnParticles(h.x, h.y, s.pgd.primary, 14);
+  });
+}
+
+function applyExternalPatch(patchMap, sourceLabel) {
+  let updatedCount = 0;
+  pgdState.forEach(p => {
+    const hit = patchMap[p.code];
+    if (hit) {
+      if (hit.s14) p.s14 = hit.s14;
+      if (hit.s19) p.s19 = hit.s19;
+      if (typeof hit.net === "number" && !isNaN(hit.net)) p.net = hit.net;
+      if (typeof hit.netMt === "number" && hit.netMt > 0) p.netMt = hit.netMt;
+      if (typeof hit.gnn === "number" && !isNaN(hit.gnn)) p.gnn = hit.gnn;
+      if (typeof hit.gnnMt === "number" && hit.gnnMt > 0) p.gnnMt = hit.gnnMt;
+      if (typeof hit.khm === "number" && !isNaN(hit.khm)) p.khm = hit.khm;
+      if (typeof hit.khmMt === "number" && hit.khmMt > 0) p.khmMt = hit.khmMt;
+      updatedCount++;
+    }
+    Object.assign(p, computeSnakeEnergy(p));
+  });
+  lastSyncSource = sourceLabel;
+  syncArenaPgdRefs();
+  renderSidebar();
+  renderSimList();
+  updateTopHud();
+  return updatedCount;
+}
+
+async function triggerEnergySync(manual = false) {
+  syncSecondsLeft = syncIntervalMin * 60;
+  const statusEl = document.getElementById("syncStatusText");
+  const nowStr = new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+  const activeSlot = resolveActiveSlot();
+  const slotLbl = getSlotLabel(activeSlot);
+  statusEl.textContent = `⏳ Đang quét Google Sheet (${slotLbl}) lúc ${nowStr}...`;
+
+  try {
+    const url = (reportUrl || "").trim();
+    if (!url) throw new Error("Chưa nhập link báo cáo");
+    const patchMap = {};
+
+    const gsInfo = extractGoogleSheetInfo(url);
+    if (gsInfo) {
+      // ĐỌC TRỰC TIẾP GOOGLE SHEET BẰNG JSONP (HOẠT ĐỘNG CẢ OFFLINE FILE:// LẪN WEB)
+      const table = await fetchGoogleSheetJsonp(gsInfo.id, gsInfo.gid);
+      const colIndexById = {};
+      (table.cols || []).forEach((c, idx) => { if (c && c.id) colIndexById[c.id.toUpperCase()] = idx; });
+
+      const getVal = (row, colLetter) => {
+        const idx = colIndexById[colLetter];
+        if (idx === undefined || !row || !row.c || !row.c[idx]) return null;
+        const cell = row.c[idx];
+        return cell.v !== undefined && cell.v !== null ? cell.v : (cell.f !== undefined ? cell.f : null);
+      };
+
+      (table.rows || []).forEach(row => {
+        const rawKey = getVal(row, "A");
+        if (rawKey === null || rawKey === undefined) return;
+        const keyStr = String(rawKey).trim().toLowerCase();
+        const code = SHEET_ID_MAP[keyStr] || (pgdState.some(p => p.code.toLowerCase() === keyStr) ? String(rawKey).trim() : null);
+        if (!code) return;
+
+        // Mục tiêu đầu ngày: B=GNN MT, C=KHM MT, I=Net MT
+        const gnnMt = parseVnNum(getVal(row, "B"));
+        const khmMt = parseVnNum(getVal(row, "C"));
+        const netMt = parseVnNum(getVal(row, "I"));
+
+        // Khung 14h00 (trước 14h): K=GNN 14h00, L=KHM, R=Net
+        const gnn14 = parseVnNum(getVal(row, "K"));
+        const khm14 = parseVnNum(getVal(row, "L"));
+        const net14 = parseVnNum(getVal(row, "R"));
+
+        // Khung 19h00 (sau 14h00): T=GNN 19h00, U=Khm 19h00, AA=Net
+        const gnn19 = parseVnNum(getVal(row, "T"));
+        const khm19 = parseVnNum(getVal(row, "U"));
+        const net19 = parseVnNum(getVal(row, "AA"));
+
+        const s14 = { gnn: gnn14 ?? 0, khm: khm14 ?? 0, net: net14 ?? 0 };
+        const s19 = {
+          gnn: gnn19 !== null ? gnn19 : s14.gnn,
+          khm: khm19 !== null ? khm19 : s14.khm,
+          net: net19 !== null ? net19 : s14.net
+        };
+        const chosen = activeSlot === "slot14" ? s14 : s19;
+
+        patchMap[code] = {
+          netMt: netMt && netMt > 0 ? netMt : undefined,
+          gnnMt: gnnMt && gnnMt > 0 ? gnnMt : undefined,
+          khmMt: khmMt && khmMt > 0 ? khmMt : undefined,
+          s14, s19,
+          gnn: chosen.gnn,
+          khm: chosen.khm,
+          net: chosen.net
+        };
+      });
+    } else {
+      // Fallback: Apps Script JSON / Direct JSON
+      const resp = await fetch(url, { method: "GET", cache: "no-store" });
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      const json = await resp.json();
+      const arr = Array.isArray(json) ? json : (Array.isArray(json.pgds) ? json.pgds : []);
+      arr.forEach(item => { if (item && item.code) patchMap[item.code] = item; });
+    }
+
+    const hits = Object.keys(patchMap).length;
+    if (hits > 0) {
+      applyExternalPatch(patchMap, `${slotLbl} · ${nowStr}`);
+      statusEl.innerHTML = `✅ Quét live thành công lúc <b>${nowStr}</b> · <b>${slotLbl}</b> · Nạp năng lượng cho <b>${hits}/14 PGD</b>!`;
+      triggerSurgeVisual(`⚡ QUÉT LIVE ${slotLbl.toUpperCase()} (${hits}/14 PGD) · ${nowStr}`);
+    } else {
+      throw new Error("Không tìm thấy dòng 14 PGD hợp lệ trong sheet");
+    }
+  } catch (err) {
+    // Fallback sang snapshot đã lưu sẵn đúng khung giờ
+    const activeSlotNow = resolveActiveSlot();
+    pgdState.forEach(p => {
+      const src = activeSlotNow === "slot14" ? p.s14 : p.s19;
+      if (src) { p.net = src.net; p.khm = src.khm; p.gnn = src.gnn; }
+      Object.assign(p, computeSnakeEnergy(p));
+    });
+    lastSyncSource = `Snapshot ${slotLbl}`;
+    syncArenaPgdRefs(); renderSidebar(); renderSimList(); updateTopHud();
+    statusEl.innerHTML = `⚠️ Chưa kết nối được lúc <b>${nowStr}</b> (${err.message}). Đang chạy snapshot <b>${slotLbl}</b>.`;
+    if (manual) triggerSurgeVisual(`⚡ NẠP NĂNG LƯỢNG SNAPSHOT ${slotLbl.toUpperCase()}`);
+  }
+}
+
+function saveSyncConfig() {
+  reportUrl = document.getElementById("reportUrlInput").value.trim() || DEFAULT_REPORT_URL;
+  syncIntervalMin = clamp(Number(document.getElementById("syncIntervalInput").value) || 60, 1, 240);
+  localStorage.setItem("kv56_snake_url_v2", reportUrl);
+  localStorage.setItem("kv56_snake_interval", String(syncIntervalMin));
+  triggerEnergySync(true);
+}
+
+function restoreDefaultUrl() {
+  reportUrl = DEFAULT_REPORT_URL;
+  syncIntervalMin = 60;
+  slotMode = "auto";
+  document.getElementById("reportUrlInput").value = reportUrl;
+  document.getElementById("syncIntervalInput").value = 60;
+  document.getElementById("slotModeSelect").value = "auto";
+  localStorage.setItem("kv56_snake_url_v2", reportUrl);
+  localStorage.setItem("kv56_snake_interval", "60");
+  localStorage.setItem("kv56_snake_slot", "auto");
+  triggerEnergySync(true);
+}
+
+// 1-second timer for 60-minute auto-scan
+setInterval(() => {
+  syncSecondsLeft--;
+  if (syncSecondsLeft <= 0) {
+    triggerEnergySync(false);
+  }
+  const m = Math.floor(syncSecondsLeft / 60);
+  const s = syncSecondsLeft % 60;
+  document.getElementById("syncCountdown").textContent =
+    `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+}, 1000);
+
+/* ============================================================================
+ * 5. CANVAS ENGINE: MODE 1 (14-SNAKE ARENA) & MODE 2 (SOLO PLAY)
+ * ============================================================================ */
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+let W = 1000, H = 640;
+
+function resizeCanvas() {
+  const rect = canvas.parentElement.getBoundingClientRect();
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  W = Math.max(320, Math.floor(rect.width));
+  H = Math.max(320, Math.floor(rect.height));
+  canvas.width = W * dpr;
+  canvas.height = H * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+window.addEventListener("resize", resizeCanvas);
+resizeCanvas();
+
+let currentMode = "arena"; // "arena" | "solo"
+let selectedPgdCode = "BDH22011.281"; // Default spotlight: 281 QT (highest Net!)
+
+// Particles & floating texts
+const particles = [];
+const floatTexts = [];
+const lanternsBg = Array.from({ length: 16 }, (_, i) => ({
+  x: Math.random(),
+  y: Math.random(),
+  r: 10 + Math.random() * 14,
+  phase: Math.random() * Math.PI * 2,
+  speed: 0.4 + Math.random() * 0.6
+}));
+
+function spawnParticles(x, y, color, count = 12) {
+  for (let i = 0; i < count; i++) {
+    const a = Math.random() * Math.PI * 2;
+    const sp = 40 + Math.random() * 140;
+    particles.push({
+      x, y,
+      vx: Math.cos(a) * sp,
+      vy: Math.sin(a) * sp,
+      life: 0.45 + Math.random() * 0.45,
+      maxLife: 0.9,
+      size: 2 + Math.random() * 3.5,
+      color
+    });
+  }
+}
+
+function spawnFloatText(x, y, text, color = "#ffd13b") {
+  floatTexts.push({ x, y, text, color, life: 1.0 });
+}
+
+// Tết Food Types
+const FOOD_TYPES = [
+  { id: "lixi", emoji: "🧧", pts: 10, color: "#ff2a55", weight: 45, boost: 0 },
+  { id: "hoa", emoji: "🌸", pts: 15, color: "#ff66c4", weight: 25, boost: 0 },
+  { id: "vang", emoji: "🪙", pts: 30, color: "#ffd13b", weight: 16, boost: 0 },
+  { id: "phao", emoji: "🧨", pts: 25, color: "#ff7b00", weight: 9, boost: 4.5 },
+  { id: "banh", emoji: "🍡", pts: 50, color: "#00ff9d", weight: 5, boost: 2.5 }
+];
+
+function pickFoodType() {
+  const total = FOOD_TYPES.reduce((a, b) => a + b.weight, 0);
+  let r = Math.random() * total;
+  for (const f of FOOD_TYPES) {
+    r -= f.weight;
+    if (r <= 0) return f;
+  }
+  return FOOD_TYPES[0];
+}
+
+// ARENA MODE ENTITIES (14 snakes competing live!)
+let arenaSnakes = [];
+let arenaFoods = [];
+
+function initArena() {
+  arenaSnakes = pgdState.map((pgd, idx) => {
+    const angle = (idx / 14) * Math.PI * 2;
+    const cx = W * 0.5 + Math.cos(angle) * Math.min(W, H) * 0.3;
+    const cy = H * 0.5 + Math.sin(angle) * Math.min(W, H) * 0.3;
+    const segCount = 12 + Math.floor(pgd.energy / 16);
+    const segments = [];
+    for (let i = 0; i < segCount; i++) {
+      segments.push({ x: cx - Math.cos(angle) * i * 7, y: cy - Math.sin(angle) * i * 7 });
+    }
+    return {
+      pgd,
+      angle: angle + Math.PI * 0.5,
+      segments,
+      targetLen: segCount,
+      boostTimer: 0,
+      trailTick: 0
+    };
+  });
+  arenaFoods = [];
+  for (let i = 0; i < 24; i++) spawnArenaFood();
+}
+
+function syncArenaPgdRefs() {
+  arenaSnakes.forEach(s => {
+    const updated = pgdState.find(p => p.code === s.pgd.code);
+    if (updated) s.pgd = updated;
+  });
+}
+
+function spawnArenaFood() {
+  const pad = 42;
+  const f = pickFoodType();
+  arenaFoods.push({
+    x: pad + Math.random() * Math.max(80, W - pad * 2),
+    y: pad + Math.random() * Math.max(80, H - pad * 2),
+    ...f,
+    pulse: Math.random() * Math.PI * 2
+  });
+}
+
+function resetArenaScores() {
+  pgdState.forEach(p => { p.arenaScore = 0; });
+  arenaSnakes.forEach(s => { s.targetLen = 12 + Math.floor(s.pgd.energy / 16); });
+  renderSidebar();
+}
+
+/* ============================================================================
+ * 6. CUSTOM 14 TẾT SNAKE RENDERER (UNIQUE PATTERNS & HEAD ORNAMENTS)
+ * ============================================================================ */
+function drawTetSnake(segments, angle, pgd, isSpotlight, boostActive, timeSec) {
+  if (!segments.length) return;
+  const baseR = isSpotlight ? 9.5 : 7.5;
+
+  // Draw body from tail to head
+  for (let i = segments.length - 1; i >= 1; i--) {
+    const seg = segments[i];
+    const t = 1 - i / segments.length; // 0 at tail -> 1 near head
+    const r = Math.max(3, baseR * (0.42 + 0.58 * t));
+
+    let fill = pgd.primary;
+    if (pgd.pattern === "rainbow") {
+      const hue = ((timeSec * 120) + i * 18) % 360;
+      fill = `hsl(${hue}, 95%, 60%)`;
+    } else if (pgd.pattern === "stripe" || pgd.pattern === "tiger") {
+      fill = i % 3 === 0 ? pgd.secondary : pgd.primary;
+    } else if (pgd.pattern === "lantern") {
+      fill = i % 2 === 0 ? pgd.primary : pgd.secondary;
+    } else if (pgd.pattern === "spark" && (i + Math.floor(timeSec * 12)) % 4 === 0) {
+      fill = "#ffffff";
+    }
+
+    ctx.save();
+    ctx.beginPath();
+    if (pgd.pattern === "square" || pgd.pattern === "envelope") {
+      // Bánh chưng / Lì xì diamond-square segments
+      ctx.translate(seg.x, seg.y);
+      ctx.rotate(Math.PI / 4);
+      ctx.fillStyle = fill;
+      ctx.fillRect(-r * 0.9, -r * 0.9, r * 1.8, r * 1.8);
+      if (i % 2 === 0) {
+        ctx.strokeStyle = pgd.secondary;
+        ctx.lineWidth = 1.2;
+        ctx.strokeRect(-r * 0.9, -r * 0.9, r * 1.8, r * 1.8);
+      }
+    } else {
+      ctx.fillStyle = fill;
+      if (boostActive || pgd.tier === "overdrive") {
+        ctx.shadowColor = pgd.secondary;
+        ctx.shadowBlur = isSpotlight ? 16 : 9;
+      }
+      ctx.arc(seg.x, seg.y, r, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Pattern accents
+      if (pgd.pattern === "blossom" && i % 3 === 0) {
+        ctx.fillStyle = pgd.secondary;
+        ctx.beginPath(); ctx.arc(seg.x, seg.y, r * 0.42, 0, Math.PI * 2); ctx.fill();
+      } else if (pgd.pattern === "coins" && i % 2 === 0) {
+        ctx.strokeStyle = "#fff8c4"; ctx.lineWidth = 1.2;
+        ctx.strokeRect(seg.x - r * 0.35, seg.y - r * 0.35, r * 0.7, r * 0.7);
+      } else if (pgd.pattern === "scales" && i % 2 === 0) {
+        ctx.strokeStyle = "rgba(255,255,255,0.5)"; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.arc(seg.x, seg.y, r * 0.65, 0, Math.PI); ctx.stroke();
+      } else if (pgd.pattern === "phoenix" && i % 3 === 0) {
+        ctx.fillStyle = "#fff";
+        ctx.beginPath(); ctx.arc(seg.x, seg.y, r * 0.35, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+
+  // Draw Head with Tết ornament
+  const head = segments[0];
+  ctx.save();
+  ctx.translate(head.x, head.y);
+  ctx.rotate(angle);
+
+  ctx.shadowColor = boostActive ? "#ffd13b" : pgd.primary;
+  ctx.shadowBlur = isSpotlight ? 22 : 13;
+
+  // Head ornament by type
+  if (pgd.headType === "dragon") {
+    // Dragon horns
+    ctx.strokeStyle = "#ffd13b"; ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(-2, -baseR * 0.7); ctx.lineTo(-10, -baseR * 1.5);
+    ctx.moveTo(-2, baseR * 0.7); ctx.lineTo(-10, baseR * 1.5);
+    ctx.stroke();
+  } else if (pgd.headType === "lion") {
+    // Lân mane
+    ctx.fillStyle = "#ffd13b";
+    for (let k = -2; k <= 2; k++) {
+      ctx.beginPath(); ctx.arc(-4, k * 3.8, 3.2, 0, Math.PI * 2); ctx.fill();
+    }
+  } else if (pgd.headType === "phoenix") {
+    // Flame wings
+    ctx.fillStyle = "#fde047";
+    ctx.beginPath();
+    ctx.moveTo(0, -baseR); ctx.lineTo(-12, -baseR * 1.9); ctx.lineTo(-4, -baseR * 0.5); ctx.closePath(); ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(0, baseR); ctx.lineTo(-12, baseR * 1.9); ctx.lineTo(-4, baseR * 0.5); ctx.closePath(); ctx.fill();
+  } else if (pgd.headType === "crown") {
+    // Golden crown / Thần tài hat
+    ctx.fillStyle = "#ffd13b";
+    ctx.beginPath();
+    ctx.moveTo(-6, -baseR); ctx.lineTo(-11, -baseR * 0.5); ctx.lineTo(-7, 0);
+    ctx.lineTo(-11, baseR * 0.5); ctx.lineTo(-6, baseR); ctx.closePath(); ctx.fill();
+  } else if (pgd.headType === "ears") {
+    // Tiger ears
+    ctx.fillStyle = pgd.secondary;
+    ctx.beginPath(); ctx.arc(-3, -baseR * 0.95, 3.6, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(-3, baseR * 0.95, 3.6, 0, Math.PI * 2); ctx.fill();
+  }
+
+  // Head main shape
+  ctx.fillStyle = pgd.primary;
+  ctx.beginPath();
+  ctx.ellipse(1, 0, baseR * 1.25, baseR * 1.05, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Glowing neon eyes
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = "#ffffff";
+  ctx.beginPath();
+  ctx.arc(baseR * 0.45, -baseR * 0.42, 2.3, 0, Math.PI * 2);
+  ctx.arc(baseR * 0.45, baseR * 0.42, 2.3, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = "#080312";
+  ctx.beginPath();
+  ctx.arc(baseR * 0.58, -baseR * 0.42, 1.1, 0, Math.PI * 2);
+  ctx.arc(baseR * 0.58, baseR * 0.42, 1.1, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.restore();
+
+  // Floating PGD label above head in Arena mode
+  if (currentMode === "arena") {
+    ctx.save();
+    ctx.font = isSpotlight ? "800 11.5px Segoe UI" : "700 9.5px Segoe UI";
+    ctx.textAlign = "center";
+    const lbl = `${pgd.icon} ${pgd.short.split(" ")[0]} · ${pgd.speedMult.toFixed(2)}x`;
+    const tw = ctx.measureText(lbl).width + 10;
+    ctx.fillStyle = isSpotlight ? "rgba(0, 245, 255, 0.25)" : "rgba(8, 4, 20, 0.7)";
+    ctx.strokeStyle = isSpotlight ? "#00f5ff" : pgd.primary;
+    ctx.lineWidth = isSpotlight ? 1.5 : 0.8;
+    ctx.beginPath();
+    ctx.roundRect(head.x - tw / 2, head.y - baseR - 21, tw, 15, 5);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = isSpotlight ? "#ffffff" : "#efe9ff";
+    ctx.fillText(lbl, head.x, head.y - baseR - 10);
+    ctx.restore();
+  }
+}
+
+/* ============================================================================
+ * 7. MODE 2: SOLO CYBER-TẾT SNAKE (GRID + SMOOTH INTERPOLATION)
+ * ============================================================================ */
+let solo = {
+  active: false,
+  cell: 24,
+  cols: 30,
+  rows: 20,
+  offsetX: 0,
+  offsetY: 0,
+  body: [],
+  dir: { x: 1, y: 0 },
+  nextDir: { x: 1, y: 0 },
+  food: null,
+  score: 0,
+  best: Number(localStorage.getItem("kv56_solo_best") || 0),
+  boostEnergy: 100,
+  boosting: false,
+  tickAccum: 0,
+  pgd: null
+};
+
+function startSolo(code) {
+  selectedPgdCode = code || selectedPgdCode;
+  const pgd = pgdState.find(p => p.code === selectedPgdCode) || pgdState[0];
+  solo.pgd = pgd;
+  solo.cell = Math.max(18, Math.min(26, Math.floor(Math.min(W, H) / 24)));
+  solo.cols = Math.floor((W - 32) / solo.cell);
+  solo.rows = Math.floor((H - 86) / solo.cell);
+  solo.offsetX = Math.floor((W - solo.cols * solo.cell) / 2);
+  solo.offsetY = Math.floor((H - solo.rows * solo.cell) / 2) + 12;
+
+  const sx = Math.floor(solo.cols / 2);
+  const sy = Math.floor(solo.rows / 2);
+  solo.body = [];
+  for (let i = 0; i < 6; i++) solo.body.push({ x: sx - i, y: sy });
+  solo.dir = { x: 1, y: 0 };
+  solo.nextDir = { x: 1, y: 0 };
+  solo.score = 0;
+  solo.boostEnergy = 100;
+  solo.boosting = false;
+  solo.tickAccum = 0;
+  solo.active = true;
+  spawnSoloFood();
+
+  document.getElementById("soloOverModal").classList.remove("show");
+  document.getElementById("soloPgdName").textContent = `${pgd.icon} ${pgd.short} (${pgd.theme})`;
+  document.getElementById("soloScore").textContent = "0 PTS";
+  document.getElementById("soloBest").textContent = solo.best;
+  document.getElementById("soloSpeedTxt").textContent = `${pgd.speedMult.toFixed(2)}x (E=${pgd.energy})`;
+  renderSidebar();
+}
+
+function spawnSoloFood() {
+  for (let tries = 0; tries < 80; tries++) {
+    const x = Math.floor(Math.random() * solo.cols);
+    const y = Math.floor(Math.random() * solo.rows);
+    if (!solo.body.some(b => b.x === x && b.y === y)) {
+      solo.food = { x, y, ...pickFoodType() };
+      return;
+    }
+  }
+}
+
+function soloSetDir(dx, dy) {
+  if (!solo.active) return;
+  if (dx === -solo.dir.x && dy === -solo.dir.y) return;
+  solo.nextDir = { x: dx, y: dy };
+}
+
+window.addEventListener("keydown", e => {
+  if (currentMode !== "solo") return;
+  if (["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space"," "].includes(e.key)) e.preventDefault();
+  if (e.key === "ArrowUp" || e.key === "w" || e.key === "W") soloSetDir(0, -1);
+  else if (e.key === "ArrowDown" || e.key === "s" || e.key === "S") soloSetDir(0, 1);
+  else if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") soloSetDir(-1, 0);
+  else if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") soloSetDir(1, 0);
+  else if (e.key === " ") solo.boosting = true;
+});
+window.addEventListener("keyup", e => {
+  if (e.key === " ") solo.boosting = false;
+});
+
+function updateSolo(dt) {
+  if (!solo.active || !solo.pgd) return;
+  const pgd = solo.pgd;
+
+  // Boost drain/recharge
+  const isBoost = solo.boosting && solo.boostEnergy > 4;
+  if (isBoost) solo.boostEnergy = Math.max(0, solo.boostEnergy - dt * 42);
+  else solo.boostEnergy = Math.min(100, solo.boostEnergy + dt * (12 + pgd.energy * 0.08));
+  document.getElementById("soloBoostFill").style.width = `${solo.boostEnergy}%`;
+
+  // Ticks per second driven directly by PGD speedMult!
+  const baseTps = 7.2 * pgd.speedMult;
+  const tps = baseTps * (isBoost ? 1.55 : 1.0);
+  solo.tickAccum += dt * tps;
+
+  while (solo.tickAccum >= 1) {
+    solo.tickAccum -= 1;
+    solo.dir = { ...solo.nextDir };
+    const head = {
+      x: (solo.body[0].x + solo.dir.x + solo.cols) % solo.cols,
+      y: (solo.body[0].y + solo.dir.y + solo.rows) % solo.rows
+    };
+
+    // Self collision
+    if (solo.body.some(b => b.x === head.x && b.y === head.y)) {
+      solo.active = false;
+      sfxGameOver();
+      if (solo.score > solo.best) {
+        solo.best = solo.score;
+        localStorage.setItem("kv56_solo_best", String(solo.best));
+      }
+      document.getElementById("soloOverDesc").innerHTML =
+        `Rắn <b>${pgd.icon} ${pgd.short}</b> (Tốc độ <b>${pgd.speedMult.toFixed(2)}x</b> · Net ${pgd.net >= 0 ? "+" : ""}${pgd.net}tr · KHM ${pgd.khm}) đạt <b style="color:#ffd13b;font-size:17px">${solo.score} PTS</b>!`;
+      document.getElementById("soloOverModal").classList.add("show");
+      return;
+    }
+
+    solo.body.unshift(head);
+
+    if (solo.food && head.x === solo.food.x && head.y === solo.food.y) {
+      const gained = solo.food.pts * (isBoost ? 2 : 1);
+      solo.score += gained;
+      document.getElementById("soloScore").textContent = `${solo.score} PTS`;
+      const fx = solo.offsetX + (head.x + 0.5) * solo.cell;
+      const fy = solo.offsetY + (head.y + 0.5) * solo.cell;
+      spawnParticles(fx, fy, solo.food.color, 18);
+      spawnFloatText(fx, fy - 8, `+${gained}${isBoost ? " 🔥" : ""}`, solo.food.color);
+      sfxEat(solo.food.pts >= 25);
+      spawnSoloFood();
+    } else {
+      solo.body.pop();
+    }
+  }
+}
+
+/* ============================================================================
+ * 8. ARENA AI UPDATE LOOP (14 SNAKES RACING BY NET + KHM SPEED)
+ * ============================================================================ */
+let rankRefreshTimer = 0;
+
+function updateArena(dt) {
+  arenaSnakes.forEach(s => {
+    const head = s.segments[0];
+    if (s.boostTimer > 0) s.boostTimer = Math.max(0, s.boostTimer - dt);
+
+    // Find best nearby Tết food
+    let bestFood = null, bestScore = -1e9;
+    for (const f of arenaFoods) {
+      const d = Math.hypot(f.x - head.x, f.y - head.y);
+      const val = f.pts * 12 - d;
+      if (val > bestScore) { bestScore = val; bestFood = f; }
+    }
+
+    if (bestFood) {
+      let desired = Math.atan2(bestFood.y - head.y, bestFood.x - head.x);
+      // Soft wall avoidance
+      const m = 48;
+      if (head.x < m) desired = 0;
+      else if (head.x > W - m) desired = Math.PI;
+      else if (head.y < m) desired = Math.PI / 2;
+      else if (head.y > H - m) desired = -Math.PI / 2;
+
+      let diff = desired - s.angle;
+      while (diff > Math.PI) diff -= Math.PI * 2;
+      while (diff < -Math.PI) diff += Math.PI * 2;
+      const turnRate = 4.2 + s.pgd.speedMult * 1.4;
+      s.angle += clamp(diff, -turnRate * dt, turnRate * dt);
+    }
+
+    // SPEED DIRECTLY DRIVEN BY NET (60%) + KHM (40%)!
+    const speedPx = 88 * s.pgd.speedMult * (s.boostTimer > 0 ? 1.42 : 1.0);
+    const nx = clamp(head.x + Math.cos(s.angle) * speedPx * dt, 16, W - 16);
+    const ny = clamp(head.y + Math.sin(s.angle) * speedPx * dt, 16, H - 16);
+
+    // Move head and follow segments smoothly
+    const spacing = 7.2;
+    s.segments[0].x = nx;
+    s.segments[0].y = ny;
+    for (let i = 1; i < s.segments.length; i++) {
+      const prev = s.segments[i - 1];
+      const cur = s.segments[i];
+      const dx = prev.x - cur.x;
+      const dy = prev.y - cur.y;
+      const dist = Math.hypot(dx, dy) || 0.001;
+      if (dist > spacing) {
+        cur.x = prev.x - (dx / dist) * spacing;
+        cur.y = prev.y - (dy / dist) * spacing;
+      }
+    }
+
+    // Grow snake up to targetLen
+    while (s.segments.length < s.targetLen && s.segments.length < 44) {
+      const tail = s.segments[s.segments.length - 1];
+      s.segments.push({ x: tail.x, y: tail.y });
+    }
+
+    // Trail sparks for Overdrive / Boosted snakes
+    s.trailTick += dt;
+    if ((s.pgd.tier === "overdrive" || s.boostTimer > 0) && s.trailTick > 0.09) {
+      s.trailTick = 0;
+      const tail = s.segments[s.segments.length - 1];
+      spawnParticles(tail.x, tail.y, s.pgd.secondary, 1);
+    }
+
+    // Check eating food
+    for (let fi = arenaFoods.length - 1; fi >= 0; fi--) {
+      const f = arenaFoods[fi];
+      if (Math.hypot(f.x - nx, f.y - ny) < 18) {
+        s.pgd.arenaScore += f.pts;
+        s.targetLen = Math.min(44, s.targetLen + (f.pts >= 25 ? 2 : 1));
+        if (f.boost > 0) s.boostTimer = f.boost;
+        spawnParticles(f.x, f.y, f.color, f.pts >= 25 ? 16 : 8);
+        if (s.pgd.code === selectedPgdCode || f.pts >= 30) {
+          spawnFloatText(f.x, f.y - 6, `${s.pgd.icon} +${f.pts}`, f.color);
+        }
+        arenaFoods.splice(fi, 1);
+        spawnArenaFood();
+      }
+    }
+  });
+
+  rankRefreshTimer += dt;
+  if (rankRefreshTimer > 1.2) {
+    rankRefreshTimer = 0;
+    renderSidebar();
+  }
+}
+
+/* ============================================================================
+ * 9. RENDER LOOP (CYBERPUNK TẾT GRID + LANTERNS + SURGE WAVE + SNAKES)
+ * ============================================================================ */
+let lastTs = performance.now();
+
+function renderBackground(timeSec) {
+  ctx.clearRect(0, 0, W, H);
+
+  // Deep cyber grid
+  const grid = 36;
+  ctx.strokeStyle = "rgba(130, 70, 255, 0.09)";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (let x = 0; x < W; x += grid) { ctx.moveTo(x, 0); ctx.lineTo(x, H); }
+  for (let y = 0; y < H; y += grid) { ctx.moveTo(0, y); ctx.lineTo(W, y); }
+  ctx.stroke();
+
+  // Subtle ambient glowing Tết lanterns in background
+  lanternsBg.forEach(l => {
+    const lx = l.x * W + Math.sin(timeSec * l.speed + l.phase) * 14;
+    const ly = l.y * H + Math.cos(timeSec * l.speed * 0.7 + l.phase) * 10;
+    const grad = ctx.createRadialGradient(lx, ly, 1, lx, ly, l.r * 2.4);
+    grad.addColorStop(0, "rgba(255, 60, 90, 0.14)");
+    grad.addColorStop(0.5, "rgba(255, 209, 59, 0.05)");
+    grad.addColorStop(1, "rgba(0, 0, 0, 0)");
+    ctx.fillStyle = grad;
+    ctx.beginPath(); ctx.arc(lx, ly, l.r * 2.4, 0, Math.PI * 2); ctx.fill();
+  });
+
+  // Energy Surge Wave (when 60-min scan completes)
+  if (surgeWaveActive) {
+    surgeWaveRadius += 720 * 0.016;
+    ctx.save();
+    ctx.strokeStyle = `rgba(255, 209, 59, ${Math.max(0, 1 - surgeWaveRadius / Math.max(W, H))})`;
+    ctx.lineWidth = 6;
+    ctx.shadowColor = "#ffd13b"; ctx.shadowBlur = 24;
+    ctx.beginPath();
+    ctx.arc(W / 2, H / 2, surgeWaveRadius, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+    if (surgeWaveRadius > Math.hypot(W, H)) surgeWaveActive = false;
+  }
+}
+
+function renderLoop(ts) {
+  const dt = Math.min(0.05, (ts - lastTs) / 1000);
+  lastTs = ts;
+  const timeSec = ts / 1000;
+
+  renderBackground(timeSec);
+
+  if (currentMode === "arena") {
+    updateArena(dt);
+
+    // Draw foods
+    arenaFoods.forEach(f => {
+      const bob = Math.sin(timeSec * 4 + f.pulse) * 2.5;
+      ctx.save();
+      ctx.shadowColor = f.color; ctx.shadowBlur = 14;
+      ctx.font = "17px Segoe UI Emoji, Apple Color Emoji, sans-serif";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(f.emoji, f.x, f.y + bob);
+      ctx.restore();
+    });
+
+    // Draw non-spotlight snakes first, spotlight snake on top
+    arenaSnakes.forEach(s => {
+      if (s.pgd.code !== selectedPgdCode) {
+        drawTetSnake(s.segments, s.angle, s.pgd, false, s.boostTimer > 0, timeSec);
+      }
+    });
+    const spot = arenaSnakes.find(s => s.pgd.code === selectedPgdCode);
+    if (spot) {
+      drawTetSnake(spot.segments, spot.angle, spot.pgd, true, spot.boostTimer > 0, timeSec);
+    }
+  } else {
+    updateSolo(dt);
+
+    // Draw Solo board border
+    const bw = solo.cols * solo.cell;
+    const bh = solo.rows * solo.cell;
+    ctx.save();
+    ctx.strokeStyle = "rgba(255, 209, 59, 0.45)";
+    ctx.lineWidth = 2;
+    ctx.shadowColor = "#ff2a55"; ctx.shadowBlur = 16;
+    ctx.strokeRect(solo.offsetX, solo.offsetY, bw, bh);
+    ctx.restore();
+
+    // Draw solo food
+    if (solo.food) {
+      const fx = solo.offsetX + (solo.food.x + 0.5) * solo.cell;
+      const fy = solo.offsetY + (solo.food.y + 0.5) * solo.cell;
+      ctx.save();
+      ctx.shadowColor = solo.food.color; ctx.shadowBlur = 18;
+      ctx.font = `${Math.floor(solo.cell * 0.85)}px Segoe UI Emoji, sans-serif`;
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(solo.food.emoji, fx, fy + Math.sin(timeSec * 5) * 2);
+      ctx.restore();
+    }
+
+    // Draw solo snake
+    if (solo.pgd && solo.body.length) {
+      const segs = solo.body.map(b => ({
+        x: solo.offsetX + (b.x + 0.5) * solo.cell,
+        y: solo.offsetY + (b.y + 0.5) * solo.cell
+      }));
+      const ang = Math.atan2(solo.dir.y, solo.dir.x);
+      drawTetSnake(segs, ang, solo.pgd, true, solo.boosting && solo.boostEnergy > 4, timeSec);
+    }
+  }
+
+  // Update & draw particles
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i];
+    p.x += p.vx * dt; p.y += p.vy * dt;
+    p.vx *= 0.96; p.vy *= 0.96;
+    p.life -= dt;
+    if (p.life <= 0) { particles.splice(i, 1); continue; }
+    ctx.save();
+    ctx.globalAlpha = clamp(p.life / p.maxLife, 0, 1);
+    ctx.fillStyle = p.color;
+    ctx.shadowColor = p.color; ctx.shadowBlur = 8;
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
+  // Update & draw floating score texts
+  for (let i = floatTexts.length - 1; i >= 0; i--) {
+    const ft = floatTexts[i];
+    ft.y -= 28 * dt;
+    ft.life -= dt;
+    if (ft.life <= 0) { floatTexts.splice(i, 1); continue; }
+    ctx.save();
+    ctx.globalAlpha = clamp(ft.life, 0, 1);
+    ctx.font = "900 13px Segoe UI";
+    ctx.textAlign = "center";
+    ctx.fillStyle = ft.color;
+    ctx.shadowColor = "#000"; ctx.shadowBlur = 6;
+    ctx.fillText(ft.text, ft.x, ft.y);
+    ctx.restore();
+  }
+
+  requestAnimationFrame(renderLoop);
+}
+
+/* ============================================================================
+ * 10. UI & SIDEBAR INTERACTIONS
+ * ============================================================================ */
+function setMode(mode) {
+  currentMode = mode;
+  document.getElementById("btnModeArena").classList.toggle("active", mode === "arena");
+  document.getElementById("btnModeSolo").classList.toggle("active", mode === "solo");
+  document.getElementById("soloHud").classList.toggle("show", mode === "solo");
+  document.getElementById("mobileDpad").classList.toggle("solo-on", mode === "solo");
+  document.getElementById("soloOverModal").classList.remove("show");
+  if (mode === "solo") {
+    startSolo(selectedPgdCode);
+  }
+}
+
+function setSideTab(tab) {
+  ["rank", "sync", "sim"].forEach(t => {
+    document.getElementById("st" + t[0].toUpperCase() + t.slice(1)).classList.toggle("active", t === tab);
+    document.getElementById("panel" + t[0].toUpperCase() + t.slice(1)).style.display = t === tab ? "block" : "none";
+  });
+}
+
+function selectPgd(code) {
+  selectedPgdCode = code;
+  if (currentMode === "solo") startSolo(code);
+  else renderSidebar();
+}
+
+function updateTopHud() {
+  const totNet = pgdState.reduce((a, b) => a + b.net, 0);
+  const totKhm = pgdState.reduce((a, b) => a + b.khm, 0);
+  const fastest = [...pgdState].sort((a, b) => b.energy - a.energy)[0];
+  const netEl = document.getElementById("hudNet");
+  netEl.textContent = `${totNet >= 0 ? "+" : ""}${totNet.toLocaleString("vi-VN")} tr`;
+  netEl.className = "val " + (totNet >= 0 ? "green" : "red");
+  document.getElementById("hudKhm").textContent = `${totKhm} HĐ`;
+  document.getElementById("hudFastest").textContent = `${fastest.icon} ${fastest.short.split(" ")[0]} (${fastest.speedMult.toFixed(2)}x)`;
+  document.getElementById("hudSource").textContent = lastSyncSource;
+}
+
+function renderSidebar() {
+  const sorted = [...pgdState].sort((a, b) => (b.energy - a.energy) || (b.arenaScore - a.arenaScore));
+  const listEl = document.getElementById("pgdList");
+  listEl.innerHTML = sorted.map((p, idx) => {
+    const rankCls = idx === 0 ? "rank-1" : idx === 1 ? "rank-2" : idx === 2 ? "rank-3" : "";
+    const tierCls = `tier-${p.tier}`;
+    const barPct = clamp(Math.round((p.energy / 200) * 100), 6, 100);
+    return `
+      <div class="pgd-card ${p.code === selectedPgdCode ? "selected" : ""}" onclick="selectPgd('${p.code}')">
+        <div class="pgd-top">
+          <div class="pgd-name-wrap">
+            <span class="rank-num ${rankCls}">${idx + 1}</span>
+            <span class="swatch" style="background:${p.primary};color:${p.primary}"></span>
+            <div style="min-width:0">
+              <div class="pgd-name">${p.icon} ${p.short}</div>
+              <div class="pgd-theme">${p.theme} · ${p.tierLabel}</div>
+            </div>
+          </div>
+          <span class="speed-badge ${tierCls}">${p.speedMult.toFixed(2)}x</span>
+        </div>
+        <div class="pgd-metrics">
+          <span>Net: <b class="${p.net >= 0 ? "pos" : "neg"}">${p.net >= 0 ? "+" : ""}${p.net}</b>/${p.netMt}</span>
+          <span>KHM: <b style="color:var(--cyan)">${p.khm}</b>/${p.khmMt}</span>
+          <span style="text-align:right">Đấu trường: <b style="color:var(--gold)">${p.arenaScore}</b></span>
+        </div>
+        <div class="energy-track">
+          <div class="energy-fill" style="width:${barPct}%;background:linear-gradient(90deg,${p.primary},${p.secondary})"></div>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function renderSimList() {
+  const el = document.getElementById("simList");
+  el.innerHTML = pgdState.map(p => `
+    <div class="sim-row">
+      <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${p.icon} ${p.short}</span>
+      <input type="number" id="sim-net-${p.code}" value="${p.net}" />
+      <input type="number" id="sim-khm-${p.code}" value="${p.khm}" />
+    </div>
+  `).join("");
+}
+
+function applySimData() {
+  const patch = {};
+  pgdState.forEach(p => {
+    const nv = Number(document.getElementById(`sim-net-${p.code}`).value);
+    const kv = Number(document.getElementById(`sim-khm-${p.code}`).value);
+    patch[p.code] = { net: isNaN(nv) ? p.net : nv, khm: isNaN(kv) ? p.khm : kv };
+  });
+  applyExternalPatch(patch, "Mô phỏng tay");
+  triggerSurgeVisual("⚡ ĐÃ NẠP SỐ MÔ PHỎNG — 14 RẮN ĐÃ ĐỔI TỐC ĐỘ!");
+}
+
+function resetBaselineData() {
+  pgdState = BASELINE_PGDS.map(p => ({ ...p, ...computeSnakeEnergy(p), arenaScore: 0 }));
+  syncArenaPgdRefs();
+  renderSidebar();
+  renderSimList();
+  updateTopHud();
+  triggerSurgeVisual("↺ ĐÃ KHÔI PHỤC SỐ CHUẨN KV 5.6 (23/12/2026)");
+}
+
+// Boot & auto-scan Google Sheet immediately on load
+initArena();
+updateTopHud();
+renderSidebar();
+renderSimList();
+requestAnimationFrame(renderLoop);
+triggerEnergySync(false);
+</script>
+</body>
+</html>
