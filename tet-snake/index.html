@@ -151,6 +151,57 @@
     grid-template-columns: 1fr 360px;
     height: 100%;
     overflow: hidden;
+    position: relative;
+    transition: grid-template-columns 0.25s ease;
+  }
+  .main.sidebar-collapsed {
+    grid-template-columns: 1fr 0px;
+  }
+  .main.sidebar-collapsed .sidebar {
+    border-left: none;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* Prominent Floating Handle Button for "Thanh Điều Khiển Rắn" */
+  .drawer-toggle-btn {
+    position: absolute;
+    top: 50%;
+    right: 14px;
+    transform: translateY(-50%);
+    z-index: 26;
+    border: 2px solid var(--gold);
+    background: linear-gradient(135deg, rgba(255, 42, 85, 0.92), rgba(255, 140, 0, 0.92));
+    color: #fff;
+    font-weight: 900;
+    font-size: 13px;
+    letter-spacing: 0.4px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    cursor: pointer;
+    box-shadow: 0 0 24px rgba(255, 209, 59, 0.65), 0 4px 20px rgba(0, 0, 0, 0.55);
+    display: none;
+    align-items: center;
+    gap: 7px;
+    animation: drawerPulse 2.2s infinite;
+    transition: transform 0.18s, box-shadow 0.18s;
+  }
+  .drawer-toggle-btn:hover {
+    transform: translateY(-50%) scale(1.05);
+    box-shadow: 0 0 32px rgba(0, 245, 255, 0.85);
+  }
+  .main.sidebar-collapsed .drawer-toggle-btn {
+    display: inline-flex;
+  }
+  @keyframes drawerPulse {
+    0%, 100% { box-shadow: 0 0 18px rgba(255, 209, 59, 0.55), 0 4px 16px rgba(0,0,0,0.5); }
+    50% { box-shadow: 0 0 30px rgba(255, 209, 59, 0.95), 0 0 45px rgba(255, 42, 85, 0.55); }
+  }
+  .sidebar-collapse-strip {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    padding: 7px 10px;
+    background: linear-gradient(90deg, rgba(255, 209, 59, 0.16), rgba(0, 245, 255, 0.12));
+    border-bottom: 1px solid rgba(255, 209, 59, 0.35);
   }
 
   /* CANVAS ARENA */
@@ -540,10 +591,15 @@
   </header>
 
   <!-- MAIN BODY -->
-  <div class="main">
+  <div class="main" id="mainLayout">
     <!-- CANVAS ARENA -->
     <section class="stage-wrap">
       <canvas id="gameCanvas"></canvas>
+
+      <!-- Nút nổi cực dễ thấy ở mép phải khi đang thu gọn Thanh Điều Khiển Rắn -->
+      <button class="drawer-toggle-btn" id="openDrawerBtn" onclick="toggleControlSidebar()" title="Mở Thanh Điều Khiển Rắn (Lái 60s, BXH 14 PGD, Lịch sử thưởng)">
+        ◀ 🎮 Thanh Điều Khiển Rắn
+      </button>
 
       <div class="surge-toast" id="surgeToast">⚡ ĐÃ QUÉT BÁO CÁO & NẠP NĂNG LƯỢNG CHO 14 RẮN PGD!</div>
 
@@ -602,6 +658,10 @@
 
     <!-- RIGHT SIDEBAR -->
     <aside class="sidebar">
+      <div class="sidebar-collapse-strip">
+        <span style="font-size:12px;font-weight:900;color:var(--gold)">🎮 Thanh Điều Khiển Rắn</span>
+        <button class="btn sm" onclick="toggleControlSidebar()" title="Thu gọn thanh này để xem toàn sân rộng hơn">Thu gọn ▶</button>
+      </div>
       <div class="admin-bar" id="adminBar">
         <span id="adminStatusTxt" style="color:#ffd13b;font-weight:700">🔒 Chế độ Xem (PGD)</span>
         <button class="btn sm cyan" id="adminToggleBtn" onclick="onAdminToggleClick()">🔑 Mở khóa QLKV</button>
@@ -1585,6 +1645,22 @@ function toggleFullscreen() {
   } else {
     document.exitFullscreen && document.exitFullscreen();
   }
+}
+
+function toggleControlSidebar() {
+  const mainEl = document.getElementById("mainLayout");
+  if (!mainEl) return;
+  const collapsed = mainEl.classList.toggle("sidebar-collapsed");
+  localStorage.setItem("kv56_snake_sidebar_collapsed", collapsed ? "1" : "0");
+  // Resize canvas mượt sau khi hiệu ứng thu gọn chạy xong
+  setTimeout(resizeCanvas, 260);
+  resizeCanvas();
+}
+
+// Khôi phục trạng thái thu gọn/mở Thanh Điều Khiển Rắn đã lưu
+if (localStorage.getItem("kv56_snake_sidebar_collapsed") === "1") {
+  const mEl = document.getElementById("mainLayout");
+  if (mEl) mEl.classList.add("sidebar-collapsed");
 }
 
 function check19hCutoff() {
