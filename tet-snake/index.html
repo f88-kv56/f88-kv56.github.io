@@ -265,6 +265,19 @@
     flex-direction: column;
     overflow: hidden;
   }
+  .admin-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    padding: 7px 10px;
+    background: linear-gradient(90deg, rgba(255,42,85,0.12), rgba(14,9,30,0.95));
+    border-bottom: 1px solid rgba(255,209,59,0.22);
+    font-size: 11px;
+  }
+  .admin-bar.unlocked {
+    background: linear-gradient(90deg, rgba(0,255,157,0.14), rgba(14,9,30,0.95));
+    border-bottom-color: rgba(0,255,157,0.35);
+  }
+  .locked-el { opacity: 0.55; }
+  .input:disabled, .sim-row input:disabled { opacity: 0.6; cursor: not-allowed; }
   .side-tabs {
     display: grid; grid-template-columns: 1fr 1fr 1fr 1fr;
     border-bottom: 1px solid rgba(255,255,255,0.08);
@@ -547,10 +560,28 @@
           </div>
         </div>
       </div>
+
+      <!-- Admin PIN Unlock Modal -->
+      <div class="center-modal" id="adminPinModal">
+        <div class="modal-box" style="max-width:360px">
+          <h2>🔐 MỞ KHÓA ĐIỀU CHỈNH QLKV</h2>
+          <p style="margin-bottom:10px">PGD chỉ ở chế độ xem. Nhập mật khẩu quản trị để mở khóa các ô điều chỉnh, chốt thưởng, thử số và quyền đóng băng.</p>
+          <input class="input" type="password" id="adminPinInput" placeholder="Nhập mật khẩu QLKV..." style="text-align:center;font-size:15px;letter-spacing:3px;margin-bottom:10px" onkeydown="if(event.key==='Enter')submitAdminPin()" />
+          <div id="adminPinErr" style="color:#ff627f;font-size:11.5px;min-height:16px;margin-bottom:8px"></div>
+          <div style="display:flex;gap:8px;justify-content:center">
+            <button class="btn" onclick="submitAdminPin()">🔓 Xác Nhận</button>
+            <button class="btn cyan" onclick="closeAdminModal()">Hủy</button>
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- RIGHT SIDEBAR -->
     <aside class="sidebar">
+      <div class="admin-bar" id="adminBar">
+        <span id="adminStatusTxt" style="color:#ffd13b;font-weight:700">🔒 Chế độ Xem (PGD)</span>
+        <button class="btn sm cyan" id="adminToggleBtn" onclick="onAdminToggleClick()">🔑 Mở khóa QLKV</button>
+      </div>
       <div class="side-tabs">
         <button class="side-tab active" id="stRank" onclick="setSideTab('rank')">🏆 14 Rắn</button>
         <button class="side-tab" id="stHistory" onclick="setSideTab('history')">📅 Thưởng</button>
@@ -770,6 +801,89 @@ const BASELINE_PGDS = [
 ];
 
 /* ============================================================================
+ * 1B. ADMIN READ-ONLY LOCK FOR PGDs (PIN REQUIRED TO EDIT/ADJUST)
+ * ============================================================================ */
+const ADMIN_PIN_CODE = "2106026";
+let isAdminUnlocked = sessionStorage.getItem("kv56_snake_admin_ok") === "1";
+let pendingAdminAction = null;
+
+function requireAdmin(actionFn) {
+  if (isAdminUnlocked) {
+    if (typeof actionFn === "function") actionFn();
+    return true;
+  }
+  pendingAdminAction = actionFn || null;
+  openAdminModal();
+  return false;
+}
+
+function openAdminModal() {
+  document.getElementById("adminPinInput").value = "";
+  document.getElementById("adminPinErr").textContent = "";
+  document.getElementById("adminPinModal").classList.add("show");
+  setTimeout(() => document.getElementById("adminPinInput").focus(), 60);
+}
+
+function closeAdminModal() {
+  pendingAdminAction = null;
+  document.getElementById("adminPinModal").classList.remove("show");
+}
+
+function submitAdminPin() {
+  const val = (document.getElementById("adminPinInput").value || "").trim();
+  if (val === ADMIN_PIN_CODE) {
+    isAdminUnlocked = true;
+    sessionStorage.setItem("kv56_snake_admin_ok", "1");
+    document.getElementById("adminPinModal").classList.remove("show");
+    applyAdminLockUI();
+    showToast("🔓 Đã mở khóa quyền điều chỉnh QLKV!");
+    const fn = pendingAdminAction;
+    pendingAdminAction = null;
+    if (typeof fn === "function") fn();
+  } else {
+    document.getElementById("adminPinErr").textContent = "❌ Sai mật khẩu! Chỉ QLKV mới được điều chỉnh.";
+    playTone(190, 0.14, "sawtooth", 0.05, 110);
+  }
+}
+
+function onAdminToggleClick() {
+  if (isAdminUnlocked) {
+    isAdminUnlocked = false;
+    pendingFreezeCaster = null;
+    sessionStorage.removeItem("kv56_snake_admin_ok");
+    applyAdminLockUI();
+    showToast("🔒 Đã khóa về Chế độ Xem (PGD)!");
+  } else {
+    openAdminModal();
+  }
+}
+
+function applyAdminLockUI() {
+  const bar = document.getElementById("adminBar");
+  const txt = document.getElementById("adminStatusTxt");
+  const btn = document.getElementById("adminToggleBtn");
+  if (bar && txt && btn) {
+    bar.classList.toggle("unlocked", isAdminUnlocked);
+    txt.textContent = isAdminUnlocked ? "🔓 Đã mở khóa QLKV" : "🔒 Chế độ Xem (PGD)";
+    txt.style.color = isAdminUnlocked ? "#00ff9d" : "#ffd13b";
+    btn.textContent = isAdminUnlocked ? "🔒 Khóa lại" : "🔑 Mở khóa QLKV";
+  }
+
+  // Khóa / mở các ô nhập thông số trong tab Link & tab Thử Số
+  const urlInp = document.getElementById("reportUrlInput");
+  const intInp = document.getElementById("syncIntervalInput");
+  if (urlInp) urlInp.disabled = !isAdminUnlocked;
+  if (intInp) intInp.disabled = !isAdminUnlocked;
+
+  document.querySelectorAll("#simList input").forEach(inp => {
+    inp.disabled = !isAdminUnlocked;
+  });
+
+  renderFreezeBar();
+  renderSidebar();
+}
+
+/* ============================================================================
  * 2. MARKET-HANDICAP SPEED ENGINE (NO DAILY TARGETS!)
  *    - Tỷ trọng GNN tháng càng nhỏ (thị trường yếu hơn) -> Tốc độ cơ bản càng cao (0.72x -> 1.12x)
  *    - Cộng trực tiếp thực chiến trong ngày: Net + GNN + KHM
@@ -894,7 +1008,17 @@ function getSlotLabel(slot) {
 }
 
 function onSlotModeChange() {
-  slotMode = document.getElementById("slotModeSelect").value;
+  const sel = document.getElementById("slotModeSelect");
+  const nextVal = sel.value;
+  if (!isAdminUnlocked) {
+    sel.value = slotMode;
+    requireAdmin(() => {
+      sel.value = nextVal;
+      onSlotModeChange();
+    });
+    return;
+  }
+  slotMode = nextVal;
   localStorage.setItem("kv56_snake_slot", slotMode);
   // Áp ngay khung giờ mới trên dữ liệu đã có rồi quét lại
   const activeSlot = resolveActiveSlot();
@@ -1108,6 +1232,7 @@ async function triggerEnergySync(manual = false) {
 }
 
 function saveSyncConfig() {
+  if (!requireAdmin(saveSyncConfig)) return;
   reportUrl = document.getElementById("reportUrlInput").value.trim() || DEFAULT_REPORT_URL;
   syncIntervalMin = clamp(Number(document.getElementById("syncIntervalInput").value) || 60, 1, 240);
   localStorage.setItem("kv56_snake_url_v2", reportUrl);
@@ -1116,6 +1241,7 @@ function saveSyncConfig() {
 }
 
 function restoreDefaultUrl() {
+  if (!requireAdmin(restoreDefaultUrl)) return;
   reportUrl = DEFAULT_REPORT_URL;
   syncIntervalMin = 60;
   slotMode = "auto";
@@ -1168,6 +1294,7 @@ function getTop1FreezeHolders() {
 }
 
 function toggleFreezeCaster(code) {
+  if (!requireAdmin(() => toggleFreezeCaster(code))) return;
   if (freezeUsedBy[code]) return;
   pendingFreezeCaster = (pendingFreezeCaster === code) ? null : code;
   renderFreezeBar();
@@ -1307,6 +1434,7 @@ function getEffectiveSpeedMult(pgd) {
 }
 
 function startTestClickWindow() {
+  if (!requireAdmin(startTestClickWindow)) return;
   headClickBoosted = {};
   testWindowEndMs = Date.now() + WINDOW_DURATION_SEC * 1000;
   updateClickWindowHud();
@@ -1485,7 +1613,8 @@ function spawnArenaFood() {
   });
 }
 
-function resetArenaScores() {
+function resetArenaScores(forceInternal = false) {
+  if (!forceInternal && !requireAdmin(() => resetArenaScores(true))) return;
   raceFinished = false;
   document.getElementById("arenaWinModal").classList.remove("show");
   pgdState.forEach(p => { p.arenaScore = 0; });
@@ -1495,7 +1624,7 @@ function resetArenaScores() {
 
 function startNextRace() {
   raceRound++;
-  resetArenaScores();
+  resetArenaScores(true);
   initArena();
   triggerSurgeVisual(`🚀 BẮT ĐẦU CHẶNG ${raceRound} — ĐUA CHẠM MỐC ${RACE_TARGET_PTS.toLocaleString("vi-VN")} ĐIỂM!`);
 }
@@ -2345,6 +2474,7 @@ function saveDailyArchive(obj) {
 }
 
 function saveTodaySnapshot(showNotif = true) {
+  if (showNotif && !requireAdmin(() => saveTodaySnapshot(true))) return;
   const dateKey = getTodayIsoDate();
   const ranked = [...pgdState].sort((a, b) =>
     ((b.wins || 0) - (a.wins || 0)) ||
@@ -2562,16 +2692,18 @@ function renderSidebar() {
 
 function renderSimList() {
   const el = document.getElementById("simList");
+  const dis = isAdminUnlocked ? "" : "disabled";
   el.innerHTML = pgdState.map(p => `
     <div class="sim-row">
       <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${p.icon} ${p.short}</span>
-      <input type="number" id="sim-net-${p.code}" value="${p.net}" />
-      <input type="number" id="sim-khm-${p.code}" value="${p.khm}" />
+      <input type="number" id="sim-net-${p.code}" value="${p.net}" ${dis} />
+      <input type="number" id="sim-khm-${p.code}" value="${p.khm}" ${dis} />
     </div>
   `).join("");
 }
 
 function applySimData() {
+  if (!requireAdmin(applySimData)) return;
   const patch = {};
   pgdState.forEach(p => {
     const nv = Number(document.getElementById(`sim-net-${p.code}`).value);
@@ -2583,12 +2715,14 @@ function applySimData() {
 }
 
 function resetBaselineData() {
-  pgdState = BASELINE_PGDS.map(p => ({ ...p, ...computeSnakeEnergy(p), arenaScore: 0 }));
+  if (!requireAdmin(resetBaselineData)) return;
+  pgdState = BASELINE_PGDS.map(p => ({ ...p, ...computeSnakeEnergy(p), arenaScore: 0, wins: 0 }));
   syncArenaPgdRefs();
+  renderFreezeBar();
   renderSidebar();
   renderSimList();
   updateTopHud();
-  triggerSurgeVisual("↺ ĐÃ KHÔI PHỤC SỐ CHUẨN KV 5.6 (23/12/2026)");
+  triggerSurgeVisual("↺ ĐÃ KHÔI PHỤC SỐ CHUẨN KV 5.6");
 }
 
 // Click on snake head in Arena mode:
@@ -2681,9 +2815,8 @@ canvas.addEventListener("mousemove", e => {
 initArena();
 updateTopHud();
 updateClickWindowHud();
-renderFreezeBar();
-renderSidebar();
 renderSimList();
+applyAdminLockUI();
 requestAnimationFrame(renderLoop);
 triggerEnergySync(false);
 </script>
