@@ -811,6 +811,7 @@
         <span>Quét kế: <b id="syncCountdown">02:00</b></span>
       </div>
       <button class="btn" onclick="triggerEnergySync(true)">⚡ Quét & Nạp Năng Lượng</button>
+      <button class="btn cyan sm" id="btnArtStyle" onclick="toggleSnakeArtStyle()" title="Chuyển nhanh giữa đồ họa HD 2027 (14 linh thú 5 cấp) và đồ họa Cổ điển">🎨 Đồ họa: HD 2027</button>
       <button class="btn cyan sm" id="btnAudio" onclick="toggleAudio()">🔊 SFX: BẬT</button>
       <button class="btn cyan sm" id="btnTvMode" onclick="toggleFullscreen()" title="Bật/tắt chế độ Toàn Màn Hình chiếu TV phòng họp">⛶ TV Mode</button>
     </div>
@@ -2562,6 +2563,700 @@ function getArenaMobileScale() {
   return Math.round(sc * 100) / 100;
 }
 
+// ============================================================================
+// 6A. CYBER-TẾT 2027 HD 5-STAGE DRAGON-SNAKE ENGINE (14 UNIQUE SKINS + CLASSIC TOGGLE)
+// ============================================================================
+let snakeArtStyle = localStorage.getItem("kv56_snake_art_style") || "hd"; // "hd" | "classic"
+
+function updateArtStyleButton() {
+  const btn = document.getElementById("btnArtStyle");
+  if (!btn) return;
+  if (snakeArtStyle === "hd") {
+    btn.textContent = "🎨 Đồ họa: HD 2027";
+    btn.style.borderColor = "rgba(255, 209, 59, 0.7)";
+    btn.style.color = "#ffe57f";
+  } else {
+    btn.textContent = "🎨 Đồ họa: Cổ điển";
+    btn.style.borderColor = "";
+    btn.style.color = "";
+  }
+}
+
+function toggleSnakeArtStyle() {
+  snakeArtStyle = snakeArtStyle === "hd" ? "classic" : "hd";
+  localStorage.setItem("kv56_snake_art_style", snakeArtStyle);
+  updateArtStyleButton();
+  showToast(snakeArtStyle === "hd"
+    ? "✨ Đã bật đồ họa HD 2027 (14 linh thú 5 cấp tiến hóa)!"
+    : "↺ Đã chuyển về đồ họa Cổ điển!");
+}
+
+// 14 BỘ ADN THIẾT KẾ RIÊNG BIỆT (KHÔNG TRÙNG LẶP VẢY, SỪNG, GIÁP, CÁNH, ĐUÔI, TRỨNG)
+const HD_SKIN_SPECS = {
+  lion_plume:    { main: "#e11d48", dark: "#6b061e", hi: "#ffe49e", trim: "#ffd13b", circuit: "#fde047", eye: "#fbbf24", scale: "scallop",  horn: "lion_crest",   wing: "fire_plume",  tail: "tassel",  eggBand: "#ffd13b" },
+  mai_branch:    { main: "#f59e0b", dark: "#78350f", hi: "#fef9c3", trim: "#fde047", circuit: "#fffbeb", eye: "#f97316", scale: "blossom",  horn: "mai_antler",   wing: "mai_petals",  tail: "flower",  eggBand: "#fde047" },
+  dao_petal:     { main: "#ec4899", dark: "#701a4b", hi: "#ffe4f2", trim: "#f9a8d4", circuit: "#fbcfe8", eye: "#f43f5e", scale: "petal",    horn: "dao_bloom",    wing: "dao_petals",  tail: "blossom", eggBand: "#fbcfe8" },
+  banh_chung:    { main: "#15803d", dark: "#052e16", hi: "#bbf7d0", trim: "#facc15", circuit: "#4ade80", eye: "#facc15", scale: "diamond",  horn: "jade_tiara",   wing: "jade_blades", tail: "jade_orb",eggBand: "#facc15" },
+  cyber_dragon:  { main: "#0284c7", dark: "#082f49", hi: "#bae6fd", trim: "#00f5ff", circuit: "#00f5ff", eye: "#38bdf8", scale: "hex",      horn: "volt_horns",   wing: "volt_wings",  tail: "volt_core",eggBand: "#00f5ff" },
+  firework_star: { main: "#a21caf", dark: "#3b0764", hi: "#f5d0fe", trim: "#fde047", circuit: "#e879f9", eye: "#fde047", scale: "star",     horn: "star_crown",   wing: "nova_rays",   tail: "nova_star",eggBand: "#fde047" },
+  gold_coins:    { main: "#d97706", dark: "#451a03", hi: "#fef08a", trim: "#ffd13b", circuit: "#00f5ff", eye: "#fbbf24", scale: "coin",     horn: "ingot_crest",  wing: "gold_rays",   tail: "gold_coin",eggBand: "#ffd13b" },
+  lantern_chain: { main: "#ea580c", dark: "#431407", hi: "#fed7aa", trim: "#ffbe0b", circuit: "#fde047", eye: "#fb923c", scale: "rib",      horn: "lantern_fin",  wing: "silk_ribbons",tail: "lantern", eggBand: "#ffbe0b" },
+  melon_slice:   { main: "#e11d48", dark: "#4c0519", hi: "#fecdd3", trim: "#22c55e", circuit: "#4ade80", eye: "#22c55e", scale: "stripe",   horn: "leaf_plume",   wing: "leaf_wings",  tail: "emerald", eggBand: "#22c55e" },
+  ice_crystal:   { main: "#38bdf8", dark: "#0c4a6e", hi: "#f0f9ff", trim: "#e0f2fe", circuit: "#7dd3fc", eye: "#0ea5e9", scale: "crystal",  horn: "tiger_ears",   wing: "frost_shards",tail: "ice_spire",eggBand: "#bae6fd" },
+  prism_orbs:    { main: "#06b6d4", dark: "#1e1b4b", hi: "#e0f2fe", trim: "#f472b6", circuit: "#fde047", eye: "#e879f9", scale: "prism",    horn: "unicorn_horn", wing: "prism_wings", tail: "prism_orb",eggBand: "#f472b6" },
+  jade_ribbon:   { main: "#059669", dark: "#022c22", hi: "#d1fae5", trim: "#6ee7b7", circuit: "#a7f3d0", eye: "#34d399", scale: "wave",     horn: "lotus_fin",    wing: "aqua_fins",   tail: "pearl",   eggBand: "#6ee7b7" },
+  red_envelope:  { main: "#b91c1c", dark: "#450a0a", hi: "#fecaca", trim: "#ffd13b", circuit: "#ffd13b", eye: "#facc15", scale: "foil",     horn: "royal_fan",    wing: "crimson_fans",tail: "gold_tassel",eggBand: "#ffd13b" },
+  phoenix_flame: { main: "#f97316", dark: "#431407", hi: "#fef08a", trim: "#ff2a55", circuit: "#fde047", eye: "#ff5e00", scale: "feather",  horn: "phoenix_plume",wing: "phoenix_blaze",tail: "flame_orb",eggBand: "#ff5e84" }
+};
+
+function drawHdStar5(rOut, rIn) {
+  ctx.beginPath();
+  for (let k = 0; k < 10; k++) {
+    const rr = k % 2 === 0 ? rOut : rIn;
+    const a = (k * Math.PI) / 5 - Math.PI / 2;
+    if (k === 0) ctx.moveTo(Math.cos(a) * rr, Math.sin(a) * rr);
+    else ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
+  }
+  ctx.closePath();
+}
+
+function drawHdDragonEgg(head, baseR, spec, pgd, evo, isSlowed, timeSec) {
+  const hopPhase = timeSec * 6.8 + pgd.short.length * 1.3;
+  const nearHatch = evo.pct >= 24;
+  const tremble = nearHatch ? Math.sin(timeSec * 34) * 0.08 : 0;
+  const wiggle = Math.sin(hopPhase) * 0.11 + tremble;
+  const hopY = -Math.abs(Math.sin(hopPhase)) * (baseR * 0.32);
+  const cr = baseR * 1.24;
+
+  ctx.save();
+  ctx.translate(head.x, head.y + hopY);
+
+  // Soft elliptical shadow
+  ctx.fillStyle = "rgba(0, 0, 0, 0.38)";
+  ctx.beginPath();
+  ctx.ellipse(0, cr * 1.12 - hopY * 0.55, cr * 0.92, cr * 0.30, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Radiant pastel/neon hatching aura
+  const auraR = cr * (nearHatch ? 1.85 : 1.5);
+  const ag = ctx.createRadialGradient(0, 0, cr * 0.2, 0, 0, auraR);
+  ag.addColorStop(0, (isSlowed ? "#38bdf8" : spec.circuit) + "44");
+  ag.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.fillStyle = ag;
+  ctx.beginPath(); ctx.arc(0, 0, auraR, 0, Math.PI * 2); ctx.fill();
+
+  ctx.rotate(wiggle);
+
+  // Cute fluttering translucent chibi wings on sides
+  const flap = Math.sin(timeSec * 12 + pgd.short.length) * 0.38;
+  [-1, 1].forEach(side => {
+    ctx.save();
+    ctx.translate(side * cr * 0.82, -cr * 0.06);
+    ctx.rotate(side * (-0.25 + flap));
+    const wg = ctx.createLinearGradient(0, -cr * 0.4, side * cr * 1.1, cr * 0.4);
+    wg.addColorStop(0, "#ffffff");
+    wg.addColorStop(0.65, spec.hi);
+    wg.addColorStop(1, spec.trim);
+    ctx.fillStyle = wg;
+    ctx.strokeStyle = spec.trim;
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.moveTo(0, -cr * 0.14);
+    ctx.quadraticCurveTo(side * cr * 0.72, -cr * 0.72, side * cr * 1.05, -cr * 0.22);
+    ctx.quadraticCurveTo(side * cr * 1.1, cr * 0.12, side * cr * 0.78, cr * 0.18);
+    ctx.quadraticCurveTo(side * cr * 0.85, cr * 0.42, side * cr * 0.42, cr * 0.42);
+    ctx.quadraticCurveTo(side * cr * 0.15, cr * 0.32, 0, cr * 0.18);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    ctx.restore();
+  });
+
+  // 3D Metallic Dragon Egg body
+  const eg = ctx.createRadialGradient(-cr * 0.32, -cr * 0.38, cr * 0.1, 0, 0, cr * 1.28);
+  eg.addColorStop(0, spec.hi);
+  eg.addColorStop(0.42, spec.main);
+  eg.addColorStop(1, spec.dark);
+  ctx.fillStyle = eg;
+  ctx.strokeStyle = nearHatch ? "#ffd13b" : spec.trim;
+  ctx.lineWidth = nearHatch ? 2.0 : 1.4;
+  ctx.beginPath();
+  ctx.ellipse(0, 0, cr * 0.88, cr * 1.10, 0, 0, Math.PI * 2);
+  ctx.fill(); ctx.stroke();
+
+  // Ornate horizontal Cyber-Tết gold filigree band
+  ctx.strokeStyle = spec.eggBand;
+  ctx.lineWidth = Math.max(1.2, cr * 0.14);
+  ctx.beginPath();
+  ctx.ellipse(0, cr * 0.12, cr * 0.84, cr * 0.24, 0, 0.12, Math.PI - 0.12);
+  ctx.stroke();
+
+  // Glowing neon cyber-rune crack lines (brighter as approaching 30%!)
+  const crackAlpha = nearHatch ? 0.95 : 0.65;
+  ctx.strokeStyle = spec.circuit;
+  ctx.globalAlpha = crackAlpha;
+  ctx.lineWidth = Math.max(1.1, cr * 0.11);
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.moveTo(-cr * 0.45, -cr * 0.35);
+  ctx.lineTo(-cr * 0.15, -cr * 0.12);
+  ctx.lineTo(cr * 0.12, -cr * 0.28);
+  ctx.lineTo(cr * 0.42, -cr * 0.04);
+  ctx.moveTo(-cr * 0.15, -cr * 0.12);
+  ctx.lineTo(-cr * 0.05, cr * 0.22);
+  ctx.stroke();
+  ctx.globalAlpha = 1;
+
+  // Glossy specular reflection on top-left of egg
+  ctx.fillStyle = "rgba(255, 255, 255, 0.55)";
+  ctx.beginPath();
+  ctx.ellipse(-cr * 0.32, -cr * 0.48, cr * 0.22, cr * 0.12, -0.55, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Tiny glowing gem crest on top of egg
+  ctx.fillStyle = spec.circuit;
+  ctx.beginPath();
+  ctx.moveTo(0, -cr * 1.24);
+  ctx.lineTo(cr * 0.2, -cr * 1.0);
+  ctx.lineTo(0, -cr * 0.84);
+  ctx.lineTo(-cr * 0.2, -cr * 1.0);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.restore();
+}
+
+function drawHdWings(baseR, evoStage, spec, timeSec) {
+  const isStage3 = evoStage >= 3;
+  const wingLen = baseR * (isStage3 ? 3.55 : 2.65);
+  const wingW = baseR * (isStage3 ? 1.55 : 1.15);
+  const flap = Math.sin(timeSec * (isStage3 ? 11 : 8.5)) * 0.26;
+
+  [-1, 1].forEach(side => {
+    ctx.save();
+    ctx.rotate(side * (0.42 + flap));
+
+    // Translucent outer energy feather/wing glow
+    const wg = ctx.createLinearGradient(0, 0, -wingLen * 0.65, side * wingLen);
+    wg.addColorStop(0, spec.hi + "ee");
+    wg.addColorStop(0.45, spec.trim + "cc");
+    wg.addColorStop(1, spec.main + "33");
+
+    ctx.fillStyle = wg;
+    ctx.strokeStyle = isStage3 ? "#fff7c2" : spec.trim;
+    ctx.lineWidth = isStage3 ? 1.5 : 1.1;
+
+    if (spec.wing === "volt_wings" || spec.wing === "frost_shards" || spec.wing === "jade_blades") {
+      // Sharp faceted cyber / crystal / emerald energy blades
+      ctx.beginPath();
+      ctx.moveTo(baseR * 0.2, side * baseR * 0.5);
+      ctx.lineTo(-wingLen * 0.18, side * wingLen * 0.98);
+      ctx.lineTo(-wingLen * 0.55, side * wingLen * 0.72);
+      ctx.lineTo(-wingLen * 0.36, side * wingLen * 0.52);
+      ctx.lineTo(-wingLen * 0.82, side * wingLen * 0.42);
+      ctx.lineTo(-wingLen * 0.45, side * baseR * 0.45);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+    } else if (spec.wing === "mai_petals" || spec.wing === "dao_petals" || spec.wing === "prism_wings" || spec.wing === "leaf_wings") {
+      // Rounded blossom / butterfly / leaf energy wings
+      ctx.beginPath();
+      ctx.moveTo(baseR * 0.15, side * baseR * 0.45);
+      ctx.bezierCurveTo(wingW * 0.5, side * wingLen * 0.95, -wingLen * 0.45, side * wingLen * 1.1, -wingLen * 0.62, side * wingLen * 0.52);
+      ctx.bezierCurveTo(-wingLen * 0.95, side * wingLen * 0.45, -wingLen * 0.72, side * baseR * 0.2, -baseR * 0.4, side * baseR * 0.35);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+    } else {
+      // Phoenix / Fire / Royal Silk layered feathers (classic Dragon Wings!)
+      ctx.beginPath();
+      ctx.moveTo(baseR * 0.25, side * baseR * 0.48);
+      ctx.quadraticCurveTo(wingW * 0.35, side * wingLen * 0.96, -wingLen * 0.22, side * wingLen * 1.02);
+      ctx.quadraticCurveTo(-wingLen * 0.48, side * wingLen * 0.76, -wingLen * 0.35, side * wingLen * 0.62);
+      ctx.quadraticCurveTo(-wingLen * 0.78, side * wingLen * 0.66, -wingLen * 0.75, side * wingLen * 0.42);
+      ctx.quadraticCurveTo(-wingLen * 0.92, side * wingLen * 0.28, -wingLen * 0.55, side * baseR * 0.42);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+    }
+
+    // Inner luminous energy veins along wing
+    ctx.strokeStyle = isStage3 ? spec.circuit : spec.hi;
+    ctx.lineWidth = 1.0;
+    ctx.globalAlpha = 0.78;
+    ctx.beginPath();
+    ctx.moveTo(0, side * baseR * 0.55);
+    ctx.quadraticCurveTo(-wingLen * 0.15, side * wingLen * 0.68, -wingLen * 0.32, side * wingLen * 0.85);
+    ctx.moveTo(-baseR * 0.15, side * baseR * 0.52);
+    ctx.quadraticCurveTo(-wingLen * 0.35, side * wingLen * 0.45, -wingLen * 0.6, side * wingLen * 0.46);
+    ctx.stroke();
+
+    // Stage 3 secondary inner blaze feather layer!
+    if (isStage3) {
+      ctx.globalAlpha = 0.55;
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.moveTo(baseR * 0.1, side * baseR * 0.5);
+      ctx.quadraticCurveTo(0, side * wingLen * 0.65, -wingLen * 0.24, side * wingLen * 0.62);
+      ctx.quadraticCurveTo(-wingLen * 0.35, side * wingLen * 0.35, -baseR * 0.2, side * baseR * 0.42);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    ctx.restore();
+  });
+}
+
+function drawHdHeadCrest(r, evoStage, spec, timeSec) {
+  const hornScale = evoStage === 0 ? 0.62 : (evoStage === 1 ? 0.92 : (evoStage === 2 ? 1.15 : 1.32));
+  const hLen = r * 1.15 * hornScale;
+
+  // Flowing dynamic dragon whiskers for Stage 2 & Stage 3!
+  if (evoStage >= 2) {
+    const wWave = Math.sin(timeSec * 8) * r * 0.32;
+    ctx.save();
+    ctx.strokeStyle = evoStage === 3 ? "#fff7c2" : spec.trim;
+    ctx.lineWidth = Math.max(1.2, r * 0.14);
+    ctx.lineCap = "round";
+    [-1, 1].forEach(side => {
+      ctx.beginPath();
+      ctx.moveTo(r * 0.55, side * r * 0.42);
+      ctx.bezierCurveTo(r * 0.9, side * (r * 1.15 + wWave * side), -r * 0.25, side * (r * 1.65 - wWave * side), -r * 1.15, side * (r * 1.35 + wWave * 0.7));
+      ctx.stroke();
+    });
+    ctx.restore();
+  }
+
+  ctx.save();
+  if (spec.horn === "tiger_ears") {
+    // Bạch Hổ Tinh Thể: crystal cat/tiger ears
+    [-1, 1].forEach(side => {
+      ctx.fillStyle = spec.hi;
+      ctx.strokeStyle = spec.circuit;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.1, side * r * 0.55);
+      ctx.lineTo(-r * 0.75 * hornScale, side * r * 1.28 * hornScale);
+      ctx.lineTo(-r * 0.65, side * r * 0.25);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+    });
+  } else if (spec.horn === "mai_antler" || spec.horn === "dao_bloom") {
+    // Hoa Mai / Hoa Đào: sculpted floral antlers + glowing petal crest
+    [-1, 1].forEach(side => {
+      ctx.strokeStyle = spec.trim;
+      ctx.lineWidth = Math.max(1.6, r * 0.22);
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.1, side * r * 0.45);
+      ctx.quadraticCurveTo(-hLen * 0.7, side * r * 0.95, -hLen * 1.05, side * r * 1.15);
+      ctx.stroke();
+      ctx.fillStyle = spec.hi;
+      ctx.beginPath(); ctx.arc(-hLen * 1.02, side * r * 1.12, r * 0.24, 0, Math.PI * 2); ctx.fill();
+    });
+  } else if (spec.horn === "unicorn_horn" || spec.horn === "star_crown") {
+    // Kỳ Lân / Pháo Hoa: central radiant spire + side fins
+    ctx.fillStyle = spec.hi;
+    ctx.strokeStyle = spec.trim;
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.moveTo(r * 0.85 + hLen * 0.55, 0);
+    ctx.lineTo(r * 0.25, -r * 0.28);
+    ctx.lineTo(r * 0.25, r * 0.28);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+  } else if (spec.horn === "phoenix_plume" || spec.horn === "royal_fan" || spec.horn === "lion_crest") {
+    // Phượng Hoàng / Lân / Bao Lì Xì: 3-plume royal golden/flame crest swept backward
+    [-1, 0, 1].forEach(k => {
+      ctx.fillStyle = k === 0 ? spec.hi : spec.trim;
+      ctx.strokeStyle = spec.dark;
+      ctx.lineWidth = 0.8;
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.15, k * r * 0.26);
+      ctx.quadraticCurveTo(-hLen * 0.8, k * r * 0.95, -hLen * (k === 0 ? 1.25 : 1.05), k * r * 0.65);
+      ctx.quadraticCurveTo(-hLen * 0.5, k * r * 0.35, -r * 0.2, k * r * 0.12);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+    });
+  } else {
+    // Default sculpted cyber-dragon twin horns (metallic gradient!)
+    [-1, 1].forEach(side => {
+      const hg = ctx.createLinearGradient(0, 0, -hLen, side * r);
+      hg.addColorStop(0, spec.trim);
+      hg.addColorStop(1, spec.hi);
+      ctx.fillStyle = hg;
+      ctx.strokeStyle = spec.dark;
+      ctx.lineWidth = 0.9;
+      ctx.beginPath();
+      ctx.moveTo(r * 0.08, side * r * 0.42);
+      ctx.quadraticCurveTo(-hLen * 0.45, side * r * 1.08, -hLen * 1.12, side * r * 0.88);
+      ctx.quadraticCurveTo(-hLen * 0.45, side * r * 0.56, -r * 0.32, side * r * 0.24);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+    });
+  }
+
+  // Forehead glowing cyber gem (Stage 1+)
+  if (evoStage >= 1) {
+    ctx.fillStyle = spec.circuit;
+    ctx.beginPath();
+    ctx.moveTo(r * 0.45, 0);
+    ctx.lineTo(r * 0.18, -r * 0.2);
+    ctx.lineTo(-r * 0.04, 0);
+    ctx.lineTo(r * 0.18, r * 0.2);
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+function drawTetSnakeHDBodyAndHead(segments, angle, pgd, evo, evoStage, baseR, mScale, isSpotlight, boostActive, isSlowed, isDizzy, isAngry, timeSec) {
+  const spec = HD_SKIN_SPECS[pgd.pattern] || HD_SKIN_SPECS.gold_coins;
+  const head = segments[0];
+
+  // Stage -1 (<30%): Cyber-Tết 2027 Dragon Egg!
+  if (evoStage === -1) {
+    drawHdDragonEgg(head, baseR, spec, pgd, evo, isSlowed, timeSec);
+    return;
+  }
+
+  // Stage 3 (90% Thần Long): Rotating Sacred Golden Rune Halo behind head!
+  if (evoStage >= 3) {
+    ctx.save();
+    ctx.translate(head.x, head.y);
+    const haloR = baseR * 2.15;
+    const hGrad = ctx.createRadialGradient(0, 0, baseR * 0.4, 0, 0, haloR * 1.25);
+    hGrad.addColorStop(0, spec.trim + "44");
+    hGrad.addColorStop(0.65, spec.circuit + "1e");
+    hGrad.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = hGrad;
+    ctx.beginPath(); ctx.arc(0, 0, haloR * 1.25, 0, Math.PI * 2); ctx.fill();
+
+    ctx.rotate(timeSec * 1.4);
+    ctx.strokeStyle = spec.trim;
+    ctx.lineWidth = Math.max(1.2, baseR * 0.13);
+    ctx.globalAlpha = 0.85;
+    ctx.beginPath(); ctx.arc(0, 0, haloR, 0, Math.PI * 2); ctx.stroke();
+
+    ctx.setLineDash([4 * mScale, 4 * mScale]);
+    ctx.strokeStyle = spec.circuit;
+    ctx.lineWidth = Math.max(0.9, baseR * 0.09);
+    ctx.beginPath(); ctx.arc(0, 0, haloR * 0.78, 0, Math.PI * 2); ctx.stroke();
+    ctx.setLineDash([]);
+
+    // 8 sacred rune diamond ticks around halo
+    for (let k = 0; k < 8; k++) {
+      const a = (k * Math.PI) / 4;
+      const rx = Math.cos(a) * haloR;
+      const ry = Math.sin(a) * haloR;
+      ctx.fillStyle = k % 2 === 0 ? "#fff7c2" : spec.circuit;
+      ctx.beginPath(); ctx.arc(rx, ry, Math.max(1.6, baseR * 0.16), 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // 1. Soft under-body glow ribbon (fast, zero per-segment shadowBlur!)
+  ctx.save();
+  ctx.lineCap = "round"; ctx.lineJoin = "round";
+  ctx.strokeStyle = (isSlowed ? "#38bdf8" : (evoStage >= 3 ? spec.trim : spec.main)) + (boostActive || evoStage >= 2 ? "38" : "22");
+  ctx.lineWidth = baseR * (2.35 + evoStage * 0.25);
+  ctx.beginPath();
+  ctx.moveTo(segments[0].x, segments[0].y);
+  for (let i = 1; i < segments.length; i++) ctx.lineTo(segments[i].x, segments[i].y);
+  ctx.stroke();
+  ctx.restore();
+
+  // 2. Luminous Tail Tip Ornament (attached to last segment)
+  const tail = segments[segments.length - 1];
+  const prevTail = segments[Math.max(0, segments.length - 2)];
+  const tailAng = Math.atan2(tail.y - prevTail.y, tail.x - prevTail.x);
+  ctx.save();
+  ctx.translate(tail.x, tail.y);
+  ctx.rotate(tailAng);
+  const tr = Math.max(3.5 * mScale, baseR * (0.52 + evoStage * 0.08));
+  const tg = ctx.createRadialGradient(0, 0, 1, 0, 0, tr * 1.9);
+  tg.addColorStop(0, "#ffffff");
+  tg.addColorStop(0.45, spec.circuit);
+  tg.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.fillStyle = tg;
+  ctx.beginPath(); ctx.arc(tr * 0.4, 0, tr * 1.9, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = spec.hi;
+  ctx.strokeStyle = spec.trim;
+  ctx.lineWidth = 1.1;
+  if (spec.tail === "nova_star" || spec.tail === "flower") {
+    ctx.translate(tr * 0.45, 0);
+    drawHdStar5(tr * 1.05, tr * 0.48);
+    ctx.fill(); ctx.stroke();
+  } else if (spec.tail === "ice_spire" || spec.tail === "volt_core") {
+    ctx.beginPath();
+    ctx.moveTo(tr * 1.7, 0);
+    ctx.lineTo(0, -tr * 0.65);
+    ctx.lineTo(-tr * 0.4, 0);
+    ctx.lineTo(0, tr * 0.65);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+  } else {
+    // Luminous pearl / flame orb / mini lantern
+    ctx.beginPath(); ctx.arc(tr * 0.45, 0, tr * 0.78, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  }
+  ctx.restore();
+
+  // 3. Layered 3D Dragon Scales & Armor Plates (Tail -> Head so each scale overlaps cleanly!)
+  for (let i = segments.length - 1; i >= 1; i--) {
+    const seg = segments[i];
+    const prev = segments[i - 1];
+    const segAng = Math.atan2(prev.y - seg.y, prev.x - seg.x);
+    const t = 1 - i / segments.length; // 0 at tail -> 1 near head
+    const sr = Math.max(2.6 * mScale, baseR * (0.44 + 0.56 * Math.pow(t, 0.72)));
+
+    ctx.save();
+    ctx.translate(seg.x, seg.y);
+    ctx.rotate(segAng);
+
+    // 3D beveled metallic scale base
+    const sg = ctx.createRadialGradient(sr * 0.25, -sr * 0.25, sr * 0.1, 0, 0, sr * 1.15);
+    if (spec.scale === "prism") {
+      const hue = (i * 22 + timeSec * 120) % 360;
+      sg.addColorStop(0, `hsl(${hue}, 100%, 88%)`);
+      sg.addColorStop(0.55, `hsl(${hue}, 92%, 55%)`);
+      sg.addColorStop(1, `hsl(${(hue + 40) % 360}, 85%, 24%)`);
+    } else {
+      sg.addColorStop(0, spec.hi);
+      sg.addColorStop(0.45, isSlowed ? "#38bdf8" : spec.main);
+      sg.addColorStop(1, spec.dark);
+    }
+
+    ctx.fillStyle = sg;
+    ctx.strokeStyle = evoStage >= 2 ? spec.trim : (i % 2 === 0 ? spec.trim : spec.dark);
+    ctx.lineWidth = evoStage >= 2 ? 1.2 : 0.9;
+
+    if (spec.scale === "hex" || spec.scale === "crystal") {
+      // Faceted hexagonal / crystal armor plate
+      ctx.beginPath();
+      for (let k = 0; k < 6; k++) {
+        const a = (k * Math.PI) / 3;
+        const px = Math.cos(a) * sr * 1.05;
+        const py = Math.sin(a) * sr * 0.96;
+        if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+    } else if (spec.scale === "diamond" || spec.scale === "foil") {
+      // Sharp diamond / royal gold foil plate
+      ctx.beginPath();
+      ctx.moveTo(sr * 1.12, 0);
+      ctx.lineTo(0, -sr * 0.98);
+      ctx.lineTo(-sr * 0.95, 0);
+      ctx.lineTo(0, sr * 0.98);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+    } else if (spec.scale === "feather" || spec.scale === "scallop") {
+      // Overlapping curved dragon/phoenix shield scale
+      ctx.beginPath();
+      ctx.arc(0, 0, sr, -Math.PI * 0.55, Math.PI * 0.55);
+      ctx.lineTo(-sr * 1.15, 0);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+    } else {
+      // Glossy rounded dragon scale
+      ctx.beginPath();
+      ctx.ellipse(0, 0, sr * 1.05, sr * 0.94, 0, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+    }
+
+    // Distinct per-skin emblem detail every 2nd segment (fast & crisp!)
+    if (i % 2 === 0 && sr > 4.2 * mScale) {
+      if (spec.scale === "star") {
+        ctx.fillStyle = spec.trim;
+        drawHdStar5(sr * 0.55, sr * 0.24);
+        ctx.fill();
+      } else if (spec.scale === "coin") {
+        ctx.strokeStyle = spec.trim;
+        ctx.lineWidth = 1.0;
+        ctx.strokeRect(-sr * 0.28, -sr * 0.28, sr * 0.56, sr * 0.56);
+      } else if (spec.scale === "blossom" || spec.scale === "petal") {
+        ctx.fillStyle = spec.hi;
+        ctx.beginPath(); ctx.arc(0, 0, sr * 0.34, 0, Math.PI * 2); ctx.fill();
+      } else if (spec.scale === "stripe") {
+        ctx.strokeStyle = spec.trim;
+        ctx.lineWidth = 1.3;
+        ctx.beginPath(); ctx.moveTo(0, -sr * 0.72); ctx.lineTo(0, sr * 0.72); ctx.stroke();
+      } else if (evoStage >= 1) {
+        // Metallic ridge chevron on Stage 1+ armor
+        ctx.strokeStyle = spec.hi + "aa";
+        ctx.lineWidth = 1.0;
+        ctx.beginPath();
+        ctx.moveTo(-sr * 0.2, -sr * 0.52);
+        ctx.lineTo(sr * 0.35, 0);
+        ctx.lineTo(-sr * 0.2, sr * 0.52);
+        ctx.stroke();
+      }
+    }
+
+    // Stage 1+: Glowing Neon Cyber Circuit Spine Dot!
+    if (evoStage >= 1) {
+      ctx.fillStyle = evoStage >= 3 ? "#fff7c2" : spec.circuit;
+      ctx.beginPath();
+      ctx.arc(sr * 0.12, 0, Math.max(1.1, sr * (evoStage >= 2 ? 0.24 : 0.18)), 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.restore();
+  }
+
+  // 4. Stage 1+: Continuous Luminous Neon Spine Circuit Thread!
+  if (evoStage >= 1 && segments.length > 3) {
+    ctx.save();
+    ctx.strokeStyle = spec.circuit;
+    ctx.globalAlpha = evoStage >= 3 ? 0.85 : 0.58;
+    ctx.lineWidth = Math.max(1.1, baseR * (evoStage >= 3 ? 0.18 : 0.12));
+    ctx.lineCap = "round"; ctx.lineJoin = "round";
+    ctx.beginPath();
+    ctx.moveTo(segments[1].x, segments[1].y);
+    for (let i = 2; i < segments.length - 1; i++) ctx.lineTo(segments[i].x, segments[i].y);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // 5. Stage 1+ Cybernetic Shoulder Pauldrons & Stage 2+ Animated Flapping Energy Wings!
+  const neck = segments[Math.min(2, segments.length - 1)];
+  if (neck && evoStage >= 1) {
+    const neckAng = Math.atan2(head.y - neck.y, head.x - neck.x);
+    ctx.save();
+    ctx.translate(neck.x, neck.y);
+    ctx.rotate(neckAng);
+
+    if (evoStage >= 2) {
+      drawHdWings(baseR, evoStage, spec, timeSec);
+    }
+
+    // Sculpted metallic cyber shoulder armor pauldrons
+    [-1, 1].forEach(side => {
+      const pg = ctx.createLinearGradient(-baseR, side * baseR, baseR * 0.4, side * baseR * 0.4);
+      pg.addColorStop(0, spec.dark);
+      pg.addColorStop(0.55, spec.trim);
+      pg.addColorStop(1, spec.hi);
+      ctx.fillStyle = pg;
+      ctx.strokeStyle = spec.circuit;
+      ctx.lineWidth = 1.0;
+      ctx.beginPath();
+      ctx.moveTo(baseR * 0.35, side * baseR * 0.52);
+      ctx.quadraticCurveTo(baseR * 0.1, side * baseR * 1.48, -baseR * 0.72, side * baseR * 1.18);
+      ctx.lineTo(-baseR * 0.45, side * baseR * 0.48);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+    });
+
+    ctx.restore();
+  }
+
+  // 6. Ultra-Detailed Chibi Cyber-Dragon Head!
+  ctx.save();
+  ctx.translate(head.x, head.y);
+  ctx.rotate(angle);
+  const hr = baseR * 1.18;
+
+  // Horns, crests, and Stage 2+ flowing dragon whiskers
+  drawHdHeadCrest(hr, evoStage, spec, timeSec);
+
+  // 3D Sculpted Head silhouette
+  const hg = ctx.createRadialGradient(hr * 0.28, -hr * 0.25, hr * 0.1, 0, 0, hr * 1.35);
+  hg.addColorStop(0, spec.hi);
+  hg.addColorStop(0.45, isSlowed ? "#38bdf8" : spec.main);
+  hg.addColorStop(1, spec.dark);
+  ctx.fillStyle = hg;
+  ctx.strokeStyle = evoStage >= 2 ? "#fff7c2" : spec.trim;
+  ctx.lineWidth = evoStage >= 2 ? 1.8 : 1.3;
+  ctx.beginPath();
+  ctx.moveTo(hr * 1.18, 0);
+  ctx.bezierCurveTo(hr * 1.08, -hr * 0.88, -hr * 0.15, -hr * 1.05, -hr * 0.85, -hr * 0.58);
+  ctx.quadraticCurveTo(-hr * 1.05, 0, -hr * 0.85, hr * 0.58);
+  ctx.bezierCurveTo(-hr * 0.15, hr * 1.05, hr * 1.08, hr * 0.88, hr * 1.18, 0);
+  ctx.closePath();
+  ctx.fill(); ctx.stroke();
+
+  // Snout highlight ridge
+  ctx.fillStyle = "rgba(255, 255, 255, 0.26)";
+  ctx.beginPath();
+  ctx.ellipse(hr * 0.42, 0, hr * 0.45, hr * 0.24, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Cute rosy cheeks (for Stage 0-1) or metallic cheek guards (Stage 2-3)
+  [-1, 1].forEach(side => {
+    if (evoStage >= 2) {
+      ctx.fillStyle = spec.trim + "cc";
+      ctx.beginPath();
+      ctx.moveTo(hr * 0.35, side * hr * 0.72);
+      ctx.lineTo(-hr * 0.28, side * hr * 0.92);
+      ctx.lineTo(-hr * 0.18, side * hr * 0.58);
+      ctx.closePath();
+      ctx.fill();
+    } else {
+      ctx.fillStyle = "rgba(255, 110, 150, 0.38)";
+      ctx.beginPath();
+      ctx.ellipse(hr * 0.18, side * hr * 0.62, hr * 0.22, hr * 0.13, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  });
+
+  // Deep Glossy Anime/Chibi Eyes (with periodic blink, Dizzy spirals, or Angry brows!)
+  const blinkCycle = (timeSec + pgd.short.length * 0.7) % 4.6;
+  const isBlinking = !isDizzy && !isAngry && blinkCycle > 4.46;
+  const eyeX = hr * 0.28;
+  const eyeY = hr * 0.42;
+  const eyeR = hr * (evoStage === 0 ? 0.33 : 0.29);
+
+  [-1, 1].forEach(side => {
+    ctx.save();
+    ctx.translate(eyeX, side * eyeY);
+    if (isDizzy) {
+      // Spiral dizzy eyes
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = Math.max(1.2, eyeR * 0.32);
+      ctx.beginPath();
+      ctx.arc(0, 0, eyeR * 0.85, 0, Math.PI * 1.65);
+      ctx.stroke();
+    } else if (isBlinking) {
+      ctx.strokeStyle = "#14041e";
+      ctx.lineWidth = Math.max(1.4, eyeR * 0.34);
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(-eyeR * 0.7, 0);
+      ctx.quadraticCurveTo(0, side * eyeR * 0.45, eyeR * 0.7, 0);
+      ctx.stroke();
+    } else {
+      // Deep sclera + gradient iris + dark pupil + double glossy catchlights
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath(); ctx.arc(0, 0, eyeR, 0, Math.PI * 2); ctx.fill();
+
+      const ig = ctx.createRadialGradient(eyeR * 0.15, -eyeR * 0.1, eyeR * 0.1, eyeR * 0.15, 0, eyeR * 0.82);
+      ig.addColorStop(0, "#ffffff");
+      ig.addColorStop(0.35, spec.eye);
+      ig.addColorStop(1, "#12041f");
+      ctx.fillStyle = ig;
+      ctx.beginPath(); ctx.arc(eyeR * 0.14, 0, eyeR * 0.76, 0, Math.PI * 2); ctx.fill();
+
+      ctx.fillStyle = "#090212";
+      ctx.beginPath(); ctx.arc(eyeR * 0.22, 0, eyeR * 0.44, 0, Math.PI * 2); ctx.fill();
+
+      // Primary & secondary anime catchlights
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath(); ctx.arc(eyeR * 0.38, -eyeR * 0.28, eyeR * 0.25, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(-eyeR * 0.08, eyeR * 0.24, eyeR * 0.13, 0, Math.PI * 2); ctx.fill();
+
+      // Confident/fierce brow line on Stage 2+ or Angry!
+      if (isAngry || evoStage >= 2) {
+        ctx.strokeStyle = isAngry ? "#ff1e42" : spec.dark;
+        ctx.lineWidth = Math.max(1.3, eyeR * 0.36);
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(-eyeR * 0.55, side * -eyeR * 0.78);
+        ctx.lineTo(eyeR * 0.75, side * -eyeR * 0.22);
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+  });
+
+  ctx.restore();
+}
+
 function drawTetSnake(segments, angle, pgd, isSpotlight, boostActive, timeSec, rankCrown = 0, rankPos = 7, isDizzy = false, isAngry = false) {
   if (!segments.length) return;
   const evo = getEvolutionInfo(pgd);
@@ -2587,6 +3282,11 @@ function drawTetSnake(segments, angle, pgd, isSpotlight, boostActive, timeSec, r
     }
     ctx.closePath();
   };
+
+  // Chế độ Đồ họa HD 2027 (14 linh thú 5 cấp tiến hóa) — có nút đổi qua lại Cổ điển bất cứ lúc nào!
+  if (snakeArtStyle === "hd") {
+    drawTetSnakeHDBodyAndHead(segments, angle, pgd, evo, evoStage, baseR, mScale, isSpotlight, boostActive, isSlowed, isDizzy, isAngry, timeSec);
+  } else {
 
   // ==========================================================================
   // DẠNG < 30%: BÉ KÉN TƠ TẾT SIÊU CUTE (nảy lon ton, thắt nơ vàng, mặt kawaii!)
@@ -3392,6 +4092,7 @@ function drawTetSnake(segments, angle, pgd, isSpotlight, boostActive, timeSec, r
     }
     ctx.restore();
   }
+  } // end else (Classic art style)
 
   // --- Orbiting Dizzy Halo & Stars (💫 Hoa mắt quay tít trên đầu khi dính 🍶 Rượu Tết!) ---
   if (isDizzy && currentMode === "arena") {
@@ -6261,6 +6962,7 @@ canvas.addEventListener("touchmove", e => {
 initArena();
 updateTopHud();
 updateClickWindowHud();
+updateArtStyleButton();
 renderSimList();
 applyAdminLockUI();
 requestAnimationFrame(renderLoop);
