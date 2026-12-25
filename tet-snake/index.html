@@ -2790,71 +2790,80 @@ function getArenaMobileScale() {
 }
 
 // ============================================================================
-// 6A. WICKED DEMON-BOSS RENDERER FOR 😈 QLKV 5.6 (AC-AC, NGẦU, ĐUÔI QUỶ DÀI NỔI BẬT!)
+// 6A. CHIBI LITTLE-DEVIL RENDERER FOR 😈 QLKV (ÁC KIỂU CUTE + ĐUÔI MỎNG THANH THOÁT!)
 // ============================================================================
 function drawQlkvDevilTail(segments, baseR, mScale, isEgg, timeSec) {
   if (!segments || segments.length < 3) return;
-  const count = isEgg ? Math.min(segments.length, 28) : segments.length;
+  const count = isEgg ? Math.min(segments.length, 24) : segments.length;
   ctx.save();
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
 
-  // Outer fiery crimson aura along tail
-  ctx.strokeStyle = "rgba(255, 30, 66, 0.35)";
-  ctx.lineWidth = Math.max(5 * mScale, baseR * (isEgg ? 1.15 : 1.75));
-  ctx.beginPath();
-  ctx.moveTo(segments[0].x, segments[0].y);
-  for (let i = 1; i < count; i++) ctx.lineTo(segments[i].x, segments[i].y);
-  ctx.stroke();
-
-  // Solid dark-obsidian & crimson tapered devil tail body
-  for (let i = count - 1; i >= 1; i--) {
-    const frac = 1 - i / count; // 0 at tip -> 1 near head
-    const p0 = segments[i];
-    const p1 = segments[i - 1];
-    const w = Math.max(3.2 * mScale, baseR * (isEgg ? (0.34 + frac * 0.58) : (0.48 + frac * 1.15)));
-    ctx.strokeStyle = i % 2 === 0 ? "#1a0618" : "#991b1b";
-    ctx.lineWidth = w;
+  if (isEgg) {
+    // Đuôi quỷ MỎNG uốn lượn thanh thoát phía sau quả trứng (<30%)
+    ctx.strokeStyle = "#9333ea";
+    ctx.lineWidth = Math.max(2.2 * mScale, baseR * 0.28);
     ctx.beginPath();
-    ctx.moveTo(p0.x, p0.y);
-    ctx.lineTo(p1.x, p1.y);
+    ctx.moveTo(segments[0].x, segments[0].y);
+    for (let i = 1; i < count; i++) ctx.lineTo(segments[i].x, segments[i].y);
     ctx.stroke();
 
-    // Molten crimson-gold dorsal spine ridges & spikes along the tail!
-    if (i % 3 === 0) {
-      const ang = Math.atan2(p1.y - p0.y, p1.x - p0.x);
-      ctx.save();
-      ctx.translate(p0.x, p0.y);
-      ctx.rotate(ang);
-      const spLen = Math.max(3.5 * mScale, w * 0.65);
-      ctx.fillStyle = i % 6 === 0 ? "#ffd13b" : "#ff1e42";
+    // Đường highlight mảnh sáng dọc đuôi
+    ctx.strokeStyle = "#f472b6";
+    ctx.globalAlpha = 0.65;
+    ctx.lineWidth = Math.max(1.0 * mScale, baseR * 0.11);
+    ctx.beginPath();
+    ctx.moveTo(segments[0].x, segments[0].y);
+    for (let i = 1; i < count; i++) ctx.lineTo(segments[i].x, segments[i].y);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+  } else {
+    // Thân rắn chibi tròn bóng tím-hồng chuyển dần sang đuôi MỎNG thanh thoát ở 40% cuối!
+    const thinStart = Math.floor(count * 0.6);
+    // Vẽ phần đuôi mỏng kéo dài trước
+    ctx.strokeStyle = "#9333ea";
+    ctx.lineWidth = Math.max(2.2 * mScale, baseR * 0.26);
+    ctx.beginPath();
+    ctx.moveTo(segments[thinStart].x, segments[thinStart].y);
+    for (let i = thinStart + 1; i < count; i++) ctx.lineTo(segments[i].x, segments[i].y);
+    ctx.stroke();
+
+    // Vẽ phần thân chibi tròn bóng phía trước (từ thinStart -> 1)
+    for (let i = thinStart; i >= 1; i--) {
+      const t = 1 - i / (thinStart + 1);
+      const sr = Math.max(2.8 * mScale, baseR * (0.34 + 0.64 * Math.pow(t, 0.7)));
+      const seg = segments[i];
+      ctx.fillStyle = i % 2 === 0 ? "#9333ea" : "#7e22ce";
       ctx.beginPath();
-      ctx.moveTo(spLen * 0.4, 0);
-      ctx.lineTo(-spLen * 0.55, -spLen * 0.72);
-      ctx.lineTo(-spLen * 0.15, 0);
-      ctx.lineTo(-spLen * 0.55, spLen * 0.72);
-      ctx.closePath();
+      ctx.arc(seg.x, seg.y, sr, 0, Math.PI * 2);
       ctx.fill();
-      ctx.restore();
+      // Đốm bóng nhỏ cute trên lưng
+      if (i % 2 === 0 && sr > 4 * mScale) {
+        ctx.fillStyle = i % 4 === 0 ? "#ffd13b" : "#f472b6";
+        ctx.beginPath();
+        ctx.arc(seg.x, seg.y, sr * 0.32, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
   }
 
-  // Sharp blazing Devil Spade / Arrowhead tip at the end of the tail!
+  // Đầu mũi tên trái tim nhỏ xinh ở chóp đuôi quỷ 😈
   const tip = segments[count - 1];
   const prev = segments[count - 2];
   const tipAng = Math.atan2(tip.y - prev.y, tip.x - prev.x);
-  const arrowR = Math.max(7.5 * mScale, baseR * 0.95);
+  const arrowR = Math.max(4.6 * mScale, baseR * 0.56);
   ctx.save();
   ctx.translate(tip.x, tip.y);
   ctx.rotate(tipAng);
-  ctx.fillStyle = "#ff1e42";
+  ctx.fillStyle = "#f43f5e";
   ctx.strokeStyle = "#ffd13b";
-  ctx.lineWidth = Math.max(1.2, 1.6 * mScale);
+  ctx.lineWidth = Math.max(1.0, 1.2 * mScale);
   ctx.beginPath();
-  ctx.moveTo(arrowR * 1.55, 0);
-  ctx.lineTo(-arrowR * 0.35, -arrowR * 0.85);
-  ctx.lineTo(arrowR * 0.12, 0);
-  ctx.lineTo(-arrowR * 0.35, arrowR * 0.85);
+  ctx.moveTo(arrowR * 1.4, 0);
+  ctx.quadraticCurveTo(arrowR * 0.2, -arrowR * 0.95, -arrowR * 0.35, -arrowR * 0.45);
+  ctx.lineTo(0, 0);
+  ctx.lineTo(-arrowR * 0.35, arrowR * 0.45);
+  ctx.quadraticCurveTo(arrowR * 0.2, arrowR * 0.95, arrowR * 1.4, 0);
   ctx.closePath();
   ctx.fill();
   ctx.stroke();
@@ -2867,145 +2876,144 @@ function drawQlkvBossBodyAndHead(segments, angle, pgd, evo, evoStage, baseR, mSc
   const head = segments[0];
   const isEgg = evoStage === -1;
 
-  // ALWAYS draw the bold, unmistakable spiked devil tail (both in Egg <30% AND hatched stages!)
+  // Vẽ đuôi mỏng thanh thoát (luôn hiện cả khi là Trứng <30% lẫn khi đã nở!)
   drawQlkvDevilTail(segments, baseR, mScale, isEgg, timeSec);
 
   if (isEgg) {
-    // 😈 TRỨNG QUỶ BOSS QLKV (<30%): vỏ đen-đỏ nứt dung nham, cánh dơi, sừng quỷ, mắt sắc & nụ cười nham hiểm!
-    const hopPhase = timeSec * 6.5;
-    const wiggle = Math.sin(hopPhase) * 0.10;
-    const hopY = -Math.abs(Math.sin(hopPhase)) * 3.5 * mScale;
-    const cr = baseR * 1.24;
+    // 😈 TRỨNG TIỂU QUỶ CUTE (<30%): tròn bóng tím-hồng, 2 sừng quỷ bo tròn nhỏ, cánh dơi mini & mặt lém lỉnh!
+    const hopPhase = timeSec * 7.0;
+    const wiggle = Math.sin(hopPhase) * 0.11;
+    const hopY = -Math.abs(Math.sin(hopPhase)) * 3.2 * mScale;
+    const cr = baseR * 1.18;
 
     ctx.save();
     ctx.translate(head.x, head.y + hopY);
 
-    // Dark crimson aura shadow
-    ctx.fillStyle = "rgba(0, 0, 0, 0.42)";
+    // Bóng tròn mềm dưới chân trứng
+    ctx.fillStyle = "rgba(0, 0, 0, 0.32)";
     ctx.beginPath();
-    ctx.ellipse(0, cr * 1.1 - hopY * 0.5, cr * 0.95, cr * 0.32, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, cr * 1.08 - hopY * 0.55, cr * 0.88, cr * 0.28, 0, 0, Math.PI * 2);
     ctx.fill();
 
     ctx.rotate(wiggle);
 
-    // Flapping Black-Crimson Bat/Demon Wings on sides!
-    const flap = Math.sin(timeSec * 11) * 0.35;
+    // Đôi cánh dơi mini siêu cute vẫy 2 bên!
+    const flap = Math.sin(timeSec * 12) * 0.38;
     [-1, 1].forEach(side => {
       ctx.save();
-      ctx.translate(side * cr * 0.8, -cr * 0.05);
-      ctx.rotate(side * (-0.2 + flap));
-      ctx.fillStyle = "#2b0718";
-      ctx.strokeStyle = "#ff1e42";
-      ctx.lineWidth = 1.4;
+      ctx.translate(side * cr * 0.78, -cr * 0.04);
+      ctx.rotate(side * (-0.22 + flap));
+      ctx.fillStyle = "#581c87";
+      ctx.strokeStyle = "#f472b6";
+      ctx.lineWidth = 1.2;
       ctx.beginPath();
-      ctx.moveTo(0, -cr * 0.15);
-      ctx.lineTo(side * cr * 1.15, -cr * 0.65);
-      ctx.lineTo(side * cr * 0.92, -cr * 0.05);
-      ctx.lineTo(side * cr * 1.05, cr * 0.25);
-      ctx.lineTo(side * cr * 0.55, cr * 0.22);
-      ctx.lineTo(side * cr * 0.45, cr * 0.45);
-      ctx.lineTo(0, cr * 0.22);
+      ctx.moveTo(0, -cr * 0.12);
+      ctx.quadraticCurveTo(side * cr * 0.65, -cr * 0.65, side * cr * 0.96, -cr * 0.22);
+      ctx.quadraticCurveTo(side * cr * 0.75, cr * 0.05, side * cr * 0.82, cr * 0.22);
+      ctx.quadraticCurveTo(side * cr * 0.45, cr * 0.16, side * cr * 0.38, cr * 0.34);
+      ctx.quadraticCurveTo(side * cr * 0.15, cr * 0.22, 0, cr * 0.16);
       ctx.closePath();
       ctx.fill(); ctx.stroke();
       ctx.restore();
     });
 
-    // 2 Sharp Crimson-Gold Devil Horns poking out of top of egg!
+    // 2 chiếc sừng tiểu quỷ bo tròn nhỏ xinh trên đỉnh trứng
     [-1, 1].forEach(side => {
-      ctx.fillStyle = "#ff1e42";
+      ctx.fillStyle = "#f43f5e";
       ctx.strokeStyle = "#ffd13b";
       ctx.lineWidth = 1.1;
       ctx.beginPath();
-      ctx.moveTo(side * cr * 0.28, -cr * 0.85);
-      ctx.quadraticCurveTo(side * cr * 0.75, -cr * 1.38, side * cr * 0.55, -cr * 1.55);
-      ctx.quadraticCurveTo(side * cr * 0.95, -cr * 1.18, side * cr * 0.62, -cr * 0.65);
+      ctx.moveTo(side * cr * 0.22, -cr * 0.82);
+      ctx.quadraticCurveTo(side * cr * 0.58, -cr * 1.32, side * cr * 0.62, -cr * 1.12);
+      ctx.quadraticCurveTo(side * cr * 0.72, -cr * 0.88, side * cr * 0.54, -cr * 0.68);
       ctx.closePath();
       ctx.fill(); ctx.stroke();
     });
 
-    // Obsidian-Crimson Dragon Egg body
-    const eg = ctx.createRadialGradient(-cr * 0.28, -cr * 0.35, cr * 0.1, 0, 0, cr * 1.3);
-    eg.addColorStop(0, "#7f1d1d");
-    eg.addColorStop(0.5, "#2b0718");
-    eg.addColorStop(1, "#09020e");
+    // Thân trứng chibi bầu bĩnh tím hồng bóng mịn
+    const eg = ctx.createRadialGradient(-cr * 0.28, -cr * 0.36, cr * 0.12, 0, 0, cr * 1.25);
+    eg.addColorStop(0, "#e879f9");
+    eg.addColorStop(0.45, "#9333ea");
+    eg.addColorStop(1, "#4c1d95");
     ctx.fillStyle = eg;
-    ctx.strokeStyle = "#ff1e42";
-    ctx.lineWidth = 1.8;
+    ctx.strokeStyle = "#ffd13b";
+    ctx.lineWidth = 1.6;
     ctx.beginPath();
-    ctx.ellipse(0, 0, cr * 0.90, cr * 1.12, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, 0, cr * 0.90, cr * 1.08, 0, 0, Math.PI * 2);
     ctx.fill(); ctx.stroke();
 
-    // Glowing molten lava crack lines
-    ctx.strokeStyle = "#ffd13b";
+    // Vệt bóng sticker trên trán trứng
+    ctx.fillStyle = "rgba(255,255,255,0.34)";
+    ctx.beginPath();
+    ctx.ellipse(-cr * 0.3, -cr * 0.46, cr * 0.22, cr * 0.12, -0.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Má hồng tím cute
+    ctx.fillStyle = "rgba(244, 114, 182, 0.55)";
+    ctx.beginPath();
+    ctx.ellipse(-cr * 0.48, cr * 0.22, cr * 0.18, cr * 0.11, 0, 0, Math.PI * 2);
+    ctx.ellipse(cr * 0.48, cr * 0.22, cr * 0.18, cr * 0.11, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Mắt chibi to long lanh + cặp lông mày nhíu lém lỉnh (ác kiểu cute!)
+    [-1, 1].forEach(side => {
+      const ex = side * cr * 0.32;
+      const ey = cr * 0.04;
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath(); ctx.arc(ex, ey, cr * 0.24, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#1e0734";
+      ctx.beginPath(); ctx.arc(ex, ey + cr * 0.02, cr * 0.17, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath(); ctx.arc(ex - cr * 0.06, ey - cr * 0.05, cr * 0.07, 0, Math.PI * 2); ctx.fill();
+      // Lông mày chéo tinh nghịch kiểu Kuromi
+      ctx.strokeStyle = "#1e0734";
+      ctx.lineWidth = Math.max(1.4, cr * 0.13);
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(ex - side * cr * 0.22, ey - cr * 0.16);
+      ctx.lineTo(ex + side * cr * 0.22, ey - cr * 0.32);
+      ctx.stroke();
+    });
+
+    // Nụ cười tinh nghịch có 1 chiếc răng nanh bé xíu!
+    ctx.strokeStyle = "#1e0734";
     ctx.lineWidth = 1.4;
+    ctx.lineCap = "round";
     ctx.beginPath();
-    ctx.moveTo(-cr * 0.55, -cr * 0.42);
-    ctx.lineTo(-cr * 0.18, -cr * 0.22);
-    ctx.lineTo(cr * 0.15, -cr * 0.38);
-    ctx.lineTo(cr * 0.52, -cr * 0.15);
+    ctx.arc(0, cr * 0.28, cr * 0.22, 0.15, Math.PI - 0.15);
     ctx.stroke();
-
-    // Fierce Slanted Glowing Yellow-Red Evil Eyes!
-    [-1, 1].forEach(side => {
-      ctx.fillStyle = "#ffd13b";
-      ctx.strokeStyle = "#ff1e42";
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(side * cr * 0.12, cr * 0.08);
-      ctx.lineTo(side * cr * 0.56, -cr * 0.12);
-      ctx.lineTo(side * cr * 0.46, cr * 0.18);
-      ctx.closePath();
-      ctx.fill(); ctx.stroke();
-    });
-
-    // Wicked fanged smirk grin 😈
-    ctx.strokeStyle = "#ffd13b";
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.arc(0, cr * 0.32, cr * 0.34, 0.15, Math.PI - 0.15);
-    ctx.stroke();
-    // 2 tiny sharp white fangs
     ctx.fillStyle = "#ffffff";
-    [-1, 1].forEach(side => {
-      ctx.beginPath();
-      ctx.moveTo(side * cr * 0.18, cr * 0.48);
-      ctx.lineTo(side * cr * 0.24, cr * 0.64);
-      ctx.lineTo(side * cr * 0.08, cr * 0.50);
-      ctx.closePath();
-      ctx.fill();
-    });
+    ctx.beginPath();
+    ctx.moveTo(cr * 0.08, cr * 0.46);
+    ctx.lineTo(cr * 0.14, cr * 0.58);
+    ctx.lineTo(cr * 0.19, cr * 0.44);
+    ctx.closePath();
+    ctx.fill();
 
     ctx.restore();
     return;
   }
 
-  // HATCHED / EVOLVED WICKED BOSS QLKV SNAKE (>= 30%):
-  // Stage 2+ Jagged Demon-Dragon Bat Wings!
+  // HATCHED / EVOLVED CHIBI LITTLE-DEVIL QLKV (>= 30%):
+  // Đôi cánh dơi mini cute ở cấp 2 (70%) & cấp 3 (90%)!
   if (evoStage >= 2) {
     const neck = segments[Math.min(2, segments.length - 1)] || head;
-    const wingLen = baseR * (evoStage === 3 ? 3.5 : 2.65);
-    const flap = Math.sin(timeSec * 10) * 0.26;
+    const wingLen = baseR * (evoStage === 3 ? 2.65 : 2.05);
+    const flap = Math.sin(timeSec * 10) * 0.28;
     ctx.save();
     ctx.translate(neck.x, neck.y);
     ctx.rotate(angle);
     [-1, 1].forEach(side => {
       ctx.save();
-      ctx.rotate(side * (0.35 + flap));
-      const wg = ctx.createLinearGradient(0, 0, -wingLen * 0.6, side * wingLen);
-      wg.addColorStop(0, "rgba(255, 30, 66, 0.85)");
-      wg.addColorStop(0.55, "rgba(43, 7, 24, 0.92)");
-      wg.addColorStop(1, "rgba(15, 2, 18, 0.6)");
-      ctx.fillStyle = wg;
-      ctx.strokeStyle = evoStage === 3 ? "#ffd13b" : "#ff1e42";
-      ctx.lineWidth = evoStage === 3 ? 1.8 : 1.3;
+      ctx.rotate(side * (0.38 + flap));
+      ctx.fillStyle = evoStage === 3 ? "rgba(147, 51, 234, 0.88)" : "rgba(88, 28, 135, 0.85)";
+      ctx.strokeStyle = evoStage === 3 ? "#ffd13b" : "#f472b6";
+      ctx.lineWidth = 1.4;
       ctx.beginPath();
-      ctx.moveTo(baseR * 0.2, side * baseR * 0.45);
-      ctx.lineTo(-wingLen * 0.12, side * wingLen * 1.02);
-      ctx.lineTo(-wingLen * 0.45, side * wingLen * 0.68);
-      ctx.lineTo(-wingLen * 0.72, side * wingLen * 0.78);
-      ctx.lineTo(-wingLen * 0.55, side * wingLen * 0.42);
-      ctx.lineTo(-wingLen * 0.88, side * wingLen * 0.35);
-      ctx.lineTo(-baseR * 0.4, side * baseR * 0.35);
+      ctx.moveTo(baseR * 0.15, side * baseR * 0.42);
+      ctx.quadraticCurveTo(0, side * wingLen * 0.95, -wingLen * 0.38, side * wingLen * 0.96);
+      ctx.quadraticCurveTo(-wingLen * 0.42, side * wingLen * 0.56, -wingLen * 0.72, side * wingLen * 0.58);
+      ctx.quadraticCurveTo(-wingLen * 0.55, side * baseR * 0.35, -baseR * 0.35, side * baseR * 0.35);
       ctx.closePath();
       ctx.fill(); ctx.stroke();
       ctx.restore();
@@ -3013,82 +3021,87 @@ function drawQlkvBossBodyAndHead(segments, angle, pgd, evo, evoStage, baseR, mSc
     ctx.restore();
   }
 
-  // Badass Angular Demon-Boss Head!
+  // Đầu Chibi Tiểu Quỷ tròn bầu bĩnh (đồng bộ 100% nét dễ thương với 14 rắn kia, nhưng hơi ác tinh nghịch!)
   ctx.save();
   ctx.translate(head.x, head.y);
   ctx.rotate(angle);
   const popScale = eatPop > 0 ? (1 + Math.sin(clamp(eatPop, 0, 1) * Math.PI) * 0.22) : 1;
   if (popScale !== 1) ctx.scale(popScale, popScale);
-  const hr = baseR * 1.24;
+  const r = baseR * 1.12;
 
-  // 2 Sharp Curved Obsidian-Crimson-Gold Demon Horns!
-  const hornMult = 1 + Math.max(0, evoStage) * 0.16;
+  // 2 sừng tiểu quỷ bo tròn dễ thương (dài dần nhẹ theo cấp tiến hóa)
+  const hScale = 0.85 + Math.max(0, evoStage) * 0.14;
   [-1, 1].forEach(side => {
-    ctx.fillStyle = "#ff1e42";
+    ctx.fillStyle = "#f43f5e";
     ctx.strokeStyle = "#ffd13b";
-    ctx.lineWidth = 1.3;
+    ctx.lineWidth = 1.2;
     ctx.beginPath();
-    ctx.moveTo(hr * 0.05, side * hr * 0.52);
-    ctx.quadraticCurveTo(-hr * 0.55 * hornMult, side * hr * 1.28 * hornMult, -hr * 1.35 * hornMult, side * hr * 1.02 * hornMult);
-    ctx.quadraticCurveTo(-hr * 0.58 * hornMult, side * hr * 0.65 * hornMult, -hr * 0.38, side * hr * 0.28);
+    ctx.moveTo(-r * 0.05, side * r * 0.65);
+    ctx.quadraticCurveTo(-r * 0.68 * hScale, side * r * 1.32 * hScale, -r * 0.92 * hScale, side * r * 0.96 * hScale);
+    ctx.quadraticCurveTo(-r * 0.52 * hScale, side * r * 0.68 * hScale, -r * 0.45, side * r * 0.38);
     ctx.closePath();
     ctx.fill(); ctx.stroke();
   });
 
-  // Angular Fierce Boss Head silhouette
-  const hg = ctx.createRadialGradient(hr * 0.25, -hr * 0.2, hr * 0.1, 0, 0, hr * 1.35);
-  hg.addColorStop(0, "#b91c1c");
-  hg.addColorStop(0.5, "#3b071e");
-  hg.addColorStop(1, "#0d0312");
+  // Thân đầu tròn bầu bĩnh tím hoàng gia bóng mịn
+  const hg = ctx.createRadialGradient(-r * 0.25, -r * 0.3, r * 0.1, 0, 0, r * 1.2);
+  hg.addColorStop(0, "#d8b4fe");
+  hg.addColorStop(0.4, "#9333ea");
+  hg.addColorStop(1, "#581c87");
   ctx.fillStyle = hg;
-  ctx.strokeStyle = evoStage >= 2 ? "#ffd13b" : "#ff1e42";
-  ctx.lineWidth = 1.9;
+  ctx.strokeStyle = evoStage >= 2 ? "#ffd13b" : "#f472b6";
+  ctx.lineWidth = 1.7;
   ctx.beginPath();
-  ctx.moveTo(hr * 1.28, 0);
-  ctx.lineTo(hr * 0.55, -hr * 0.78);
-  ctx.lineTo(-hr * 0.65, -hr * 0.88);
-  ctx.lineTo(-hr * 0.98, 0);
-  ctx.lineTo(-hr * 0.65, hr * 0.88);
-  ctx.lineTo(hr * 0.55, hr * 0.78);
-  ctx.closePath();
+  ctx.arc(0, 0, r * 1.08, 0, Math.PI * 2);
   ctx.fill(); ctx.stroke();
 
-  // Glowing golden forehead rune mark
-  ctx.fillStyle = "#ffd13b";
+  // Bóng sticker trên trán
+  ctx.fillStyle = "rgba(255,255,255,0.28)";
   ctx.beginPath();
-  ctx.moveTo(hr * 0.32, 0);
-  ctx.lineTo(0, -hr * 0.22);
-  ctx.lineTo(-hr * 0.28, 0);
-  ctx.lineTo(0, hr * 0.22);
-  ctx.closePath();
+  ctx.ellipse(-r * 0.15, -r * 0.36, r * 0.44, r * 0.22, -0.3, 0, Math.PI * 2);
   ctx.fill();
 
-  // Fierce Slanted Glowing Golden-Crimson Eyes!
+  // Má hồng phấn cute
+  ctx.fillStyle = "rgba(244, 114, 182, 0.52)";
+  ctx.beginPath();
+  ctx.ellipse(r * 0.16, -r * 0.66, r * 0.21, r * 0.13, 0, 0, Math.PI * 2);
+  ctx.ellipse(r * 0.16, r * 0.66, r * 0.21, r * 0.13, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Mắt kawaii to long lanh + cặp lông mày nhíu tinh nghịch "ác kiểu cute"!
   [-1, 1].forEach(side => {
-    ctx.fillStyle = isDizzy ? "#c084fc" : "#ffd13b";
-    ctx.strokeStyle = "#ff1e42";
-    ctx.lineWidth = 1.1;
+    const ex = r * 0.36;
+    const ey = side * r * 0.40;
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath(); ctx.arc(ex, ey, r * 0.30, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = isDizzy ? "#c084fc" : "#1e0734";
+    ctx.beginPath(); ctx.arc(ex + r * 0.05, ey, r * 0.21, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath(); ctx.arc(ex + r * 0.10, ey - r * 0.08, r * 0.085, 0, Math.PI * 2); ctx.fill();
+    // Lông mày chéo tinh nghịch (ác nhẹ siêu cute!)
+    ctx.strokeStyle = "#1e0734";
+    ctx.lineWidth = Math.max(1.5, r * 0.14);
+    ctx.lineCap = "round";
     ctx.beginPath();
-    ctx.moveTo(hr * 0.18, side * hr * 0.18);
-    ctx.lineTo(hr * 0.68, side * hr * 0.52);
-    ctx.lineTo(hr * 0.22, side * hr * 0.60);
-    ctx.closePath();
-    ctx.fill(); ctx.stroke();
-    // Slit dragon pupil
-    ctx.fillStyle = "#1a0208";
-    ctx.fillRect(hr * 0.34, side * hr * 0.36 - 1, hr * 0.12, 2.2);
+    ctx.moveTo(ex + r * 0.22, ey - side * r * 0.16);
+    ctx.lineTo(ex - r * 0.18, ey - side * r * 0.36);
+    ctx.stroke();
   });
 
-  // Wicked fanged smirk at snout tip!
+  // Nụ cười lém lỉnh + 1 chiếc răng nanh trắng bé xíu!
+  ctx.strokeStyle = "#1e0734";
+  ctx.lineWidth = 1.5;
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.arc(r * 0.70, 0, r * 0.17, -0.75, 0.75);
+  ctx.stroke();
   ctx.fillStyle = "#ffffff";
-  [-1, 1].forEach(side => {
-    ctx.beginPath();
-    ctx.moveTo(hr * 0.92, side * hr * 0.22);
-    ctx.lineTo(hr * 1.16, side * hr * 0.32);
-    ctx.lineTo(hr * 0.78, side * hr * 0.38);
-    ctx.closePath();
-    ctx.fill();
-  });
+  ctx.beginPath();
+  ctx.moveTo(r * 0.82, r * 0.08);
+  ctx.lineTo(r * 0.96, r * 0.13);
+  ctx.lineTo(r * 0.78, r * 0.18);
+  ctx.closePath();
+  ctx.fill();
 
   ctx.restore();
 }
