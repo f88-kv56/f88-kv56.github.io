@@ -3963,20 +3963,21 @@ function triggerLineupReaction(snake) {
   selectedPgdCode = snake.pgd.code;
   renderSidebar();
 
-  let duration = 3.0;
+  let duration = 4.2;
   let tier = "mid";
   if (rank === 1) { duration = 5.6; tier = "top1"; }
   else if (rank === 2) { duration = 4.8; tier = "top2"; }
-  else if (rank === 3) { duration = 3.6; tier = "top3"; }
-  else if (rank <= 7) { duration = 3.0; tier = "mid"; }
-  else if (rank <= 11) { duration = 3.0; tier = "low"; }
-  else { duration = 3.8; tier = "bottom"; }
+  else if (rank === 3) { duration = 4.4; tier = "top3"; }
+  else if (rank <= 7) { duration = 4.2; tier = "mid"; }
+  else if (rank <= 11) { duration = 4.0; tier = "low"; }
+  else { duration = 4.2; tier = "bottom"; }
 
   snake.lineupKnock = null;
   snake.lineupReturn = false;
   snake.lineupHappyTimer = 0;
 
-  const firstWp = (rank <= 2) ? pickRandomRamWaypoint(snake) : null;
+  // Cả 14 con khi bấm vào đều chọn đường chạy ngẫu nhiên khắp sân khấu!
+  const firstWp = pickRandomRamWaypoint(snake);
   snake.showAnim = {
     rank,
     tier,
@@ -3986,9 +3987,9 @@ function triggerLineupReaction(snake) {
     homeX: home.x,
     homeY: home.y,
     vfxTick: 0,
-    wpX: firstWp ? firstWp.x : home.x,
-    wpY: firstWp ? firstWp.y : home.y,
-    wpTimer: 0.75 + Math.random() * 0.55,
+    wpX: firstWp.x,
+    wpY: firstWp.y,
+    wpTimer: 0.7 + Math.random() * 0.55,
     recoilTimer: 0,
     recoilVx: 0,
     recoilVy: 0,
@@ -4102,223 +4103,203 @@ function updateLineupSnakes(dt) {
       a.elapsed += dt;
       a.vfxTick += dt;
 
-      if (a.tier === "top1" || a.tier === "top2") {
-        // TOP 1 & TOP 2: Chạy đường RANDOM càn quét khắp sân khấu & ủi văng các rắn khác!
-        const isTop1 = a.tier === "top1";
-        const speed = (isTop1 ? 430 : 345) * (0.72 + 0.28 * mScale);
+      // CẢ 14 CON RẮN KHI BẤM VÀO ĐỀU CHẠY NGẪU NHIÊN KHẮP SÂN!
+      // Va chạm: mạnh hơn -> ủi con yếu văng ra (càng chênh nhiều văng càng xa + bò về chậm);
+      // đụng con mạnh hơn -> tự bật ngược ra (càng chênh nhiều bật càng xa)!
+      const isTop1 = a.rank === 1;
+      const baseSpd = a.rank === 1 ? 430
+        : (a.rank === 2 ? 360
+        : (a.rank === 3 ? 325
+        : (a.rank <= 7 ? 290 - (a.rank - 4) * 10
+        : (a.rank <= 11 ? 240 - (a.rank - 8) * 10
+        : 205 - (a.rank - 12) * 12))));
+      const speed = baseSpd * (0.72 + 0.28 * mScale);
 
-        // Giảm cooldown va chạm từng mục tiêu
-        for (const k in a.hitCdMap) {
-          a.hitCdMap[k] -= dt;
-          if (a.hitCdMap[k] <= 0) delete a.hitCdMap[k];
+      // Giảm cooldown va chạm từng mục tiêu
+      for (const k in a.hitCdMap) {
+        a.hitCdMap[k] -= dt;
+        if (a.hitCdMap[k] <= 0) delete a.hitCdMap[k];
+      }
+
+      if (a.recoilTimer > 0) {
+        // Đụng con mạnh hơn -> tự bật ngược ra (có nảy tường nếu bật mạnh!)
+        a.recoilTimer -= dt;
+        head.x += a.recoilVx * dt;
+        head.y += a.recoilVy * dt;
+        if (head.x < 26 || head.x > W - 26) {
+          head.x = clamp(head.x, 26, W - 26);
+          a.recoilVx = -a.recoilVx * 0.6;
+          spawnParticles(head.x, head.y, "#94a3b8", 6, "dot");
         }
-
-        if (a.recoilTimer > 0) {
-          // Top 2 vừa đụng Top 1 -> tự động bật ngược ra!
-          a.recoilTimer -= dt;
-          head.x = clamp(head.x + a.recoilVx * dt, 30, W - 30);
-          head.y = clamp(head.y + a.recoilVy * dt, 72, H - 30);
-          const damp = Math.pow(0.08, dt);
-          a.recoilVx *= damp;
-          a.recoilVy *= damp;
-          s.selfSlowTimer = 0.2;
-          s.boostTimer = 0;
-        } else {
-          a.wpTimer -= dt;
-          const dx = a.wpX - head.x, dy = a.wpY - head.y;
-          const dist = Math.hypot(dx, dy);
-          if (dist < 42 || a.wpTimer <= 0) {
-            const nextWp = pickRandomRamWaypoint(s);
-            a.wpX = nextWp.x;
-            a.wpY = nextWp.y;
-            a.wpTimer = 0.65 + Math.random() * 0.65;
-          }
-          const desiredAngle = Math.atan2(a.wpY - head.y, a.wpX - head.x);
-          let diff = desiredAngle - s.angle;
-          while (diff > Math.PI) diff -= Math.PI * 2;
-          while (diff < -Math.PI) diff += Math.PI * 2;
-          s.angle += diff * clamp(dt * (isTop1 ? 9.5 : 8.2), 0, 1);
-
-          head.x += Math.cos(s.angle) * speed * dt;
-          head.y += Math.sin(s.angle) * speed * dt;
-
-          // Bật tường nhẹ nếu chạm biên
-          if (head.x < 34 || head.x > W - 34) {
-            head.x = clamp(head.x, 34, W - 34);
-            s.angle = Math.PI - s.angle + (Math.random() - 0.5) * 0.4;
-            const nw = pickRandomRamWaypoint(s); a.wpX = nw.x; a.wpY = nw.y;
-          }
-          if (head.y < 72 || head.y > H - 34) {
-            head.y = clamp(head.y, 72, H - 34);
-            s.angle = -s.angle + (Math.random() - 0.5) * 0.4;
-            const nw = pickRandomRamWaypoint(s); a.wpX = nw.x; a.wpY = nw.y;
-          }
-          s.boostTimer = 0.25;
-          s.selfSlowTimer = 0;
-          s.angryTimer = 0;
+        if (head.y < 32 || head.y > H - 54) {
+          head.y = clamp(head.y, 32, H - 54);
+          a.recoilVy = -a.recoilVy * 0.6;
+          spawnParticles(head.x, head.y, "#94a3b8", 6, "dot");
         }
+        const damp = Math.pow(0.14, dt);
+        a.recoilVx *= damp;
+        a.recoilVy *= damp;
+        s.angle += 10 * dt;
+        s.selfSlowTimer = 0.28;
+        s.boostTimer = 0;
+      } else {
+        a.wpTimer -= dt;
+        const dx = a.wpX - head.x, dy = a.wpY - head.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < 40 || a.wpTimer <= 0) {
+          const nextWp = pickRandomRamWaypoint(s);
+          a.wpX = nextWp.x;
+          a.wpY = nextWp.y;
+          a.wpTimer = 0.65 + Math.random() * 0.65;
+        }
+        const desiredAngle = Math.atan2(a.wpY - head.y, a.wpX - head.x);
+        let diff = desiredAngle - s.angle;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+        const turnRate = a.rank <= 3 ? 9.2 : (a.rank <= 7 ? 7.8 : 6.4);
+        s.angle += diff * clamp(dt * turnRate, 0, 1);
 
-        // Kiểm tra va chạm ủi các rắn khác (tông trúng ĐẦU hoặc BẤT KỲ ĐỐT THÂN NÀO đều văng!)
-        const hitRadius = (isTop1 ? 36 : 32) * mScale;
-        for (const other of arenaSnakes) {
-          if (other === s || !other.segments.length) continue;
-          if (a.hitCdMap[other.pgd.code]) continue;
-          let minD = Infinity;
-          let hitSeg = other.segments[0];
-          for (let si = 0; si < other.segments.length; si++) {
-            const seg = other.segments[si];
-            const sd = Math.hypot(seg.x - head.x, seg.y - head.y);
-            if (sd < minD) { minD = sd; hitSeg = seg; }
-          }
-          if (minD < hitRadius) {
-            a.hitCdMap[other.pgd.code] = 0.65;
-            const oh = other.segments[0];
-            const otherRank = other.lineupRank || (lineupRankMap[other.pgd.code] ? lineupRankMap[other.pgd.code].rank : 7);
-            const ux = (hitSeg.x - head.x) / (minD || 1);
-            const uy = (hitSeg.y - head.y) / (minD || 1);
+        // Rắn hạng thấp lảo đảo nhẹ khi chạy
+        const wobbleAng = a.rank >= 12 ? Math.sin(timeSec * 14) * 0.14 : (a.rank >= 8 ? Math.sin(timeSec * 10) * 0.08 : 0);
+        head.x += Math.cos(s.angle + wobbleAng) * speed * dt;
+        head.y += Math.sin(s.angle + wobbleAng) * speed * dt;
 
-            if (isTop1 && otherRank === 2) {
-              // Top 1 ủi phải Top 2 -> Top 2 cười vui vẻ!
-              other.lineupHappyTimer = 2.2;
-              other.lineupKnock = null;
-              spawnShockwave(hitSeg.x, hitSeg.y, "#f472b6", 62);
-              spawnParticles(hitSeg.x, hitSeg.y, "#f472b6", 18, "petal");
-              spawnParticles(hitSeg.x, hitSeg.y, "#ffd13b", 14, "spark");
-              spawnFloatText(oh.x, oh.y - 26, `😄😂 #2 ${other.pgd.short.split(" ")[0]} cười vui vẻ! 💕✨`, "#f9a8d4");
-              playTone(660, 0.08, "sine", 0.06, 880);
-              setTimeout(() => playTone(880, 0.10, "triangle", 0.055, 1175), 90);
-            } else if (!isTop1 && otherRank === 1) {
-              // Top 2 ủi phải Top 1 -> Top 2 tự động bật ngược ra, Top 1 bất động uy nghiêm!
-              a.recoilTimer = 0.48;
-              a.recoilVx = -ux * 420 * mScale;
-              a.recoilVy = -uy * 420 * mScale;
-              s.angle = Math.atan2(-uy, -ux) + (Math.random() - 0.5) * 0.5;
-              const nw = pickRandomRamWaypoint(s); a.wpX = nw.x; a.wpY = nw.y;
-              screenShake = Math.max(screenShake, 5);
-              spawnShockwave(hitSeg.x, hitSeg.y, "#ffd13b", 76);
-              spawnLightning(hitSeg.x, hitSeg.y, "#ffd13b", 4);
-              spawnParticles(head.x, head.y, "#ffd13b", 20, "spark");
-              spawnFloatText(oh.x, oh.y - 30, `🛡️ TOP 1 BẤT KHẢ XÂM PHẠM! Top 2 bật ra! 😆⚡`, "#ffd13b");
-              playTone(320, 0.09, "square", 0.05, 580);
-              setTimeout(() => playTone(240, 0.14, "triangle", 0.05, 160), 80);
-            } else {
-              // Ủi các rắn khác (#3 -> #14): hạng càng xa văng càng mạnh, sau đó lủi thủi bò về lâu gấp đôi!
-              const rankDiff = Math.max(1, otherRank - a.rank);
-              const launchSpd = (230 + rankDiff * 56) * mScale;
-              const flyDur = 0.55 + rankDiff * 0.08;
-              const crawlDur = (1.6 + rankDiff * 0.15) * 2.5;
-              const jitterAng = (Math.random() - 0.5) * 0.55;
-              const dirAng = Math.atan2(uy, ux) + jitterAng;
-              other.showAnim = null;
-              other.lineupReturn = false;
-              other.lineupHappyTimer = 0;
-              other.lineupKnock = {
-                vx: Math.cos(dirAng) * launchSpd,
-                vy: Math.sin(dirAng) * launchSpd,
-                flyTimer: flyDur,
-                crawlTimer: crawlDur,
+        // Bật tường nhẹ nếu chạm biên
+        if (head.x < 30 || head.x > W - 30) {
+          head.x = clamp(head.x, 30, W - 30);
+          s.angle = Math.PI - s.angle + (Math.random() - 0.5) * 0.4;
+          const nw = pickRandomRamWaypoint(s); a.wpX = nw.x; a.wpY = nw.y;
+        }
+        if (head.y < 32 || head.y > H - 54) {
+          head.y = clamp(head.y, 32, H - 54);
+          s.angle = -s.angle + (Math.random() - 0.5) * 0.4;
+          const nw = pickRandomRamWaypoint(s); a.wpX = nw.x; a.wpY = nw.y;
+        }
+        s.boostTimer = a.rank <= 3 ? 0.25 : (a.rank <= 7 ? 0.12 : 0);
+        s.selfSlowTimer = a.rank >= 8 ? 0.25 : 0;
+        s.angryTimer = a.rank === 12 ? 0.2 : 0;
+      }
+
+      // Kiểm tra va chạm với MỌI CON RẮN KHÁC (trúng ĐẦU hoặc BẤT KỲ ĐỐT THÂN NÀO đều kích hoạt!)
+      const hitRadius = (isTop1 ? 36 : (a.rank <= 3 ? 32 : 28)) * mScale;
+      for (const other of arenaSnakes) {
+        if (other === s || !other.segments.length) continue;
+        if (a.hitCdMap[other.pgd.code]) continue;
+        let minD = Infinity;
+        let hitSeg = other.segments[0];
+        for (let si = 0; si < other.segments.length; si++) {
+          const seg = other.segments[si];
+          const sd = Math.hypot(seg.x - head.x, seg.y - head.y);
+          if (sd < minD) { minD = sd; hitSeg = seg; }
+        }
+        if (minD < hitRadius) {
+          a.hitCdMap[other.pgd.code] = 0.65;
+          const oh = other.segments[0];
+          const otherRank = other.lineupRank || (lineupRankMap[other.pgd.code] ? lineupRankMap[other.pgd.code].rank : 7);
+          const ux = (hitSeg.x - head.x) / (minD || 1);
+          const uy = (hitSeg.y - head.y) / (minD || 1);
+
+          if (a.rank === 1 && otherRank === 2) {
+            // Top 1 ủi phải Top 2 -> Top 2 cười vui vẻ!
+            other.lineupHappyTimer = 2.2;
+            other.lineupKnock = null;
+            spawnShockwave(hitSeg.x, hitSeg.y, "#f472b6", 62);
+            spawnParticles(hitSeg.x, hitSeg.y, "#f472b6", 18, "petal");
+            spawnParticles(hitSeg.x, hitSeg.y, "#ffd13b", 14, "spark");
+            spawnFloatText(oh.x, oh.y - 26, `😄😂 #2 ${other.pgd.short.split(" ")[0]} cười vui vẻ! 💕✨`, "#f9a8d4");
+            playTone(660, 0.08, "sine", 0.06, 880);
+            setTimeout(() => playTone(880, 0.10, "triangle", 0.055, 1175), 90);
+          } else if (a.rank < otherRank) {
+            // MÌNH MẠNH HƠN (hạng cao hơn) -> ỦI CON KIA VĂNG RA (chênh càng nhiều văng càng xa + bò về chậm!)
+            const rankDiff = otherRank - a.rank;
+            const launchSpd = (210 + rankDiff * 56) * mScale;
+            const flyDur = 0.50 + rankDiff * 0.08;
+            const crawlDur = (1.6 + rankDiff * 0.15) * 2.5;
+            const jitterAng = (Math.random() - 0.5) * 0.55;
+            const dirAng = Math.atan2(uy, ux) + jitterAng;
+            other.showAnim = null;
+            other.lineupReturn = false;
+            other.lineupHappyTimer = 0;
+            other.lineupKnock = {
+              vx: Math.cos(dirAng) * launchSpd,
+              vy: Math.sin(dirAng) * launchSpd,
+              flyTimer: flyDur,
+              crawlTimer: crawlDur,
+              crawlNotified: false,
+              rankDiff
+            };
+            screenShake = Math.max(screenShake, clamp(2.2 + rankDiff * 0.45, 2.5, 9));
+            spawnShockwave(hitSeg.x, hitSeg.y, isTop1 ? "#ffd13b" : s.pgd.primary, 42 + rankDiff * 4);
+            spawnParticles(hitSeg.x, hitSeg.y, other.pgd.primary, 10 + rankDiff, "spark");
+            if (rankDiff >= 8) spawnLightning(hitSeg.x, hitSeg.y, "#ffd13b", 3);
+            const hitMsg = rankDiff >= 9
+              ? `💥 #${otherRank} ${other.pgd.short.split(" ")[0]} VĂNG CỰC MẠNH!! 😭`
+              : (rankDiff >= 5
+                ? `💫 #${otherRank} ${other.pgd.short.split(" ")[0]} bị #${a.rank} ủi bay!`
+                : `😵 #${otherRank} ${other.pgd.short.split(" ")[0]} bị ủi văng!`);
+            spawnFloatText(hitSeg.x, hitSeg.y - 22, hitMsg, rankDiff >= 9 ? "#f87171" : "#fbbf24");
+            playTone(260 + rankDiff * 18, 0.10, "sawtooth", 0.045, 120);
+          } else {
+            // ĐỤNG VÀO CON MẠNH HƠN (otherRank < a.rank) -> TỰ BẬT NGƯỢC RA (khoảng cách càng lớn bật càng xa!)
+            const rankDiff = Math.max(1, a.rank - otherRank);
+            const bounceSpd = (250 + rankDiff * 60) * mScale;
+            const bounceDur = 0.40 + rankDiff * 0.08;
+            const backAng = Math.atan2(-uy, -ux) + (Math.random() - 0.5) * 0.45;
+            screenShake = Math.max(screenShake, clamp(2.5 + rankDiff * 0.4, 3, 8));
+            spawnShockwave(hitSeg.x, hitSeg.y, otherRank === 1 ? "#ffd13b" : "#38bdf8", 52 + rankDiff * 3.5);
+            if (otherRank === 1 || rankDiff >= 6) spawnLightning(hitSeg.x, hitSeg.y, "#ffd13b", 4);
+            spawnParticles(head.x, head.y, "#ffd13b", 14 + rankDiff, "spark");
+
+            if (rankDiff >= 7) {
+              // Chênh quá lớn (vd #14 đụng #1/#2) -> tự bật văng xa tít rồi lủi thủi bò về luôn!
+              s.showAnim = null;
+              s.lineupReturn = false;
+              s.lineupKnock = {
+                vx: Math.cos(backAng) * bounceSpd,
+                vy: Math.sin(backAng) * bounceSpd,
+                flyTimer: bounceDur,
+                crawlTimer: (1.6 + rankDiff * 0.15) * 2.5,
                 crawlNotified: false,
                 rankDiff
               };
-              screenShake = Math.max(screenShake, clamp(2.5 + rankDiff * 0.45, 3, 9));
-              spawnShockwave(hitSeg.x, hitSeg.y, isTop1 ? "#ffd13b" : "#f472b6", 46 + rankDiff * 4);
-              spawnParticles(hitSeg.x, hitSeg.y, other.pgd.primary, 12 + rankDiff, "spark");
-              if (rankDiff >= 8) spawnLightning(hitSeg.x, hitSeg.y, "#ffd13b", 3);
-              const hitMsg = rankDiff >= 9
-                ? `💥 #${otherRank} ${other.pgd.short.split(" ")[0]} VĂNG CỰC MẠNH!! 😭`
-                : (rankDiff >= 5
-                  ? `💫 #${otherRank} ${other.pgd.short.split(" ")[0]} bay màu!`
-                  : `😵 #${otherRank} ${other.pgd.short.split(" ")[0]} bị ủi văng!`);
-              spawnFloatText(hitSeg.x, hitSeg.y - 22, hitMsg, rankDiff >= 9 ? "#f87171" : "#fbbf24");
-              playTone(260 + rankDiff * 18, 0.10, "sawtooth", 0.045, 120);
+              spawnFloatText(head.x, head.y - 26, `🛡️ Đụng #${otherRank} quá mạnh! #${a.rank} BẬT VĂNG XA!! 😂💥`, "#ffd13b");
+            } else {
+              a.recoilTimer = bounceDur;
+              a.recoilVx = Math.cos(backAng) * bounceSpd;
+              a.recoilVy = Math.sin(backAng) * bounceSpd;
+              s.angle = backAng;
+              const nw = pickRandomRamWaypoint(s); a.wpX = nw.x; a.wpY = nw.y;
+              const bMsg = otherRank === 1
+                ? `🛡️ TOP 1 BẤT KHẢ XÂM PHẠM! #${a.rank} bật ra! 😆⚡`
+                : `🛡️ Đụng #${otherRank} mạnh hơn! #${a.rank} tự bật ra! 😅`;
+              spawnFloatText(oh.x, oh.y - 28, bMsg, otherRank === 1 ? "#ffd13b" : "#7dd3fc");
             }
+            playTone(320, 0.09, "square", 0.05, 580);
+            setTimeout(() => playTone(220, 0.14, "triangle", 0.05, 140), 80);
+            break;
           }
         }
+      }
 
-        if (a.vfxTick >= (isTop1 ? 0.08 : 0.11)) {
-          a.vfxTick = 0;
-          if (isTop1) {
-            spawnParticles(head.x, head.y, Math.random() < 0.6 ? "#ffd13b" : "#ff5e84", 5, "spark");
-            if (Math.random() < 0.45) spawnParticles(head.x, head.y, "#fff7c2", 3, "petal");
-            if (Math.random() < 0.26) spawnShockwave(head.x, head.y, "#ffd13b", 56);
-            if (Math.random() < 0.22) spawnLightning(head.x, head.y, "#ffd13b", 3);
-          } else {
-            spawnParticles(head.x, head.y, "#f472b6", 4, "spark");
-            if (Math.random() < 0.45) spawnParticles(head.x, head.y, "#ffd13b", 2, "petal");
-          }
-        }
-      } else if (a.tier === "top3") {
-        // TOP 3: Chạy vòng tròn rực rỡ quanh bệ đứng của mình
-        const t = a.elapsed;
-        const radX = 56 * mScale;
-        const radY = 38 * mScale;
-        const targetX = clamp(home.x + Math.cos(t * 5.2) * radX, 38, W - 38);
-        const targetY = clamp(home.y + Math.sin(t * 5.2) * radY, 68, H - 50);
-        const dx = targetX - head.x, dy = targetY - head.y;
-        head.x += dx * clamp(dt * 10, 0, 1);
-        head.y += dy * clamp(dt * 10, 0, 1);
-        if (Math.hypot(dx, dy) > 0.8) s.angle = Math.atan2(dy, dx);
-        s.boostTimer = 0.2;
-        s.selfSlowTimer = 0;
-        s.angryTimer = 0;
-
-        if (a.vfxTick >= 0.12) {
-          a.vfxTick = 0;
-          spawnParticles(head.x, head.y, "#38bdf8", 4, "spark");
-          if (Math.random() < 0.4) spawnParticles(head.x, head.y, "#ffd13b", 2, "petal");
-        }
-      } else if (a.tier === "mid") {
-        // TOP 4-7: Nhún nhảy số 8 vui vẻ tại chỗ
-        const t = a.elapsed;
-        const targetX = home.x + Math.sin(t * 5.6) * 26;
-        const targetY = home.y - Math.abs(Math.sin(t * 5.6)) * 18;
-        const dx = targetX - head.x, dy = targetY - head.y;
-        head.x += dx * clamp(dt * 10, 0, 1);
-        head.y += dy * clamp(dt * 10, 0, 1);
-        s.angle = -Math.PI * 0.5 + Math.sin(t * 5.6) * 0.45;
-        s.boostTimer = 0.1;
-        s.selfSlowTimer = 0;
-        s.angryTimer = 0;
-
-        if (a.vfxTick >= 0.22) {
-          a.vfxTick = 0;
+      // Hiệu ứng hạt chạy theo cấp bậc (tích cực -> tiêu cực)
+      const vfxInterval = a.rank === 1 ? 0.08 : (a.rank <= 3 ? 0.11 : (a.rank <= 7 ? 0.18 : (a.rank <= 11 ? 0.24 : 0.18)));
+      if (s.showAnim && a.vfxTick >= vfxInterval) {
+        a.vfxTick = 0;
+        if (a.rank === 1) {
+          spawnParticles(head.x, head.y, Math.random() < 0.6 ? "#ffd13b" : "#ff5e84", 5, "spark");
+          if (Math.random() < 0.45) spawnParticles(head.x, head.y, "#fff7c2", 3, "petal");
+          if (Math.random() < 0.26) spawnShockwave(head.x, head.y, "#ffd13b", 56);
+          if (Math.random() < 0.22) spawnLightning(head.x, head.y, "#ffd13b", 3);
+        } else if (a.rank <= 3) {
+          spawnParticles(head.x, head.y, a.rank === 2 ? "#f472b6" : "#38bdf8", 4, "spark");
+          if (Math.random() < 0.45) spawnParticles(head.x, head.y, "#ffd13b", 2, "petal");
+        } else if (a.rank <= 7) {
           spawnParticles(head.x, head.y, "#34d399", 3, "dot");
-        }
-      } else if (a.tier === "low") {
-        // TOP 8-11: Lảo đảo lùi nhẹ, chóng mặt, đổ mồ hôi
-        const t = a.elapsed;
-        const targetX = home.x + Math.sin(t * 14) * 7;
-        const targetY = home.y + 10 + Math.sin(t * 3.5) * 4;
-        head.x += (targetX - head.x) * clamp(dt * 9, 0, 1);
-        head.y += (targetY - head.y) * clamp(dt * 9, 0, 1);
-        s.angle = -Math.PI * 0.5 + Math.sin(t * 7) * 0.35;
-        s.boostTimer = 0;
-        s.selfSlowTimer = 0.25; // dizzy eyes!
-        s.angryTimer = 0;
-
-        if (a.vfxTick >= 0.28) {
-          a.vfxTick = 0;
-          spawnParticles(head.x + (Math.random() - 0.5) * 18, head.y - 6, "#7dd3fc", 2, "dot");
-        }
-      } else {
-        // TOP 12-14: Co rúm run rẩy dữ dội dưới mây đen mưa bão!
-        const t = a.elapsed;
-        const intensity = a.rank === 14 ? 1.5 : (a.rank === 13 ? 1.2 : 0.95);
-        const targetX = home.x + (Math.random() - 0.5) * 9 * intensity;
-        const targetY = home.y + 16 + Math.sin(t * 4) * 3;
-        head.x += (targetX - head.x) * clamp(dt * 12, 0, 1);
-        head.y += (targetY - head.y) * clamp(dt * 12, 0, 1);
-        s.angle = Math.PI * 0.5 + Math.sin(t * 12) * 0.25; // cúi gằm xuống
-        s.boostTimer = 0;
-        s.selfSlowTimer = 0.3; // dizzy!
-        s.angryTimer = a.rank === 12 ? 0.25 : 0;
-
-        if (a.vfxTick >= 0.18) {
-          a.vfxTick = 0;
-          spawnParticles(head.x + (Math.random() - 0.5) * 26, head.y - 26, "#64748b", 2, "dot");
-          if (a.rank === 14 && Math.random() < 0.22) {
-            spawnLightning(head.x, head.y - 22, "#a855f7", 2);
-          }
+        } else if (a.rank <= 11) {
+          spawnParticles(head.x + (Math.random() - 0.5) * 16, head.y - 6, "#7dd3fc", 2, "dot");
+        } else {
+          spawnParticles(head.x + (Math.random() - 0.5) * 24, head.y - 24, "#64748b", 2, "dot");
+          if (a.rank === 14 && Math.random() < 0.22) spawnLightning(head.x, head.y - 20, "#a855f7", 2);
         }
       }
 
