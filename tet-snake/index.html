@@ -2507,6 +2507,35 @@ function drawTetSnake(segments, angle, pgd, isSpotlight, boostActive, timeSec, r
     ctx.arc(tailDir * cr * 0.95, cr * 0.18 + Math.sin(hopPhase * 2) * 2, cr * 0.28, 0, Math.PI * 2);
     ctx.fill();
 
+    // Đôi cánh thiên thần chibi trắng muốt vẫy vẫy siêu cute 2 bên quả trứng/kén!
+    const wingFlap = Math.sin(timeSec * 12 + pgd.short.length * 1.7) * 0.42;
+    [-1, 1].forEach(side => {
+      ctx.save();
+      ctx.translate(side * cr * 0.78, -cr * 0.08);
+      ctx.rotate(side * (-0.28 + wingFlap));
+      const awg = ctx.createLinearGradient(0, -cr * 0.4, side * cr * 1.15, cr * 0.45);
+      awg.addColorStop(0, "#ffffff");
+      awg.addColorStop(0.7, "#fffbeb");
+      awg.addColorStop(1, "#fde68a");
+      ctx.fillStyle = awg;
+      ctx.strokeStyle = "rgba(253, 224, 71, 0.85)";
+      ctx.lineWidth = 1.3;
+      ctx.shadowColor = "rgba(255, 255, 255, 0.85)";
+      ctx.shadowBlur = 8;
+      // 3 tầng lông vũ bo tròn mềm mại kiểu cánh thiên thần chibi
+      ctx.beginPath();
+      ctx.moveTo(0, -cr * 0.16);
+      ctx.quadraticCurveTo(side * cr * 0.75, -cr * 0.78, side * cr * 1.12, -cr * 0.25);
+      ctx.quadraticCurveTo(side * cr * 1.18, cr * 0.05, side * cr * 0.88, cr * 0.12);
+      ctx.quadraticCurveTo(side * cr * 1.02, cr * 0.34, side * cr * 0.68, cr * 0.38);
+      ctx.quadraticCurveTo(side * cr * 0.72, cr * 0.56, side * cr * 0.38, cr * 0.48);
+      ctx.quadraticCurveTo(side * cr * 0.15, cr * 0.38, 0, cr * 0.22);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    });
+
     // Thân Kén Tơ hình trứng bầu dục siêu mũm mĩm (gradient trắng kem -> màu riêng PGD)
     const cg = ctx.createRadialGradient(-cr * 0.3, -cr * 0.35, cr * 0.15, 0, 0, cr * 1.25);
     cg.addColorStop(0, "#fffdf5");
