@@ -886,6 +886,7 @@
         <div class="info-box">
           <b style="color:var(--gold)">📐 Công thức Công Bằng Thị Trường (Không dùng Mục tiêu ngày)</b><br/>
           • <b>Tốc độ nền theo năng lực thị trường</b> (dựa vào tỷ trọng chia MT GNN tháng 14 PGD, tổng 19.191 tr): hỗ trợ nhẹ nhóm thị trường yếu (<code>0.81x</code> cho shop lớn nhất 87A 9,4% → <code>0.94x</code> cho tân binh 175 CD 2,0%). Nếu <b>cả 3 chỉ số đều chưa phát sinh</b> (Net ≤ 0, GNN = 0, KHM = 0) sẽ tự giảm nhẹ <b>2% tốc độ nền đầu ngày mỗi tiếng</b> tính từ 08h00 (tối đa 25%; có số phát sinh là gỡ phạt ngay!).<br/>
+          • <b>🏅 Thưởng Thứ Hạng Hôm Trước (Cộng vào tốc độ nền đầu ngày hôm sau):</b> Top 1–2 <code>+7%</code> · Top 3–4 <code>+6%</code> · Top 5–6 <code>+5%</code> · Top 7–8 <code>+4%</code> · Top 9–10 <code>+3%</code> · Top 11–12 <code>+2%</code> · Top 13–14 <code>+1%</code>.<br/>
           • <b>Cộng thưởng thực chiến từ Google Sheet (Trọng số 40% KHM · 40% GNN · 20% Net):</b><br/>
             – <b>KHM (40% · cột L/U):</b> <code>+0.15x</code> mỗi +1 HĐ (<b>không giới hạn trần</b>!).<br/>
             – <b>GNN · Giải ngân Net (40% · cột K/T):</b> <code>+0.50x</code> theo tỷ lệ tới trần <b>300tr</b> (~<code>+0.083x</code> mỗi +50tr).<br/>
@@ -1234,13 +1235,38 @@ function applyAdminLockUI() {
  * ============================================================================ */
 function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
 
+function getPrevDayRankMap() {
+  try {
+    const raw = JSON.parse(localStorage.getItem("kv56_tet_snake_daily_v1") || "{}");
+    const todayStr = typeof _todayDateStr === "string" ? _todayDateStr : new Date().toISOString().slice(0, 10);
+    const prevDates = Object.keys(raw).filter(d => d < todayStr && raw[d] && Array.isArray(raw[d].standings) && raw[d].standings.length > 0).sort().reverse();
+    if (!prevDates.length) return {};
+    const rec = raw[prevDates[0]];
+    const map = {};
+    rec.standings.forEach((r, idx) => {
+      const rank = Number(r.rank) || (idx + 1);
+      const bonusPct = clamp(8 - Math.ceil(rank / 2), 1, 7); // Top 1-2: +7%, Top 3-4: +6%, ..., Top 13-14: +1%
+      map[r.code] = { rank, bonusPct, date: prevDates[0] };
+    });
+    return map;
+  } catch (e) {
+    return {};
+  }
+}
+
 function computeSnakeEnergy(pgd) {
   const gnnShare = (pgd.gnnMtMonth || 1371) / TOTAL_KV_GNN_MT_MONTH; // Trung bình = 1/14 = 7.14%
   const avgShare = 1 / 14;
 
-  // Tốc độ nền cân bằng nhẹ theo năng lực thị trường (biên độ 0.80x -> 0.94x, ko để nhóm yếu đứng Top khi 0 HĐ!):
-  // Shop mạnh nhất (87A ~9.44%) -> 0.81x | Trung bình (7.14%) -> 0.85x | Shop yếu (161 NH 5.1%) -> 0.89x | Tân binh (175 CD 2.0%) -> 0.94x
-  const baseSpeed = Math.round(clamp(0.85 + (avgShare - gnnShare) * 1.8, 0.80, 0.94) * 100) / 100;
+  // Tốc độ nền cân bằng nhẹ theo năng lực thị trường (0.80x -> 0.94x)
+  const rawBaseSpeed = clamp(0.85 + (avgShare - gnnShare) * 1.8, 0.80, 0.94);
+
+  // Thưởng thứ hạng đoạn đường đã đi được hôm trước cộng vào tốc độ nền đầu ngày hôm sau:
+  // Top 1-2: +7% | Top 3-4: +6% | Top 5-6: +5% | Top 7-8: +4% | Top 9-10: +3% | Top 11-12: +2% | Top 13-14: +1%
+  const prevInfo = getPrevDayRankMap()[pgd.code] || null;
+  const prevRank = prevInfo ? prevInfo.rank : 0;
+  const prevBonusPct = prevInfo ? prevInfo.bonusPct : 0;
+  const baseSpeed = Math.round((rawBaseSpeed * (1 + prevBonusPct / 100)) * 100) / 100;
 
   // Luật giảm tốc theo giờ nếu cả 3 chỉ số đều chưa phát sinh (Net <= 0, GNN = 0, KHM = 0):
   // Mỗi tiếng tính từ 08h00 giảm nhẹ 2% tốc độ nền đầu ngày (<= 3%/tiếng, tổng giảm tối đa 25% nền). Có số là gỡ phạt ngay!
@@ -1270,6 +1296,8 @@ function computeSnakeEnergy(pgd) {
   return {
     gnnSharePct: Math.round(gnnShare * 1000) / 10,
     baseSpeed,
+    prevRank,
+    prevBonusPct,
     energy,
     speedMult,
     tier,
@@ -4376,7 +4404,12 @@ async function pullCloudRewards() {
         if (remote && typeof remote === "object") {
           const merged = { ...loadDailyArchive(), ...remote };
           saveDailyArchive(merged);
+          // Tính lại tốc độ đầu ngày nếu vừa tải về bảng xếp hạng hôm trước từ Cloud
+          pgdState.forEach(p => Object.assign(p, computeSnakeEnergy(p)));
+          syncArenaPgdRefs();
           renderHistoryPanel();
+          renderSidebar();
+          updateTopHud();
         }
       }
       if (data.entries[CLOUD_LIVE_KEY]) {
@@ -4763,7 +4796,7 @@ function renderSidebar() {
             <span class="swatch" style="background:${p.primary};color:${p.primary}"></span>
             <div style="min-width:0">
               <div class="pgd-name">${crownMark}${p.icon} ${p.short}${cupMark}${evoBadgeHtml}</div>
-              <div class="pgd-theme">${p.theme} · ${p.tierLabel} · ${Math.min(100, Math.round(evo.pct))}% đích${slowedBy[p.code] ? ` · ❄️ Chậm (-0.40x bởi ${slowedBy[p.code]})` : ""}</div>
+              <div class="pgd-theme">${p.theme} · ${p.tierLabel}${p.prevBonusPct ? ` · 🏅 #${p.prevRank} hôm trước (+${p.prevBonusPct}%)` : ""} · ${Math.min(100, Math.round(evo.pct))}% đích${slowedBy[p.code] ? ` · ❄️ Chậm (-0.40x bởi ${slowedBy[p.code]})` : ""}</div>
             </div>
           </div>
           <div style="display:flex;align-items:center;gap:3px;flex-wrap:wrap;justify-content:flex-end">
