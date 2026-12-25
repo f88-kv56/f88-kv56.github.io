@@ -334,7 +334,7 @@
     border: 2px solid rgba(255, 209, 59, 0.75);
     border-radius: 20px;
     padding: 20px 24px;
-    max-width: 720px; width: 95%; max-height: 90vh; overflow-y: auto;
+    max-width: 840px; width: 96%; max-height: 90vh; overflow-y: auto;
     box-shadow: 0 0 60px rgba(255, 209, 59, 0.35), 0 0 110px rgba(255, 42, 85, 0.25);
     text-align: center;
     position: relative;
@@ -345,7 +345,13 @@
     -webkit-background-clip: text; -webkit-text-fill-color: transparent;
     margin-bottom: 4px;
   }
-  .gala-sub { font-size: 12px; color: #d6ccef; margin-bottom: 14px; }
+  .gala-sub { font-size: 12px; color: #d6ccef; margin-bottom: 10px; }
+  .gala-legend-note {
+    display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 10px;
+    font-size: 11px; color: #cbd5e1; margin-bottom: 12px;
+    background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+    padding: 5px 12px; border-radius: 999px;
+  }
   .gala-podium {
     display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px;
   }
@@ -362,24 +368,55 @@
     border: 1.8px solid #f472b6;
     box-shadow: 0 0 24px rgba(244, 114, 182, 0.26);
   }
+  .gala-podium-metrics {
+    display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; margin-top: 6px;
+  }
+  .gala-metric-pill {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 2px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 800;
+    background: rgba(0, 0, 0, 0.38); border: 1px solid rgba(255, 255, 255, 0.16);
+  }
   .gala-prize {
-    display: inline-block; margin-top: 6px; padding: 4px 12px; border-radius: 999px;
+    display: inline-block; margin-top: 7px; padding: 4px 12px; border-radius: 999px;
     font-size: 14px; font-weight: 900;
   }
   .gala-card.top1 .gala-prize { background: linear-gradient(90deg, #ffd13b, #ff9e00); color: #1a0900; }
   .gala-card.top2 .gala-prize { background: linear-gradient(90deg, #f9a8d4, #e2e8f0); color: #1f0518; }
   .gala-grid14 {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 5px 10px;
-    text-align: left; background: rgba(0, 0, 0, 0.32);
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px;
+    text-align: left; background: rgba(0, 0, 0, 0.34);
     border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 12px;
     padding: 10px 12px; margin-bottom: 14px; font-size: 11px;
   }
   .gala-row {
-    display: flex; justify-content: space-between; align-items: center;
-    padding: 3px 4px; border-bottom: 1px dashed rgba(255,255,255,0.07);
+    display: flex; justify-content: space-between; align-items: center; gap: 6px;
+    padding: 4px 5px; border-bottom: 1px dashed rgba(255,255,255,0.08);
   }
+  .gala-row-right {
+    display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0;
+  }
+  .gala-pct-badge {
+    display: inline-block; padding: 1px 6px; border-radius: 6px; font-size: 10px; font-weight: 800;
+    background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.35); color: #7dd3fc;
+  }
+  .gala-buff-badge {
+    display: inline-block; padding: 1px 6px; border-radius: 6px; font-size: 10px; font-weight: 800;
+    background: rgba(255, 209, 59, 0.14); border: 1px solid rgba(255, 209, 59, 0.4); color: #ffd13b;
+  }
+  .lineup-banner {
+    position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
+    display: none; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center;
+    background: linear-gradient(90deg, rgba(24, 9, 44, 0.94), rgba(45, 16, 66, 0.94));
+    border: 1.5px solid rgba(255, 209, 59, 0.72);
+    border-radius: 999px; padding: 6px 14px; z-index: 24;
+    box-shadow: 0 0 26px rgba(255, 209, 59, 0.3);
+    font-size: 12px; color: #fff7c2; font-weight: 700;
+    max-width: 94%;
+  }
+  .lineup-banner.show { display: flex; }
   @media (max-width: 640px) {
     .gala-podium, .gala-grid14 { grid-template-columns: 1fr; }
+    .lineup-banner { border-radius: 14px; padding: 6px 10px; font-size: 11px; gap: 6px; }
   }
 
   /* Surge Toast */
@@ -781,15 +818,26 @@
         </div>
       </div>
 
+      <!-- Post-Gala Lineup Banner (Shown after closing End-of-Day Leaderboard) -->
+      <div class="lineup-banner" id="lineupBanner">
+        <span id="lineupBannerText">🏆 ĐỘI HÌNH XẾP HẠNG NGÀY · Bấm chuột vào từng rắn để xem hoạt náo!</span>
+        <button class="btn sm" onclick="reopenLineupGalaBoard()">📋 Xem lại BXH</button>
+        <button class="btn cyan sm" onclick="exitPostGalaLineup()">▶ Về Đấu Trường</button>
+      </div>
+
       <!-- Gala Daily Award & Result Board Modal (Auto opens on finish or 19:00 cutoff) -->
       <div class="center-modal" id="galaBoardModal">
         <div class="gala-box">
           <div class="gala-header">✨ BẢNG VINH DANH &amp; TỔNG HỢP KẾT QUẢ NGÀY ✨</div>
           <div class="gala-sub" id="galaBoardSub">F88 Khu Vực 5.6 · Đấu Trường 14 Rắn Tết 2027</div>
+          <div class="gala-legend-note">
+            <span>🏁 <b>% Quãng đường</b> hôm nay (Mốc 32.700đ)</span>
+            <span>⚡ <b>Buff ngày mai</b>: Top 1–2 <b style="color:#ffd13b">+7%</b> → Top 13–14 <b style="color:#94a3b8">+1%</b> tốc độ nền</span>
+          </div>
           <div class="gala-podium" id="galaPodium"></div>
           <div class="gala-grid14" id="galaGrid14"></div>
           <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
-            <button class="btn cyan" onclick="closeGalaBoard()">Đóng bảng</button>
+            <button class="btn cyan" onclick="closeGalaBoard(true)">Đóng bảng &amp; Xếp hàng rắn</button>
           </div>
         </div>
       </div>
@@ -2401,7 +2449,8 @@ function spawnArenaFood() {
 function resetArenaScores(forceInternal = false) {
   if (!forceInternal && !requireAdmin(() => resetArenaScores(true))) return;
   raceFinished = false;
-  closeGalaBoard();
+  closeGalaBoard(false);
+  exitPostGalaLineup();
   localResetNonce = Date.now();
   pgdState.forEach(p => { p.arenaScore = 0; });
   arenaSnakes.forEach(s => { s.targetLen = computeTargetSnakeLen(s.pgd); s.lastEvoStage = -1; });
@@ -3636,11 +3685,587 @@ function drawItemBadge(text, color, bg, yOff) {
 }
 
 /* ============================================================================
+ * 7B. POST-GALA LINEUP FORMATION & RANK-BASED CLICK ANIMATION SHOW
+ * ============================================================================ */
+let lineupMode = false;
+let lineupDateStr = "";
+let lineupRankMap = {}; // { [code]: { rank, score, progressPct, nextDayBuffPct, prize } }
+let lineupHoveredCode = null;
+
+function getLineupSlotPos(rank) {
+  const idx = clamp((Number(rank) || 1) - 1, 0, 13);
+  const topSafe = W < 620 ? 96 : 112;
+  const botSafe = W < 620 ? 74 : 78;
+  const usableH = Math.max(180, H - topSafe - botSafe);
+  if (W < 620) {
+    // 3 rows on narrow screens: 5 + 5 + 4
+    let row = 0, col = 0, colsInRow = 5;
+    if (idx < 5) { row = 0; col = idx; colsInRow = 5; }
+    else if (idx < 10) { row = 1; col = idx - 5; colsInRow = 5; }
+    else { row = 2; col = idx - 10; colsInRow = 4; }
+    const padX = Math.max(36, W * 0.11);
+    const spanX = Math.max(60, W - padX * 2);
+    const x = colsInRow > 1 ? padX + (col / (colsInRow - 1)) * spanX : W * 0.5;
+    const y = topSafe + (row + 0.36) * (usableH / 3);
+    return { x, y };
+  }
+  // 2 rows x 7 columns on desktop / TV: Row 1 (#1..#7), Row 2 (#8..#14)
+  const row = idx < 7 ? 0 : 1;
+  const col = idx < 7 ? idx : idx - 7;
+  const padX = Math.max(70, Math.min(110, W * 0.085));
+  const spanX = Math.max(200, W - padX * 2);
+  const x = padX + (col / 6) * spanX;
+  const y = topSafe + (row === 0 ? usableH * 0.24 : usableH * 0.72);
+  return { x, y };
+}
+
+function enterPostGalaLineup(rec) {
+  if (!rec) return;
+  if (currentMode !== "arena") currentMode = "arena";
+  lineupMode = true;
+  lineupDateStr = rec.date || getTodayIsoDate();
+  lineupRankMap = {};
+
+  const standings = Array.isArray(rec.standings) && rec.standings.length
+    ? rec.standings
+    : [...pgdState]
+        .sort((a, b) => (b.arenaScore - a.arenaScore) || (getEffectiveSpeedMult(b) - getEffectiveSpeedMult(a)))
+        .map((p, idx) => ({ rank: idx + 1, code: p.code, score: p.arenaScore, prize: idx === 0 ? PRIZE_TOP1 : (idx === 1 ? PRIZE_TOP2 : 0) }));
+
+  standings.forEach((r, idx) => {
+    const rank = Number(r.rank) || (idx + 1);
+    const pct = typeof r.progressPct === "number" ? r.progressPct : getDailyProgressPct(r.score);
+    const buff = typeof r.nextDayBuffPct === "number" ? r.nextDayBuffPct : getNextDayBuffPct(rank);
+    lineupRankMap[r.code] = { rank, score: r.score || 0, progressPct: pct, nextDayBuffPct: buff, prize: r.prize || 0 };
+  });
+
+  // Fallback for any PGD not in standings
+  let nextRank = Object.keys(lineupRankMap).length + 1;
+  arenaSnakes.forEach(s => {
+    if (!lineupRankMap[s.pgd.code]) {
+      const rank = Math.min(14, nextRank++);
+      lineupRankMap[s.pgd.code] = {
+        rank,
+        score: s.pgd.arenaScore || 0,
+        progressPct: getDailyProgressPct(s.pgd.arenaScore || 0),
+        nextDayBuffPct: getNextDayBuffPct(rank),
+        prize: 0
+      };
+    }
+    const meta = lineupRankMap[s.pgd.code];
+    s.lineupRank = meta.rank;
+    s.showAnim = null;
+    s.selfSlowTimer = 0;
+    s.angryTimer = 0;
+    s.boostTimer = 0;
+  });
+
+  const banner = document.getElementById("lineupBanner");
+  const txt = document.getElementById("lineupBannerText");
+  if (txt) txt.innerHTML = `🏆 ĐỘI HÌNH XẾP HẠNG NGÀY <b>${lineupDateStr}</b> · Bấm chuột vào từng rắn để xem hoạt náo theo thứ hạng!`;
+  if (banner) banner.classList.add("show");
+
+  // Celebratory sparkle burst on Top 1 & Top 2 slots
+  const p1 = getLineupSlotPos(1);
+  const p2 = getLineupSlotPos(2);
+  spawnShockwave(p1.x, p1.y, "#ffd13b", 76);
+  spawnParticles(p1.x, p1.y, "#ffd13b", 24, "spark");
+  spawnShockwave(p2.x, p2.y, "#f472b6", 56);
+  spawnParticles(p2.x, p2.y, "#f472b6", 16, "petal");
+  playTone(523, 0.10, "triangle", 0.06, 784);
+  setTimeout(() => playTone(784, 0.14, "sine", 0.06, 1046), 110);
+  showToast("🏆 14 rắn đã xếp hàng theo thứ hạng! Bấm chuột vào từng con để xem hoạt náo!");
+}
+
+function exitPostGalaLineup() {
+  lineupMode = false;
+  lineupHoveredCode = null;
+  arenaSnakes.forEach(s => { s.showAnim = null; });
+  const banner = document.getElementById("lineupBanner");
+  if (banner) banner.classList.remove("show");
+}
+
+function reopenLineupGalaBoard() {
+  if (lineupDateStr) openGalaBoard(lineupDateStr);
+  else openGalaBoardForSelectedDate();
+}
+
+function triggerLineupReaction(snake) {
+  if (!snake) return;
+  const meta = lineupRankMap[snake.pgd.code] || { rank: 7, progressPct: 0, nextDayBuffPct: 4 };
+  const rank = meta.rank;
+  const home = getLineupSlotPos(rank);
+  const name = snake.pgd.short;
+  selectedPgdCode = snake.pgd.code;
+  renderSidebar();
+
+  let duration = 3.0;
+  let tier = "mid";
+  if (rank === 1) { duration = 4.6; tier = "top1"; }
+  else if (rank <= 3) { duration = 3.8; tier = "top23"; }
+  else if (rank <= 7) { duration = 3.0; tier = "mid"; }
+  else if (rank <= 11) { duration = 3.0; tier = "low"; }
+  else { duration = 3.8; tier = "bottom"; }
+
+  snake.showAnim = {
+    rank,
+    tier,
+    timer: duration,
+    maxTimer: duration,
+    elapsed: 0,
+    homeX: home.x,
+    homeY: home.y,
+    vfxTick: 0
+  };
+
+  const hx = snake.segments[0] ? snake.segments[0].x : home.x;
+  const hy = snake.segments[0] ? snake.segments[0].y : home.y;
+
+  if (tier === "top1") {
+    // TOP 1: Cực kỳ bùng nổ — chạy vòng tròn hào quang + pháo hoa + sấm vàng + rung màn hình!
+    screenShake = Math.max(screenShake, 9);
+    spawnShockwave(hx, hy, "#ffd13b", 120);
+    spawnShockwave(hx, hy, "#ffffff", 82);
+    spawnShockwave(hx, hy, "#ff2a55", 98);
+    spawnLightning(hx, hy, "#ffd13b", 8);
+    spawnParticles(hx, hy, "#ffd13b", 40, "spark");
+    spawnParticles(hx, hy, "#ff5e84", 24, "petal");
+    spawnParticles(hx, hy, "#00f5ff", 20, "spark");
+    spawnFloatText(hx, hy - 34, `👑 #1 ${name} · BÁ CHỦ HÔM NAY! 🔥⚡`, "#ffd13b");
+    setTimeout(() => spawnFloatText(W * 0.5, H * 0.2, `🏆 ${name} · ${meta.progressPct.toFixed(1)}% · BUFF MAI +${meta.nextDayBuffPct}%!`, "#fff7c2"), 450);
+    // Triumphant fanfare arpeggio
+    [523, 659, 784, 1046, 1318].forEach((freq, i) => {
+      setTimeout(() => playTone(freq, 0.14, i % 2 === 0 ? "triangle" : "sine", 0.08, freq * 1.06), i * 85);
+    });
+  } else if (tier === "top23") {
+    // TOP 2-3: Hào hứng rực rỡ, xoay vòng ăn mừng + hoa mai/đào + hào quang neon
+    const col = rank === 2 ? "#f472b6" : "#38bdf8";
+    screenShake = Math.max(screenShake, 4.5);
+    spawnShockwave(hx, hy, col, 86);
+    spawnShockwave(hx, hy, "#ffd13b", 58);
+    spawnParticles(hx, hy, col, 28, "spark");
+    spawnParticles(hx, hy, "#ffd13b", 18, "petal");
+    const badge = rank === 2 ? "🥈 #2 Á QUÂN RỰC RỠ!" : "🥉 #3 PHONG ĐỘ ĐỈNH CAO!";
+    spawnFloatText(hx, hy - 30, `${badge} ${name} ✨`, col);
+    [494, 622, 740, 988].forEach((freq, i) => {
+      setTimeout(() => playTone(freq, 0.11, "triangle", 0.065, freq * 1.04), i * 80);
+    });
+  } else if (tier === "mid") {
+    // TOP 4-7: Tích cực, nhún nhảy vui vẻ + ánh sáng xanh dịu
+    const col = rank <= 5 ? "#34d399" : "#22d3ee";
+    spawnShockwave(hx, hy, col, 56);
+    spawnParticles(hx, hy, col, 16, "spark");
+    spawnParticles(hx, hy, "#fde047", 10, "petal");
+    const msgs = [
+      `✨ #${rank} ${name} · VỮNG PHONG ĐỘ! +${meta.nextDayBuffPct}%`,
+      `💪 #${rank} ${name} · MAI BỨT TỐC VÀO TOP 3!`,
+      `🌸 #${rank} ${name} · TỰ TIN LÊN NÀO! +${meta.nextDayBuffPct}%`
+    ];
+    spawnFloatText(hx, hy - 26, msgs[rank % msgs.length], col);
+    playTone(440, 0.09, "sine", 0.055, 660);
+    setTimeout(() => playTone(587, 0.11, "triangle", 0.05, 784), 95);
+  } else if (tier === "low") {
+    // TOP 8-11: Hụt hơi, lo lắng, đổ mồ hôi + lảo đảo nhẹ
+    spawnShockwave(hx, hy, "#94a3b8", 40);
+    spawnParticles(hx, hy, "#94a3b8", 12, "dot");
+    spawnParticles(hx, hy, "#7dd3fc", 8, "dot");
+    const msgs = [
+      `😓 #${rank} ${name} · HƠI ĐUỐI RỒI... MAI CỐ LÊN!`,
+      `💦 #${rank} ${name} · THỞ OXY! MAI GỠ LẠI NHÉ!`,
+      `😵‍💫 #${rank} ${name} · HỤT HƠI CUỐI NGÀY...`
+    ];
+    spawnFloatText(hx, hy - 26, msgs[rank % msgs.length], "#fbbf24");
+    playTone(340, 0.12, "triangle", 0.05, 250);
+    setTimeout(() => playTone(260, 0.16, "sine", 0.045, 195), 120);
+  } else {
+    // TOP 12-14: Hiệu ứng tiêu cực, mây đen mưa bão, run rẩy đáy bảng!
+    screenShake = Math.max(screenShake, rank === 14 ? 5 : 3);
+    spawnShockwave(hx, hy, "#64748b", 52);
+    spawnLightning(hx, hy - 24, "#94a3b8", rank === 14 ? 5 : 3);
+    spawnParticles(hx, hy, "#475569", 18, "dot");
+    spawnParticles(hx, hy, "#38bdf8", 14, "snow");
+    const msg = rank === 14
+      ? `💀 #14 ${name} · ĐỘI SỔ RỒI! BÃO TỐ KÉO TỚI 😭⛈️`
+      : (rank === 13
+        ? `🥶 #13 ${name} · LẠNH LẼO ĐÁY BẢNG... SOS! 🌧️`
+        : `🌧️ #12 ${name} · MÂY ĐEN KÉO TỚI... CỨU VỚI! 😰`);
+    spawnFloatText(hx, hy - 32, msg, rank === 14 ? "#f87171" : "#c084fc");
+    // Comedic sad trombone (Bb -> A -> Ab -> G slide)
+    const sadNotes = [233, 220, 207, 196];
+    sadNotes.forEach((freq, i) => {
+      setTimeout(() => playTone(freq, i === 3 ? 0.36 : 0.14, "sawtooth", 0.04, i === 3 ? 168 : freq * 0.97), i * 165);
+    });
+  }
+}
+
+function updateLineupSnakes(dt) {
+  const timeSec = performance.now() / 1000;
+  const segStep = 5.4;
+
+  for (const s of arenaSnakes) {
+    const rank = s.lineupRank || (lineupRankMap[s.pgd.code] ? lineupRankMap[s.pgd.code].rank : 7);
+    const home = getLineupSlotPos(rank);
+    const head = s.segments[0];
+    if (!head) continue;
+
+    if (s.showAnim) {
+      const a = s.showAnim;
+      a.timer -= dt;
+      a.elapsed += dt;
+      a.vfxTick += dt;
+
+      if (a.tier === "top1") {
+        // TOP 1: Chạy vòng tròn / hình số 8 cực đại khắp sân khấu với hào quang bùng nổ!
+        const t = a.elapsed;
+        const rx = Math.min(W * 0.36, 330);
+        const ry = Math.min(H * 0.27, 175);
+        const cx = W * 0.5;
+        const cy = H * 0.5;
+        const targetX = clamp(cx + Math.sin(t * 3.1) * rx, 44, W - 44);
+        const targetY = clamp(cy + Math.sin(t * 6.2) * ry * 0.68, 72, H - 56);
+        const dx = targetX - head.x, dy = targetY - head.y;
+        const moveLerp = clamp(dt * 11, 0, 1);
+        head.x += dx * moveLerp;
+        head.y += dy * moveLerp;
+        if (Math.hypot(dx, dy) > 1) s.angle = Math.atan2(dy, dx);
+        s.boostTimer = 0.25;
+        s.selfSlowTimer = 0;
+        s.angryTimer = 0;
+
+        if (a.vfxTick >= 0.09) {
+          a.vfxTick = 0;
+          spawnParticles(head.x, head.y, Math.random() < 0.6 ? "#ffd13b" : "#ff5e84", 5, "spark");
+          if (Math.random() < 0.45) spawnParticles(head.x, head.y, "#fff7c2", 3, "petal");
+          if (Math.random() < 0.28) spawnShockwave(head.x, head.y, "#ffd13b", 58);
+          if (Math.random() < 0.22) spawnLightning(head.x, head.y, "#ffd13b", 3);
+        }
+      } else if (a.tier === "top23") {
+        // TOP 2-3: Chạy vòng tròn rực rỡ quanh bệ đứng của mình
+        const t = a.elapsed;
+        const radX = a.rank === 2 ? 72 : 58;
+        const radY = a.rank === 2 ? 48 : 40;
+        const targetX = clamp(home.x + Math.cos(t * 5.2) * radX, 38, W - 38);
+        const targetY = clamp(home.y + Math.sin(t * 5.2) * radY, 68, H - 50);
+        const dx = targetX - head.x, dy = targetY - head.y;
+        head.x += dx * clamp(dt * 10, 0, 1);
+        head.y += dy * clamp(dt * 10, 0, 1);
+        if (Math.hypot(dx, dy) > 0.8) s.angle = Math.atan2(dy, dx);
+        s.boostTimer = 0.2;
+        s.selfSlowTimer = 0;
+        s.angryTimer = 0;
+
+        if (a.vfxTick >= 0.12) {
+          a.vfxTick = 0;
+          const col = a.rank === 2 ? "#f472b6" : "#38bdf8";
+          spawnParticles(head.x, head.y, col, 4, "spark");
+          if (Math.random() < 0.4) spawnParticles(head.x, head.y, "#ffd13b", 2, "petal");
+        }
+      } else if (a.tier === "mid") {
+        // TOP 4-7: Nhún nhảy số 8 vui vẻ tại chỗ
+        const t = a.elapsed;
+        const targetX = home.x + Math.sin(t * 5.6) * 26;
+        const targetY = home.y - Math.abs(Math.sin(t * 5.6)) * 18;
+        const dx = targetX - head.x, dy = targetY - head.y;
+        head.x += dx * clamp(dt * 10, 0, 1);
+        head.y += dy * clamp(dt * 10, 0, 1);
+        s.angle = -Math.PI * 0.5 + Math.sin(t * 5.6) * 0.45;
+        s.boostTimer = 0.1;
+        s.selfSlowTimer = 0;
+        s.angryTimer = 0;
+
+        if (a.vfxTick >= 0.22) {
+          a.vfxTick = 0;
+          spawnParticles(head.x, head.y, "#34d399", 3, "dot");
+        }
+      } else if (a.tier === "low") {
+        // TOP 8-11: Lảo đảo lùi nhẹ, chóng mặt, đổ mồ hôi
+        const t = a.elapsed;
+        const targetX = home.x + Math.sin(t * 14) * 7;
+        const targetY = home.y + 10 + Math.sin(t * 3.5) * 4;
+        head.x += (targetX - head.x) * clamp(dt * 9, 0, 1);
+        head.y += (targetY - head.y) * clamp(dt * 9, 0, 1);
+        s.angle = -Math.PI * 0.5 + Math.sin(t * 7) * 0.35;
+        s.boostTimer = 0;
+        s.selfSlowTimer = 0.25; // dizzy eyes!
+        s.angryTimer = 0;
+
+        if (a.vfxTick >= 0.28) {
+          a.vfxTick = 0;
+          spawnParticles(head.x + (Math.random() - 0.5) * 18, head.y - 6, "#7dd3fc", 2, "dot");
+        }
+      } else {
+        // TOP 12-14: Co rúm run rẩy dữ dội dưới mây đen mưa bão!
+        const t = a.elapsed;
+        const intensity = a.rank === 14 ? 1.5 : (a.rank === 13 ? 1.2 : 0.95);
+        const targetX = home.x + (Math.random() - 0.5) * 9 * intensity;
+        const targetY = home.y + 16 + Math.sin(t * 4) * 3;
+        head.x += (targetX - head.x) * clamp(dt * 12, 0, 1);
+        head.y += (targetY - head.y) * clamp(dt * 12, 0, 1);
+        s.angle = Math.PI * 0.5 + Math.sin(t * 12) * 0.25; // cúi gằm xuống
+        s.boostTimer = 0;
+        s.selfSlowTimer = 0.3; // dizzy!
+        s.angryTimer = a.rank === 12 ? 0.25 : 0;
+
+        if (a.vfxTick >= 0.18) {
+          a.vfxTick = 0;
+          spawnParticles(head.x + (Math.random() - 0.5) * 26, head.y - 26, "#64748b", 2, "dot");
+          if (a.rank === 14 && Math.random() < 0.22) {
+            spawnLightning(head.x, head.y - 22, "#a855f7", 2);
+          }
+        }
+      }
+
+      // Smoothly pull body segments along the head's path during animation
+      for (let i = 1; i < s.segments.length; i++) {
+        const prev = s.segments[i - 1];
+        const cur = s.segments[i];
+        const dx = prev.x - cur.x, dy = prev.y - cur.y;
+        const d = Math.hypot(dx, dy);
+        if (d > segStep) {
+          cur.x = prev.x - (dx / d) * segStep;
+          cur.y = prev.y - (dy / d) * segStep;
+        }
+      }
+
+      if (a.timer <= 0) {
+        s.showAnim = null;
+        s.selfSlowTimer = 0;
+        s.angryTimer = 0;
+        s.boostTimer = 0;
+      }
+    } else {
+      // Idle neatly in rank formation!
+      const swayX = Math.sin(timeSec * 2.6 + rank * 0.7) * 3.5;
+      const swayY = Math.cos(timeSec * 2.1 + rank * 0.5) * 2.2;
+      const targetX = home.x + swayX;
+      const targetY = home.y + swayY;
+      const k = clamp(dt * 6.5, 0, 1);
+      head.x += (targetX - head.x) * k;
+      head.y += (targetY - head.y) * k;
+      s.angle = -Math.PI * 0.5 + Math.sin(timeSec * 2.6 + rank * 0.7) * 0.14;
+      s.boostTimer = 0;
+      s.selfSlowTimer = 0;
+      s.angryTimer = 0;
+
+      // Arrange body in a neat coiled S-wave below the head
+      const visibleLen = Math.min(s.segments.length, 16);
+      for (let i = 1; i < s.segments.length; i++) {
+        const segIdx = Math.min(i, visibleLen);
+        const wave = Math.sin(timeSec * 3.2 + rank + segIdx * 0.55) * (5 + Math.min(8, segIdx * 0.6));
+        const tx = home.x + wave;
+        const ty = home.y + segIdx * 3.9;
+        s.segments[i].x += (tx - s.segments[i].x) * clamp(dt * 7.5, 0, 1);
+        s.segments[i].y += (ty - s.segments[i].y) * clamp(dt * 7.5, 0, 1);
+      }
+    }
+  }
+}
+
+function drawLineupStage(timeSec) {
+  for (const s of arenaSnakes) {
+    const meta = lineupRankMap[s.pgd.code] || { rank: 7, progressPct: 0, nextDayBuffPct: 4 };
+    const rank = meta.rank;
+    const pos = getLineupSlotPos(rank);
+    const isHover = lineupHoveredCode === s.pgd.code;
+    const isAnim = !!s.showAnim;
+
+    // Color theme fades from radiant gold (#1) -> neon (#2-3) -> emerald (#4-7) -> amber (#8-11) -> gloomy gray (#12-14)
+    let ringCol = "#34d399";
+    if (rank === 1) ringCol = "#ffd13b";
+    else if (rank === 2) ringCol = "#f472b6";
+    else if (rank === 3) ringCol = "#38bdf8";
+    else if (rank <= 7) ringCol = "#34d399";
+    else if (rank <= 11) ringCol = "#94a3b8";
+    else ringCol = "#64748b";
+
+    ctx.save();
+    // Pedestal spotlight ellipse under each snake
+    const radX = (rank === 1 ? 42 : (rank <= 3 ? 36 : 31)) + (isHover || isAnim ? 5 : 0);
+    const radY = radX * 0.48;
+    const pedY = pos.y + 52;
+    const pulse = 0.65 + 0.35 * Math.sin(timeSec * (rank <= 3 ? 4.5 : 2.2) + rank);
+
+    const grad = ctx.createRadialGradient(pos.x, pedY, 2, pos.x, pedY, radX * 1.25);
+    grad.addColorStop(0, ringCol + (isHover || isAnim ? "55" : (rank <= 3 ? "38" : "22")));
+    grad.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.ellipse(pos.x, pedY, radX * 1.25, radY * 1.25, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = ringCol;
+    ctx.globalAlpha = isHover || isAnim ? 0.95 : (rank <= 3 ? 0.65 * pulse + 0.2 : 0.38);
+    ctx.lineWidth = isHover || isAnim ? 2.4 : (rank === 1 ? 2.2 : 1.3);
+    ctx.shadowColor = ringCol;
+    ctx.shadowBlur = isHover || isAnim ? 16 : (rank === 1 ? 14 : 6);
+    ctx.beginPath();
+    ctx.ellipse(pos.x, pedY, radX, radY, 0, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Rank pill above head
+    ctx.shadowBlur = 0;
+    ctx.globalAlpha = 1;
+    const rankIcon = rank === 1 ? "👑" : (rank === 2 ? "🥈" : (rank === 3 ? "🥉" : (rank >= 12 ? "🌧️" : "")));
+    const topLabel = `${rankIcon ? rankIcon + " " : ""}#${rank} ${s.pgd.short}`;
+    ctx.font = "800 10.5px Segoe UI, sans-serif";
+    const tw = Math.max(66, ctx.measureText(topLabel).width + 14);
+    const pillY = pos.y - 36;
+    ctx.fillStyle = rank === 1 ? "rgba(66, 36, 4, 0.9)" : (rank >= 12 ? "rgba(15, 23, 42, 0.88)" : "rgba(18, 9, 36, 0.86)");
+    ctx.strokeStyle = ringCol + (isHover ? "ff" : "99");
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.roundRect(pos.x - tw / 2, pillY - 9, tw, 18, 9);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = rank === 1 ? "#ffd13b" : (rank === 2 ? "#fbcfe8" : (rank >= 12 ? "#cbd5e1" : "#f1f5f9"));
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(topLabel, pos.x, pillY + 0.5);
+
+    // Compact % distance + tomorrow buff badge below pedestal
+    const subLabel = `🏁${meta.progressPct.toFixed(0)}% · ⚡+${meta.nextDayBuffPct}%`;
+    ctx.font = "700 9.5px Segoe UI, sans-serif";
+    const sw = ctx.measureText(subLabel).width + 12;
+    const subY = pedY + radY + 11;
+    ctx.fillStyle = "rgba(8, 5, 20, 0.82)";
+    ctx.strokeStyle = "rgba(255,255,255,0.14)";
+    ctx.lineWidth = 0.9;
+    ctx.beginPath();
+    ctx.roundRect(pos.x - sw / 2, subY - 8, sw, 16, 8);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = rank <= 2 ? "#ffd13b" : (rank <= 7 ? "#67e8f9" : "#94a3b8");
+    ctx.fillText(subLabel, pos.x, subY + 0.5);
+
+    ctx.restore();
+  }
+}
+
+function drawLineupOverlayVfx(timeSec) {
+  for (const s of arenaSnakes) {
+    if (!s.showAnim || !s.segments[0]) continue;
+    const a = s.showAnim;
+    const hx = s.segments[0].x;
+    const hy = s.segments[0].y;
+    const fade = clamp(a.timer / 0.5, 0, 1);
+
+    ctx.save();
+    ctx.globalAlpha = fade;
+
+    if (a.tier === "top1") {
+      // Hào quang Thần Long xoay rực rỡ quanh đầu Top 1!
+      ctx.translate(hx, hy);
+      const auraGrad = ctx.createRadialGradient(0, 0, 8, 0, 0, 74);
+      auraGrad.addColorStop(0, "rgba(255, 247, 194, 0.55)");
+      auraGrad.addColorStop(0.45, "rgba(255, 209, 59, 0.28)");
+      auraGrad.addColorStop(1, "rgba(255, 42, 85, 0)");
+      ctx.fillStyle = auraGrad;
+      ctx.beginPath();
+      ctx.arc(0, 0, 74, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Rotating sunbeam rays
+      ctx.rotate(timeSec * 3.4);
+      for (let r = 0; r < 12; r++) {
+        ctx.rotate((Math.PI * 2) / 12);
+        ctx.fillStyle = r % 2 === 0 ? "rgba(255, 209, 59, 0.42)" : "rgba(255, 255, 255, 0.32)";
+        ctx.beginPath();
+        ctx.moveTo(14, -2.5);
+        ctx.lineTo(68 + Math.sin(timeSec * 9 + r) * 10, 0);
+        ctx.lineTo(14, 2.5);
+        ctx.closePath();
+        ctx.fill();
+      }
+      // Double golden rings
+      ctx.strokeStyle = "#ffd13b";
+      ctx.lineWidth = 2.2;
+      ctx.shadowColor = "#ffd13b"; ctx.shadowBlur = 16;
+      ctx.beginPath(); ctx.arc(0, 0, 32 + Math.sin(timeSec * 8) * 4, 0, Math.PI * 2); ctx.stroke();
+    } else if (a.tier === "top23") {
+      const col = a.rank === 2 ? "#f472b6" : "#38bdf8";
+      ctx.translate(hx, hy);
+      const g = ctx.createRadialGradient(0, 0, 6, 0, 0, 52);
+      g.addColorStop(0, col + "55");
+      g.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(0, 0, 52, 0, Math.PI * 2); ctx.fill();
+      ctx.rotate(-timeSec * 2.8);
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 2;
+      ctx.setLineDash([7, 5]);
+      ctx.beginPath(); ctx.arc(0, 0, 28, 0, Math.PI * 2); ctx.stroke();
+    } else if (a.tier === "mid") {
+      ctx.translate(hx, hy);
+      ctx.strokeStyle = "#34d399";
+      ctx.lineWidth = 1.8;
+      ctx.globalAlpha = fade * 0.7;
+      ctx.beginPath(); ctx.arc(0, 0, 24 + Math.sin(timeSec * 7) * 4, 0, Math.PI * 2); ctx.stroke();
+    } else if (a.tier === "low") {
+      // Giọt mồ hôi lớn & vòng lo lắng
+      ctx.fillStyle = "#38bdf8";
+      ctx.shadowColor = "#38bdf8"; ctx.shadowBlur = 6;
+      const dropY = hy - 22 + ((timeSec * 45) % 24);
+      ctx.beginPath();
+      ctx.moveTo(hx + 16, dropY - 6);
+      ctx.quadraticCurveTo(hx + 21, dropY + 2, hx + 16, dropY + 5);
+      ctx.quadraticCurveTo(hx + 11, dropY + 2, hx + 16, dropY - 6);
+      ctx.fill();
+    } else {
+      // TOP 12-14: Đám mây đen + mưa rào + xoáy u ám trên đầu!
+      const cloudY = hy - 42;
+      // Dark gloomy vignette aura around snake
+      const darkG = ctx.createRadialGradient(hx, hy, 4, hx, hy, 48);
+      darkG.addColorStop(0, a.rank === 14 ? "rgba(88, 28, 135, 0.45)" : "rgba(30, 41, 59, 0.42)");
+      darkG.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = darkG;
+      ctx.beginPath(); ctx.arc(hx, hy, 48, 0, Math.PI * 2); ctx.fill();
+
+      // Falling rain streaks
+      ctx.strokeStyle = a.rank === 14 ? "rgba(192, 132, 252, 0.85)" : "rgba(148, 163, 184, 0.8)";
+      ctx.lineWidth = 1.6;
+      for (let r = 0; r < 6; r++) {
+        const rx = hx - 20 + r * 8;
+        const ry = cloudY + 10 + ((timeSec * 120 + r * 17) % 44);
+        ctx.beginPath();
+        ctx.moveTo(rx, ry);
+        ctx.lineTo(rx - 3, ry + 10);
+        ctx.stroke();
+      }
+
+      // Billowing dark storm cloud
+      ctx.fillStyle = a.rank === 14 ? "#1e1b4b" : "#334155";
+      ctx.strokeStyle = a.rank === 14 ? "#a855f7" : "#64748b";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.arc(hx - 14, cloudY + 2, 11, 0, Math.PI * 2);
+      ctx.arc(hx, cloudY - 4, 14, 0, Math.PI * 2);
+      ctx.arc(hx + 14, cloudY + 2, 11, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Tiny skull or storm icon on cloud for #14
+      if (a.rank === 14) {
+        ctx.font = "12px Segoe UI Emoji, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("⛈️", hx, cloudY - 3);
+      }
+    }
+
+    ctx.restore();
+  }
+}
+
+/* ============================================================================
  * 8. ARENA AI UPDATE LOOP (14 SNAKES RACING BY NET + KHM SPEED)
  * ============================================================================ */
 let rankRefreshTimer = 0;
 
 function updateArena(dt) {
+  if (lineupMode) {
+    updateLineupSnakes(dt);
+    return;
+  }
   if (raceFinished) return;
 
   // Cập nhật Vòng Quà Vàng Di Động (dịch chuyển mượt mỗi 18 giây sang góc mới trên bản đồ!)
@@ -4036,10 +4661,14 @@ function renderLoop(ts) {
   if (currentMode === "arena") {
     updateArena(dt);
 
-    // Draw crisp custom HD vector Tết items (clear visual hierarchy & value badges!)
-    arenaFoods.forEach(f => {
-      drawTetItem(f.x, f.y + Math.sin(timeSec * 4 + f.pulse) * 3, f, timeSec);
-    });
+    if (lineupMode) {
+      drawLineupStage(timeSec);
+    } else {
+      // Draw crisp custom HD vector Tết items (clear visual hierarchy & value badges!)
+      arenaFoods.forEach(f => {
+        drawTetItem(f.x, f.y + Math.sin(timeSec * 4 + f.pulse) * 3, f, timeSec);
+      });
+    }
 
     // Draw Ice Freeze Beams (from Top 1 caster to target)
     for (let i = iceBeams.length - 1; i >= 0; i--) {
@@ -4157,26 +4786,49 @@ function renderLoop(ts) {
       (b.arenaScore - a.arenaScore) || (getEffectiveSpeedMult(b) - getEffectiveSpeedMult(a))
     );
     const drawRankMap = {};
-    sortedForDraw.forEach((p, idx) => { drawRankMap[p.code] = idx + 1; });
-    const top1 = sortedForDraw[0] ? sortedForDraw[0].code : null;
-    const top2 = sortedForDraw[1] ? sortedForDraw[1].code : null;
+    if (lineupMode) {
+      arenaSnakes.forEach(s => {
+        drawRankMap[s.pgd.code] = (lineupRankMap[s.pgd.code] && lineupRankMap[s.pgd.code].rank) || s.lineupRank || 7;
+      });
+    } else {
+      sortedForDraw.forEach((p, idx) => { drawRankMap[p.code] = idx + 1; });
+    }
+    const top1 = lineupMode
+      ? (Object.keys(drawRankMap).find(c => drawRankMap[c] === 1) || null)
+      : (sortedForDraw[0] ? sortedForDraw[0].code : null);
+    const top2 = lineupMode
+      ? (Object.keys(drawRankMap).find(c => drawRankMap[c] === 2) || null)
+      : (sortedForDraw[1] ? sortedForDraw[1].code : null);
 
-    arenaSnakes.forEach(s => {
-      if (s.pgd.code !== selectedPgdCode && s.pgd.code !== top1 && s.pgd.code !== top2) {
-        drawTetSnake(s.segments, s.angle, s.pgd, false, s.boostTimer > 0, timeSec, 0, drawRankMap[s.pgd.code] || 7, s.selfSlowTimer > 0, s.angryTimer > 0);
+    if (lineupMode) {
+      // Draw idle snakes first, then active animating snakes on top so victory laps fly cleanly over everyone
+      const idleSnakes = arenaSnakes.filter(s => !s.showAnim);
+      const activeSnakes = arenaSnakes.filter(s => !!s.showAnim).sort((a, b) => (b.lineupRank || 7) - (a.lineupRank || 7));
+      [...idleSnakes, ...activeSnakes].forEach(s => {
+        const rk = drawRankMap[s.pgd.code] || 7;
+        const crown = rk === 1 ? 1 : (rk === 2 ? 2 : 0);
+        const isSpot = s.pgd.code === selectedPgdCode || !!s.showAnim;
+        drawTetSnake(s.segments, s.angle, s.pgd, isSpot, s.boostTimer > 0, timeSec, crown, rk, s.selfSlowTimer > 0, s.angryTimer > 0);
+      });
+      drawLineupOverlayVfx(timeSec);
+    } else {
+      arenaSnakes.forEach(s => {
+        if (s.pgd.code !== selectedPgdCode && s.pgd.code !== top1 && s.pgd.code !== top2) {
+          drawTetSnake(s.segments, s.angle, s.pgd, false, s.boostTimer > 0, timeSec, 0, drawRankMap[s.pgd.code] || 7, s.selfSlowTimer > 0, s.angryTimer > 0);
+        }
+      });
+      const spot = arenaSnakes.find(s => s.pgd.code === selectedPgdCode);
+      if (spot && spot.pgd.code !== top1 && spot.pgd.code !== top2) {
+        drawTetSnake(spot.segments, spot.angle, spot.pgd, true, spot.boostTimer > 0, timeSec, 0, drawRankMap[spot.pgd.code] || 7, spot.selfSlowTimer > 0, spot.angryTimer > 0);
       }
-    });
-    const spot = arenaSnakes.find(s => s.pgd.code === selectedPgdCode);
-    if (spot && spot.pgd.code !== top1 && spot.pgd.code !== top2) {
-      drawTetSnake(spot.segments, spot.angle, spot.pgd, true, spot.boostTimer > 0, timeSec, 0, drawRankMap[spot.pgd.code] || 7, spot.selfSlowTimer > 0, spot.angryTimer > 0);
-    }
-    const qSnake = arenaSnakes.find(s => s.pgd.code === top2);
-    if (qSnake) {
-      drawTetSnake(qSnake.segments, qSnake.angle, qSnake.pgd, qSnake.pgd.code === selectedPgdCode, qSnake.boostTimer > 0, timeSec, 2, 2, qSnake.selfSlowTimer > 0, qSnake.angryTimer > 0);
-    }
-    const kSnake = arenaSnakes.find(s => s.pgd.code === top1);
-    if (kSnake) {
-      drawTetSnake(kSnake.segments, kSnake.angle, kSnake.pgd, kSnake.pgd.code === selectedPgdCode, kSnake.boostTimer > 0, timeSec, 1, 1, kSnake.selfSlowTimer > 0, kSnake.angryTimer > 0);
+      const qSnake = arenaSnakes.find(s => s.pgd.code === top2);
+      if (qSnake) {
+        drawTetSnake(qSnake.segments, qSnake.angle, qSnake.pgd, qSnake.pgd.code === selectedPgdCode, qSnake.boostTimer > 0, timeSec, 2, 2, qSnake.selfSlowTimer > 0, qSnake.angryTimer > 0);
+      }
+      const kSnake = arenaSnakes.find(s => s.pgd.code === top1);
+      if (kSnake) {
+        drawTetSnake(kSnake.segments, kSnake.angle, kSnake.pgd, kSnake.pgd.code === selectedPgdCode, kSnake.boostTimer > 0, timeSec, 1, 1, kSnake.selfSlowTimer > 0, kSnake.angryTimer > 0);
+      }
     }
   } else {
     updateSolo(dt);
@@ -4522,6 +5174,31 @@ async function pushCloudRewards(archiveObj) {
   } catch (e) {}
 }
 
+function getDailyProgressPct(score) {
+  return Math.round((Math.max(0, Number(score) || 0) / RACE_TARGET_PTS) * 1000) / 10;
+}
+
+function getNextDayBuffPct(rank) {
+  return clamp(8 - Math.ceil((Number(rank) || 14) / 2), 1, 7);
+}
+
+function getProgressPctColor(pct) {
+  if (pct >= 90) return "#ffd13b";
+  if (pct >= 70) return "#fb923c";
+  if (pct >= 50) return "#38bdf8";
+  if (pct >= 30) return "#34d399";
+  return "#f9a8d4";
+}
+
+function getBuffBadgeStyle(buffPct) {
+  if (buffPct >= 7) return "background:rgba(255,209,59,0.2);border-color:rgba(255,209,59,0.65);color:#ffd13b";
+  if (buffPct >= 5) return "background:rgba(0,245,255,0.16);border-color:rgba(0,245,255,0.45);color:#67e8f9";
+  if (buffPct >= 3) return "background:rgba(52,211,153,0.15);border-color:rgba(52,211,153,0.4);color:#6ee7b7";
+  return "background:rgba(148,163,184,0.14);border-color:rgba(148,163,184,0.35);color:#cbd5e1";
+}
+
+let currentGalaRec = null;
+
 function openGalaBoardForSelectedDate() {
   const picker = document.getElementById("historyDatePicker");
   const selDate = picker && picker.value ? picker.value : getTodayIsoDate();
@@ -4535,40 +5212,70 @@ function openGalaBoard(dateKey) {
     showToast("⚠️ Chưa có kết quả chốt cho ngày này — QLKV bấm Chốt hôm nay trước!");
     return;
   }
+  currentGalaRec = rec;
   document.getElementById("galaBoardSub").innerHTML =
     `Ngày <b>${rec.date}</b> · Chốt lúc <b>${rec.savedAt}</b> · ${rec.reason || rec.slot || "Tổng kết ngày"} · Tổng quỹ ngày: <b style="color:#ffd13b">150.000đ</b>`;
 
   const t1 = rec.top1, t2 = rec.top2;
+  const t1Pct = t1 ? (typeof t1.progressPct === "number" ? t1.progressPct : getDailyProgressPct(t1.score)) : 0;
+  const t2Pct = t2 ? (typeof t2.progressPct === "number" ? t2.progressPct : getDailyProgressPct(t2.score)) : 0;
+  const t1Buff = t1 ? (typeof t1.nextDayBuffPct === "number" ? t1.nextDayBuffPct : getNextDayBuffPct(1)) : 7;
+  const t2Buff = t2 ? (typeof t2.nextDayBuffPct === "number" ? t2.nextDayBuffPct : getNextDayBuffPct(2)) : 7;
+
   document.getElementById("galaPodium").innerHTML = `
     <div class="gala-card top1">
       <div style="font-size:11px;font-weight:800;color:#ffe57f;letter-spacing:1px">♔ QUÁN QUÂN NGÀY · TOP 1</div>
       <div style="font-size:20px;font-weight:900;color:#fff;margin:5px 0">${t1 ? `${t1.icon} ${t1.short}` : "—"}</div>
       <div style="font-size:11px;color:#fef08a">Net: <b>${t1 && t1.net>=0?"+":""}${t1?t1.net:0}tr</b> · GNN: <b>${t1?t1.gnn:0}tr</b> · KHM: <b>${t1?t1.khm:0}</b></div>
-      <div style="font-size:11px;color:#e2d9ff;margin-top:2px">Điểm đua: <b>${t1 ? t1.score.toLocaleString("vi-VN") : 0}</b></div>
+      <div style="font-size:11px;color:#e2d9ff;margin-top:2px">Điểm đua: <b>${t1 ? t1.score.toLocaleString("vi-VN") : 0}đ</b></div>
+      <div class="gala-podium-metrics">
+        <span class="gala-metric-pill" style="color:${getProgressPctColor(t1Pct)};border-color:${getProgressPctColor(t1Pct)}66">🏁 Quãng đường: ${t1Pct.toFixed(1)}%</span>
+        <span class="gala-metric-pill" style="color:#ffd13b;border-color:rgba(255,209,59,0.55)">⚡ Buff ngày mai: +${t1Buff}%</span>
+      </div>
       <span class="gala-prize">💰 THƯỞNG 100.000đ</span>
     </div>
     <div class="gala-card top2">
       <div style="font-size:11px;font-weight:800;color:#fbcfe8;letter-spacing:1px">♕ Á QUÂN NGÀY · TOP 2</div>
       <div style="font-size:20px;font-weight:900;color:#fff;margin:5px 0">${t2 ? `${t2.icon} ${t2.short}` : "—"}</div>
       <div style="font-size:11px;color:#fbcfe8">Net: <b>${t2 && t2.net>=0?"+":""}${t2?t2.net:0}tr</b> · GNN: <b>${t2?t2.gnn:0}tr</b> · KHM: <b>${t2?t2.khm:0}</b></div>
-      <div style="font-size:11px;color:#e2d9ff;margin-top:2px">Điểm đua: <b>${t2 ? t2.score.toLocaleString("vi-VN") : 0}</b></div>
+      <div style="font-size:11px;color:#e2d9ff;margin-top:2px">Điểm đua: <b>${t2 ? t2.score.toLocaleString("vi-VN") : 0}đ</b></div>
+      <div class="gala-podium-metrics">
+        <span class="gala-metric-pill" style="color:${getProgressPctColor(t2Pct)};border-color:${getProgressPctColor(t2Pct)}66">🏁 Quãng đường: ${t2Pct.toFixed(1)}%</span>
+        <span class="gala-metric-pill" style="color:#ffd13b;border-color:rgba(255,209,59,0.55)">⚡ Buff ngày mai: +${t2Buff}%</span>
+      </div>
       <span class="gala-prize">💰 THƯỞNG 50.000đ</span>
     </div>
   `;
 
-  document.getElementById("galaGrid14").innerHTML = (rec.standings || []).map(r => `
+  document.getElementById("galaGrid14").innerHTML = (rec.standings || []).map((r, idx) => {
+    const rank = Number(r.rank) || (idx + 1);
+    const pct = typeof r.progressPct === "number" ? r.progressPct : getDailyProgressPct(r.score);
+    const buff = typeof r.nextDayBuffPct === "number" ? r.nextDayBuffPct : getNextDayBuffPct(rank);
+    const pctCol = getProgressPctColor(pct);
+    return `
     <div class="gala-row">
-      <span><b style="color:${r.rank===1?'#ffd13b':(r.rank===2?'#f472b6':'#94a3b8')}">#${r.rank}</b> ${r.icon} <b>${r.short}</b> <span style="color:#a78bfa;font-size:10px">(GNN ${r.gnn ?? 0}tr)</span></span>
-      <span style="color:#cfc7e8">${r.score.toLocaleString("vi-VN")}đ · <b style="color:${r.prize===100?'#00ff9d':(r.prize===50?'#00f5ff':'#64748b')}">${r.prize>0?`+${r.prize}k`:"—"}</b></span>
+      <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">
+        <b style="color:${rank===1?'#ffd13b':(rank===2?'#f472b6':'#94a3b8')}">#${rank}</b> ${r.icon} <b>${r.short}</b>
+        <span style="color:#a78bfa;font-size:10px">(${r.score.toLocaleString("vi-VN")}đ)</span>
+      </span>
+      <span class="gala-row-right">
+        <span class="gala-pct-badge" style="color:${pctCol};border-color:${pctCol}55;background:${pctCol}18" title="% hoàn thành quãng đường hôm nay">🏁 ${pct.toFixed(1)}%</span>
+        <span class="gala-buff-badge" style="${getBuffBadgeStyle(buff)}" title="Buff tốc độ nền ngày mai">⚡+${buff}%</span>
+        ${r.prize > 0 ? `<b style="color:${r.prize===100?'#00ff9d':'#00f5ff'};font-size:10.5px">+${r.prize}k</b>` : ""}
+      </span>
     </div>
-  `).join("");
+  `;
+  }).join("");
 
   document.getElementById("galaBoardModal").classList.add("show");
 }
 
-function closeGalaBoard() {
+function closeGalaBoard(triggerLineup = true) {
   const el = document.getElementById("galaBoardModal");
   if (el) el.classList.remove("show");
+  if (triggerLineup && currentGalaRec) {
+    enterPostGalaLineup(currentGalaRec);
+  }
 }
 
 function saveTodaySnapshot(showNotif = true, reason = "Chốt sổ ngày") {
@@ -4589,8 +5296,16 @@ function saveTodaySnapshot(showNotif = true, reason = "Chốt sổ ngày") {
     savedAt: nowStr,
     reason,
     slot: getSlotLabel(resolveActiveSlot()),
-    top1: top1 ? { code: top1.code, short: top1.short, icon: top1.icon, wins: top1.wins || 0, score: top1.arenaScore, net: top1.net, gnn: top1.gnn, khm: top1.khm, prize: PRIZE_TOP1 } : null,
-    top2: top2 ? { code: top2.code, short: top2.short, icon: top2.icon, wins: top2.wins || 0, score: top2.arenaScore, net: top2.net, gnn: top2.gnn, khm: top2.khm, prize: PRIZE_TOP2 } : null,
+    top1: top1 ? {
+      code: top1.code, short: top1.short, icon: top1.icon, wins: top1.wins || 0,
+      score: top1.arenaScore, progressPct: getDailyProgressPct(top1.arenaScore), nextDayBuffPct: getNextDayBuffPct(1),
+      net: top1.net, gnn: top1.gnn, khm: top1.khm, prize: PRIZE_TOP1
+    } : null,
+    top2: top2 ? {
+      code: top2.code, short: top2.short, icon: top2.icon, wins: top2.wins || 0,
+      score: top2.arenaScore, progressPct: getDailyProgressPct(top2.arenaScore), nextDayBuffPct: getNextDayBuffPct(2),
+      net: top2.net, gnn: top2.gnn, khm: top2.khm, prize: PRIZE_TOP2
+    } : null,
     standings: ranked.map((p, idx) => ({
       rank: idx + 1,
       code: p.code,
@@ -4598,6 +5313,8 @@ function saveTodaySnapshot(showNotif = true, reason = "Chốt sổ ngày") {
       icon: p.icon,
       wins: p.wins || 0,
       score: p.arenaScore,
+      progressPct: getDailyProgressPct(p.arenaScore),
+      nextDayBuffPct: getNextDayBuffPct(idx + 1),
       net: p.net,
       gnn: p.gnn,
       khm: p.khm,
@@ -4911,6 +5628,28 @@ function handleArenaPointer(clientX, clientY, isTouch = false) {
   const { x: cx, y: cy } = getCanvasCoords(clientX, clientY);
   const pad = isTouch ? 18 : 0;
 
+  // (0) Chế độ ĐỘI HÌNH XẾP HẠNG CUỐI NGÀY: Click chuột vào con rắn nào -> hoạt náo theo thứ hạng!
+  if (lineupMode) {
+    let hitSnake = null, bestD = 52 + pad;
+    for (const s of arenaSnakes) {
+      // Check head & body segments
+      for (let i = 0; i < Math.min(14, s.segments.length); i++) {
+        const d = Math.hypot(s.segments[i].x - cx, s.segments[i].y - cy);
+        if (d < bestD) { bestD = d; hitSnake = s; }
+      }
+      // Also check pedestal slot center so clicking near its label/pedestal works effortlessly
+      const rk = s.lineupRank || (lineupRankMap[s.pgd.code] ? lineupRankMap[s.pgd.code].rank : 7);
+      const slot = getLineupSlotPos(rk);
+      const sd = Math.hypot(slot.x - cx, (slot.y + 18) - cy);
+      if (sd < bestD) { bestD = sd; hitSnake = s; }
+    }
+    if (hitSnake) {
+      triggerLineupReaction(hitSnake);
+      return true;
+    }
+    return false;
+  }
+
   // (A) Chế độ Đóng Băng Top 1
   if (pendingFreezeCaster) {
     let targetSnake = null, bestFreezeD = 48 + pad;
@@ -5013,6 +5752,24 @@ canvas.addEventListener("click", e => {
 
 canvas.addEventListener("mousemove", e => {
   if (currentMode !== "arena") { canvas.style.cursor = "default"; return; }
+  if (lineupMode) {
+    const { x: cx, y: cy } = getCanvasCoords(e.clientX, e.clientY);
+    let hover = null, bestD = 52;
+    for (const s of arenaSnakes) {
+      const h = s.segments[0];
+      if (h) {
+        const d = Math.hypot(h.x - cx, h.y - cy);
+        if (d < bestD) { bestD = d; hover = s; }
+      }
+      const rk = s.lineupRank || (lineupRankMap[s.pgd.code] ? lineupRankMap[s.pgd.code].rank : 7);
+      const slot = getLineupSlotPos(rk);
+      const sd = Math.hypot(slot.x - cx, (slot.y + 18) - cy);
+      if (sd < bestD) { bestD = sd; hover = s; }
+    }
+    lineupHoveredCode = hover ? hover.pgd.code : null;
+    canvas.style.cursor = hover ? "pointer" : "default";
+    return;
+  }
   if (pendingFreezeCaster || (activePilotCode && Date.now() < pilotEndMs)) {
     canvas.style.cursor = "crosshair";
     return;
