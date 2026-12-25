@@ -1428,12 +1428,78 @@ const EVO_THRESHOLDS = [
 ];
 
 function getEvolutionInfo(pgd) {
-  const pct = ((pgd.arenaScore || 0) / RACE_TARGET_PTS) * 100;
+  const pct = pgd && pgd.isQlkv
+    ? (pgd.qlkvWeightedPct || 0)
+    : (((pgd && pgd.arenaScore) || 0) / RACE_TARGET_PTS) * 100;
   if (pct >= 90) return { ...EVO_THRESHOLDS[2], pct };
   if (pct >= 70) return { ...EVO_THRESHOLDS[1], pct };
   if (pct >= 50) return { ...EVO_THRESHOLDS[0], pct };
   if (pct >= 30) return { ...EVO_HATCH, pct };
   return { ...EVO_COCOON, pct };
+}
+
+// ============================================================================
+// 2C. RẮN QLKV 5.6 (KHÔNG XẾP HẠNG — TIẾN HÓA THEO % HOÀN THÀNH MT NGÀY: 40% KHM + 40% GNN + 20% NET)
+// ============================================================================
+const qlkvPgd = {
+  code: "QLKV_56",
+  short: "QLKV 5.6",
+  icon: "⚜️",
+  primary: "#facc15",
+  secondary: "#7c3aed",
+  pattern: "gold_coins",
+  headType: "crown",
+  isQlkv: true,
+  arenaScore: 0,
+  speedMult: 1.05,
+  tier: "cruise",
+  qlkvWeightedPct: 0,
+  khmPct: 0,
+  gnnPct: 0,
+  netPct: 0,
+  totKhm: 0, totKhmMt: 14,
+  totGnn: 0, totGnnMt: 738,
+  totNet: 0, totNetMt: 420
+};
+let qlkvSnake = null;
+
+function computeQlkvProgress() {
+  let totKhm = 0, totKhmMt = 0;
+  let totGnn = 0, totGnnMt = 0;
+  let totNet = 0, totNetMt = 0;
+  pgdState.forEach(p => {
+    totKhm += Math.max(0, Number(p.khm) || 0);
+    totKhmMt += (typeof p.khmMt === "number" && p.khmMt > 0) ? p.khmMt : 1;
+    totGnn += Math.max(0, Number(p.gnn) || 0);
+    totGnnMt += (typeof p.gnnMt === "number" && p.gnnMt > 0) ? p.gnnMt : Math.max(10, Math.round((p.gnnMtMonth || 1371) / 26));
+    totNet += Number(p.net) || 0;
+    totNetMt += (typeof p.netMt === "number" && p.netMt > 0) ? p.netMt : 30;
+  });
+
+  const khmPct = totKhmMt > 0 ? Math.max(0, (totKhm / totKhmMt) * 100) : 0;
+  const gnnPct = totGnnMt > 0 ? Math.max(0, (totGnn / totGnnMt) * 100) : 0;
+  const netPct = totNetMt > 0 ? Math.max(0, (totNet / totNetMt) * 100) : 0;
+  const weightedPct = Math.round((khmPct * 0.40 + gnnPct * 0.40 + netPct * 0.20) * 10) / 10;
+
+  qlkvPgd.totKhm = totKhm; qlkvPgd.totKhmMt = totKhmMt;
+  qlkvPgd.totGnn = totGnn; qlkvPgd.totGnnMt = totGnnMt;
+  qlkvPgd.totNet = totNet; qlkvPgd.totNetMt = totNetMt;
+  qlkvPgd.khmPct = Math.round(khmPct * 10) / 10;
+  qlkvPgd.gnnPct = Math.round(gnnPct * 10) / 10;
+  qlkvPgd.netPct = Math.round(netPct * 10) / 10;
+  qlkvPgd.qlkvWeightedPct = weightedPct;
+  qlkvPgd.speedMult = Math.round(clamp(0.95 + (weightedPct / 100) * 0.78, 0.92, 1.85) * 100) / 100;
+  qlkvPgd.tier = weightedPct >= 90 ? "overdrive" : (weightedPct >= 50 ? "turbo" : "cruise");
+
+  if (qlkvSnake) {
+    qlkvSnake.targetLen = clamp(16 + Math.round((Math.min(weightedPct, 120) / 100) * 30), 16, 48);
+    const newEvo = getEvolutionInfo(qlkvPgd);
+    if (typeof qlkvSnake.lastEvoStage === "number" && newEvo.stage > qlkvSnake.lastEvoStage) {
+      triggerEvolutionBurst(qlkvSnake, newEvo);
+    } else {
+      qlkvSnake.lastEvoStage = newEvo.stage;
+    }
+  }
 }
 
 function triggerEvolutionBurst(snake, evo) {
@@ -1848,7 +1914,10 @@ async function triggerEnergySync(manual = false) {
           s14, s19,
           gnn: chosen.gnn,
           khm: chosen.khm,
-          net: chosen.net
+          net: chosen.net,
+          gnnMt: gnnMt ?? undefined,
+          khmMt: khmMt ?? undefined,
+          netMt: netMt ?? undefined
         };
       });
     } else {
@@ -2482,6 +2551,29 @@ function initArena() {
       trailTick: 0
     };
   });
+  // Khởi tạo Rắn QLKV 5.6 (chỉ huy khu vực — không xếp hạng, tiến hóa theo % MT ngày!)
+  computeQlkvProgress();
+  const qLen = clamp(16 + Math.round((Math.min(qlkvPgd.qlkvWeightedPct, 120) / 100) * 30), 16, 48);
+  const qSegs = [];
+  for (let i = 0; i < qLen; i++) {
+    qSegs.push({ x: W * 0.5 - i * 5.2, y: H * 0.5 });
+  }
+  qlkvSnake = {
+    pgd: qlkvPgd,
+    angle: 0,
+    segments: qSegs,
+    targetLen: qLen,
+    boostTimer: 0,
+    selfSlowTimer: 0,
+    angryTimer: 0,
+    eatPopTimer: 0,
+    lastEvoStage: getEvolutionInfo(qlkvPgd).stage,
+    bounceVx: 0,
+    bounceVy: 0,
+    bounceCd: 0,
+    trailTick: 0
+  };
+
   arenaFoods = [];
   for (let i = 0; i < ARENA_FOOD_COUNT; i++) spawnArenaFood();
 }
@@ -2494,6 +2586,7 @@ function syncArenaPgdRefs() {
       s.targetLen = computeTargetSnakeLen(updated);
     }
   });
+  computeQlkvProgress();
 }
 
 function spawnArenaFood() {
@@ -3681,9 +3774,13 @@ function drawTetSnake(segments, angle, pgd, isSpotlight, boostActive, timeSec, r
     const fontWt = isSpotlight || isLeader || isQueen || isPiloted || evoStage >= 2 ? "800" : "700";
     ctx.font = `${fontWt} ${fontSz}px Segoe UI`;
     ctx.textAlign = "center";
-    const lbl = isCompactMob
-      ? `${crownPrefix}${pgd.short.split(" ")[0]} ${effSpd.toFixed(1)}x${marks}`
-      : `${crownPrefix}${pgd.icon} ${pgd.short.split(" ")[0]} · ${effSpd.toFixed(2)}x${marks}`;
+    const lbl = pgd.isQlkv
+      ? (isCompactMob
+        ? `⚜️ QLKV · ${Math.round(pgd.qlkvWeightedPct || 0)}%${marks}`
+        : `⚜️ QLKV · ${(pgd.qlkvWeightedPct || 0).toFixed(1)}% MT (K:${Math.round(pgd.khmPct || 0)}% · G:${Math.round(pgd.gnnPct || 0)}% · N:${Math.round(pgd.netPct || 0)}%)${marks}`)
+      : (isCompactMob
+        ? `${crownPrefix}${pgd.short.split(" ")[0]} ${effSpd.toFixed(1)}x${marks}`
+        : `${crownPrefix}${pgd.icon} ${pgd.short.split(" ")[0]} · ${effSpd.toFixed(2)}x${marks}`);
     const pillPadX = isCompactMob ? 8 : 14;
     const pillH = isCompactMob ? 13.5 : 18;
     const pillOffY = isCompactMob ? 16 : 23;
@@ -4946,6 +5043,77 @@ function updateArena(dt) {
     }
   });
 
+  // Cập nhật Rắn QLKV 5.6: vẫn tranh giành ăn quà Tết như thường, nhưng KHÔNG tăng trưởng nhờ ăn
+  // (độ dài & cấp tiến hóa chỉ phụ thuộc 40% KHM + 40% GNN + 20% Net so với MT ngày!)
+  if (qlkvSnake && qlkvSnake.segments.length) {
+    const qs = qlkvSnake;
+    const qh = qs.segments[0];
+    if (qs.selfSlowTimer > 0) qs.selfSlowTimer = Math.max(0, qs.selfSlowTimer - dt);
+    if (qs.eatPopTimer > 0) qs.eatPopTimer = Math.max(0, qs.eatPopTimer - dt);
+    const qMult = qlkvPgd.speedMult || 1.05;
+    let qBest = null, qBestScore = -1e9;
+    for (const f of arenaFoods) {
+      if (f.trapSlow > 0) continue;
+      const d = Math.hypot(f.x - qh.x, f.y - qh.y);
+      const val = f.pts * 14 - d;
+      if (val > qBestScore) { qBestScore = val; qBest = f; }
+    }
+    let qDesired = qBest ? Math.atan2(qBest.y - qh.y, qBest.x - qh.x) : qs.angle;
+    const m = 48;
+    if (qh.x < m) qDesired = 0;
+    else if (qh.x > W - m) qDesired = Math.PI;
+    else if (qh.y < m) qDesired = Math.PI / 2;
+    else if (qh.y > H - m) qDesired = -Math.PI / 2;
+
+    let qDiff = qDesired - qs.angle;
+    while (qDiff > Math.PI) qDiff -= Math.PI * 2;
+    while (qDiff < -Math.PI) qDiff += Math.PI * 2;
+    qs.angle += clamp(qDiff, -(4.8 + qMult * 1.6) * dt, (4.8 + qMult * 1.6) * dt);
+
+    const mScale = getArenaMobileScale();
+    const qSpeedPx = 88 * (0.68 + 0.32 * mScale) * qMult * (qs.selfSlowTimer > 0 ? 0.72 : 1.0);
+    const qnx = clamp(qh.x + Math.cos(qs.angle) * qSpeedPx * dt, 18, W - 18);
+    const qny = clamp(qh.y + Math.sin(qs.angle) * qSpeedPx * dt, 18, H - 18);
+    const qSpacing = 5.2 * mScale;
+    qs.segments[0].x = qnx;
+    qs.segments[0].y = qny;
+    for (let i = 1; i < qs.segments.length; i++) {
+      const prev = qs.segments[i - 1], cur = qs.segments[i];
+      const dx = prev.x - cur.x, dy = prev.y - cur.y;
+      const dist = Math.hypot(dx, dy) || 0.001;
+      if (dist > qSpacing) {
+        cur.x = prev.x - (dx / dist) * qSpacing;
+        cur.y = prev.y - (dy / dist) * qSpacing;
+      }
+    }
+    // Điều chỉnh độ dài CHỈ theo targetLen từ % hoàn thành MT ngày (không tăng do ăn!)
+    if (qs.segments.length < qs.targetLen) {
+      const tail = qs.segments[qs.segments.length - 1];
+      qs.segments.push({ x: tail.x, y: tail.y });
+    } else if (qs.segments.length > qs.targetLen && qs.segments.length > 16) {
+      qs.segments.pop();
+    }
+    // Giành ăn quà Tết với 14 PGD nhưng không tăng trưởng nhờ ăn!
+    const qPickupR = (16 + qMult * 7);
+    for (let fi = arenaFoods.length - 1; fi >= 0; fi--) {
+      const f = arenaFoods[fi];
+      const hitD = f.trapSlow > 0 ? 15 : qPickupR;
+      if (Math.hypot(f.x - qnx, f.y - qny) < hitD) {
+        if (f.trapSlow > 0) {
+          qs.selfSlowTimer = 3.0;
+          spawnParticles(f.x, f.y, "#a78bfa", 8);
+          spawnFloatText(f.x, f.y - 10, `🍶 QLKV say nhẹ!`, "#c4b5fd");
+        } else {
+          qs.eatPopTimer = 0.24;
+          spawnParticles(f.x, f.y, "#ffd13b", 6, "spark");
+          if (f.pts >= 25) spawnFloatText(f.x, f.y - 8, `⚜️ QLKV giành quà!`, "#ffd13b");
+        }
+        arenaFoods.splice(fi, 1);
+        spawnArenaFood();
+      }
+    }
+  }
+
   // Snake-to-snake POWER-RATIO RAMMING PHYSICS (con mạnh hơn ủi thẳng con yếu văng ra theo tỷ lệ sức mạnh!)
   const rankMap = {};
   [...pgdState]
@@ -5471,6 +5639,10 @@ function renderLoop(ts) {
       const kSnake = arenaSnakes.find(s => s.pgd.code === top1);
       if (kSnake) {
         drawTetSnake(kSnake.segments, kSnake.angle, kSnake.pgd, kSnake.pgd.code === selectedPgdCode, kSnake.boostTimer > 0, timeSec, 1, 1, kSnake.selfSlowTimer > 0, kSnake.angryTimer > 0, "", (kSnake.eatPopTimer || 0) / 0.24);
+      }
+      // Vẽ Rắn QLKV 5.6 (không xếp hạng, tiến hóa theo % MT ngày 40% KHM + 40% GNN + 20% Net!)
+      if (qlkvSnake && qlkvSnake.segments.length) {
+        drawTetSnake(qlkvSnake.segments, qlkvSnake.angle, qlkvPgd, true, qlkvPgd.qlkvWeightedPct >= 90, timeSec, 0, 1, qlkvSnake.selfSlowTimer > 0, false, qlkvPgd.qlkvWeightedPct >= 100 ? "happy" : "", (qlkvSnake.eatPopTimer || 0) / 0.24);
       }
       // Draw sleek Mini Race Track at bottom of Arena
       drawMiniRaceTrack(sortedForDraw, timeSec);
