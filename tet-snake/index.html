@@ -737,7 +737,7 @@
       <div class="center-modal" id="adminPinModal">
         <div class="modal-box" style="max-width:360px">
           <h2>🔐 MỞ KHÓA ĐIỀU CHỈNH QLKV</h2>
-          <p style="margin-bottom:10px">PGD chỉ ở chế độ xem. Nhập mật khẩu quản trị để mở khóa các ô điều chỉnh, chốt thưởng, thử số và quyền đóng băng.</p>
+          <p style="margin-bottom:10px">PGD được tự do Lái 60s, Nạp đầu rắn 5p &amp; dùng Quyền Đóng Băng Top 1. Chỉ cần mật khẩu QLKV để chỉnh link, chốt thưởng hoặc thử số.</p>
           <input class="input" type="password" id="adminPinInput" placeholder="Nhập mật khẩu QLKV..." style="text-align:center;font-size:15px;letter-spacing:3px;margin-bottom:10px" onkeydown="if(event.key==='Enter')submitAdminPin()" />
           <div id="adminPinErr" style="color:#ff627f;font-size:11.5px;min-height:16px;margin-bottom:8px"></div>
           <div style="display:flex;gap:8px;justify-content:center">
@@ -1552,14 +1552,14 @@ function getTop1FreezeHolders() {
 }
 
 function toggleFreezeCaster(code) {
-  if (!requireAdmin(() => toggleFreezeCaster(code))) return;
   if (freezeUsedBy[code]) return;
+  selectedPgdCode = code;
   pendingFreezeCaster = (pendingFreezeCaster === code) ? null : code;
   renderFreezeBar();
   renderSidebar();
   if (pendingFreezeCaster) {
     const caster = pgdState.find(p => p.code === code);
-    showToast(`🧊 ${caster.icon} ${caster.short}: Bấm vào con rắn muốn làm chậm (-0.20x)!`);
+    showToast(`🧊 ${caster.icon} ${caster.short}: Bấm nút [❄️ Làm chậm] ở đối thủ hoặc chạm vào rắn trên sân!`);
   }
 }
 
@@ -1622,13 +1622,16 @@ function renderFreezeBar() {
     return `<button class="freeze-chip ${active ? "active" : ""} ${used ? "used" : ""}" onclick="toggleFreezeCaster('${h.pgd.code}')" ${used ? "disabled" : ""} title="${roleTxt} — Quyền làm chậm 1 rắn bất kỳ (-0.20x/giờ)">${h.pgd.icon} ${h.pgd.short.split(" ")[0]} <span style="opacity:0.8">(${roleTxt})</span>${used ? " ✓" : ""}</button>`;
   }).join("");
 
+  const activeCaster = pendingFreezeCaster ? pgdState.find(p => p.code === pendingFreezeCaster) : null;
   el.innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center">
-      <b style="color:#38bdf8">🧊 Quyền Làm Chậm Top 1 (-0.20x · 1 lần/giờ)</b>
+      <b style="color:#38bdf8">🧊 Quyền Làm Chậm Top 1 (-0.20x · PGD tự bấm)</b>
       ${pendingFreezeCaster ? `<button class="btn-freeze-target" onclick="toggleFreezeCaster('${pendingFreezeCaster}')">Hủy chọn</button>` : ""}
     </div>
     <div style="font-size:10px;color:#9b8ec4;margin-top:2px">
-      ${pendingFreezeCaster ? "👉 Bấm thẳng vào 1 con rắn trên sân (hoặc nút ❄️ bên dưới) để làm chậm!" : "Bấm tên Top 1 Net / GNN / KHM bên dưới rồi chọn rắn mục tiêu (mỗi rắn tối đa 1 lần/tiếng):"}
+      ${activeCaster
+        ? `👉 <b style="color:#38bdf8">${activeCaster.icon} ${activeCaster.short}</b> chọn mục tiêu: bấm nút <b>❄️ Làm chậm</b> ở PGD đối thủ bên dưới hoặc chạm thẳng rắn trên sân!`
+        : "Bước 1: PGD Top 1 tự bấm chọn PGD mình (bên dưới hoặc nút 🧊 Đóng băng ở thẻ PGD) → Bước 2: Chọn rắn đối thủ muốn làm chậm:"}
     </div>
     <div class="freeze-chips">${chips}</div>
   `;
@@ -3846,6 +3849,7 @@ function updateTopHud() {
 function renderSidebar() {
   const sorted = [...pgdState].sort((a, b) => (b.arenaScore - a.arenaScore) || (getEffectiveSpeedMult(b) - getEffectiveSpeedMult(a)));
   const { top1, top2 } = getTop2PgdCodes();
+  const freezeHolderCodes = new Set(getTop1FreezeHolders().map(h => h.pgd.code));
   const listEl = document.getElementById("pgdList");
   listEl.innerHTML = sorted.map((p, idx) => {
     const rankCls = idx === 0 ? "rank-1" : idx === 1 ? "rank-2" : idx === 2 ? "rank-3" : "";
@@ -3856,6 +3860,9 @@ function renderSidebar() {
     const slowMark = slowedBy[p.code] ? " ❄️" : "";
     const crownMark = p.code === top1 ? "♔ " : (p.code === top2 ? "♕ " : "");
     const cupMark = p.wins > 0 ? ` 🏆×${p.wins}` : "";
+    const isFreezeHolder = freezeHolderCodes.has(p.code);
+    const isCurrentCaster = pendingFreezeCaster === p.code;
+    const canCastFreeze = isFreezeHolder && !freezeUsedBy[p.code];
     const canFreezeThis = pendingFreezeCaster && pendingFreezeCaster !== p.code && !slowedBy[p.code];
     const isPiloting = activePilotCode === p.code;
     const pilotUsed = !!pilotUsedThisHour[p.code] && !isPiloting;
@@ -3863,7 +3870,22 @@ function renderSidebar() {
       ? `<button class="btn-freeze-target" style="background:#00ff9d;color:#041510;border-color:#6ee7b7" onclick="event.stopPropagation();stopManualPilot()">🎮 Đang lái</button>`
       : pilotUsed
         ? `<button class="btn-freeze-target" style="opacity:0.4;cursor:not-allowed" disabled title="Đã dùng hết 1 phút lái giờ này">⏳ Hết 1p</button>`
-        : `<button class="btn-freeze-target" style="background:rgba(0,245,255,0.18);color:#00f5ff;border-color:rgba(0,245,255,0.5)" onclick="event.stopPropagation();startManualPilot('${p.code}')" title="Lái rắn bằng click chuột trên sân (1 phút/tiếng)">🎮 Lái 60s</button>`;
+        : `<button class="btn-freeze-target" style="background:rgba(0,245,255,0.18);color:#00f5ff;border-color:rgba(0,245,255,0.5)" onclick="event.stopPropagation();startManualPilot('${p.code}')" title="Lái rắn bằng click/chạm trên sân (1 phút/tiếng)">🎮 Lái 60s</button>`;
+    let actionBtns = "";
+    if (pendingFreezeCaster) {
+      if (isCurrentCaster) {
+        actionBtns = `<button class="btn-freeze-target" style="background:#0284c7;color:#fff;border-color:#bae6fd" onclick="event.stopPropagation();toggleFreezeCaster('${p.code}')">✖ Hủy</button>`;
+      } else if (canFreezeThis) {
+        actionBtns = `<button class="btn-freeze-target" style="background:linear-gradient(135deg,#0284c7,#38bdf8);color:#03131f;border-color:#bae6fd" onclick="event.stopPropagation();applyFreezeSlow('${pendingFreezeCaster}','${p.code}')">❄️ Làm chậm</button>`;
+      } else {
+        actionBtns = `<button class="btn-freeze-target" style="opacity:0.45;cursor:not-allowed" disabled>🛡️ Miễn</button>`;
+      }
+    } else {
+      const castBtn = canCastFreeze
+        ? `<button class="btn-freeze-target" style="background:rgba(56,189,248,0.25);color:#7dd3fc;border-color:#38bdf8" onclick="event.stopPropagation();toggleFreezeCaster('${p.code}')" title="Top 1: Bấm để chọn rắn đối thủ muốn làm chậm (-0.20x)">🧊 Đóng băng</button>`
+        : "";
+      actionBtns = `${castBtn}${pilotBtn}`;
+    }
     return `
       <div class="pgd-card ${p.code === selectedPgdCode ? "selected" : ""}" onclick="selectPgd('${p.code}')">
         <div class="pgd-top">
@@ -3875,9 +3897,9 @@ function renderSidebar() {
               <div class="pgd-theme">${p.theme} · ${p.tierLabel}${slowedBy[p.code] ? ` · ❄️ Chậm (-0.20x bởi ${slowedBy[p.code]})` : ""}</div>
             </div>
           </div>
-          <div style="display:flex;align-items:center;gap:3px">
+          <div style="display:flex;align-items:center;gap:3px;flex-wrap:wrap;justify-content:flex-end">
             <span class="speed-badge ${tierCls}">${effSpd.toFixed(2)}x${clickMark}${slowMark}</span>
-            ${canFreezeThis ? `<button class="btn-freeze-target" onclick="event.stopPropagation();applyFreezeSlow('${pendingFreezeCaster}','${p.code}')">❄️ Băng</button>` : pilotBtn}
+            ${actionBtns}
           </div>
         </div>
         <div class="pgd-metrics">
