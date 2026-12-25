@@ -2425,8 +2425,21 @@ function drawTetSnake(segments, angle, pgd, isSpotlight, boostActive, timeSec, r
   const rankScale = 1.0 + Math.max(0, 14 - rankPos) * 0.02;
   const evoScale = 1.0 + Math.max(0, evoStage) * 0.08;
   const baseR = (isSpotlight ? 12.2 : 11.2) * rankScale * evoScale;
+  const r = baseR;
   const isSlowed = !!slowedBy[pgd.code];
   const head = segments[0];
+
+  // Helper vẽ ngôi sao 5 cánh (dùng chung cho cả Kén, thân rắn & hiệu ứng hoa mắt)
+  const drawStarShape = (rOuter, rInner) => {
+    ctx.beginPath();
+    for (let k = 0; k < 10; k++) {
+      const rr = k % 2 === 0 ? rOuter : rInner;
+      const a = (k * Math.PI) / 5 - Math.PI / 2;
+      if (k === 0) ctx.moveTo(Math.cos(a) * rr, Math.sin(a) * rr);
+      else ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
+    }
+    ctx.closePath();
+  };
 
   // ==========================================================================
   // DẠNG < 30%: BÉ KÉN TƠ TẾT SIÊU CUTE (nảy lon ton, thắt nơ vàng, mặt kawaii!)
@@ -2619,17 +2632,7 @@ function drawTetSnake(segments, angle, pgd, isSpotlight, boostActive, timeSec, r
     ctx.restore();
   }
 
-  // Helper vẽ ngôi sao 5 cánh & lục giác & bông hoa 5 cánh
-  const drawStarShape = (rOuter, rInner) => {
-    ctx.beginPath();
-    for (let k = 0; k < 10; k++) {
-      const rr = k % 2 === 0 ? rOuter : rInner;
-      const a = (k * Math.PI) / 5 - Math.PI / 2;
-      if (k === 0) ctx.moveTo(Math.cos(a) * rr, Math.sin(a) * rr);
-      else ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
-    }
-    ctx.closePath();
-  };
+  // Helper vẽ lục giác & bông hoa 5 cánh
   const drawHexShape = (r) => {
     ctx.beginPath();
     for (let k = 0; k < 6; k++) {
@@ -2914,7 +2917,6 @@ function drawTetSnake(segments, angle, pgd, isSpotlight, boostActive, timeSec, r
   ctx.translate(head.x, head.y);
   ctx.rotate(angle);
 
-  const r = baseR;
   ctx.shadowColor = isSlowed ? "#38bdf8" : (evoStage === 3 ? "#ffd13b" : (boostActive ? "#ffd13b" : pgd.primary));
   ctx.shadowBlur = isSpotlight || evoStage >= 2 ? 22 : 11;
 
