@@ -1691,6 +1691,7 @@ function saveDailyProgress(forceOverwrite = false) {
       date: _todayDateStr,
       round: raceRound,
       resetNonce: localResetNonce,
+      savedAtMs: Date.now(),
       scores,
       wins
     }));
@@ -2363,6 +2364,7 @@ setInterval(() => {
     `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
   updateClickWindowHud();
   updatePilotHud();
+  check8hMorningReset(false);
   check19hCutoff();
 }, 1000);
 
@@ -2388,6 +2390,48 @@ function toggleControlSidebar() {
 if (localStorage.getItem("kv56_snake_sidebar_collapsed") === "1") {
   const mEl = document.getElementById("mainLayout");
   if (mEl) mEl.classList.add("sidebar-collapsed");
+}
+
+const MORNING_RESET_KEY = "kv56_tet_snake_8am_reset_v1";
+
+function check8hMorningReset(isBoot = false) {
+  // Tự động reset điểm 14 rắn lúc 08:00 sáng hàng ngày!
+  const now = new Date();
+  if (now.getHours() < 8) return;
+  const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+  if (localStorage.getItem(MORNING_RESET_KEY) === todayStr) return;
+
+  const eightAmMs = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 8, 0, 0, 0).getTime();
+  let shouldReset = true;
+  try {
+    const raw = JSON.parse(localStorage.getItem(DAILY_PROGRESS_KEY) || "null");
+    if (isBoot && raw && raw.date === todayStr && typeof raw.savedAtMs === "number" && raw.savedAtMs >= eightAmMs) {
+      shouldReset = false;
+    }
+  } catch (e) {}
+
+  localStorage.setItem(MORNING_RESET_KEY, todayStr);
+  if (!shouldReset) return;
+
+  raceFinished = false;
+  closeGalaBoard(false);
+  if (typeof exitPostGalaLineup === "function") exitPostGalaLineup();
+  localResetNonce = Date.now();
+  headClickBoosted = {};
+  slowedBy = {};
+  freezeUsedBy = {};
+  pilotUsedThisHour = {};
+  qlkvLastLuckyRainStage = -1;
+  qlkvReached100Rain = false;
+  pgdState.forEach(p => { p.arenaScore = 0; });
+  arenaSnakes.forEach(s => { s.targetLen = computeTargetSnakeLen(s.pgd); s.lastEvoStage = -1; });
+  saveDailyProgress(true);
+  if (isCloudHost()) pushCloudLiveState(true);
+  renderSidebar();
+  updateTopHud();
+  if (!isBoot) {
+    showToast("🌅 08:00 sáng — Tự động reset điểm 14 rắn cho ngày đua mới!");
+  }
 }
 
 function check19hCutoff() {
@@ -7070,6 +7114,7 @@ canvas.addEventListener("touchmove", e => {
 
 // Boot & auto-scan Google Sheet + pull Cloud Reward Archive immediately on load
 initArena();
+check8hMorningReset(true);
 updateTopHud();
 updateClickWindowHud();
 renderSimList();
