@@ -306,10 +306,13 @@
   }
 
   .center-modal {
-    position: absolute; inset: 0;
+    position: fixed; inset: 0;
     display: none; align-items: center; justify-content: center;
-    background: rgba(5, 2, 14, 0.72); backdrop-filter: blur(5px);
-    z-index: 30;
+    padding: 12px;
+    background: rgba(5, 2, 14, 0.78); backdrop-filter: blur(6px);
+    z-index: 150;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
   }
   .center-modal.show { display: flex; }
   .modal-box {
@@ -318,6 +321,10 @@
     border-radius: 16px;
     padding: 22px 26px;
     max-width: 480px; width: 92%;
+    max-height: calc(100dvh - 24px);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
     box-shadow: 0 0 40px rgba(255, 42, 85, 0.3);
     text-align: center;
   }
@@ -333,11 +340,45 @@
     background: radial-gradient(circle at 50% 0%, #2d1042 0%, #120722 55%, #090313 100%);
     border: 2px solid rgba(255, 209, 59, 0.75);
     border-radius: 20px;
-    padding: 20px 24px;
-    max-width: 840px; width: 96%; max-height: 90vh; overflow-y: auto;
+    padding: 16px 20px 14px;
+    max-width: 840px; width: 100%;
+    max-height: calc(100dvh - 24px);
+    display: flex; flex-direction: column;
+    overflow: hidden;
     box-shadow: 0 0 60px rgba(255, 209, 59, 0.35), 0 0 110px rgba(255, 42, 85, 0.25);
     text-align: center;
     position: relative;
+  }
+  .gala-head-wrap {
+    flex-shrink: 0;
+    position: relative;
+    padding-right: 28px;
+    padding-left: 28px;
+  }
+  .gala-close-x {
+    position: absolute; top: -4px; right: -4px;
+    width: 30px; height: 30px; border-radius: 50%;
+    border: 1px solid rgba(255, 209, 59, 0.45);
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff7c2; font-size: 15px; font-weight: 900;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; line-height: 1;
+  }
+  .gala-close-x:hover { background: rgba(255, 42, 85, 0.35); border-color: #ff5e84; }
+  .gala-scroll-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
+    overscroll-behavior: contain;
+    padding: 2px 2px 6px;
+  }
+  .gala-footer {
+    flex-shrink: 0;
+    padding-top: 10px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    display: flex; gap: 8px; justify-content: center; flex-wrap: wrap;
   }
   .gala-header {
     font-size: 22px; font-weight: 900; letter-spacing: 1px;
@@ -714,7 +755,13 @@
     .hud-stat .val { font-size: 12px; }
     .hud-bottom { display: none; }
     .surge-toast { top: 56px; font-size: 11px; padding: 6px 12px; max-width: 92vw; white-space: normal; text-align: center; }
-    .modal-box, .gala-box { max-height: 88dvh; overflow-y: auto; padding: 16px 14px; }
+    .modal-box { max-height: calc(100dvh - 20px); overflow-y: auto; padding: 16px 14px; }
+    .gala-box { max-height: calc(100dvh - 16px); padding: 12px 12px 10px; border-radius: 16px; }
+    .gala-header { font-size: 15.5px; letter-spacing: 0.4px; }
+    .gala-sub { font-size: 10.5px; margin-bottom: 6px; }
+    .gala-legend-note { font-size: 10px; padding: 4px 10px; gap: 6px; margin-bottom: 8px; }
+    .gala-card { padding: 10px 10px; }
+    .gala-grid14 { padding: 8px 8px; margin-bottom: 6px; }
     .dpad.solo-on { display: grid; }
   }
   @media (max-width: 520px) {
@@ -828,15 +875,20 @@
       <!-- Gala Daily Award & Result Board Modal (Auto opens on finish or 19:00 cutoff) -->
       <div class="center-modal" id="galaBoardModal">
         <div class="gala-box">
-          <div class="gala-header">✨ BẢNG VINH DANH &amp; TỔNG HỢP KẾT QUẢ NGÀY ✨</div>
-          <div class="gala-sub" id="galaBoardSub">F88 Khu Vực 5.6 · Đấu Trường 14 Rắn Tết 2027</div>
-          <div class="gala-legend-note">
-            <span>🏁 <b>% Quãng đường</b> hôm nay (Mốc 32.700đ)</span>
-            <span>⚡ <b>Buff ngày mai</b>: Top 1–2 <b style="color:#ffd13b">+7%</b> → Top 13–14 <b style="color:#94a3b8">+1%</b> tốc độ nền</span>
+          <div class="gala-head-wrap">
+            <button class="gala-close-x" onclick="closeGalaBoard(true)" title="Đóng bảng & Xếp hàng rắn" aria-label="Đóng">✕</button>
+            <div class="gala-header">✨ BẢNG VINH DANH &amp; TỔNG HỢP KẾT QUẢ NGÀY ✨</div>
+            <div class="gala-sub" id="galaBoardSub">F88 Khu Vực 5.6 · Đấu Trường 14 Rắn Tết 2027</div>
           </div>
-          <div class="gala-podium" id="galaPodium"></div>
-          <div class="gala-grid14" id="galaGrid14"></div>
-          <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+          <div class="gala-scroll-body">
+            <div class="gala-legend-note">
+              <span>🏁 <b>% Quãng đường</b> hôm nay (Mốc 32.700đ)</span>
+              <span>⚡ <b>Buff ngày mai</b>: Top 1–2 <b style="color:#ffd13b">+7%</b> → Top 13–14 <b style="color:#94a3b8">+1%</b> tốc độ nền</span>
+            </div>
+            <div class="gala-podium" id="galaPodium"></div>
+            <div class="gala-grid14" id="galaGrid14"></div>
+          </div>
+          <div class="gala-footer">
             <button class="btn cyan" onclick="closeGalaBoard(true)">Đóng bảng &amp; Xếp hàng rắn</button>
           </div>
         </div>
