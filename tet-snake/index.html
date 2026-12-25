@@ -806,6 +806,7 @@
       </div>
       <button class="btn sm cyan" id="btnTestWindow" style="display:none" onclick="startTestClickWindow()" title="Chỉ QLKV: Mở thử cửa sổ 5 phút ngay để test click đầu rắn">🧪 Test 5p</button>
       <button class="btn sm" id="btnTestEvo" style="display:none" onclick="previewEvolutions()" title="Chỉ QLKV: Bật nhanh 3 cấp Tiến Hóa (50% / 70% / 90%) cho Top 3 để xem trước">✨ Test Tiến Hóa</button>
+      <button class="btn sm" id="btnPilotQlkv" style="display:none;background:linear-gradient(135deg,#eab308,#f59e0b);color:#1a0900;border-color:#fef08a" onclick="toggleQlkvPilot()" title="Chỉ QLKV: Tự lái Rắn QLKV không giới hạn thời gian để tranh quà hoặc tiếp lửa 14 PGD">⚜️ Lái QLKV</button>
       <div class="pill" title="Tự động quét ngầm Google Sheet mỗi 2 phút (không cần F5)">
         <span class="dot-live"></span>
         <span>Quét kế: <b id="syncCountdown">02:00</b></span>
@@ -1319,6 +1320,15 @@ function applyAdminLockUI() {
   if (testBtn) testBtn.style.display = isAdminUnlocked ? "inline-flex" : "none";
   const testEvoBtn = document.getElementById("btnTestEvo");
   if (testEvoBtn) testEvoBtn.style.display = isAdminUnlocked ? "inline-flex" : "none";
+  const pilotQlkvBtn = document.getElementById("btnPilotQlkv");
+  if (pilotQlkvBtn) {
+    pilotQlkvBtn.style.display = isAdminUnlocked ? "inline-flex" : "none";
+    if (!isAdminUnlocked && qlkvManualPilot) {
+      qlkvManualPilot = false;
+      qlkvPilotTarget = null;
+    }
+    pilotQlkvBtn.textContent = qlkvManualPilot ? "⏹ Dừng lái QLKV" : "⚜️ Lái QLKV";
+  }
 
   // Khóa / mở các ô nhập thông số trong tab Link & tab Thử Số
   const urlInp = document.getElementById("reportUrlInput");
@@ -1462,6 +1472,58 @@ const qlkvPgd = {
   totNet: 0, totNetMt: 420
 };
 let qlkvSnake = null;
+let qlkvManualPilot = false;
+let qlkvPilotTarget = null;
+let qlkvLastLuckyRainStage = -1;
+let qlkvReached100Rain = false;
+const qlkvFireCd = {};
+const qlkvBumpCd = {};
+const QLKV_COACH_QUIPS = [
+  "⚜️ Chốt thêm KHM đi em!",
+  "⚜️ Đẩy GNN lên nào!",
+  "⚜️ Giữ Net xanh nhé!",
+  "⚜️ Tăng tốc vào Top 2!",
+  "⚜️ Chiến mạnh lên anh em!"
+];
+
+function toggleQlkvPilot() {
+  if (!requireAdmin(toggleQlkvPilot)) return;
+  if (lineupMode) exitPostGalaLineup();
+  qlkvManualPilot = !qlkvManualPilot;
+  qlkvPilotTarget = null;
+  if (qlkvManualPilot && activePilotCode) stopManualPilot();
+  const btn = document.getElementById("btnPilotQlkv");
+  if (btn) btn.textContent = qlkvManualPilot ? "⏹ Dừng lái QLKV" : "⚜️ Lái QLKV";
+  showToast(qlkvManualPilot
+    ? "⚜️ Đang lái Rắn QLKV (không giới hạn thời gian) — click/vuốt trên sân để đi tranh quà & tiếp lửa 14 PGD!"
+    : "⏹ Đã trả Rắn QLKV về chế độ tự động!");
+}
+
+function spawnQlkvLuckyRain(cx, cy, label) {
+  const dropCount = 12;
+  for (let i = 0; i < dropCount; i++) {
+    const a = (i / dropCount) * Math.PI * 2 + Math.random() * 0.4;
+    const dist = 36 + Math.random() * 115;
+    const fx = clamp(cx + Math.cos(a) * dist, 38, W - 38);
+    const fy = clamp(cy + Math.sin(a) * dist, 52, H - 56);
+    const isGold = i % 3 === 0;
+    arenaFoods.push({
+      x: fx, y: fy,
+      id: isGold ? "knb" : "lixi",
+      pts: isGold ? 12 : 4,
+      boost: 0,
+      trapSlow: 0,
+      color: isGold ? "#ffd13b" : "#ff2a55",
+      pulse: Math.random() * Math.PI * 2
+    });
+  }
+  spawnShockwave(cx, cy, "#ffd13b", 96);
+  spawnParticles(cx, cy, "#ffd13b", 22, "spark");
+  spawnFloatText(cx, cy - 28, `🧧 QLKV TUNG MƯA LÌ XÌ (${label})!`, "#ffd13b");
+  playTone(523, 0.10, "triangle", 0.06, 784);
+  setTimeout(() => playTone(784, 0.14, "sine", 0.06, 1046), 100);
+  showToast(`🧧 Rắn QLKV chạm mốc ${label} — Tung Mưa Lì Xì thưởng nóng cho 14 PGD!`);
+}
 
 function computeQlkvProgress() {
   let totKhm = 0, totKhmMt = 0;
@@ -1494,10 +1556,20 @@ function computeQlkvProgress() {
   if (qlkvSnake) {
     qlkvSnake.targetLen = clamp(16 + Math.round((Math.min(weightedPct, 120) / 100) * 30), 16, 48);
     const newEvo = getEvolutionInfo(qlkvPgd);
+    const qh = qlkvSnake.segments[0];
     if (typeof qlkvSnake.lastEvoStage === "number" && newEvo.stage > qlkvSnake.lastEvoStage) {
       triggerEvolutionBurst(qlkvSnake, newEvo);
+      if (qh && newEvo.stage > qlkvLastLuckyRainStage) {
+        qlkvLastLuckyRainStage = newEvo.stage;
+        spawnQlkvLuckyRain(qh.x, qh.y, `${newEvo.pct}% ${newEvo.name}`);
+      }
     } else {
       qlkvSnake.lastEvoStage = newEvo.stage;
+      if (qlkvLastLuckyRainStage < newEvo.stage) qlkvLastLuckyRainStage = newEvo.stage;
+    }
+    if (weightedPct >= 100 && !qlkvReached100Rain && qh) {
+      qlkvReached100Rain = true;
+      spawnQlkvLuckyRain(qh.x, qh.y, "100% MT NGÀY");
     }
   }
 }
@@ -5051,27 +5123,37 @@ function updateArena(dt) {
     if (qs.selfSlowTimer > 0) qs.selfSlowTimer = Math.max(0, qs.selfSlowTimer - dt);
     if (qs.eatPopTimer > 0) qs.eatPopTimer = Math.max(0, qs.eatPopTimer - dt);
     const qMult = qlkvPgd.speedMult || 1.05;
-    let qBest = null, qBestScore = -1e9;
-    for (const f of arenaFoods) {
-      if (f.trapSlow > 0) continue;
-      const d = Math.hypot(f.x - qh.x, f.y - qh.y);
-      const val = f.pts * 14 - d;
-      if (val > qBestScore) { qBestScore = val; qBest = f; }
+    let qDesired = qs.angle;
+    const isQlkvSteer = qlkvManualPilot && qlkvPilotTarget;
+    if (isQlkvSteer) {
+      qDesired = Math.atan2(qlkvPilotTarget.y - qh.y, qlkvPilotTarget.x - qh.x);
+      if (Math.hypot(qlkvPilotTarget.x - qh.x, qlkvPilotTarget.y - qh.y) < 16) {
+        qlkvPilotTarget = null;
+      }
+    } else {
+      let qBest = null, qBestScore = -1e9;
+      for (const f of arenaFoods) {
+        if (f.trapSlow > 0) continue;
+        const d = Math.hypot(f.x - qh.x, f.y - qh.y);
+        const val = f.pts * 14 - d;
+        if (val > qBestScore) { qBestScore = val; qBest = f; }
+      }
+      if (qBest) qDesired = Math.atan2(qBest.y - qh.y, qBest.x - qh.x);
+      const m = 48;
+      if (qh.x < m) qDesired = 0;
+      else if (qh.x > W - m) qDesired = Math.PI;
+      else if (qh.y < m) qDesired = Math.PI / 2;
+      else if (qh.y > H - m) qDesired = -Math.PI / 2;
     }
-    let qDesired = qBest ? Math.atan2(qBest.y - qh.y, qBest.x - qh.x) : qs.angle;
-    const m = 48;
-    if (qh.x < m) qDesired = 0;
-    else if (qh.x > W - m) qDesired = Math.PI;
-    else if (qh.y < m) qDesired = Math.PI / 2;
-    else if (qh.y > H - m) qDesired = -Math.PI / 2;
 
     let qDiff = qDesired - qs.angle;
     while (qDiff > Math.PI) qDiff -= Math.PI * 2;
     while (qDiff < -Math.PI) qDiff += Math.PI * 2;
-    qs.angle += clamp(qDiff, -(4.8 + qMult * 1.6) * dt, (4.8 + qMult * 1.6) * dt);
+    const qTurn = isQlkvSteer ? (8.2 + qMult * 2.0) : (4.8 + qMult * 1.6);
+    qs.angle += clamp(qDiff, -qTurn * dt, qTurn * dt);
 
     const mScale = getArenaMobileScale();
-    const qSpeedPx = 88 * (0.68 + 0.32 * mScale) * qMult * (qs.selfSlowTimer > 0 ? 0.72 : 1.0);
+    const qSpeedPx = 88 * (0.68 + 0.32 * mScale) * qMult * (isQlkvSteer ? 1.25 : 1.0) * (qs.selfSlowTimer > 0 ? 0.72 : 1.0);
     const qnx = clamp(qh.x + Math.cos(qs.angle) * qSpeedPx * dt, 18, W - 18);
     const qny = clamp(qh.y + Math.sin(qs.angle) * qSpeedPx * dt, 18, H - 18);
     const qSpacing = 5.2 * mScale;
@@ -5110,6 +5192,56 @@ function updateArena(dt) {
         }
         arenaFoods.splice(fi, 1);
         spawnArenaFood();
+      }
+    }
+
+    // 3 VAI TRÒ TƯƠNG TÁC CỦA RẮN QLKV VỚI 14 PGD:
+    // (1) Giải cứu rắn dính 🍶 Say Rượu (-35%) ngay lập tức
+    // (2) Tiếp lửa cho nhóm dưới (#10-#14 hoặc Kén <30%) -> buff nhẹ tốc độ 2.5s
+    // (3) Đụng rắn PGD -> nảy nhẹ kèm câu nhắc chốt số F88 vui nhộn!
+    for (const k in qlkvFireCd) { qlkvFireCd[k] -= dt; if (qlkvFireCd[k] <= 0) delete qlkvFireCd[k]; }
+    for (const k in qlkvBumpCd) { qlkvBumpCd[k] -= dt; if (qlkvBumpCd[k] <= 0) delete qlkvBumpCd[k]; }
+
+    const qRankSorted = [...pgdState].sort((a, b) => (b.arenaScore - a.arenaScore) || (getEffectiveSpeedMult(b) - getEffectiveSpeedMult(a)));
+    const qRankByCode = {};
+    qRankSorted.forEach((p, idx) => { qRankByCode[p.code] = idx + 1; });
+
+    for (const ps of arenaSnakes) {
+      const ph = ps.segments[0];
+      if (!ph) continue;
+      const distQ = Math.hypot(ph.x - qnx, ph.y - qny);
+      const pCode = ps.pgd.code;
+      const pRank = qRankByCode[pCode] || 7;
+
+      // (1) Giải say rượu ngay lập tức!
+      if (ps.selfSlowTimer > 0 && distQ < 46 * mScale) {
+        ps.selfSlowTimer = 0;
+        spawnShockwave(ph.x, ph.y, "#38bdf8", 44);
+        spawnParticles(ph.x, ph.y, "#7dd3fc", 8, "spark");
+        spawnFloatText(ph.x, ph.y - 20, `⚜️ QLKV giải say cho ${ps.pgd.short.split(" ")[0]}!`, "#7dd3fc");
+        playTone(620, 0.08, "sine", 0.05, 880);
+      }
+
+      // (2) Tiếp lửa cho nhóm dưới (#10-#14 hoặc còn là Kén <30%)
+      const isUnderdog = pRank >= 10 || getEvolutionInfo(ps.pgd).stage === -1;
+      if (isUnderdog && !qlkvFireCd[pCode] && distQ < 44 * mScale) {
+        qlkvFireCd[pCode] = 12;
+        ps.boostTimer = Math.max(ps.boostTimer, 2.5);
+        spawnShockwave(ph.x, ph.y, "#ffd13b", 46);
+        spawnParticles(ph.x, ph.y, "#ffd13b", 8, "spark");
+        spawnFloatText(ph.x, ph.y - 20, `🔥 QLKV tiếp lửa ${ps.pgd.short.split(" ")[0]}!`, "#ffd13b");
+        playTone(540, 0.08, "triangle", 0.05, 760);
+      }
+
+      // (3) Đụng trực diện -> nảy nhẹ + câu nhắc chốt số F88 vui nhộn!
+      if (!qlkvBumpCd[pCode] && distQ < 26 * mScale) {
+        qlkvBumpCd[pCode] = 7;
+        const ux = (ph.x - qnx) / (distQ || 1);
+        const uy = (ph.y - qny) / (distQ || 1);
+        ps.bounceVx += ux * 150 * mScale;
+        ps.bounceVy += uy * 150 * mScale;
+        const quip = QLKV_COACH_QUIPS[Math.floor(Math.random() * QLKV_COACH_QUIPS.length)];
+        spawnFloatText(ph.x, ph.y - 24, quip, "#ffe57f");
       }
     }
   }
@@ -5642,7 +5774,17 @@ function renderLoop(ts) {
       }
       // Vẽ Rắn QLKV 5.6 (không xếp hạng, tiến hóa theo % MT ngày 40% KHM + 40% GNN + 20% Net!)
       if (qlkvSnake && qlkvSnake.segments.length) {
-        drawTetSnake(qlkvSnake.segments, qlkvSnake.angle, qlkvPgd, true, qlkvPgd.qlkvWeightedPct >= 90, timeSec, 0, 1, qlkvSnake.selfSlowTimer > 0, false, qlkvPgd.qlkvWeightedPct >= 100 ? "happy" : "", (qlkvSnake.eatPopTimer || 0) / 0.24);
+        if (qlkvManualPilot && qlkvPilotTarget) {
+          ctx.save();
+          ctx.strokeStyle = "#ffd13b";
+          ctx.lineWidth = 1.6;
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath();
+          ctx.arc(qlkvPilotTarget.x, qlkvPilotTarget.y, 10 + Math.sin(timeSec * 8) * 2, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+        drawTetSnake(qlkvSnake.segments, qlkvSnake.angle, qlkvPgd, true, qlkvPgd.qlkvWeightedPct >= 90 || qlkvManualPilot, timeSec, 0, 1, qlkvSnake.selfSlowTimer > 0, false, qlkvPgd.qlkvWeightedPct >= 100 ? "happy" : "", (qlkvSnake.eatPopTimer || 0) / 0.24);
       }
       // Draw sleek Mini Race Track at bottom of Arena
       drawMiniRaceTrack(sortedForDraw, timeSec);
@@ -6524,6 +6666,14 @@ function handleArenaPointer(clientX, clientY, isTouch = false) {
     }
   }
 
+  // (C0) Chế độ QLKV TỰ LÁI RẮN QLKV (không giới hạn thời gian!)
+  if (qlkvManualPilot) {
+    qlkvPilotTarget = { x: clamp(cx, 18, W - 18), y: clamp(cy, 18, H - 18) };
+    spawnShockwave(qlkvPilotTarget.x, qlkvPilotTarget.y, "#ffd13b", 28);
+    playTone(660, 0.04, "sine", 0.03, 880);
+    return true;
+  }
+
   // (C) Chế độ LÁI TRỰC TIẾP 120 GIÂY (Click / chạm / vuốt đâu rắn lao tới đó ăn vật phẩm!)
   if (activePilotCode && Date.now() < pilotEndMs) {
     pilotTarget = { x: clamp(cx, 18, W - 18), y: clamp(cy, 18, H - 18) };
@@ -6601,9 +6751,16 @@ canvas.addEventListener("mousemove", e => {
   canvas.style.cursor = over ? "pointer" : "default";
 });
 
-// Hỗ trợ vuốt cảm ứng liên tục trên điện thoại khi đang Lái 120s
+// Hỗ trợ vuốt cảm ứng liên tục trên điện thoại khi đang Lái 120s hoặc Lái Rắn QLKV
 canvas.addEventListener("touchmove", e => {
-  if (!activePilotCode || Date.now() >= pilotEndMs || !e.touches || !e.touches[0]) return;
+  if (!e.touches || !e.touches[0]) return;
+  if (qlkvManualPilot && !lineupMode) {
+    e.preventDefault();
+    const { x: tx, y: ty } = getCanvasCoords(e.touches[0].clientX, e.touches[0].clientY);
+    qlkvPilotTarget = { x: clamp(tx, 18, W - 18), y: clamp(ty, 18, H - 18) };
+    return;
+  }
+  if (!activePilotCode || Date.now() >= pilotEndMs) return;
   e.preventDefault();
   const { x: tx, y: ty } = getCanvasCoords(e.touches[0].clientX, e.touches[0].clientY);
   pilotTarget = { x: clamp(tx, 18, W - 18), y: clamp(ty, 18, H - 18) };
