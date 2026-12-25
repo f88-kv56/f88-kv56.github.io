@@ -1761,6 +1761,20 @@ function applyExternalPatch(patchMap, sourceLabel) {
     Object.assign(p, computeSnakeEnergy(p));
   });
   lastSyncSource = sourceLabel;
+
+  // Nếu dữ liệu Google Sheet vừa cập nhật toàn bộ 14 PGD về 0 (sang ngày làm việc mới)
+  // -> tự động reset điểm đua, tiến hóa & mở vòng đua mới!
+  const allSheetZero = updatedCount >= 10 && pgdState.every(p => (p.net || 0) === 0 && (p.gnn || 0) === 0 && (p.khm || 0) === 0);
+  const hasExistingProgress = raceFinished || pgdState.some(p => (p.arenaScore || 0) > 0);
+  if (allSheetZero && hasExistingProgress) {
+    raceFinished = false;
+    pgdState.forEach(p => { p.arenaScore = 0; });
+    arenaSnakes.forEach(s => { s.targetLen = computeTargetSnakeLen(s.pgd); s.lastEvoStage = -1; });
+    saveDailyProgress(true);
+    if (isCloudHost()) pushCloudLiveState(true);
+    showToast("🌅 Dữ liệu báo cáo đã về 0 toàn bộ — Reset 14 rắn về vạch xuất phát ngày mới!");
+  }
+
   syncArenaPgdRefs();
   renderFreezeBar();
   renderSidebar();
@@ -4012,7 +4026,7 @@ function exitPostGalaLineup() {
   if (drw) drw.style.display = "";
   document.querySelectorAll(".hud-top-left, .hud-top-right").forEach(el => { el.style.display = ""; });
   if (raceFinished) {
-    showToast("🏁 Đã chốt kết quả ngày — 14 rắn đang chạy tự do (điểm & chỉ số giữ nguyên)!");
+    showToast("🏁 Đã chốt giải ngày — 14 rắn tiếp tục chạy & tăng trưởng cho đến khi dữ liệu về 0!");
   }
 }
 
@@ -4876,15 +4890,13 @@ function updateArena(dt) {
       }
     }
 
-    // Dynamically adjust snake length strictly to live performance (locked once raceFinished!)
-    if (!raceFinished) {
-      s.targetLen = computeTargetSnakeLen(s.pgd);
-      if (s.segments.length < s.targetLen) {
-        const tail = s.segments[s.segments.length - 1];
-        s.segments.push({ x: tail.x, y: tail.y });
-      } else if (s.segments.length > s.targetLen && s.segments.length > 14) {
-        s.segments.pop();
-      }
+    // Dynamically adjust snake length strictly to live performance (tiếp tục tăng trưởng cho tới khi dữ liệu về 0!)
+    s.targetLen = computeTargetSnakeLen(s.pgd);
+    if (s.segments.length < s.targetLen) {
+      const tail = s.segments[s.segments.length - 1];
+      s.segments.push({ x: tail.x, y: tail.y });
+    } else if (s.segments.length > s.targetLen && s.segments.length > 14) {
+      s.segments.pop();
     }
 
     // Trail sparks for Overdrive / Boosted / Evolved snakes
@@ -4903,16 +4915,6 @@ function updateArena(dt) {
       const f = arenaFoods[fi];
       const hitDist = f.trapSlow > 0 ? 16 : pickupR;
       if (Math.hypot(f.x - nx, f.y - ny) < hitDist) {
-        if (raceFinished) {
-          // Đã chốt ngày -> chỉ ăn vui mắt ("măm!"), KHÔNG cộng điểm, KHÔNG tăng/giảm tốc hay chiều dài!
-          if (f.trapSlow <= 0) {
-            s.eatPopTimer = 0.24;
-            spawnParticles(f.x, f.y, f.color, 5);
-            arenaFoods.splice(fi, 1);
-            spawnArenaFood();
-          }
-          continue;
-        }
         if (f.trapSlow > 0) {
           // Ăn phải bẫy 🍶 Say Rượu Tết -> tự làm chậm bản thân -35% trong 5 giây!
           s.selfSlowTimer = f.trapSlow;
@@ -4936,7 +4938,7 @@ function updateArena(dt) {
         }
         arenaFoods.splice(fi, 1);
         spawnArenaFood();
-        if (s.pgd.arenaScore >= RACE_TARGET_PTS && (isCloudHost() || (lastCloudLiveScores && lastCloudLiveScores[s.pgd.code] >= RACE_TARGET_PTS))) {
+        if (!raceFinished && s.pgd.arenaScore >= RACE_TARGET_PTS && (isCloudHost() || (lastCloudLiveScores && lastCloudLiveScores[s.pgd.code] >= RACE_TARGET_PTS))) {
           triggerRaceVictory(s.pgd);
           return;
         }
@@ -5092,7 +5094,7 @@ function updateArena(dt) {
     renderSidebar();
   }
   progressSaveAccum += dt;
-  if (!raceFinished && progressSaveAccum > 5.0) {
+  if (progressSaveAccum > 5.0) {
     progressSaveAccum = 0;
     saveDailyProgress();
   }
