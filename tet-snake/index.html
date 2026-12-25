@@ -771,11 +771,11 @@
       <!-- Bottom Legend -->
       <div class="hud-bottom">
         <div class="legend" id="arenaLegend">
-          <span>🧧 Lì Xì (+10)</span>
-          <span>🪙 Kim Nguyên Bảo (+30)</span>
-          <span>🌸 Hoa Mai/Đào (+15)</span>
-          <span>🧨 Pháo Hoa (Hyper x2)</span>
-          <span>🍡 Bánh Chưng (+50)</span>
+          <span>🧧 Lì Xì (+4)</span>
+          <span>🪙 Kim Nguyên Bảo (+12)</span>
+          <span>🌸 Hoa Mai/Đào (+6)</span>
+          <span>🧨 Pháo Hoa (+10 · Hyper)</span>
+          <span>🍡 Bánh Chưng (+20)</span>
           <span style="color:#a78bfa">🍶 Say Rượu (Bẫy -35% 5s)</span>
           <span style="color:var(--gold)">· ⚡ Đầu giờ mở 5p: Click đầu rắn +0.05x</span>
         </div>
@@ -847,7 +847,7 @@
       <div class="side-content" id="panelRank">
         <div class="freeze-bar" id="freezeBar"></div>
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:11px;color:var(--muted)">
-          <span>Đích: <b style="color:var(--gold)">82.700đ · Chốt 22h30</b> · ♔ #1 · ♕ #2</span>
+          <span>Đích: <b style="color:var(--gold)">42.700đ · Chốt 22h30</b> · ♔ #1 · ♕ #2</span>
           <button class="btn sm cyan" onclick="resetArenaScores()">↺ Reset điểm</button>
         </div>
         <div id="pgdList"></div>
@@ -858,7 +858,7 @@
         <div class="info-box" style="border-color:rgba(255,209,59,0.35);background:rgba(255,209,59,0.07)">
           <b style="color:var(--gold)">💰 Luật Chốt Giải Ngày · Đấu Trường KV 5.6</b><br/>
           • 🥇 <b>Giải Nhất (♔):</b> <b style="color:var(--green)">100.000đ</b> · 🥈 <b>Giải Nhì (♕):</b> <b style="color:var(--cyan)">50.000đ</b><br/>
-          • Chạy đến <b>22h30</b>: ai chạm đích <b>82.700đ</b> trước đoạt giải ngay; tới <b>22h30</b> chưa ai chạm đích thì <b>Top 1 &amp; Top 2</b> hiện tại nhận giải!
+          • Chạy đến <b>22h30</b>: ai chạm đích <b>42.700đ</b> trước đoạt giải ngay; tới <b>22h30</b> chưa ai chạm đích thì <b>Top 1 &amp; Top 2</b> hiện tại nhận giải!
         </div>
 
         <div class="form-group">
@@ -892,7 +892,7 @@
             – <b>Tăng trưởng Net (20% · cột R/AA):</b> <code>+0.10x</code> mỗi +100tr (<b>không giới hạn trần</b>; âm Net trừ nhẹ tối đa <code>-0.12x</code>).<br/>
           • <b>Trước 14h00</b> quét khung <code>K–R</code> · <b>Từ 14h00</b> quét khung <code>T–AA</code>.<br/>
           • <b>🧊 Quyền Làm Chậm Top 1</b>: Top 1 Net, GNN, KHM (bằng KHM tất cả đều được) có 1 quyền <code>-0.20x</code>/tiếng; mỗi rắn bị làm chậm tối đa 1 lần/tiếng!<br/>
-          • <b>✨ Vòng Đời Tiến Hóa (Đích 82.700đ):</b> Dưới <code>30%</code> là <b>🥚 Kén Non</b> · <code>30%</code> (24.810đ) → <b>🐣 Nở Kén (Rắn Chibi)</b> · <code>50%</code> (41.350đ) → <b>⚔️ Cấp 1 Chiến Giáp</b> · <code>70%</code> (57.890đ) → <b>🔥 Cấp 2 Long Dực</b> · <code>90%</code> (74.430đ) → <b>👑 Cấp 3 Thần Long</b>!
+          • <b>✨ Vòng Đời Tiến Hóa (Đích 42.700đ):</b> Dưới <code>30%</code> là <b>🥚 Kén Non</b> · <code>30%</code> (12.810đ) → <b>🐣 Nở Kén (Rắn Chibi)</b> · <code>50%</code> (21.350đ) → <b>⚔️ Cấp 1 Chiến Giáp</b> · <code>70%</code> (29.890đ) → <b>🔥 Cấp 2 Long Dực</b> · <code>90%</code> (38.430đ) → <b>👑 Cấp 3 Thần Long</b>!
         </div>
 
         <div class="form-group">
@@ -1279,8 +1279,8 @@ function computeSnakeEnergy(pgd) {
 
 let pgdState = BASELINE_PGDS.map(p => ({ ...p, ...computeSnakeEnergy(p), arenaScore: 0, wins: 0 }));
 // Mốc về đích cả ngày (08:00 -> ~17:00 = 9 tiếng trên ngày thường GNN ~600tr, KHM ~15, Net ~1 tỷ):
-// Đo thực tế (~9.000đ/giờ ở tốc độ 1.68x): đích 82.700đ chốt lúc 22h30 -> đạt ~82% lúc 22h30, bứt tốc mạnh hơn sẽ hóa Thần Long 90%!
-const RACE_TARGET_PTS = 82700;
+// Căn đích 42.700đ + điểm vật phẩm tinh chỉnh (~3.800đ/giờ): vừa có ngay rắn nở kén & Chiến Giáp, vừa chạy đều tới 22h30!
+const RACE_TARGET_PTS = 42700;
 
 // ============================================================================
 // 2B. LIFE-CYCLE EVOLUTION SYSTEM (<30% COCOON -> 30% HATCH -> 50% -> 70% -> 90%)
@@ -2258,11 +2258,11 @@ function spawnFloatText(x, y, text, color = "#ffd13b") {
 
 // Tết Food Types (+ rare self-slow trap ~6% spawn chance)
 const FOOD_TYPES = [
-  { id: "lixi", emoji: "🧧", pts: 10, color: "#ff2a55", weight: 42, boost: 0, trapSlow: 0 },
-  { id: "hoa",  emoji: "🌸", pts: 15, color: "#ff66c4", weight: 23, boost: 0, trapSlow: 0 },
-  { id: "vang", emoji: "🪙", pts: 30, color: "#ffd13b", weight: 15, boost: 0, trapSlow: 0 },
-  { id: "phao", emoji: "🧨", pts: 25, color: "#ff7b00", weight: 9,  boost: 4.5, trapSlow: 0 },
-  { id: "banh", emoji: "🍡", pts: 50, color: "#00ff9d", weight: 5,  boost: 2.5, trapSlow: 0 },
+  { id: "lixi", emoji: "🧧", pts: 4,  color: "#ff2a55", weight: 42, boost: 0, trapSlow: 0 },
+  { id: "hoa",  emoji: "🌸", pts: 6,  color: "#ff66c4", weight: 23, boost: 0, trapSlow: 0 },
+  { id: "vang", emoji: "🪙", pts: 12, color: "#ffd13b", weight: 15, boost: 0, trapSlow: 0 },
+  { id: "phao", emoji: "🧨", pts: 10, color: "#ff7b00", weight: 9,  boost: 4.5, trapSlow: 0 },
+  { id: "banh", emoji: "🍡", pts: 20, color: "#00ff9d", weight: 5,  boost: 2.5, trapSlow: 0 },
   { id: "ruou", emoji: "🍶", pts: 0,  color: "#a78bfa", weight: 6,  boost: 0, trapSlow: 5.0 }
 ];
 
@@ -2304,7 +2304,7 @@ function computeTargetSnakeLen(pgd) {
   const netSeg = Math.floor(Math.max(0, pgd.net) / 16);
   const gnnSeg = Math.floor(Math.max(0, pgd.gnn) / 10);
   const khmSeg = Math.max(0, pgd.khm) * 3;
-  const raceSeg = Math.min(8, Math.floor((pgd.arenaScore || 0) / 10000));
+  const raceSeg = Math.min(8, Math.floor((pgd.arenaScore || 0) / 5000));
   return clamp(14 + netSeg + gnnSeg + khmSeg + raceSeg, 14, 46);
 }
 
