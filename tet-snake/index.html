@@ -445,24 +445,25 @@
     background: rgba(255, 209, 59, 0.14); border: 1px solid rgba(255, 209, 59, 0.4); color: #ffd13b;
   }
   .lineup-banner {
-    position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
-    display: none; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center;
-    background: linear-gradient(90deg, rgba(24, 9, 44, 0.94), rgba(45, 16, 66, 0.94));
-    border: 1.5px solid rgba(255, 209, 59, 0.72);
-    border-radius: 999px; padding: 6px 14px; z-index: 24;
-    box-shadow: 0 0 26px rgba(255, 209, 59, 0.3);
-    font-size: 12px; color: #fff7c2; font-weight: 700;
-    max-width: 94%;
+    position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%);
+    display: none; align-items: center; gap: 8px; flex-wrap: nowrap; justify-content: center;
+    background: linear-gradient(90deg, rgba(16, 7, 32, 0.92), rgba(34, 12, 52, 0.92));
+    border: 1.2px solid rgba(255, 209, 59, 0.55);
+    border-radius: 999px; padding: 4px 12px; z-index: 24;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.55), 0 0 18px rgba(255, 209, 59, 0.2);
+    font-size: 11px; color: #fff7c2; font-weight: 700;
+    max-width: 96%; white-space: nowrap;
   }
   .lineup-banner.show { display: flex; }
+  .lineup-banner .btn.sm { padding: 3px 9px; font-size: 10.5px; white-space: nowrap; flex-shrink: 0; }
+  #lineupBannerText { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   @media (max-width: 640px) {
     .gala-podium, .gala-grid14 { grid-template-columns: 1fr; }
     .lineup-banner {
-      top: 4px; border-radius: 10px; padding: 4px 8px;
-      font-size: 10px; gap: 5px; max-width: 97%; flex-wrap: nowrap;
+      bottom: 6px; border-radius: 999px; padding: 4px 8px;
+      font-size: 10px; gap: 5px; max-width: 96%;
     }
-    .lineup-banner .btn.sm { padding: 3px 7px; font-size: 10px; white-space: nowrap; flex-shrink: 0; }
-    #lineupBannerText { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .lineup-banner .btn.sm { padding: 3px 7px; font-size: 10px; }
   }
 
   /* Surge Toast */
@@ -3782,8 +3783,8 @@ let lineupHoveredCode = null;
 function getLineupSlotRect(rank) {
   const idx = clamp((Number(rank) || 1) - 1, 0, 13);
   const isMob = W < 620;
-  const topSafe = isMob ? 42 : 70;
-  const botSafe = isMob ? 10 : 22;
+  const topSafe = isMob ? 10 : 14;
+  const botSafe = isMob ? 46 : 50;
   const sidePad = isMob ? 8 : Math.max(18, W * 0.022);
   const gapX = isMob ? 6 : 12;
   const gapY = isMob ? 6 : 14;
