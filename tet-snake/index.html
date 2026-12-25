@@ -1355,12 +1355,14 @@ let cloudPushInFlight = false;
 const MY_TAB_ID = "tab-" + Math.random().toString(36).slice(2, 10) + "-" + Date.now().toString(36);
 let cloudHostId = "";
 let cloudHostHeartbeat = 0;
+let cloudHostIsAdmin = false;
 const HOST_LEASE_TIMEOUT_MS = 45000;
 
 function isCloudHost() {
-  if (isAdminUnlocked) return true; // Máy QLKV luôn được ưu tiên làm Trọng Tài Chính (Host)
-  if (!cloudHostId || cloudHostId === MY_TAB_ID) return true;
-  if (Date.now() - cloudHostHeartbeat > HOST_LEASE_TIMEOUT_MS) return true; // Host cũ đã tắt tab -> tự động tiếp quản!
+  const leaseExpired = !cloudHostId || (Date.now() - cloudHostHeartbeat > HOST_LEASE_TIMEOUT_MS);
+  if (leaseExpired || cloudHostId === MY_TAB_ID) return true;
+  // Nếu máy QLKV mở và Host hiện tại chỉ là máy PGD thường -> QLKV tiếp quản làm Host chính (2 tab QLKV ko tranh nhau!)
+  if (isAdminUnlocked && !cloudHostIsAdmin) return true;
   return false;
 }
 
@@ -2100,8 +2102,8 @@ if (localStorage.getItem("kv56_snake_sidebar_collapsed") === "1") {
 }
 
 function check19hCutoff() {
-  // Đúng 19h00:00 (và chưa chốt giải ngày hôm nay) -> tự động nổi còi chốt sổ trao giải Top 1 (100k) & Top 2 (50k)!
-  if (raceFinished) return;
+  // Đúng 19h00:00 (và chưa chốt giải ngày hôm nay) -> chỉ máy Host tự động nổi còi chốt sổ trao giải Top 1 (100k) & Top 2 (50k)!
+  if (raceFinished || !isCloudHost()) return;
   const now = new Date();
   if (now.getHours() >= 19) {
     const archive = loadDailyArchive();
@@ -2303,7 +2305,7 @@ function computeTargetSnakeLen(pgd) {
   const netSeg = Math.floor(Math.max(0, pgd.net) / 16);
   const gnnSeg = Math.floor(Math.max(0, pgd.gnn) / 10);
   const khmSeg = Math.max(0, pgd.khm) * 3;
-  const raceSeg = Math.min(8, Math.floor((pgd.arenaScore || 0) / 25000));
+  const raceSeg = Math.min(8, Math.floor((pgd.arenaScore || 0) / 2800));
   return clamp(14 + netSeg + gnnSeg + khmSeg + raceSeg, 14, 46);
 }
 
@@ -3641,7 +3643,7 @@ function updateArena(dt) {
         }
         arenaFoods.splice(fi, 1);
         spawnArenaFood();
-        if (s.pgd.arenaScore >= RACE_TARGET_PTS) {
+        if (s.pgd.arenaScore >= RACE_TARGET_PTS && (isCloudHost() || (lastCloudLiveScores && lastCloudLiveScores[s.pgd.code] >= RACE_TARGET_PTS))) {
           triggerRaceVictory(s.pgd);
           return;
         }
@@ -4334,6 +4336,7 @@ function applyCloudLiveState(remote) {
   if (remote.hostId) {
     cloudHostId = remote.hostId;
     cloudHostHeartbeat = Number(remote.hostHeartbeat || remote.updatedAt || 0);
+    cloudHostIsAdmin = !!remote.hostIsAdmin;
   }
   const amHost = isCloudHost();
 
@@ -4429,6 +4432,7 @@ async function pushCloudLiveState(force = false, actionOnly = false) {
     if (amHost || force) {
       cloudHostId = MY_TAB_ID;
       cloudHostHeartbeat = nowMs;
+      cloudHostIsAdmin = isAdminUnlocked;
     }
     const payload = {
       date: _todayDateStr,
@@ -4436,6 +4440,7 @@ async function pushCloudLiveState(force = false, actionOnly = false) {
       resetNonce: localResetNonce,
       hostId: cloudHostId || MY_TAB_ID,
       hostHeartbeat: amHost || force ? nowMs : cloudHostHeartbeat,
+      hostIsAdmin: amHost || force ? isAdminUnlocked : cloudHostIsAdmin,
       scores,
       wins,
       slowedBy,
