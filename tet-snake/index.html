@@ -892,7 +892,7 @@
             – <b>Tăng trưởng Net (20% · cột R/AA):</b> <code>+0.10x</code> mỗi +100tr (<b>không giới hạn trần</b>; âm Net trừ nhẹ tối đa <code>-0.12x</code>).<br/>
           • <b>Trước 14h00</b> quét khung <code>K–R</code> · <b>Từ 14h00</b> quét khung <code>T–AA</code>.<br/>
           • <b>🧊 Quyền Làm Chậm Top 1</b>: Top 1 Net, GNN, KHM (bằng KHM tất cả đều được) có 1 quyền <code>-0.20x</code>/tiếng; mỗi rắn bị làm chậm tối đa 1 lần/tiếng!<br/>
-          • <b>✨ Tiến Hóa 3 Cấp theo Điểm Đua (22.700đ):</b> Chạm <code>50%</code> (11.350đ) → <b>⚔️ Cấp 1 Chiến Giáp</b> · <code>70%</code> (15.890đ) → <b>🔥 Cấp 2 Long Dực</b> · <code>90%</code> (20.430đ) → <b>👑 Cấp 3 Thần Long Tối Thượng</b>!
+          • <b>✨ Vòng Đời Tiến Hóa (Đích 22.700đ):</b> Dưới <code>30%</code> là <b>🥚 Kén Non</b> · <code>30%</code> (6.810đ) → <b>🐣 Nở Kén (Rắn Chibi)</b> · <code>50%</code> (11.350đ) → <b>⚔️ Cấp 1 Chiến Giáp</b> · <code>70%</code> (15.890đ) → <b>🔥 Cấp 2 Long Dực</b> · <code>90%</code> (20.430đ) → <b>👑 Cấp 3 Thần Long</b>!
         </div>
 
         <div class="form-group">
@@ -1283,8 +1283,10 @@ let pgdState = BASELINE_PGDS.map(p => ({ ...p, ...computeSnakeEnergy(p), arenaSc
 const RACE_TARGET_PTS = 22700;
 
 // ============================================================================
-// 2B. 3-STAGE EVOLUTION SYSTEM (50% -> 70% -> 90% OF 22.700đ RACE TARGET)
+// 2B. LIFE-CYCLE EVOLUTION SYSTEM (<30% COCOON -> 30% HATCH -> 50% -> 70% -> 90%)
 // ============================================================================
+const EVO_COCOON = { stage: -1, pct: 0,  name: "Kén Non",    icon: "🥚", color: "#f9a8d4", bg: "rgba(249,168,212,0.18)", border: "rgba(249,168,212,0.55)" };
+const EVO_HATCH  = { stage: 0,  pct: 30, name: "Đã Nở",      icon: "🐣", color: "#34d399", bg: "rgba(52,211,153,0.18)",  border: "rgba(52,211,153,0.55)" };
 const EVO_THRESHOLDS = [
   { stage: 1, pct: 50, name: "Chiến Giáp", icon: "⚔️", color: "#38bdf8", bg: "rgba(56,189,248,0.22)", border: "rgba(56,189,248,0.75)" },
   { stage: 2, pct: 70, name: "Long Dực",   icon: "🔥", color: "#fb923c", bg: "rgba(251,146,60,0.24)", border: "rgba(251,146,60,0.82)" },
@@ -1296,13 +1298,29 @@ function getEvolutionInfo(pgd) {
   if (pct >= 90) return { ...EVO_THRESHOLDS[2], pct };
   if (pct >= 70) return { ...EVO_THRESHOLDS[1], pct };
   if (pct >= 50) return { ...EVO_THRESHOLDS[0], pct };
-  return { stage: 0, pct, name: "", icon: "", color: "", bg: "", border: "" };
+  if (pct >= 30) return { ...EVO_HATCH, pct };
+  return { ...EVO_COCOON, pct };
 }
 
 function triggerEvolutionBurst(snake, evo) {
-  if (!snake || !evo || evo.stage <= 0) return;
+  if (!snake || !evo || evo.stage < 0) return;
   snake.lastEvoStage = evo.stage;
   const h = snake.segments[0];
+  if (evo.stage === 0) {
+    // Hiệu ứng Nở Kén siêu cute khi chạm mốc 30%!
+    if (h) {
+      spawnShockwave(h.x, h.y, "#34d399", 56);
+      spawnShockwave(h.x, h.y, "#fde047", 38);
+      spawnParticles(h.x, h.y, "#fff7ed", 20, "dot");
+      spawnParticles(h.x, h.y, snake.pgd.primary, 18, "spark");
+      spawnFloatText(h.x, h.y - 24, `🐣 ${snake.pgd.short.split(" ")[0]} NỞ KÉN THÀNH CÔNG (30%)!`, "#34d399");
+    }
+    playTone(520, 0.11, "triangle", 0.08, 920);
+    setTimeout(() => playTone(780, 0.14, "sine", 0.07, 1180), 90);
+    showToast(`🐣 ${snake.pgd.icon} ${snake.pgd.short} chạm 30% — KÉN ĐÃ NỞ RA RẮN CHIBI TẾT!`);
+    renderSidebar();
+    return;
+  }
   if (h) {
     spawnShockwave(h.x, h.y, evo.color, 64 + evo.stage * 18);
     spawnShockwave(h.x, h.y, "#ffffff", 42 + evo.stage * 14);
@@ -1317,7 +1335,7 @@ function triggerEvolutionBurst(snake, evo) {
   screenShake = Math.max(screenShake, 5 + evo.stage * 3);
   playTone(440 + evo.stage * 80, 0.14, "triangle", 0.09, 880 + evo.stage * 120);
   setTimeout(() => playTone(660 + evo.stage * 100, 0.18, "sine", 0.08, 1180 + evo.stage * 140), 110);
-  showToast(`✨ ${snake.pgd.icon} ${snake.pgd.short} chạm ${evo.pct}% — BIẾN HÌNH CẤP ${evo.stage}: ${evo.icon} ${evo.name.toUpperCase()}!`);
+  showToast(`✨ ${snake.pgd.icon} ${snake.pgd.short} chạm ${Math.round(evo.pct)}% — BIẾN HÓA CẤP ${evo.stage}: ${evo.icon} ${evo.name.toUpperCase()}!`);
   renderSidebar();
 }
 
@@ -1327,7 +1345,8 @@ function previewEvolutions() {
   const targets = [
     { pgd: sorted[0], pct: 0.92 },
     { pgd: sorted[1], pct: 0.72 },
-    { pgd: sorted[2], pct: 0.52 }
+    { pgd: sorted[2], pct: 0.52 },
+    { pgd: sorted[3], pct: 0.35 }
   ];
   targets.forEach(item => {
     if (!item.pgd) return;
@@ -1341,7 +1360,7 @@ function previewEvolutions() {
   });
   saveDailyProgress();
   renderSidebar();
-  showToast("✨ Đã bật xem trước 3 cấp Tiến Hóa (92% 👑 Thần Long · 72% 🔥 Long Dực · 52% ⚔️ Chiến Giáp) — bấm Reset điểm để về 0!");
+  showToast("✨ Xem trước đủ 5 dạng: 92% 👑 Thần Long · 72% 🔥 Long Dực · 52% ⚔️ Chiến Giáp · 35% 🐣 Đã Nở · <30% 🥚 Kén Non!");
 }
 const ARENA_FOOD_COUNT = 18;
 const DAILY_PROGRESS_KEY = "kv56_tet_snake_progress_v1";
@@ -2307,6 +2326,7 @@ function initArena() {
       boostTimer: 0,
       selfSlowTimer: 0,
       angryTimer: 0,
+      lastEvoStage: getEvolutionInfo(pgd).stage,
       bounceVx: 0,
       bounceVy: 0,
       bounceCd: 0,
@@ -2355,7 +2375,7 @@ function resetArenaScores(forceInternal = false) {
   closeGalaBoard();
   localResetNonce = Date.now();
   pgdState.forEach(p => { p.arenaScore = 0; });
-  arenaSnakes.forEach(s => { s.targetLen = computeTargetSnakeLen(s.pgd); s.lastEvoStage = 0; });
+  arenaSnakes.forEach(s => { s.targetLen = computeTargetSnakeLen(s.pgd); s.lastEvoStage = -1; });
   saveDailyProgress(true);
   pushCloudLiveState(true);
   renderSidebar();
@@ -2400,13 +2420,141 @@ function drawTetSnake(segments, angle, pgd, isSpotlight, boostActive, timeSec, r
   if (!segments.length) return;
   const evo = getEvolutionInfo(pgd);
   const evoStage = evo.stage;
+  const isCocoon = evoStage === -1;
   // Chênh lệch kích thước +2%/hạng + phình oai vệ theo cấp tiến hóa (+8% / +16% / +24%)
   const rankScale = 1.0 + Math.max(0, 14 - rankPos) * 0.02;
-  const evoScale = 1.0 + evoStage * 0.08;
+  const evoScale = 1.0 + Math.max(0, evoStage) * 0.08;
   const baseR = (isSpotlight ? 12.2 : 11.2) * rankScale * evoScale;
   const isSlowed = !!slowedBy[pgd.code];
+  const head = segments[0];
 
-  // Soft outer neon ribbon glow pass for silky smoothness (+ Evolution Aura!)
+  // ==========================================================================
+  // DẠNG < 30%: BÉ KÉN TƠ TẾT SIÊU CUTE (nảy lon ton, thắt nơ vàng, mặt kawaii!)
+  // ==========================================================================
+  if (isCocoon) {
+    const hopPhase = timeSec * 7.5 + pgd.short.length * 1.3;
+    const nearHatch = evo.pct >= 24;
+    const tremble = nearHatch ? Math.sin(timeSec * 36) * 0.09 : 0;
+    const wiggle = Math.sin(hopPhase) * 0.14 + tremble;
+    const stretchX = 1.0 + Math.sin(hopPhase * 2) * 0.05;
+    const stretchY = 1.0 - Math.sin(hopPhase * 2) * 0.05;
+    const hopY = -Math.abs(Math.sin(hopPhase)) * 3.5;
+    const cr = baseR * 1.18;
+
+    ctx.save();
+    ctx.translate(head.x, head.y + hopY);
+
+    // Bóng mềm bên dưới kén (cho cảm giác nảy lon ton!)
+    ctx.fillStyle = "rgba(0, 0, 0, 0.32)";
+    ctx.beginPath();
+    ctx.ellipse(0, cr * 1.05 - hopY * 0.6, cr * 0.92, cr * 0.32, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Hào quang pastel mềm quanh bé kén
+    ctx.shadowColor = isSlowed ? "#38bdf8" : (nearHatch ? "#ffd13b" : pgd.primary);
+    ctx.shadowBlur = nearHatch ? 18 : 11;
+
+    ctx.rotate(wiggle);
+    ctx.scale(stretchX, stretchY);
+
+    // Chùm tơ đuôi nhỏ xíu vẫy sau kén
+    const facingLeft = Math.cos(angle) < 0;
+    const tailDir = facingLeft ? 1 : -1;
+    ctx.fillStyle = "#fff7ed";
+    ctx.beginPath();
+    ctx.arc(tailDir * cr * 0.95, cr * 0.18 + Math.sin(hopPhase * 2) * 2, cr * 0.28, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Thân Kén Tơ hình trứng bầu dục siêu mũm mĩm (gradient trắng kem -> màu riêng PGD)
+    const cg = ctx.createRadialGradient(-cr * 0.3, -cr * 0.35, cr * 0.15, 0, 0, cr * 1.25);
+    cg.addColorStop(0, "#fffdf5");
+    cg.addColorStop(0.55, pgd.primary);
+    cg.addColorStop(1, pgd.secondary || pgd.primary);
+    ctx.fillStyle = cg;
+    ctx.strokeStyle = nearHatch ? "#fde047" : "#ffffff";
+    ctx.lineWidth = nearHatch ? 2.2 : 1.6;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, cr * 0.92, cr * 1.12, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Vân sợi tơ lụa quấn chéo mềm mại quanh thân kén
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.36)";
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.arc(0, cr * 0.18, cr * 0.88, 0.25, Math.PI - 0.25);
+    ctx.moveTo(-cr * 0.78, cr * 0.42);
+    ctx.quadraticCurveTo(0, cr * 0.78, cr * 0.78, cr * 0.42);
+    ctx.moveTo(-cr * 0.74, -cr * 0.45);
+    ctx.quadraticCurveTo(0, -cr * 0.72, cr * 0.74, -cr * 0.45);
+    ctx.stroke();
+
+    // Nơ ruy-băng đỏ-vàng Tết siêu xinh trên đỉnh đầu kén!
+    ctx.fillStyle = "#ff2a55";
+    ctx.strokeStyle = "#fde047";
+    ctx.lineWidth = 1.2;
+    [-1, 1].forEach(side => {
+      ctx.beginPath();
+      ctx.ellipse(side * cr * 0.34, -cr * 1.06, cr * 0.32, cr * 0.19, side * 0.35, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+    });
+    ctx.fillStyle = "#ffd13b";
+    ctx.beginPath(); ctx.arc(0, -cr * 1.05, cr * 0.16, 0, Math.PI * 2); ctx.fill();
+
+    // Vết nứt ánh sáng vàng lấp lánh khi kén chạm 24%–29% (sắp nở!)
+    if (nearHatch) {
+      ctx.strokeStyle = "#fef08a";
+      ctx.lineWidth = 2.0;
+      ctx.shadowColor = "#ffd13b"; ctx.shadowBlur = 8;
+      ctx.beginPath();
+      ctx.moveTo(-cr * 0.55, -cr * 0.42);
+      ctx.lineTo(-cr * 0.22, -cr * 0.22);
+      ctx.lineTo(cr * 0.05, -cr * 0.48);
+      ctx.lineTo(cr * 0.32, -cr * 0.25);
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+    }
+
+    // Khuôn mặt Kawaii siêu cưng trên thân kén (2 mắt chớp long lanh + má hồng + miệng :3)
+    const blink = (Math.sin(timeSec * 1.9 + pgd.short.length) > 0.96);
+    [-1, 1].forEach(side => {
+      const ex = side * cr * 0.32;
+      const ey = -cr * 0.06;
+      if (isDizzy) {
+        ctx.strokeStyle = "#7e22ce"; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.arc(ex, ey, cr * 0.17, 0, Math.PI * 1.7); ctx.stroke();
+      } else if (blink) {
+        ctx.strokeStyle = "#1e092e"; ctx.lineWidth = 1.8; ctx.lineCap = "round";
+        ctx.beginPath(); ctx.arc(ex, ey + 1, cr * 0.15, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke();
+      } else {
+        ctx.fillStyle = "#180828";
+        ctx.beginPath(); ctx.arc(ex, ey, cr * 0.18, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath(); ctx.arc(ex - cr * 0.05, ey - cr * 0.06, cr * 0.075, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(ex + cr * 0.06, ey + cr * 0.05, cr * 0.035, 0, Math.PI * 2); ctx.fill();
+      }
+      // Má hồng phấn
+      ctx.fillStyle = "rgba(255, 95, 155, 0.55)";
+      ctx.beginPath();
+      ctx.ellipse(side * cr * 0.52, cr * 0.14, cr * 0.16, cr * 0.10, 0, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    // Miệng cười :3 nhỏ xinh
+    ctx.strokeStyle = "#1e092e";
+    ctx.lineWidth = 1.5;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.arc(-cr * 0.08, cr * 0.14, cr * 0.09, 0.1, Math.PI - 0.1);
+    ctx.arc(cr * 0.08, cr * 0.14, cr * 0.09, 0.1, Math.PI - 0.1);
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  // Soft outer neon ribbon glow pass for silky smoothness (+ Evolution Aura!) — chỉ vẽ thân khi đã nở kén (>= 30%)
+  if (!isCocoon) {
   ctx.save();
   ctx.beginPath();
   ctx.moveTo(segments[0].x, segments[0].y);
@@ -2762,7 +2910,6 @@ function drawTetSnake(segments, angle, pgd, isSpotlight, boostActive, timeSec, r
   }
 
   // ADORABLE KAWAII CHIBI TẾT HEADS (9 distinct cute styles: big sparkling eyes, rosy cheeks, cute hats/ears/flowers!)
-  const head = segments[0];
   ctx.save();
   ctx.translate(head.x, head.y);
   ctx.rotate(angle);
@@ -3039,6 +3186,7 @@ function drawTetSnake(segments, angle, pgd, isSpotlight, boostActive, timeSec, r
   }
 
   ctx.restore();
+  } // end if (!isCocoon)
 
   // --- Orbiting Evolution Runic Halo (Cấp 2: 4 ngọc lửa · Cấp 3: Nhật Luân Hoàng Kim + 6 ngọc thần!) ---
   if (evoStage >= 2 && currentMode === "arena") {
@@ -3237,7 +3385,7 @@ function drawTetSnake(segments, angle, pgd, isSpotlight, boostActive, timeSec, r
     const isQueen = rankCrown === 2;
     const isPiloted = activePilotCode === pgd.code;
     const effSpd = getEffectiveSpeedMult(pgd);
-    const marks = (evoStage >= 1 ? ` ${evo.icon}` : "") + (headClickBoosted[pgd.code] ? " ⚡" : "") + (isSlowed ? " ❄️" : "") + (isPiloted ? " 🎮" : "");
+    const marks = (isCocoon ? " 🥚" : (evoStage >= 1 ? ` ${evo.icon}` : "")) + (headClickBoosted[pgd.code] ? " ⚡" : "") + (isSlowed ? " ❄️" : "") + (isPiloted ? " 🎮" : "");
     const crownPrefix = isLeader ? "♔ " : (isQueen ? "♕ " : "");
     ctx.save();
     ctx.font = isSpotlight || isLeader || isQueen || isPiloted || evoStage >= 2 ? "800 12px Segoe UI" : "700 11px Segoe UI";
@@ -3573,7 +3721,7 @@ function updateArena(dt) {
           s.pgd.arenaScore += f.pts;
           s.targetLen = computeTargetSnakeLen(s.pgd);
           const newEvo = getEvolutionInfo(s.pgd);
-          if (newEvo.stage > (s.lastEvoStage || 0)) {
+          if (newEvo.stage > (s.lastEvoStage ?? -1)) {
             triggerEvolutionBurst(s, newEvo);
           }
           if (f.boost > 0) s.boostTimer = f.boost;
@@ -3600,7 +3748,8 @@ function updateArena(dt) {
 
   const getSnakePower = (s) => {
     const spd = getEffectiveSpeedMult(s.pgd);
-    const evoBonus = getEvolutionInfo(s.pgd).stage * 0.18;
+    const stg = getEvolutionInfo(s.pgd).stage;
+    const evoBonus = stg < 0 ? -0.10 : stg * 0.18;
     const rankBonus = Math.max(0, 14 - (rankMap[s.pgd.code] || 7)) * 0.025;
     const debuff = (slowedBy[s.pgd.code] || s.selfSlowTimer > 0) ? 0.75 : 1.0;
     return Math.max(0.35, (spd + evoBonus + rankBonus) * debuff);
@@ -3688,7 +3837,8 @@ function updateArena(dt) {
         break;
       }
 
-      // 2. Head-to-Body collision (con mạnh hơn ủi dạt thân con yếu sang 1 bên thay vì tự bật ngược!)
+      // 2. Head-to-Body collision (con mạnh hơn ủi dạt thân con yếu sang 1 bên; bỏ qua thân tàng hình nếu B đang là Kén!)
+      if (getEvolutionInfo(b.pgd).stage === -1) continue;
       let hitBody = false;
       for (let k = 2; k < b.segments.length; k += 2) {
         const seg = b.segments[k];
@@ -4568,9 +4718,8 @@ function renderSidebar() {
     const tierCls = `tier-${p.tier}`;
     const barPct = clamp(Math.round((p.arenaScore / RACE_TARGET_PTS) * 100), 4, 100);
     const evo = getEvolutionInfo(p);
-    const evoBadgeHtml = evo.stage >= 1
-      ? `<span class="evo-badge" style="color:${evo.color};background:${evo.bg};border:1px solid ${evo.border}">${evo.icon} Cấp ${evo.stage} · ${evo.name}</span>`
-      : "";
+    const evoBadgeText = evo.stage >= 1 ? `${evo.icon} Cấp ${evo.stage} · ${evo.name}` : `${evo.icon} ${evo.name}`;
+    const evoBadgeHtml = `<span class="evo-badge" style="color:${evo.color};background:${evo.bg};border:1px solid ${evo.border}">${evoBadgeText}</span>`;
     const effSpd = getEffectiveSpeedMult(p);
     const clickMark = headClickBoosted[p.code] ? " ⚡" : "";
     const slowMark = slowedBy[p.code] ? " ❄️" : "";
@@ -4624,8 +4773,9 @@ function renderSidebar() {
           <span>KHM: <b style="color:var(--cyan)">${p.khm}</b></span>
           <span style="text-align:right">Đua: <b style="color:var(--gold)">${p.arenaScore}</b></span>
         </div>
-        <div class="energy-track" title="Vạch tiến hóa: 50% (Chiến Giáp) · 70% (Long Dực) · 90% (Thần Long)">
+        <div class="energy-track" title="Vạch tiến hóa: 30% (Nở Kén) · 50% (Chiến Giáp) · 70% (Long Dực) · 90% (Thần Long)">
           <div class="energy-fill" style="width:${barPct}%;background:linear-gradient(90deg,${p.primary},${evo.stage >= 2 ? evo.color : p.secondary})"></div>
+          <span class="evo-tick" style="left:30%"></span>
           <span class="evo-tick" style="left:50%"></span>
           <span class="evo-tick" style="left:70%"></span>
           <span class="evo-tick" style="left:90%"></span>
