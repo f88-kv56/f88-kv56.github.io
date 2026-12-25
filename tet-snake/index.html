@@ -2287,7 +2287,7 @@ const floatTexts = [];
 let screenShake = 0;
 
 function spawnParticles(x, y, color, count = 12, kind = "dot") {
-  if (particles.length > 420) return; // keep silky 60fps
+  if (particles.length > 160) return; // keep silky 60fps on mobile & laptop
   for (let i = 0; i < count; i++) {
     const a = Math.random() * Math.PI * 2;
     const sp = kind === "spark" ? (140 + Math.random() * 260)
@@ -3999,89 +3999,12 @@ function triggerLineupReaction(snake) {
   const hx = snake.segments[0] ? snake.segments[0].x : home.x;
   const hy = snake.segments[0] ? snake.segments[0].y : home.y;
 
-  if (tier === "top1") {
-    // TOP 1: Cực kỳ bùng nổ — lao đi ngẫu nhiên ủi cả sân + hào quang + pháo hoa + sấm vàng!
-    screenShake = Math.max(screenShake, 9);
-    spawnShockwave(hx, hy, "#ffd13b", 120);
-    spawnShockwave(hx, hy, "#ffffff", 82);
-    spawnShockwave(hx, hy, "#ff2a55", 98);
-    spawnLightning(hx, hy, "#ffd13b", 8);
-    spawnParticles(hx, hy, "#ffd13b", 40, "spark");
-    spawnParticles(hx, hy, "#ff5e84", 24, "petal");
-    spawnParticles(hx, hy, "#00f5ff", 20, "spark");
-    spawnFloatText(hx, hy - 34, `👑 #1 ${name} · BÁ CHỦ CÀN QUÉT SÂN KHẤU! 🔥⚡`, "#ffd13b");
-    setTimeout(() => spawnFloatText(W * 0.5, H * 0.18, `🏆 ${name} · ${meta.progressPct.toFixed(1)}% · BUFF MAI +${meta.nextDayBuffPct}%!`, "#fff7c2"), 450);
-    [523, 659, 784, 1046, 1318].forEach((freq, i) => {
-      setTimeout(() => playTone(freq, 0.14, i % 2 === 0 ? "triangle" : "sine", 0.08, freq * 1.06), i * 85);
-    });
-  } else if (tier === "top2") {
-    // TOP 2: Á Quân phóng ngẫu nhiên đi ủi các rắn hạng dưới (gặp Top 1 thì tự bật ra!)
-    screenShake = Math.max(screenShake, 5.5);
-    spawnShockwave(hx, hy, "#f472b6", 92);
-    spawnShockwave(hx, hy, "#ffd13b", 62);
-    spawnParticles(hx, hy, "#f472b6", 30, "spark");
-    spawnParticles(hx, hy, "#ffd13b", 18, "petal");
-    spawnFloatText(hx, hy - 30, `🥈 #2 Á QUÂN ${name} · PHÓNG ĐI QUẨY SÂN! ✨`, "#f472b6");
-    [494, 622, 740, 988].forEach((freq, i) => {
-      setTimeout(() => playTone(freq, 0.11, "triangle", 0.065, freq * 1.04), i * 80);
-    });
-  } else if (tier === "top3") {
-    // TOP 3: Hào hứng rực rỡ, xoay vòng ăn mừng + hoa mai/đào + hào quang neon
-    screenShake = Math.max(screenShake, 4.0);
-    spawnShockwave(hx, hy, "#38bdf8", 82);
-    spawnShockwave(hx, hy, "#ffd13b", 54);
-    spawnParticles(hx, hy, "#38bdf8", 26, "spark");
-    spawnParticles(hx, hy, "#ffd13b", 16, "petal");
-    spawnFloatText(hx, hy - 30, `🥉 #3 PHONG ĐỘ ĐỈNH CAO! ${name} ✨`, "#38bdf8");
-    [494, 622, 740, 988].forEach((freq, i) => {
-      setTimeout(() => playTone(freq, 0.11, "triangle", 0.065, freq * 1.04), i * 80);
-    });
-  } else if (tier === "mid") {
-    // TOP 4-7: Tích cực, nhún nhảy vui vẻ + ánh sáng xanh dịu
-    const col = rank <= 5 ? "#34d399" : "#22d3ee";
-    spawnShockwave(hx, hy, col, 56);
-    spawnParticles(hx, hy, col, 16, "spark");
-    spawnParticles(hx, hy, "#fde047", 10, "petal");
-    const msgs = [
-      `✨ #${rank} ${name} · VỮNG PHONG ĐỘ! +${meta.nextDayBuffPct}%`,
-      `💪 #${rank} ${name} · MAI BỨT TỐC VÀO TOP 3!`,
-      `🌸 #${rank} ${name} · TỰ TIN LÊN NÀO! +${meta.nextDayBuffPct}%`
-    ];
-    spawnFloatText(hx, hy - 26, msgs[rank % msgs.length], col);
-    playTone(440, 0.09, "sine", 0.055, 660);
-    setTimeout(() => playTone(587, 0.11, "triangle", 0.05, 784), 95);
-  } else if (tier === "low") {
-    // TOP 8-11: Hụt hơi, lo lắng, đổ mồ hôi + lảo đảo nhẹ
-    spawnShockwave(hx, hy, "#94a3b8", 40);
-    spawnParticles(hx, hy, "#94a3b8", 12, "dot");
-    spawnParticles(hx, hy, "#7dd3fc", 8, "dot");
-    const msgs = [
-      `😓 #${rank} ${name} · HƠI ĐUỐI RỒI... MAI CỐ LÊN!`,
-      `💦 #${rank} ${name} · THỞ OXY! MAI GỠ LẠI NHÉ!`,
-      `😵‍💫 #${rank} ${name} · HỤT HƠI CUỐI NGÀY...`
-    ];
-    spawnFloatText(hx, hy - 26, msgs[rank % msgs.length], "#fbbf24");
-    playTone(340, 0.12, "triangle", 0.05, 250);
-    setTimeout(() => playTone(260, 0.16, "sine", 0.045, 195), 120);
-  } else {
-    // TOP 12-14: Hiệu ứng tiêu cực, mây đen mưa bão, run rẩy đáy bảng!
-    screenShake = Math.max(screenShake, rank === 14 ? 5 : 3);
-    spawnShockwave(hx, hy, "#64748b", 52);
-    spawnLightning(hx, hy - 24, "#94a3b8", rank === 14 ? 5 : 3);
-    spawnParticles(hx, hy, "#475569", 18, "dot");
-    spawnParticles(hx, hy, "#38bdf8", 14, "snow");
-    const msg = rank === 14
-      ? `💀 #14 ${name} · ĐỘI SỔ RỒI! BÃO TỐ KÉO TỚI 😭⛈️`
-      : (rank === 13
-        ? `🥶 #13 ${name} · LẠNH LẼO ĐÁY BẢNG... SOS! 🌧️`
-        : `🌧️ #12 ${name} · MÂY ĐEN KÉO TỚI... CỨU VỚI! 😰`);
-    spawnFloatText(hx, hy - 32, msg, rank === 14 ? "#f87171" : "#c084fc");
-    // Comedic sad trombone (Bb -> A -> Ab -> G slide)
-    const sadNotes = [233, 220, 207, 196];
-    sadNotes.forEach((freq, i) => {
-      setTimeout(() => playTone(freq, i === 3 ? 0.36 : 0.14, "sawtooth", 0.04, i === 3 ? 168 : freq * 0.97), i * 165);
-    });
-  }
+  // Hiệu ứng xuất kích gọn nhẹ (60fps siêu mượt, bỏ hoàn toàn hiệu ứng nặng tích cực/tiêu cực)
+  const accentCol = rank === 1 ? "#ffd13b" : (rank === 2 ? "#f472b6" : (rank === 3 ? "#38bdf8" : snake.pgd.primary));
+  spawnShockwave(hx, hy, accentCol, rank <= 2 ? 64 : 46);
+  spawnParticles(hx, hy, accentCol, 8, "spark");
+  spawnFloatText(hx, hy - 26, `⚡ #${rank} ${name.split(" ")[0]} xuất kích!`, accentCol);
+  playTone(440 + Math.max(0, 14 - rank) * 28, 0.08, "triangle", 0.055, 620 + Math.max(0, 14 - rank) * 32);
 }
 
 function updateLineupSnakes(dt) {
@@ -4228,27 +4151,25 @@ function updateLineupSnakes(dt) {
               crawlNotified: false,
               rankDiff
             };
-            screenShake = Math.max(screenShake, clamp(2.2 + rankDiff * 0.45, 2.5, 9));
-            spawnShockwave(hitSeg.x, hitSeg.y, isTop1 ? "#ffd13b" : s.pgd.primary, 42 + rankDiff * 4);
-            spawnParticles(hitSeg.x, hitSeg.y, other.pgd.primary, 10 + rankDiff, "spark");
-            if (rankDiff >= 8) spawnLightning(hitSeg.x, hitSeg.y, "#ffd13b", 3);
+            screenShake = Math.max(screenShake, clamp(2.0 + rankDiff * 0.35, 2.2, 7));
+            spawnShockwave(hitSeg.x, hitSeg.y, isTop1 ? "#ffd13b" : s.pgd.primary, 40 + rankDiff * 3.5);
+            spawnParticles(hitSeg.x, hitSeg.y, other.pgd.primary, 8, "spark");
             const hitMsg = rankDiff >= 9
-              ? `💥 #${otherRank} ${other.pgd.short.split(" ")[0]} VĂNG CỰC MẠNH!! 😭`
+              ? `💥 #${otherRank} ${other.pgd.short.split(" ")[0]} VĂNG CỰC MẠNH!!`
               : (rankDiff >= 5
                 ? `💫 #${otherRank} ${other.pgd.short.split(" ")[0]} bị #${a.rank} ủi bay!`
                 : `😵 #${otherRank} ${other.pgd.short.split(" ")[0]} bị ủi văng!`);
             spawnFloatText(hitSeg.x, hitSeg.y - 22, hitMsg, rankDiff >= 9 ? "#f87171" : "#fbbf24");
-            playTone(260 + rankDiff * 18, 0.10, "sawtooth", 0.045, 120);
+            playTone(260 + rankDiff * 18, 0.09, "sawtooth", 0.04, 120);
           } else {
             // ĐỤNG VÀO CON MẠNH HƠN (otherRank < a.rank) -> TỰ BẬT NGƯỢC RA (khoảng cách càng lớn bật càng xa!)
             const rankDiff = Math.max(1, a.rank - otherRank);
             const bounceSpd = (250 + rankDiff * 60) * mScale;
             const bounceDur = 0.40 + rankDiff * 0.08;
             const backAng = Math.atan2(-uy, -ux) + (Math.random() - 0.5) * 0.45;
-            screenShake = Math.max(screenShake, clamp(2.5 + rankDiff * 0.4, 3, 8));
-            spawnShockwave(hitSeg.x, hitSeg.y, otherRank === 1 ? "#ffd13b" : "#38bdf8", 52 + rankDiff * 3.5);
-            if (otherRank === 1 || rankDiff >= 6) spawnLightning(hitSeg.x, hitSeg.y, "#ffd13b", 4);
-            spawnParticles(head.x, head.y, "#ffd13b", 14 + rankDiff, "spark");
+            screenShake = Math.max(screenShake, clamp(2.2 + rankDiff * 0.35, 2.5, 6.5));
+            spawnShockwave(hitSeg.x, hitSeg.y, otherRank === 1 ? "#ffd13b" : "#38bdf8", 46 + rankDiff * 3);
+            spawnParticles(head.x, head.y, "#ffd13b", 8, "spark");
 
             if (rankDiff >= 7) {
               // Chênh quá lớn (vd #14 đụng #1/#2) -> tự bật văng xa tít rồi lủi thủi bò về luôn!
@@ -4262,7 +4183,7 @@ function updateLineupSnakes(dt) {
                 crawlNotified: false,
                 rankDiff
               };
-              spawnFloatText(head.x, head.y - 26, `🛡️ Đụng #${otherRank} quá mạnh! #${a.rank} BẬT VĂNG XA!! 😂💥`, "#ffd13b");
+              spawnFloatText(head.x, head.y - 26, `🛡️ Đụng #${otherRank} quá mạnh! #${a.rank} BẬT VĂNG XA!! 💥`, "#ffd13b");
             } else {
               a.recoilTimer = bounceDur;
               a.recoilVx = Math.cos(backAng) * bounceSpd;
@@ -4270,36 +4191,14 @@ function updateLineupSnakes(dt) {
               s.angle = backAng;
               const nw = pickRandomRamWaypoint(s); a.wpX = nw.x; a.wpY = nw.y;
               const bMsg = otherRank === 1
-                ? `🛡️ TOP 1 BẤT KHẢ XÂM PHẠM! #${a.rank} bật ra! 😆⚡`
-                : `🛡️ Đụng #${otherRank} mạnh hơn! #${a.rank} tự bật ra! 😅`;
+                ? `🛡️ TOP 1 BẤT KHẢ XÂM PHẠM! #${a.rank} bật ra! ⚡`
+                : `🛡️ Đụng #${otherRank} mạnh hơn! #${a.rank} tự bật ra!`;
               spawnFloatText(oh.x, oh.y - 28, bMsg, otherRank === 1 ? "#ffd13b" : "#7dd3fc");
             }
-            playTone(320, 0.09, "square", 0.05, 580);
-            setTimeout(() => playTone(220, 0.14, "triangle", 0.05, 140), 80);
+            playTone(320, 0.08, "square", 0.045, 560);
+            setTimeout(() => playTone(220, 0.12, "triangle", 0.045, 140), 75);
             break;
           }
-        }
-      }
-
-      // Hiệu ứng hạt chạy theo cấp bậc (tích cực -> tiêu cực)
-      const vfxInterval = a.rank === 1 ? 0.08 : (a.rank <= 3 ? 0.11 : (a.rank <= 7 ? 0.18 : (a.rank <= 11 ? 0.24 : 0.18)));
-      if (s.showAnim && a.vfxTick >= vfxInterval) {
-        a.vfxTick = 0;
-        if (a.rank === 1) {
-          spawnParticles(head.x, head.y, Math.random() < 0.6 ? "#ffd13b" : "#ff5e84", 5, "spark");
-          if (Math.random() < 0.45) spawnParticles(head.x, head.y, "#fff7c2", 3, "petal");
-          if (Math.random() < 0.26) spawnShockwave(head.x, head.y, "#ffd13b", 56);
-          if (Math.random() < 0.22) spawnLightning(head.x, head.y, "#ffd13b", 3);
-        } else if (a.rank <= 3) {
-          spawnParticles(head.x, head.y, a.rank === 2 ? "#f472b6" : "#38bdf8", 4, "spark");
-          if (Math.random() < 0.45) spawnParticles(head.x, head.y, "#ffd13b", 2, "petal");
-        } else if (a.rank <= 7) {
-          spawnParticles(head.x, head.y, "#34d399", 3, "dot");
-        } else if (a.rank <= 11) {
-          spawnParticles(head.x + (Math.random() - 0.5) * 16, head.y - 6, "#7dd3fc", 2, "dot");
-        } else {
-          spawnParticles(head.x + (Math.random() - 0.5) * 24, head.y - 24, "#64748b", 2, "dot");
-          if (a.rank === 14 && Math.random() < 0.22) spawnLightning(head.x, head.y - 20, "#a855f7", 2);
         }
       }
 
@@ -4517,16 +4416,25 @@ function drawLineupStage(timeSec) {
     }
     ctx.fillStyle = cardGrad;
     ctx.strokeStyle = ringCol;
-    ctx.globalAlpha = isHover || isAnim ? 0.95 : (rank <= 2 ? 0.55 + 0.2 * pulse : 0.30);
+    ctx.globalAlpha = isHover || isAnim ? 0.96 : (rank <= 2 ? 0.62 + 0.18 * pulse : 0.34);
     ctx.lineWidth = isHover || isAnim ? 2.2 : (rank === 1 ? 1.8 : 1.1);
-    if (isHover || isAnim || rank === 1) {
-      ctx.shadowColor = ringCol;
-      ctx.shadowBlur = isHover || isAnim ? 18 : 12;
-    }
     ctx.beginPath();
     ctx.roundRect(rect.left, rect.topY, rect.cellW, rect.cellH, isMob ? 10 : 14);
     ctx.fill();
     ctx.stroke();
+
+    // Sleek zero-lag metallic corner accent brackets for Top 1, Top 2 & active/hovered card
+    if (rank <= 2 || isHover || isAnim) {
+      const cLen = isMob ? 7 : 11;
+      ctx.globalAlpha = isHover || isAnim ? 0.95 : 0.78;
+      ctx.strokeStyle = rank === 1 ? "#fff7c2" : ringCol;
+      ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      // top-left & top-right corner ticks
+      ctx.moveTo(rect.left + 2, rect.topY + cLen); ctx.lineTo(rect.left + 2, rect.topY + 2); ctx.lineTo(rect.left + cLen, rect.topY + 2);
+      ctx.moveTo(rect.left + rect.cellW - cLen, rect.topY + 2); ctx.lineTo(rect.left + rect.cellW - 2, rect.topY + 2); ctx.lineTo(rect.left + rect.cellW - 2, rect.topY + cLen);
+      ctx.stroke();
+    }
 
     // Soft spotlight glow behind snake body / cocoon
     ctx.shadowBlur = 0;
@@ -4596,121 +4504,30 @@ function drawLineupOverlayVfx(timeSec) {
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       const floatOff = Math.sin(timeSec * 9) * 5;
-      ctx.fillText("😄", hx, hy - 34 + floatOff);
+      ctx.fillText("😄", hx, hy - 32 + floatOff);
       ctx.font = "12px Segoe UI Emoji, sans-serif";
-      ctx.fillText("💕", hx - 22, hy - 22 - floatOff);
-      ctx.fillText("✨", hx + 22, hy - 24 + floatOff);
+      ctx.fillText("💕", hx - 20, hy - 20 - floatOff);
+      ctx.fillText("✨", hx + 20, hy - 22 + floatOff);
       ctx.restore();
     }
 
-    if (!s.showAnim) continue;
-    const a = s.showAnim;
-    const fade = clamp(a.timer / 0.5, 0, 1);
-
-    ctx.save();
-    ctx.globalAlpha = fade;
-
-    if (a.tier === "top1") {
-      // Hào quang Thần Long xoay rực rỡ quanh đầu Top 1!
-      ctx.translate(hx, hy);
-      const auraGrad = ctx.createRadialGradient(0, 0, 8, 0, 0, 74);
-      auraGrad.addColorStop(0, "rgba(255, 247, 194, 0.55)");
-      auraGrad.addColorStop(0.45, "rgba(255, 209, 59, 0.28)");
-      auraGrad.addColorStop(1, "rgba(255, 42, 85, 0)");
-      ctx.fillStyle = auraGrad;
-      ctx.beginPath();
-      ctx.arc(0, 0, 74, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Rotating sunbeam rays
-      ctx.rotate(timeSec * 3.4);
-      for (let r = 0; r < 12; r++) {
-        ctx.rotate((Math.PI * 2) / 12);
-        ctx.fillStyle = r % 2 === 0 ? "rgba(255, 209, 59, 0.42)" : "rgba(255, 255, 255, 0.32)";
-        ctx.beginPath();
-        ctx.moveTo(14, -2.5);
-        ctx.lineTo(68 + Math.sin(timeSec * 9 + r) * 10, 0);
-        ctx.lineTo(14, 2.5);
-        ctx.closePath();
-        ctx.fill();
-      }
-      // Double golden rings
-      ctx.strokeStyle = "#ffd13b";
-      ctx.lineWidth = 2.2;
-      ctx.shadowColor = "#ffd13b"; ctx.shadowBlur = 16;
-      ctx.beginPath(); ctx.arc(0, 0, 32 + Math.sin(timeSec * 8) * 4, 0, Math.PI * 2); ctx.stroke();
-    } else if (a.tier === "top2" || a.tier === "top3") {
-      const col = a.tier === "top2" ? "#f472b6" : "#38bdf8";
-      ctx.translate(hx, hy);
-      const g = ctx.createRadialGradient(0, 0, 6, 0, 0, 52);
-      g.addColorStop(0, col + "55");
-      g.addColorStop(1, "rgba(0,0,0,0)");
-      ctx.fillStyle = g;
-      ctx.beginPath(); ctx.arc(0, 0, 52, 0, Math.PI * 2); ctx.fill();
-      ctx.rotate(-timeSec * 2.8);
+    // Dải hào quang tốc độ siêu nhẹ (0 shadowBlur, 60fps mượt) khi rắn đang lao đi hoặc văng!
+    if ((s.showAnim || (s.lineupKnock && s.lineupKnock.flyTimer > 0)) && s.segments.length > 3) {
+      const col = s.showAnim
+        ? (s.showAnim.rank === 1 ? "#ffd13b" : (s.showAnim.rank === 2 ? "#f472b6" : s.pgd.primary))
+        : "#94a3b8";
+      ctx.save();
       ctx.strokeStyle = col;
-      ctx.lineWidth = 2;
-      ctx.setLineDash([7, 5]);
-      ctx.beginPath(); ctx.arc(0, 0, 28, 0, Math.PI * 2); ctx.stroke();
-    } else if (a.tier === "mid") {
-      ctx.translate(hx, hy);
-      ctx.strokeStyle = "#34d399";
-      ctx.lineWidth = 1.8;
-      ctx.globalAlpha = fade * 0.7;
-      ctx.beginPath(); ctx.arc(0, 0, 24 + Math.sin(timeSec * 7) * 4, 0, Math.PI * 2); ctx.stroke();
-    } else if (a.tier === "low") {
-      // Giọt mồ hôi lớn & vòng lo lắng
-      ctx.fillStyle = "#38bdf8";
-      ctx.shadowColor = "#38bdf8"; ctx.shadowBlur = 6;
-      const dropY = hy - 22 + ((timeSec * 45) % 24);
+      ctx.globalAlpha = 0.24;
+      ctx.lineWidth = s.showAnim && s.showAnim.rank === 1 ? 10 : 6;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
       ctx.beginPath();
-      ctx.moveTo(hx + 16, dropY - 6);
-      ctx.quadraticCurveTo(hx + 21, dropY + 2, hx + 16, dropY + 5);
-      ctx.quadraticCurveTo(hx + 11, dropY + 2, hx + 16, dropY - 6);
-      ctx.fill();
-    } else {
-      // TOP 12-14: Đám mây đen + mưa rào + xoáy u ám trên đầu!
-      const cloudY = hy - 42;
-      // Dark gloomy vignette aura around snake
-      const darkG = ctx.createRadialGradient(hx, hy, 4, hx, hy, 48);
-      darkG.addColorStop(0, a.rank === 14 ? "rgba(88, 28, 135, 0.45)" : "rgba(30, 41, 59, 0.42)");
-      darkG.addColorStop(1, "rgba(0, 0, 0, 0)");
-      ctx.fillStyle = darkG;
-      ctx.beginPath(); ctx.arc(hx, hy, 48, 0, Math.PI * 2); ctx.fill();
-
-      // Falling rain streaks
-      ctx.strokeStyle = a.rank === 14 ? "rgba(192, 132, 252, 0.85)" : "rgba(148, 163, 184, 0.8)";
-      ctx.lineWidth = 1.6;
-      for (let r = 0; r < 6; r++) {
-        const rx = hx - 20 + r * 8;
-        const ry = cloudY + 10 + ((timeSec * 120 + r * 17) % 44);
-        ctx.beginPath();
-        ctx.moveTo(rx, ry);
-        ctx.lineTo(rx - 3, ry + 10);
-        ctx.stroke();
-      }
-
-      // Billowing dark storm cloud
-      ctx.fillStyle = a.rank === 14 ? "#1e1b4b" : "#334155";
-      ctx.strokeStyle = a.rank === 14 ? "#a855f7" : "#64748b";
-      ctx.lineWidth = 1.4;
-      ctx.beginPath();
-      ctx.arc(hx - 14, cloudY + 2, 11, 0, Math.PI * 2);
-      ctx.arc(hx, cloudY - 4, 14, 0, Math.PI * 2);
-      ctx.arc(hx + 14, cloudY + 2, 11, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.moveTo(s.segments[0].x, s.segments[0].y);
+      for (let i = 2; i < s.segments.length; i += 2) ctx.lineTo(s.segments[i].x, s.segments[i].y);
       ctx.stroke();
-
-      // Tiny skull or storm icon on cloud for #14
-      if (a.rank === 14) {
-        ctx.font = "12px Segoe UI Emoji, sans-serif";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText("⛈️", hx, cloudY - 3);
-      }
+      ctx.restore();
     }
-
-    ctx.restore();
   }
 }
 
@@ -5375,7 +5192,6 @@ function renderLoop(ts) {
     if (p.kind === "spark") {
       ctx.strokeStyle = p.color;
       ctx.lineWidth = 2.2;
-      ctx.shadowColor = p.color; ctx.shadowBlur = 10;
       ctx.beginPath();
       ctx.moveTo(p.x, p.y);
       ctx.lineTo(p.x - p.vx * 0.045, p.y - p.vy * 0.045);
@@ -5384,7 +5200,6 @@ function renderLoop(ts) {
       ctx.translate(p.x, p.y);
       ctx.rotate(p.rot);
       ctx.fillStyle = p.color;
-      ctx.shadowColor = p.color; ctx.shadowBlur = 8;
       ctx.beginPath();
       ctx.ellipse(0, 0, p.size, p.size * 0.55, 0, 0, Math.PI * 2);
       ctx.fill();
@@ -5393,7 +5208,6 @@ function renderLoop(ts) {
       ctx.rotate(p.rot);
       ctx.strokeStyle = p.color;
       ctx.lineWidth = 1.5;
-      ctx.shadowColor = p.color; ctx.shadowBlur = 8;
       const r = p.size;
       for (let a = 0; a < 3; a++) {
         ctx.beginPath();
@@ -5403,7 +5217,6 @@ function renderLoop(ts) {
       }
     } else {
       ctx.fillStyle = p.color;
-      ctx.shadowColor = p.color; ctx.shadowBlur = 8;
       ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill();
     }
     ctx.restore();
