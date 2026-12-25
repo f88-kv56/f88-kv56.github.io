@@ -3853,6 +3853,7 @@ function enterPostGalaLineup(rec) {
     s.lineupRank = meta.rank;
     s.showAnim = null;
     s.lineupKnock = null;
+    s.lineupReturn = false;
     s.lineupHappyTimer = 0;
     s.selfSlowTimer = 0;
     s.angryTimer = 0;
@@ -3882,7 +3883,7 @@ function enterPostGalaLineup(rec) {
 function exitPostGalaLineup() {
   lineupMode = false;
   lineupHoveredCode = null;
-  arenaSnakes.forEach(s => { s.showAnim = null; s.lineupKnock = null; s.lineupHappyTimer = 0; });
+  arenaSnakes.forEach(s => { s.showAnim = null; s.lineupKnock = null; s.lineupReturn = false; s.lineupHappyTimer = 0; });
   const banner = document.getElementById("lineupBanner");
   if (banner) banner.classList.remove("show");
   const leg = document.getElementById("arenaLegend");
@@ -3931,6 +3932,7 @@ function triggerLineupReaction(snake) {
   else { duration = 3.8; tier = "bottom"; }
 
   snake.lineupKnock = null;
+  snake.lineupReturn = false;
   snake.lineupHappyTimer = 0;
 
   const firstWp = (rank <= 2) ? pickRandomRamWaypoint(snake) : null;
@@ -4289,6 +4291,41 @@ function updateLineupSnakes(dt) {
         s.selfSlowTimer = 0;
         s.angryTimer = 0;
         s.boostTimer = 0;
+        // Nếu đang ở xa ô của mình -> tự uốn lượn bò về ô thay vì bị kéo thẳng về!
+        if (Math.hypot(home.x - head.x, home.y - head.y) > 16) {
+          s.lineupReturn = true;
+        }
+      }
+    } else if (s.lineupReturn) {
+      // Tự uốn lượn bò về ô của mình sau khi chạy lòng vòng!
+      const dx = home.x - head.x;
+      const dy = home.y - head.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist <= 12) {
+        s.lineupReturn = false;
+      } else {
+        const desiredAng = Math.atan2(dy, dx) + Math.sin(timeSec * 8 + rank) * 0.22;
+        let diff = desiredAng - s.angle;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+        s.angle += diff * clamp(dt * 10, 0, 1);
+        const retSpeed = (rank <= 2 ? 240 : 185) * (0.72 + 0.28 * mScale);
+        const step = Math.min(dist, retSpeed * dt);
+        head.x += Math.cos(s.angle) * step;
+        head.y += Math.sin(s.angle) * step;
+        s.boostTimer = 0;
+        s.selfSlowTimer = 0;
+        s.angryTimer = 0;
+        for (let i = 1; i < s.segments.length; i++) {
+          const prev = s.segments[i - 1];
+          const cur = s.segments[i];
+          const sdx = prev.x - cur.x, sdy = prev.y - cur.y;
+          const sd = Math.hypot(sdx, sdy);
+          if (sd > segStep) {
+            cur.x = prev.x - (sdx / sd) * segStep;
+            cur.y = prev.y - (sdy / sd) * segStep;
+          }
+        }
       }
     } else if (s.lineupKnock) {
       // Bị Top 1 hoặc Top 2 ủi văng -> bay ra rồi lủi thủi bò về vị trí!
