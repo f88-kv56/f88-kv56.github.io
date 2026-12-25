@@ -2562,7 +2562,7 @@ function getArenaMobileScale() {
   return Math.round(sc * 100) / 100;
 }
 
-function drawTetSnake(segments, angle, pgd, isSpotlight, boostActive, timeSec, rankCrown = 0, rankPos = 7, isDizzy = false, isAngry = false) {
+function drawTetSnake(segments, angle, pgd, isSpotlight, boostActive, timeSec, rankCrown = 0, rankPos = 7, isDizzy = false, isAngry = false, mood = "", eatPop = 0) {
   if (!segments.length) return;
   const evo = getEvolutionInfo(pgd);
   const evoStage = evo.stage;
@@ -3268,7 +3268,50 @@ function drawTetSnake(segments, angle, pgd, isSpotlight, boostActive, timeSec, r
     ctx.fillRect(-r * 0.85, -r * 0.55, r * 0.32, r * 1.1);
   }
 
-  // --- Cute Chibi Plump Head Base (tròn bầu bĩnh 3D bóng mịn, nổi khối gọn nét) ---
+  // --- Cute Chibi Plump Head Base (tròn bầu bĩnh 3D bóng mịn + hiệu ứng "măm!" phồng nhẹ khi ăn quà) ---
+  const popScale = eatPop > 0 ? (1 + Math.sin(clamp(eatPop, 0, 1) * Math.PI) * 0.22) : 1;
+  if (popScale !== 1) ctx.scale(popScale, popScale);
+
+  // Cute Mini Festive Red-Gold Neck Scarf for Top 1 & Top 2!
+  if ((rankCrown === 1 || rankCrown === 2) && currentMode === "arena") {
+    const scarfWave = Math.sin(timeSec * 9 + rankCrown) * r * 0.16;
+    ctx.save();
+    ctx.fillStyle = rankCrown === 1 ? "#dc2626" : "#db2777";
+    ctx.strokeStyle = "#ffd13b";
+    ctx.lineWidth = 1.1;
+    // Scarf collar band at back of head
+    ctx.beginPath();
+    ctx.ellipse(-r * 0.72, 0, r * 0.34, r * 0.88, 0, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+    // 2 cute fluttering scarf tails
+    ctx.beginPath();
+    ctx.moveTo(-r * 0.85, r * 0.35);
+    ctx.quadraticCurveTo(-r * 1.45, r * 0.65 + scarfWave, -r * 1.85, r * 0.45 + scarfWave * 1.3);
+    ctx.lineTo(-r * 1.65, r * 0.78 + scarfWave);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // Tiny Cute Pink Forked Snake Tongue flicking out periodically!
+  const tongueCycle = (timeSec * 1.1 + pgd.short.length * 0.6) % 3.6;
+  if (!isDizzy && mood !== "panic" && mood !== "sad" && tongueCycle > 3.22) {
+    const tExt = Math.sin(((tongueCycle - 3.22) / 0.38) * Math.PI) * r * 0.68;
+    ctx.save();
+    ctx.strokeStyle = "#ff5c8a";
+    ctx.lineWidth = Math.max(1.3, r * 0.14);
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(r * 0.96, 0);
+    ctx.lineTo(r * 0.96 + tExt, 0);
+    ctx.moveTo(r * 0.96 + tExt, 0);
+    ctx.lineTo(r * 0.96 + tExt + r * 0.22, -r * 0.16);
+    ctx.moveTo(r * 0.96 + tExt, 0);
+    ctx.lineTo(r * 0.96 + tExt + r * 0.22, r * 0.16);
+    ctx.stroke();
+    ctx.restore();
+  }
+
   const headGrad = ctx.createRadialGradient(-r * 0.25, -r * 0.32, r * 0.12, 0, 0, r * 1.18);
   headGrad.addColorStop(0, "rgba(255,255,255,0.34)");
   headGrad.addColorStop(0.28, pgd.primary);
@@ -3322,12 +3365,36 @@ function drawTetSnake(segments, angle, pgd, isSpotlight, boostActive, timeSec, r
   ctx.ellipse(r * 0.15, r * 0.68, r * 0.22, r * 0.14, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  // --- Big Glossy Kawaii Anime Eyes (with gentle periodic blink) OR Swirling Dizzy Eyes (@ @) when drunk! ---
+  // --- Big Glossy Kawaii Anime Eyes (with gentle blink, happy ^ ^, panicked > <, or dizzy @ @!) ---
   const blinkPhase = (timeSec + pgd.short.length * 0.85) % 4.8;
-  const isBlinking = !isDizzy && !isAngry && blinkPhase > 4.66;
+  const isBlinking = !isDizzy && !isAngry && !mood && blinkPhase > 4.66;
   [-1, 1].forEach(side => {
     const ex = r * 0.38;
     const ey = side * r * 0.42;
+    if (mood === "panic" || mood === "sad") {
+      // Mặt hoảng > < cực hài khi bị ủi văng hoặc lủi thủi bò về!
+      ctx.strokeStyle = "#1a0624";
+      ctx.lineWidth = Math.max(1.6, r * 0.16);
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      const sgn = side;
+      ctx.beginPath();
+      ctx.moveTo(ex - r * 0.18, ey - sgn * r * 0.18);
+      ctx.lineTo(ex + r * 0.16, ey);
+      ctx.lineTo(ex - r * 0.18, ey + sgn * r * 0.18);
+      ctx.stroke();
+      return;
+    }
+    if (mood === "happy") {
+      // Mắt cười tít ^ ^ vui vẻ!
+      ctx.strokeStyle = "#1a0624";
+      ctx.lineWidth = Math.max(1.6, r * 0.15);
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.arc(ex + r * 0.04, ey, r * 0.21, Math.PI * 0.72, Math.PI * 1.28);
+      ctx.stroke();
+      return;
+    }
     if (isBlinking) {
       ctx.strokeStyle = "#1a0624";
       ctx.lineWidth = Math.max(1.5, r * 0.14);
@@ -3366,13 +3433,17 @@ function drawTetSnake(segments, angle, pgd, isSpotlight, boostActive, timeSec, r
     }
   });
 
-  // --- Tiny Cute Smile (or wavy dizzy mouth when drunk) ---
+  // --- Tiny Cute Smile (or dizzy O-mouth / sad frown when knocked!) ---
   ctx.strokeStyle = "#1e092e";
   ctx.lineWidth = 1.5;
   ctx.lineCap = "round";
-  if (isDizzy) {
+  if (isDizzy || mood === "panic") {
     ctx.beginPath();
     ctx.arc(r * 0.76, 0, r * 0.13, 0, Math.PI * 2);
+    ctx.stroke();
+  } else if (mood === "sad") {
+    ctx.beginPath();
+    ctx.arc(r * 0.86, 0, r * 0.15, Math.PI * 0.65, Math.PI * 1.35);
     ctx.stroke();
   } else {
     ctx.beginPath();
@@ -3629,6 +3700,16 @@ function drawTetSnake(segments, angle, pgd, isSpotlight, boostActive, timeSec, r
  * ============================================================================ */
 function drawTetItem(x, y, f, timeSec) {
   const itemScale = Math.max(0.68, getArenaMobileScale());
+  const bob = Math.sin(timeSec * 4 + f.pulse) * 3;
+  // Soft bouncing ground shadow underneath each Tết item (cute toy feel, 0 shadowBlur!)
+  ctx.save();
+  const shScale = (1 - (bob + 3) * 0.035) * itemScale;
+  ctx.fillStyle = "rgba(0, 0, 0, 0.34)";
+  ctx.beginPath();
+  ctx.ellipse(x, y + 13 * itemScale - bob * 0.5, 10.5 * shScale, 3.8 * shScale, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
   ctx.save();
   ctx.translate(x, y);
   if (itemScale < 0.99) ctx.scale(itemScale, itemScale);
@@ -4436,6 +4517,24 @@ function drawLineupStage(timeSec) {
       ctx.stroke();
     }
 
+    // Stage Spotlight Cone shining down from top of card for Top 1, Top 2 & Top 3 (0 shadowBlur!)
+    if (rank <= 3) {
+      const coneTopW = rect.cellW * 0.24;
+      const coneBotW = rect.cellW * 0.86;
+      const coneGrad = ctx.createLinearGradient(rect.x, rect.topY + rect.headerH, rect.x, rect.botY - rect.footerH);
+      coneGrad.addColorStop(0, ringCol + (rank === 1 ? "2c" : "20"));
+      coneGrad.addColorStop(0.65, ringCol + "0c");
+      coneGrad.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = coneGrad;
+      ctx.beginPath();
+      ctx.moveTo(rect.x - coneTopW * 0.5, rect.topY + rect.headerH);
+      ctx.lineTo(rect.x + coneTopW * 0.5, rect.topY + rect.headerH);
+      ctx.lineTo(rect.x + coneBotW * 0.5, rect.botY - rect.footerH);
+      ctx.lineTo(rect.x - coneBotW * 0.5, rect.botY - rect.footerH);
+      ctx.closePath();
+      ctx.fill();
+    }
+
     // Soft spotlight glow behind snake body / cocoon
     ctx.shadowBlur = 0;
     ctx.globalAlpha = 1;
@@ -4491,7 +4590,13 @@ function drawLineupStage(timeSec) {
 }
 
 function drawLineupOverlayVfx(timeSec) {
-  for (const s of arenaSnakes) {
+  // Bong bóng thoại chibi siêu nhẹ xoay vòng qua từng rắn đang đứng chờ (1 bóng mỗi 3.6s, rất gọn!)
+  const bubbleSlot = Math.floor(timeSec / 3.6) % Math.max(1, arenaSnakes.length);
+  const bubblePhase = (timeSec % 3.6) / 3.6;
+  const bubbleAlpha = bubblePhase < 0.14 ? (bubblePhase / 0.14) : (bubblePhase > 0.82 ? Math.max(0, (1 - bubblePhase) / 0.18) : 1);
+
+  for (let idx = 0; idx < arenaSnakes.length; idx++) {
+    const s = arenaSnakes[idx];
     if (!s.segments[0]) continue;
     const hx = s.segments[0].x;
     const hy = s.segments[0].y;
@@ -4528,7 +4633,127 @@ function drawLineupOverlayVfx(timeSec) {
       ctx.stroke();
       ctx.restore();
     }
+
+    // Bong bóng thoại chibi dễ thương khi rắn đang đứng nghỉ trong ô
+    if (idx === bubbleSlot && !s.showAnim && !s.lineupKnock && !s.lineupReturn && s.lineupHappyTimer <= 0 && bubbleAlpha > 0.05) {
+      const rk = s.lineupRank || 7;
+      const isEgg = getEvolutionInfo(s.pgd).stage === -1;
+      const quip = rk === 1 ? "Đỉnh chóp nha~ 😎"
+        : (rk === 2 ? "Á quân cực nét! ✨"
+        : (rk === 3 ? "Top 3 quá đã! 💪"
+        : (rk <= 7 ? "Mai bứt tốc nhé! 🔥"
+        : (isEgg ? "Sắp nở rồi! 🥚"
+        : (rk >= 12 ? "Đừng ủi tui nha... 😅" : "Cố lên nào! ✨")))));
+      const isMob = W < 620;
+      ctx.save();
+      ctx.globalAlpha = bubbleAlpha * 0.92;
+      ctx.font = isMob ? "700 8.5px Segoe UI, sans-serif" : "700 10px Segoe UI, sans-serif";
+      const bw = ctx.measureText(quip).width + (isMob ? 10 : 14);
+      const bh = isMob ? 15 : 19;
+      const bx = clamp(hx, bw * 0.5 + 8, W - bw * 0.5 - 8);
+      const by = Math.max(bh + 6, hy - (rk <= 2 ? (isMob ? 32 : 48) : (isMob ? 22 : 30)));
+      ctx.fillStyle = "rgba(18, 9, 36, 0.92)";
+      ctx.strokeStyle = rk === 1 ? "#ffd13b" : (rk === 2 ? "#f472b6" : "rgba(255,255,255,0.45)");
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.roundRect(bx - bw / 2, by - bh, bw, bh, bh / 2);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = rk === 1 ? "#ffe57f" : "#f8fafc";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(quip, bx, by - bh / 2 + 0.5);
+      ctx.restore();
+    }
   }
+}
+
+// ============================================================================
+// 7C. COMPACT MINI RACE TRACK (0% -> 30% -> 50% -> 70% -> 90% -> 100% 🏁)
+// ============================================================================
+function drawMiniRaceTrack(sortedPgds, timeSec) {
+  if (lineupMode || currentMode !== "arena") return;
+  const isMob = W < 620;
+  const padX = isMob ? 14 : Math.max(36, W * 0.08);
+  const trackW = Math.max(160, W - padX * 2);
+  const trackY = isMob ? (H - 58) : (H - 44);
+  const trackH = isMob ? 6 : 8;
+
+  ctx.save();
+  // Translucent track capsule backdrop
+  ctx.fillStyle = "rgba(12, 6, 28, 0.72)";
+  ctx.strokeStyle = "rgba(255, 209, 59, 0.28)";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.roundRect(padX - 10, trackY - (isMob ? 13 : 16), trackW + 20, isMob ? 26 : 30, 14);
+  ctx.fill(); ctx.stroke();
+
+  // Track base rail
+  ctx.fillStyle = "rgba(255, 255, 255, 0.12)";
+  ctx.beginPath();
+  ctx.roundRect(padX, trackY - trackH / 2, trackW, trackH, trackH / 2);
+  ctx.fill();
+
+  // Leader progress fill gradient
+  const leaderPct = sortedPgds[0] ? clamp((sortedPgds[0].arenaScore || 0) / RACE_TARGET_PTS, 0, 1) : 0;
+  if (leaderPct > 0.005) {
+    const fg = ctx.createLinearGradient(padX, 0, padX + trackW, 0);
+    fg.addColorStop(0, "#34d399");
+    fg.addColorStop(0.5, "#38bdf8");
+    fg.addColorStop(0.85, "#fb923c");
+    fg.addColorStop(1, "#ffd13b");
+    ctx.fillStyle = fg;
+    ctx.beginPath();
+    ctx.roundRect(padX, trackY - trackH / 2, Math.max(trackH, trackW * leaderPct), trackH, trackH / 2);
+    ctx.fill();
+  }
+
+  // Evolution milestone ticks (30% 🐣, 50% ⚔️, 70% 🔥, 90% 👑, 100% 🏁)
+  const marks = [
+    { p: 0.30, lbl: isMob ? "30%" : "30%🐣" },
+    { p: 0.50, lbl: isMob ? "50%" : "50%⚔️" },
+    { p: 0.70, lbl: isMob ? "70%" : "70%🔥" },
+    { p: 0.90, lbl: isMob ? "90%" : "90%👑" },
+    { p: 1.00, lbl: "🏁" }
+  ];
+  ctx.font = isMob ? "700 7.5px Segoe UI, sans-serif" : "700 8.5px Segoe UI, sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  marks.forEach(m => {
+    const mx = padX + trackW * m.p;
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.25)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(mx, trackY - trackH / 2 - 2);
+    ctx.lineTo(mx, trackY + trackH / 2 + 2);
+    ctx.stroke();
+    ctx.fillStyle = m.p >= 0.9 ? "#ffd13b" : "rgba(226, 217, 255, 0.7)";
+    ctx.fillText(m.lbl, mx, trackY + (isMob ? 9 : 10.5));
+  });
+
+  // Draw all 14 mini PGD snake dots along the track (lower ranks first, Top 1 & Top 2 on top!)
+  for (let i = sortedPgds.length - 1; i >= 0; i--) {
+    const p = sortedPgds[i];
+    const frac = clamp((p.arenaScore || 0) / RACE_TARGET_PTS, 0, 1);
+    const px = padX + trackW * frac;
+    const isTop1 = i === 0;
+    const isTop2 = i === 1;
+    const dotR = isTop1 ? (isMob ? 5.2 : 6.4) : (isTop2 ? (isMob ? 4.4 : 5.4) : (isMob ? 3.2 : 4.0));
+    const py = trackY - (isTop1 ? 2 : 0);
+
+    ctx.fillStyle = p.primary;
+    ctx.strokeStyle = isTop1 ? "#ffd13b" : (isTop2 ? "#f472b6" : "#ffffff");
+    ctx.lineWidth = isTop1 ? 1.8 : 1.0;
+    ctx.beginPath();
+    ctx.arc(px, py, dotR, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+
+    if (isTop1 && !isMob) {
+      ctx.fillStyle = "#ffe57f";
+      ctx.font = "800 8.5px Segoe UI, sans-serif";
+      ctx.fillText(`👑 ${p.short.split(" ")[0]}`, clamp(px, padX + 26, padX + trackW - 26), trackY - 11.5);
+    }
+  }
+  ctx.restore();
 }
 
 /* ============================================================================
@@ -4687,7 +4912,8 @@ function updateArena(dt) {
             triggerEvolutionBurst(s, newEvo);
           }
           if (f.boost > 0) s.boostTimer = f.boost;
-          spawnParticles(f.x, f.y, f.color, f.pts >= 25 ? 16 : 8);
+          s.eatPopTimer = 0.24; // hiệu ứng "măm!" phồng nhẹ đầu cực cute
+          spawnParticles(f.x, f.y, f.color, f.pts >= 25 ? 12 : 6);
           if (s.pgd.code === selectedPgdCode || f.pts >= 30) {
             spawnFloatText(f.x, f.y - 6, `${s.pgd.icon} +${f.pts}`, f.color);
           }
@@ -4861,17 +5087,104 @@ function updateArena(dt) {
  * ============================================================================ */
 let lastTs = performance.now();
 
+// 18 cánh hoa mai vàng & hoa đào hồng bay lất phất cực nhẹ trên nền Đêm Hội Tết (0 shadowBlur -> 60fps!)
+const bgPetals = Array.from({ length: 18 }, (_, i) => ({
+  x: Math.random(),
+  y: Math.random(),
+  vx: 0.008 + Math.random() * 0.014,
+  vy: 0.014 + Math.random() * 0.022,
+  size: 3.2 + Math.random() * 3.2,
+  rot: Math.random() * Math.PI * 2,
+  vrot: (Math.random() - 0.5) * 1.4,
+  sway: Math.random() * Math.PI * 2,
+  color: i % 2 === 0 ? "#ffd13b" : "#ff85c0"
+}));
+
+function drawHangingTetLantern(x, y, scale, swingAngle) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(swingAngle);
+  ctx.scale(scale, scale);
+  // Dây treo vàng
+  ctx.strokeStyle = "rgba(255, 209, 59, 0.75)";
+  ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, 14); ctx.stroke();
+  // Quầng sáng ấm nhẹ quanh đèn (gradient, 0 shadowBlur!)
+  const lg = ctx.createRadialGradient(0, 28, 3, 0, 28, 34);
+  lg.addColorStop(0, "rgba(255, 190, 50, 0.28)");
+  lg.addColorStop(0.55, "rgba(255, 42, 85, 0.10)");
+  lg.addColorStop(1, "rgba(0, 0, 0, 0)");
+  ctx.fillStyle = lg;
+  ctx.beginPath(); ctx.arc(0, 28, 34, 0, Math.PI * 2); ctx.fill();
+  // Thân đèn lồng đỏ-vàng bầu bĩnh
+  const bg = ctx.createRadialGradient(-4, 24, 2, 0, 28, 16);
+  bg.addColorStop(0, "#ffbe0b");
+  bg.addColorStop(0.45, "#ff2a55");
+  bg.addColorStop(1, "#880e2f");
+  ctx.fillStyle = bg;
+  ctx.strokeStyle = "#ffd13b";
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.ellipse(0, 28, 12, 14, 0, 0, Math.PI * 2);
+  ctx.fill(); ctx.stroke();
+  // Nan cong đèn lồng
+  ctx.strokeStyle = "rgba(255, 209, 59, 0.5)";
+  ctx.lineWidth = 0.9;
+  ctx.beginPath(); ctx.ellipse(0, 28, 5.5, 13.5, 0, 0, Math.PI * 2); ctx.stroke();
+  // Nắp trên & đáy vàng
+  ctx.fillStyle = "#ffd13b";
+  ctx.fillRect(-5.5, 12, 11, 3.5);
+  ctx.fillRect(-5, 41, 10, 3);
+  // Tua rua đỏ đung đưa
+  ctx.strokeStyle = "#ff4d6d";
+  ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  ctx.moveTo(0, 44); ctx.lineTo(-2, 56);
+  ctx.moveTo(0, 44); ctx.lineTo(2, 55);
+  ctx.stroke();
+  ctx.restore();
+}
+
 function renderBackground(timeSec) {
   ctx.clearRect(0, 0, W, H);
 
+  // Warm Tết night radial tint behind the dark cyber grid
+  const warmBg = ctx.createRadialGradient(W * 0.5, H * 0.45, 20, W * 0.5, H * 0.5, Math.max(W, H) * 0.72);
+  warmBg.addColorStop(0, "rgba(255, 65, 95, 0.08)");
+  warmBg.addColorStop(0.48, "rgba(255, 190, 40, 0.04)");
+  warmBg.addColorStop(1, "rgba(0, 0, 0, 0)");
+  ctx.fillStyle = warmBg;
+  ctx.fillRect(0, 0, W, H);
+
   // Deep cyber grid
   const grid = 36;
-  ctx.strokeStyle = "rgba(130, 70, 255, 0.09)";
+  ctx.strokeStyle = "rgba(155, 90, 255, 0.085)";
   ctx.lineWidth = 1;
   ctx.beginPath();
   for (let x = 0; x < W; x += grid) { ctx.moveTo(x, 0); ctx.lineTo(x, H); }
   for (let y = 0; y < H; y += grid) { ctx.moveTo(0, y); ctx.lineTo(W, y); }
   ctx.stroke();
+
+  // Subtle Golden Tết Medallion / Lucky Cloud ornament in the center of the arena (lightweight strokes!)
+  const medR = Math.min(W, H) * 0.24;
+  ctx.save();
+  ctx.translate(W * 0.5, H * 0.5);
+  ctx.strokeStyle = "rgba(255, 209, 59, 0.065)";
+  ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.arc(0, 0, medR, 0, Math.PI * 2); ctx.stroke();
+  ctx.beginPath(); ctx.arc(0, 0, medR * 0.74, 0, Math.PI * 2); ctx.stroke();
+  ctx.setLineDash([6, 8]);
+  ctx.beginPath(); ctx.arc(0, 0, medR * 0.87, 0, Math.PI * 2); ctx.stroke();
+  ctx.setLineDash([]);
+  // 8 subtle radial auspicious ticks
+  for (let k = 0; k < 8; k++) {
+    const a = (k * Math.PI) / 4;
+    ctx.beginPath();
+    ctx.moveTo(Math.cos(a) * medR * 0.74, Math.sin(a) * medR * 0.74);
+    ctx.lineTo(Math.cos(a) * medR, Math.sin(a) * medR);
+    ctx.stroke();
+  }
+  ctx.restore();
 
   // Subtle ambient glowing Tết lanterns in background
   lanternsBg.forEach(l => {
@@ -4879,11 +5192,35 @@ function renderBackground(timeSec) {
     const ly = l.y * H + Math.cos(timeSec * l.speed * 0.7 + l.phase) * 10;
     const grad = ctx.createRadialGradient(lx, ly, 1, lx, ly, l.r * 2.4);
     grad.addColorStop(0, "rgba(255, 60, 90, 0.14)");
-    grad.addColorStop(0.5, "rgba(255, 209, 59, 0.05)");
+    grad.addColorStop(0.5, "rgba(255, 209, 59, 0.06)");
     grad.addColorStop(1, "rgba(0, 0, 0, 0)");
     ctx.fillStyle = grad;
     ctx.beginPath(); ctx.arc(lx, ly, l.r * 2.4, 0, Math.PI * 2); ctx.fill();
   });
+
+  // Gentle drifting Mai Vàng & Đào Hồng petals (0 shadowBlur -> ultra smooth!)
+  ctx.save();
+  for (let i = 0; i < bgPetals.length; i++) {
+    const p = bgPetals[i];
+    const px = ((p.x + timeSec * p.vx + Math.sin(timeSec * 0.9 + p.sway) * 0.015) % 1 + 1) % 1 * W;
+    const py = ((p.y + timeSec * p.vy) % 1 + 1) % 1 * H;
+    ctx.save();
+    ctx.translate(px, py);
+    ctx.rotate(p.rot + timeSec * p.vrot);
+    ctx.fillStyle = p.color;
+    ctx.globalAlpha = 0.28;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, p.size, p.size * 0.56, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+  ctx.restore();
+
+  // 2 swaying hanging Tết lanterns at top corners (super festive, compact on mobile!)
+  const lScale = W < 620 ? 0.62 : 0.9;
+  const lPad = W < 620 ? 18 : 26;
+  drawHangingTetLantern(lPad, 0, lScale, Math.sin(timeSec * 1.6) * 0.09);
+  drawHangingTetLantern(W - lPad, 0, lScale, Math.sin(timeSec * 1.6 + 1.4) * 0.09);
 
   // Draw Roaming Golden Hot Zone ring (moves across the arena every 18s!)
   if (currentMode === "arena" && !lineupMode) {
@@ -5076,6 +5413,18 @@ function renderLoop(ts) {
       ? (Object.keys(drawRankMap).find(c => drawRankMap[c] === 2) || null)
       : (sortedForDraw[1] ? sortedForDraw[1].code : null);
 
+    // Decrement cute "măm!" chomp-pop timer
+    arenaSnakes.forEach(s => { if (s.eatPopTimer > 0) s.eatPopTimer = Math.max(0, s.eatPopTimer - dt); });
+
+    const getSnakeMood = (s, rk) => {
+      if (s.lineupHappyTimer > 0) return "happy";
+      if (s.lineupKnock && s.lineupKnock.flyTimer > 0) return "panic";
+      if (s.lineupKnock) return "sad";
+      if (s.showAnim && s.showAnim.recoilTimer > 0) return "panic";
+      if (lineupMode && rk <= 3 && !s.showAnim && !s.lineupReturn && ((timeSec + rk) % 6 > 4.2)) return "happy";
+      return "";
+    };
+
     if (lineupMode) {
       // Draw idle snakes first, then active animating snakes on top so victory laps fly cleanly over everyone
       const idleSnakes = arenaSnakes.filter(s => !s.showAnim);
@@ -5084,27 +5433,29 @@ function renderLoop(ts) {
         const rk = drawRankMap[s.pgd.code] || 7;
         const crown = rk === 1 ? 1 : (rk === 2 ? 2 : 0);
         const isSpot = s.pgd.code === selectedPgdCode || !!s.showAnim;
-        drawTetSnake(s.segments, s.angle, s.pgd, isSpot, s.boostTimer > 0, timeSec, crown, rk, s.selfSlowTimer > 0, s.angryTimer > 0);
+        drawTetSnake(s.segments, s.angle, s.pgd, isSpot, s.boostTimer > 0, timeSec, crown, rk, s.selfSlowTimer > 0, s.angryTimer > 0, getSnakeMood(s, rk), 0);
       });
       drawLineupOverlayVfx(timeSec);
     } else {
       arenaSnakes.forEach(s => {
         if (s.pgd.code !== selectedPgdCode && s.pgd.code !== top1 && s.pgd.code !== top2) {
-          drawTetSnake(s.segments, s.angle, s.pgd, false, s.boostTimer > 0, timeSec, 0, drawRankMap[s.pgd.code] || 7, s.selfSlowTimer > 0, s.angryTimer > 0);
+          drawTetSnake(s.segments, s.angle, s.pgd, false, s.boostTimer > 0, timeSec, 0, drawRankMap[s.pgd.code] || 7, s.selfSlowTimer > 0, s.angryTimer > 0, "", (s.eatPopTimer || 0) / 0.24);
         }
       });
       const spot = arenaSnakes.find(s => s.pgd.code === selectedPgdCode);
       if (spot && spot.pgd.code !== top1 && spot.pgd.code !== top2) {
-        drawTetSnake(spot.segments, spot.angle, spot.pgd, true, spot.boostTimer > 0, timeSec, 0, drawRankMap[spot.pgd.code] || 7, spot.selfSlowTimer > 0, spot.angryTimer > 0);
+        drawTetSnake(spot.segments, spot.angle, spot.pgd, true, spot.boostTimer > 0, timeSec, 0, drawRankMap[spot.pgd.code] || 7, spot.selfSlowTimer > 0, spot.angryTimer > 0, "", (spot.eatPopTimer || 0) / 0.24);
       }
       const qSnake = arenaSnakes.find(s => s.pgd.code === top2);
       if (qSnake) {
-        drawTetSnake(qSnake.segments, qSnake.angle, qSnake.pgd, qSnake.pgd.code === selectedPgdCode, qSnake.boostTimer > 0, timeSec, 2, 2, qSnake.selfSlowTimer > 0, qSnake.angryTimer > 0);
+        drawTetSnake(qSnake.segments, qSnake.angle, qSnake.pgd, qSnake.pgd.code === selectedPgdCode, qSnake.boostTimer > 0, timeSec, 2, 2, qSnake.selfSlowTimer > 0, qSnake.angryTimer > 0, "", (qSnake.eatPopTimer || 0) / 0.24);
       }
       const kSnake = arenaSnakes.find(s => s.pgd.code === top1);
       if (kSnake) {
-        drawTetSnake(kSnake.segments, kSnake.angle, kSnake.pgd, kSnake.pgd.code === selectedPgdCode, kSnake.boostTimer > 0, timeSec, 1, 1, kSnake.selfSlowTimer > 0, kSnake.angryTimer > 0);
+        drawTetSnake(kSnake.segments, kSnake.angle, kSnake.pgd, kSnake.pgd.code === selectedPgdCode, kSnake.boostTimer > 0, timeSec, 1, 1, kSnake.selfSlowTimer > 0, kSnake.angryTimer > 0, "", (kSnake.eatPopTimer || 0) / 0.24);
       }
+      // Draw sleek Mini Race Track at bottom of Arena
+      drawMiniRaceTrack(sortedForDraw, timeSec);
     }
   } else {
     updateSolo(dt);
