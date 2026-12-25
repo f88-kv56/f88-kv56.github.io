@@ -847,7 +847,7 @@
       <div class="side-content" id="panelRank">
         <div class="freeze-bar" id="freezeBar"></div>
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:11px;color:var(--muted)">
-          <span>Đích: <b style="color:var(--gold)">12.700đ · Chốt 19h00</b> · ♔ #1 · ♕ #2</span>
+          <span>Đích: <b style="color:var(--gold)">22.700đ · Chốt 19h00</b> · ♔ #1 · ♕ #2</span>
           <button class="btn sm cyan" onclick="resetArenaScores()">↺ Reset điểm</button>
         </div>
         <div id="pgdList"></div>
@@ -858,7 +858,7 @@
         <div class="info-box" style="border-color:rgba(255,209,59,0.35);background:rgba(255,209,59,0.07)">
           <b style="color:var(--gold)">💰 Luật Chốt Giải Ngày · Đấu Trường KV 5.6</b><br/>
           • 🥇 <b>Giải Nhất (♔):</b> <b style="color:var(--green)">100.000đ</b> · 🥈 <b>Giải Nhì (♕):</b> <b style="color:var(--cyan)">50.000đ</b><br/>
-          • Chạy đến <b>19h00</b>: ai chạm đích <b>12.700đ</b> trước đoạt giải ngay; tới <b>19h00</b> chưa ai chạm đích thì <b>Top 1 &amp; Top 2</b> hiện tại nhận giải!
+          • Chạy đến <b>19h00</b>: ai chạm đích <b>22.700đ</b> trước đoạt giải ngay; tới <b>19h00</b> chưa ai chạm đích thì <b>Top 1 &amp; Top 2</b> hiện tại nhận giải!
         </div>
 
         <div class="form-group">
@@ -892,7 +892,7 @@
             – <b>Tăng trưởng Net (20% · cột R/AA):</b> <code>+0.10x</code> mỗi +100tr (<b>không giới hạn trần</b>; âm Net trừ nhẹ tối đa <code>-0.12x</code>).<br/>
           • <b>Trước 14h00</b> quét khung <code>K–R</code> · <b>Từ 14h00</b> quét khung <code>T–AA</code>.<br/>
           • <b>🧊 Quyền Làm Chậm Top 1</b>: Top 1 Net, GNN, KHM (bằng KHM tất cả đều được) có 1 quyền <code>-0.20x</code>/tiếng; mỗi rắn bị làm chậm tối đa 1 lần/tiếng!<br/>
-          • <b>✨ Tiến Hóa 3 Cấp theo Điểm Đua (12.700đ):</b> Chạm <code>50%</code> (6.350đ) → <b>⚔️ Cấp 1 Chiến Giáp</b> · <code>70%</code> (8.890đ) → <b>🔥 Cấp 2 Long Dực</b> · <code>90%</code> (11.430đ) → <b>👑 Cấp 3 Thần Long Tối Thượng</b>!
+          • <b>✨ Tiến Hóa 3 Cấp theo Điểm Đua (22.700đ):</b> Chạm <code>50%</code> (11.350đ) → <b>⚔️ Cấp 1 Chiến Giáp</b> · <code>70%</code> (15.890đ) → <b>🔥 Cấp 2 Long Dực</b> · <code>90%</code> (20.430đ) → <b>👑 Cấp 3 Thần Long Tối Thượng</b>!
         </div>
 
         <div class="form-group">
@@ -1279,11 +1279,11 @@ function computeSnakeEnergy(pgd) {
 
 let pgdState = BASELINE_PGDS.map(p => ({ ...p, ...computeSnakeEnergy(p), arenaScore: 0, wins: 0 }));
 // Mốc về đích cả ngày (08:00 -> ~17:00 = 9 tiếng trên ngày thường GNN ~600tr, KHM ~15, Net ~1 tỷ):
-// Căn đích 12.700đ: tốc độ hiện tại (~1.68x) đạt ~80% (~10.160đ) lúc 19h00; PGD bứt tốc mạnh hơn sẽ hóa Thần Long 90% & cán đích sớm!
-const RACE_TARGET_PTS = 12700;
+// Căn đích 22.700đ (với cơ chế 1 Host duy nhất đẩy điểm Cloud): Top 1 chạy đều đạt ~80% lúc 19h00; bứt tốc mạnh hơn sẽ hóa Thần Long 90% & về đích sớm!
+const RACE_TARGET_PTS = 22700;
 
 // ============================================================================
-// 2B. 3-STAGE EVOLUTION SYSTEM (50% -> 70% -> 90% OF 12.700đ RACE TARGET)
+// 2B. 3-STAGE EVOLUTION SYSTEM (50% -> 70% -> 90% OF 22.700đ RACE TARGET)
 // ============================================================================
 const EVO_THRESHOLDS = [
   { stage: 1, pct: 50, name: "Chiến Giáp", icon: "⚔️", color: "#38bdf8", bg: "rgba(56,189,248,0.22)", border: "rgba(56,189,248,0.75)" },
@@ -1352,6 +1352,17 @@ let progressSaveAccum = 0;
 let localResetNonce = 0;
 let lastCloudLiveScores = null;
 let cloudPushInFlight = false;
+const MY_TAB_ID = "tab-" + Math.random().toString(36).slice(2, 10) + "-" + Date.now().toString(36);
+let cloudHostId = "";
+let cloudHostHeartbeat = 0;
+const HOST_LEASE_TIMEOUT_MS = 45000;
+
+function isCloudHost() {
+  if (isAdminUnlocked) return true; // Máy QLKV luôn được ưu tiên làm Trọng Tài Chính (Host)
+  if (!cloudHostId || cloudHostId === MY_TAB_ID) return true;
+  if (Date.now() - cloudHostHeartbeat > HOST_LEASE_TIMEOUT_MS) return true; // Host cũ đã tắt tab -> tự động tiếp quản!
+  return false;
+}
 
 function loadDailyProgress() {
   try {
@@ -1791,7 +1802,7 @@ function startManualPilot(code) {
   pilotTarget = null;
   updatePilotHud();
   renderSidebar();
-  pushCloudLiveState(false);
+  pushCloudLiveState(false, true);
   if (window.innerWidth <= 960) {
     const mainEl = document.getElementById("mainLayout");
     if (mainEl && !mainEl.classList.contains("sidebar-collapsed")) {
@@ -1917,7 +1928,7 @@ function applyFreezeSlow(casterCode, targetCode) {
   renderFreezeBar();
   renderSidebar();
   updateTopHud();
-  pushCloudLiveState(false);
+  pushCloudLiveState(false, true);
   return true;
 }
 
@@ -4319,6 +4330,13 @@ function applyCloudLiveState(remote) {
   const rNonce = Number(remote.resetNonce || 0);
   const nowHour = getHourSlotKey(new Date());
 
+  // Cập nhật thông tin Trọng Tài Chính (Host) đang chạy trên Cloud
+  if (remote.hostId) {
+    cloudHostId = remote.hostId;
+    cloudHostHeartbeat = Number(remote.hostHeartbeat || remote.updatedAt || 0);
+  }
+  const amHost = isCloudHost();
+
   if (rNonce > localResetNonce) {
     // QLKV vừa bấm Reset điểm từ thiết bị khác -> đồng bộ reset sạch về theo Cloud!
     localResetNonce = rNonce;
@@ -4336,7 +4354,9 @@ function applyCloudLiveState(remote) {
     if (rNonce > 0 && localResetNonce === 0) localResetNonce = rNonce;
     pgdState.forEach(p => {
       if (remote.scores && typeof remote.scores[p.code] === "number") {
-        p.arenaScore = Math.max(p.arenaScore, remote.scores[p.code]);
+        // Nếu là máy Viewer (ko phải Host): bám ĐÚNG điểm chuẩn của Host trên Cloud (chống 10 máy cộng dồn nhân tốc độ!)
+        // Nếu là Host: lấy max để ko bao giờ tụt điểm
+        p.arenaScore = amHost ? Math.max(p.arenaScore, remote.scores[p.code]) : remote.scores[p.code];
       }
       if (remote.wins && typeof remote.wins[p.code] === "number") {
         p.wins = Math.max(p.wins || 0, remote.wins[p.code]);
@@ -4347,7 +4367,7 @@ function applyCloudLiveState(remote) {
       const stg = getEvolutionInfo(s.pgd).stage;
       if (stg > (s.lastEvoStage || 0)) s.lastEvoStage = stg;
     });
-    saveDailyProgress(false);
+    saveDailyProgress(!amHost);
   }
 
   // Đồng bộ trạng thái Đóng băng / Nạp đầu rắn / Lái 60s trong cùng khung giờ giữa mọi thiết bị!
@@ -4387,41 +4407,49 @@ async function pullCloudRewards() {
   } catch (e) {}
 }
 
-async function pushCloudLiveState(force = false) {
+async function pushCloudLiveState(force = false, actionOnly = false) {
   if (cloudPushInFlight && !force) return;
-  // Nếu chưa phải reset/force, chỉ đẩy khi máy này có ít nhất 1 điểm cao hơn bản Cloud gần nhất hoặc vừa có thao tác
+  const amHost = isCloudHost();
+  // Chỉ duy nhất 1 Trọng Tài Chính (Host) được đẩy điểm đua lên Cloud!
+  // Máy Viewer chỉ đẩy lên khi vừa thao tác Đóng băng / Nạp đầu rắn / Lái 60s (và giữ nguyên điểm chuẩn của Host!).
+  if (!amHost && !force && !actionOnly) return;
+
   const scores = {}, wins = {};
-  let hasAdvance = force;
   pgdState.forEach(p => {
     const prev = (lastCloudLiveScores && typeof lastCloudLiveScores[p.code] === "number") ? lastCloudLiveScores[p.code] : 0;
-    const val = force ? p.arenaScore : Math.max(p.arenaScore, prev);
-    if (!force && val > prev) hasAdvance = true;
-    scores[p.code] = val;
+    if (force) scores[p.code] = p.arenaScore;
+    else if (amHost) scores[p.code] = Math.max(p.arenaScore, prev);
+    else scores[p.code] = prev > 0 ? prev : p.arenaScore; // Viewer ko đẩy điểm cục bộ lên làm tăng tốc ảo!
     wins[p.code] = p.wins || 0;
   });
-  if (!hasAdvance && !Object.keys(slowedBy).length && !Object.keys(headClickBoosted).length && !Object.keys(pilotUsedThisHour).length) {
-    return;
-  }
+
   cloudPushInFlight = true;
   try {
+    const nowMs = Date.now();
+    if (amHost || force) {
+      cloudHostId = MY_TAB_ID;
+      cloudHostHeartbeat = nowMs;
+    }
     const payload = {
       date: _todayDateStr,
       hourKey: getHourSlotKey(new Date()),
       resetNonce: localResetNonce,
+      hostId: cloudHostId || MY_TAB_ID,
+      hostHeartbeat: amHost || force ? nowMs : cloudHostHeartbeat,
       scores,
       wins,
       slowedBy,
       freezeUsedBy,
       headClickBoosted,
       pilotUsedThisHour,
-      updatedAt: Date.now()
+      updatedAt: nowMs
     };
     await fetch(CLOUD_SYNC_URL, {
       method: "POST",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: JSON.stringify({
         action: "upsert",
-        actor: isAdminUnlocked ? "QLKV 5.6" : (authedPgdCode || "PGD KV 5.6"),
+        actor: isAdminUnlocked ? "QLKV 5.6 (Host)" : (authedPgdCode || "PGD KV 5.6"),
         entries: { [CLOUD_LIVE_KEY]: JSON.stringify(payload) }
       })
     });
@@ -4432,9 +4460,9 @@ async function pushCloudLiveState(force = false) {
   }
 }
 
-// Tự đồng bộ 2 chiều điểm đua & trạng thái Đóng băng/Nạp/Lái qua Cloud Google Sheet (mọi thiết bị chung 1 bảng điểm!)
-setInterval(() => { pullCloudRewards(); }, 15000);
-setInterval(() => { pushCloudLiveState(false); }, 25000);
+// Tự đồng bộ 2 chiều qua Cloud Google Sheet (chỉ 1 Host đẩy điểm mỗi 15s, mọi máy kéo về mỗi 12s -> tốc độ chuẩn 100%!)
+setInterval(() => { pullCloudRewards(); }, 12000);
+setInterval(() => { pushCloudLiveState(false, false); }, 15000);
 
 async function pushCloudRewards(archiveObj) {
   try {
@@ -4884,7 +4912,7 @@ function handleArenaPointer(clientX, clientY, isTouch = false) {
         updateClickWindowHud();
         renderSidebar();
         updateTopHud();
-        pushCloudLiveState(false);
+        pushCloudLiveState(false, true);
       };
       if (requirePgdAuth(targetCode, "⚡ Nạp đầu rắn +0.05x", doBoost)) {
         doBoost();
