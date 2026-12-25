@@ -231,6 +231,31 @@
     display: flex; flex-direction: column; gap: 6px;
     pointer-events: none; z-index: 10;
   }
+  .hud-top-right {
+    position: absolute; top: 12px; right: 12px;
+    display: flex; flex-direction: column; gap: 6px;
+    pointer-events: none; z-index: 10;
+  }
+  .hud-top2-grid {
+    display: flex; gap: 14px; align-items: flex-start;
+  }
+  .hud-top2-col {
+    display: flex; flex-direction: column; gap: 3px; min-width: 142px;
+  }
+  .hud-top2-col + .hud-top2-col {
+    border-left: 1px solid rgba(255,255,255,0.12);
+    padding-left: 12px;
+  }
+  .hud-top2-title {
+    font-size: 9.5px; font-weight: 800; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 1px;
+  }
+  .hud-top2-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    font-size: 11.5px; font-weight: 700; color: #f3f0ff; white-space: nowrap;
+  }
+  .hud-top2-row .name { overflow: hidden; text-overflow: ellipsis; max-width: 105px; }
+  .hud-top2-row .metric { font-weight: 900; font-size: 11px; }
   .hud-card {
     background: rgba(10, 6, 24, 0.78);
     backdrop-filter: blur(8px);
@@ -638,6 +663,14 @@
     }
 
     .hud-top-left { top: 6px; left: 6px; right: 6px; }
+    .hud-top-right { top: 54px; left: 6px; right: 6px; }
+    .hud-top2-grid { gap: 8px; justify-content: space-between; }
+    .hud-top2-col { min-width: 0; flex: 1; gap: 1px; }
+    .hud-top2-col + .hud-top2-col { padding-left: 8px; }
+    .hud-top2-title { font-size: 8.5px; }
+    .hud-top2-row { font-size: 10px; gap: 4px; }
+    .hud-top2-row .name { max-width: 82px; }
+    .hud-top2-row .metric { font-size: 10px; }
     .hud-card { padding: 5px 8px; border-radius: 8px; }
     .hud-kv { gap: 8px; justify-content: space-between; flex-wrap: wrap; }
     .hud-stat .lbl { font-size: 8.5px; }
@@ -706,7 +739,7 @@
 
       <div class="surge-toast" id="surgeToast">⚡ ĐÃ QUÉT BÁO CÁO & NẠP NĂNG LƯỢNG CHO 14 RẮN PGD!</div>
 
-      <!-- Floating HUD -->
+      <!-- Floating HUD Top-Left -->
       <div class="hud-top-left">
         <div class="hud-card">
           <div class="hud-kv" id="hudAreaStats">
@@ -715,6 +748,22 @@
             <div class="hud-stat"><span class="lbl">Tổng KHM</span><span class="val cyan" id="hudKhm">--</span></div>
             <div class="hud-stat"><span class="lbl">Vua Tốc Độ</span><span class="val green" id="hudFastest">--</span></div>
             <div class="hud-stat hud-source-stat"><span class="lbl">Nguồn Dữ Liệu</span><span class="val" id="hudSource" style="font-size:11px;color:#e2d9ff">Chốt 23/12</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Floating HUD Top-Right: Top 2 BXH & Top 2 Tốc Độ -->
+      <div class="hud-top-right">
+        <div class="hud-card" style="padding:7px 11px">
+          <div class="hud-top2-grid">
+            <div class="hud-top2-col">
+              <div class="hud-top2-title">🏆 Top 2 BXH</div>
+              <div id="hudTop2Rank"></div>
+            </div>
+            <div class="hud-top2-col">
+              <div class="hud-top2-title">⚡ Top 2 Tốc Độ</div>
+              <div id="hudTop2Speed"></div>
+            </div>
           </div>
         </div>
       </div>
@@ -4246,22 +4295,47 @@ function selectPgd(code) {
   renderSidebar();
 }
 
+function updateTopRightHud() {
+  const rankEl = document.getElementById("hudTop2Rank");
+  const spdEl = document.getElementById("hudTop2Speed");
+  if (!rankEl || !spdEl) return;
+
+  const byRank = [...pgdState].sort((a, b) => (b.arenaScore - a.arenaScore) || (getEffectiveSpeedMult(b) - getEffectiveSpeedMult(a)));
+  const bySpeed = [...pgdState].sort((a, b) => (getEffectiveSpeedMult(b) - getEffectiveSpeedMult(a)) || (b.arenaScore - a.arenaScore));
+
+  rankEl.innerHTML = byRank.slice(0, 2).map((p, i) => `
+    <div class="hud-top2-row">
+      <span class="name">${i === 0 ? "♔" : "♕"} ${p.icon} ${p.short.split(" ")[0]}</span>
+      <span class="metric" style="color:${i === 0 ? "#ffd13b" : "#f472b6"}">${(p.arenaScore || 0).toLocaleString("vi-VN")}đ</span>
+    </div>
+  `).join("");
+
+  spdEl.innerHTML = bySpeed.slice(0, 2).map((p, i) => `
+    <div class="hud-top2-row">
+      <span class="name">${i === 0 ? "🚀" : "⚡"} ${p.icon} ${p.short.split(" ")[0]}</span>
+      <span class="metric" style="color:${i === 0 ? "#00ff9d" : "#00f5ff"}">${getEffectiveSpeedMult(p).toFixed(2)}x</span>
+    </div>
+  `).join("");
+}
+
 function updateTopHud() {
   const totNet = pgdState.reduce((a, b) => a + b.net, 0);
   const totGnn = pgdState.reduce((a, b) => a + (b.gnn || 0), 0);
   const totKhm = pgdState.reduce((a, b) => a + b.khm, 0);
-  const fastest = [...pgdState].sort((a, b) => b.energy - a.energy)[0];
+  const fastest = [...pgdState].sort((a, b) => getEffectiveSpeedMult(b) - getEffectiveSpeedMult(a))[0];
   const netEl = document.getElementById("hudNet");
   netEl.textContent = `${totNet >= 0 ? "+" : ""}${totNet.toLocaleString("vi-VN")} tr`;
   netEl.className = "val " + (totNet >= 0 ? "green" : "red");
   const gnnEl = document.getElementById("hudGnn");
   if (gnnEl) gnnEl.textContent = `${totGnn.toLocaleString("vi-VN")} tr`;
   document.getElementById("hudKhm").textContent = `${totKhm} HĐ`;
-  document.getElementById("hudFastest").textContent = `${fastest.icon} ${fastest.short.split(" ")[0]} (${fastest.speedMult.toFixed(2)}x)`;
+  document.getElementById("hudFastest").textContent = `${fastest.icon} ${fastest.short.split(" ")[0]} (${getEffectiveSpeedMult(fastest).toFixed(2)}x)`;
   document.getElementById("hudSource").textContent = lastSyncSource;
+  updateTopRightHud();
 }
 
 function renderSidebar() {
+  updateTopRightHud();
   const sorted = [...pgdState].sort((a, b) => (b.arenaScore - a.arenaScore) || (getEffectiveSpeedMult(b) - getEffectiveSpeedMult(a)));
   const { top1, top2 } = getTop2PgdCodes();
   const freezeHolderCodes = new Set(getTop1FreezeHolders().map(h => h.pgd.code));
