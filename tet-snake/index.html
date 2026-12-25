@@ -836,11 +836,11 @@
       <div class="side-content" id="panelSync" style="display:none">
         <div class="info-box">
           <b style="color:var(--gold)">📐 Công thức Công Bằng Thị Trường (Không dùng Mục tiêu ngày)</b><br/>
-          • <b>Tốc độ nền theo năng lực thị trường</b> (dựa vào tỷ trọng chia MT GNN tháng 14 PGD, tổng 19.191 tr): thị trường càng yếu → tốc độ nền càng cao (<code>0.72x</code> cho shop lớn nhất 87A 9,4% → <code>1.11x</code> cho tân binh 175 CD 2,0%).<br/>
+          • <b>Tốc độ nền theo năng lực thị trường</b> (dựa vào tỷ trọng chia MT GNN tháng 14 PGD, tổng 19.191 tr): hỗ trợ nhẹ nhóm thị trường yếu (<code>0.81x</code> cho shop lớn nhất 87A 9,4% → <code>0.94x</code> cho tân binh 175 CD 2,0%). Nếu <b>chưa phát sinh số</b> (Net ≤ 0, GNN = 0, KHM = 0) tự động giảm <code>-0.08x</code> (chống ngồi không đứng Top!).<br/>
           • <b>Cộng thưởng thực chiến từ Google Sheet:</b><br/>
-            – <b>Tăng trưởng Net (cột R/AA):</b> <code>+0.22x</code> mỗi +100tr (tối đa <code>+0.55x</code>; âm Net trừ nhẹ tối đa <code>-0.18x</code>).<br/>
-            – <b>GNN · Giải ngân Net (cột K/T):</b> <code>+0.10x</code> mỗi +50tr (tối đa <code>+0.25x</code>).<br/>
-            – <b>KHM (cột L/U):</b> <code>+0.12x</code> mỗi +1 HĐ (tối đa <code>+0.40x</code> — đòn bẩy vàng cho shop thị trường yếu!).<br/>
+            – <b>Tăng trưởng Net (cột R/AA):</b> <code>+0.25x</code> mỗi +100tr (tối đa <code>+0.60x</code>; âm Net trừ nhẹ tối đa <code>-0.18x</code>).<br/>
+            – <b>GNN · Giải ngân Net (cột K/T):</b> <code>+0.12x</code> mỗi +50tr (tối đa <code>+0.30x</code>).<br/>
+            – <b>KHM (cột L/U):</b> <code>+0.14x</code> mỗi +1 HĐ (tối đa <code>+0.45x</code> — đòn bẩy vàng khi có phát sinh!).<br/>
           • <b>Trước 14h00</b> quét khung <code>K–R</code> · <b>Từ 14h00</b> quét khung <code>T–AA</code>.<br/>
           • <b>🧊 Quyền Làm Chậm Top 1</b>: Top 1 Net, GNN, KHM (bằng KHM tất cả đều được) có 1 quyền <code>-0.20x</code>/tiếng; mỗi rắn bị làm chậm tối đa 1 lần/tiếng!<br/>
           • <b>✨ Tiến Hóa 3 Cấp theo Điểm Đua (202.700đ):</b> Chạm <code>50%</code> → <b>⚔️ Cấp 1 Chiến Giáp</b> · <code>70%</code> → <b>🔥 Cấp 2 Long Dực</b> · <code>90%</code> → <b>👑 Cấp 3 Thần Long Tối Thượng</b>!
@@ -1189,21 +1189,25 @@ function computeSnakeEnergy(pgd) {
   const gnnShare = (pgd.gnnMtMonth || 1371) / TOTAL_KV_GNN_MT_MONTH; // Trung bình = 1/14 = 7.14%
   const avgShare = 1 / 14;
 
-  // Tốc độ cơ bản nghịch đảo năng lực thị trường:
-  // Shop mạnh nhất (87A ~9.44%) -> 0.72x | Trung bình (7.14%) -> 0.84x | Shop yếu (161 NH 5.1%) -> 0.95x | Tân binh (175 CD 2.0%) -> 1.11x
-  const baseSpeed = Math.round(clamp(0.84 + (avgShare - gnnShare) * 5.2, 0.72, 1.12) * 100) / 100;
+  // Tốc độ nền cân bằng nhẹ theo năng lực thị trường (biên độ 0.80x -> 0.94x, ko để nhóm yếu đứng Top khi 0 HĐ!):
+  // Shop mạnh nhất (87A ~9.44%) -> 0.81x | Trung bình (7.14%) -> 0.85x | Shop yếu (161 NH 5.1%) -> 0.89x | Tân binh (175 CD 2.0%) -> 0.94x
+  const baseSpeed = Math.round(clamp(0.85 + (avgShare - gnnShare) * 1.8, 0.80, 0.94) * 100) / 100;
 
-  // Cộng thực chiến trực tiếp (không phụ thuộc mục tiêu ngày!)
+  // Luật chống ngồi không đứng Top: chưa phát sinh GNN, KHM và Net <= 0 -> giảm -0.08x cho đến khi có số thực!
+  const isIdle = (pgd.gnn || 0) <= 0 && (pgd.khm || 0) <= 0 && (pgd.net || 0) <= 0;
+  const idlePenalty = isIdle ? -0.08 : 0;
+
+  // Cộng thực chiến trực tiếp (tăng trọng số thực chiến để PGD có HĐ bứt tốc rõ rệt qua nhóm 0 HĐ!)
   const netBoost = pgd.net >= 0
-    ? clamp((pgd.net / 100) * 0.22, 0, 0.55)
+    ? clamp((pgd.net / 100) * 0.25, 0, 0.60)
     : clamp((pgd.net / 100) * 0.15, -0.18, 0);
-  const gnnBoost = clamp((Math.max(0, pgd.gnn) / 50) * 0.10, 0, 0.25);
-  const khmBoost = clamp(Math.max(0, pgd.khm) * 0.12, 0, 0.40);
+  const gnnBoost = clamp((Math.max(0, pgd.gnn) / 50) * 0.12, 0, 0.30);
+  const khmBoost = clamp(Math.max(0, pgd.khm) * 0.14, 0, 0.45);
 
-  const speedMult = Math.round(clamp(baseSpeed + netBoost + gnnBoost + khmBoost, 0.55, 2.20) * 100) / 100;
-  const energy = Math.round(clamp(((speedMult - 0.55) / (2.20 - 0.55)) * 190 + 10, 10, 200));
+  const speedMult = Math.round(clamp(baseSpeed + idlePenalty + netBoost + gnnBoost + khmBoost, 0.55, 2.25) * 100) / 100;
+  const energy = Math.round(clamp(((speedMult - 0.55) / (2.25 - 0.55)) * 190 + 10, 10, 200));
 
-  let tier = "low", tierLabel = `Nền ${baseSpeed.toFixed(2)}x`;
+  let tier = "low", tierLabel = isIdle ? `Chưa có số · Nền ${baseSpeed.toFixed(2)}x` : `Nền ${baseSpeed.toFixed(2)}x`;
   if (speedMult >= 1.45) { tier = "overdrive"; tierLabel = `HYPER · Nền ${baseSpeed.toFixed(2)}x`; }
   else if (speedMult >= 1.15) { tier = "turbo"; tierLabel = `Bứt tốc · Nền ${baseSpeed.toFixed(2)}x`; }
   else if (speedMult >= 0.90) { tier = "cruise"; tierLabel = `Ổn định · Nền ${baseSpeed.toFixed(2)}x`; }
