@@ -3714,31 +3714,54 @@ let lineupDateStr = "";
 let lineupRankMap = {}; // { [code]: { rank, score, progressPct, nextDayBuffPct, prize } }
 let lineupHoveredCode = null;
 
-function getLineupSlotPos(rank) {
+function getLineupSlotRect(rank) {
   const idx = clamp((Number(rank) || 1) - 1, 0, 13);
-  const topSafe = W < 620 ? 96 : 112;
-  const botSafe = W < 620 ? 74 : 78;
-  const usableH = Math.max(180, H - topSafe - botSafe);
-  if (W < 620) {
-    // 3 rows on narrow screens: 5 + 5 + 4
-    let row = 0, col = 0, colsInRow = 5;
+  const isMob = W < 620;
+  const topSafe = isMob ? 66 : 70;
+  const botSafe = isMob ? 18 : 22;
+  const sidePad = isMob ? 10 : Math.max(18, W * 0.022);
+  const gapX = isMob ? 6 : 12;
+  const gapY = isMob ? 8 : 14;
+  const usableW = Math.max(200, W - sidePad * 2);
+  const usableH = Math.max(220, H - topSafe - botSafe);
+
+  let row = 0, col = 0, colsInRow = 7, totalRows = 2;
+  if (isMob) {
+    totalRows = 3;
     if (idx < 5) { row = 0; col = idx; colsInRow = 5; }
     else if (idx < 10) { row = 1; col = idx - 5; colsInRow = 5; }
     else { row = 2; col = idx - 10; colsInRow = 4; }
-    const padX = Math.max(36, W * 0.11);
-    const spanX = Math.max(60, W - padX * 2);
-    const x = colsInRow > 1 ? padX + (col / (colsInRow - 1)) * spanX : W * 0.5;
-    const y = topSafe + (row + 0.36) * (usableH / 3);
-    return { x, y };
+  } else {
+    row = idx < 7 ? 0 : 1;
+    col = idx < 7 ? idx : idx - 7;
+    colsInRow = 7;
   }
-  // 2 rows x 7 columns on desktop / TV: Row 1 (#1..#7), Row 2 (#8..#14)
-  const row = idx < 7 ? 0 : 1;
-  const col = idx < 7 ? idx : idx - 7;
-  const padX = Math.max(70, Math.min(110, W * 0.085));
-  const spanX = Math.max(200, W - padX * 2);
-  const x = padX + (col / 6) * spanX;
-  const y = topSafe + (row === 0 ? usableH * 0.24 : usableH * 0.72);
-  return { x, y };
+
+  const maxCols = isMob ? 5 : 7;
+  const cellW = (usableW - gapX * (maxCols - 1)) / maxCols;
+  const cellH = (usableH - gapY * (totalRows - 1)) / totalRows;
+  const rowTotalW = colsInRow * cellW + (colsInRow - 1) * gapX;
+  const rowStartX = (W - rowTotalW) * 0.5;
+  const left = rowStartX + col * (cellW + gapX);
+  const topY = topSafe + row * (cellH + gapY);
+  const botY = topY + cellH;
+  const x = left + cellW * 0.5;
+
+  // Reserve header space at top (extra room for Top 1/2 crown!) and metric footer at bottom
+  const headerH = isMob ? 22 : 28;
+  const footerH = isMob ? 20 : 26;
+  const crownRoom = (rank <= 2 ? (isMob ? 18 : 30) : (isMob ? 10 : 16));
+  const headY = topY + headerH + crownRoom;
+  const tailBottomY = botY - footerH - (isMob ? 8 : 12);
+  const tailH = Math.max(28, tailBottomY - headY);
+  const centerY = topY + headerH + (cellH - headerH - footerH) * 0.52;
+
+  return { x, y: headY, headY, centerY, left, topY, botY, cellW, cellH, tailH, headerH, footerH };
+}
+
+function getLineupSlotPos(rank) {
+  const r = getLineupSlotRect(rank);
+  return { x: r.x, y: r.headY };
 }
 
 function enterPostGalaLineup(rec) {
@@ -3786,6 +3809,8 @@ function enterPostGalaLineup(rec) {
   const txt = document.getElementById("lineupBannerText");
   if (txt) txt.innerHTML = `🏆 ĐỘI HÌNH XẾP HẠNG NGÀY <b>${lineupDateStr}</b> · Bấm chuột vào từng rắn để xem hoạt náo theo thứ hạng!`;
   if (banner) banner.classList.add("show");
+  const leg = document.getElementById("arenaLegend");
+  if (leg) leg.style.display = "none";
 
   // Celebratory sparkle burst on Top 1 & Top 2 slots
   const p1 = getLineupSlotPos(1);
@@ -3805,6 +3830,8 @@ function exitPostGalaLineup() {
   arenaSnakes.forEach(s => { s.showAnim = null; });
   const banner = document.getElementById("lineupBanner");
   if (banner) banner.classList.remove("show");
+  const leg = document.getElementById("arenaLegend");
+  if (leg) leg.style.display = "";
 }
 
 function reopenLineupGalaBoard() {
@@ -3927,7 +3954,9 @@ function updateLineupSnakes(dt) {
 
   for (const s of arenaSnakes) {
     const rank = s.lineupRank || (lineupRankMap[s.pgd.code] ? lineupRankMap[s.pgd.code].rank : 7);
-    const home = getLineupSlotPos(rank);
+    const rect = getLineupSlotRect(rank);
+    const isCocoon = getEvolutionInfo(s.pgd).stage === -1;
+    const home = { x: rect.x, y: isCocoon ? rect.centerY : rect.headY };
     const head = s.segments[0];
     if (!head) continue;
 
@@ -4057,26 +4086,33 @@ function updateLineupSnakes(dt) {
         s.boostTimer = 0;
       }
     } else {
-      // Idle neatly in rank formation!
-      const swayX = Math.sin(timeSec * 2.6 + rank * 0.7) * 3.5;
-      const swayY = Math.cos(timeSec * 2.1 + rank * 0.5) * 2.2;
-      const targetX = home.x + swayX;
-      const targetY = home.y + swayY;
+      // Idle proudly in full-length showcase formation!
+      const rect = getLineupSlotRect(rank);
+      const isCocoon = getEvolutionInfo(s.pgd).stage === -1;
+      const swayX = Math.sin(timeSec * 2.4 + rank * 0.7) * (isCocoon ? 4 : 6) * mScale;
+      const swayY = Math.cos(timeSec * 2.0 + rank * 0.5) * 2.5 * mScale;
+      const baseHeadY = isCocoon ? rect.centerY : rect.headY;
+      const targetX = rect.x + swayX;
+      const targetY = baseHeadY + swayY;
       const k = clamp(dt * 6.5, 0, 1);
       head.x += (targetX - head.x) * k;
       head.y += (targetY - head.y) * k;
-      s.angle = -Math.PI * 0.5 + Math.sin(timeSec * 2.6 + rank * 0.7) * 0.14;
+      s.angle = -Math.PI * 0.5 + Math.sin(timeSec * 2.4 + rank * 0.7) * 0.16;
       s.boostTimer = 0;
       s.selfSlowTimer = 0;
       s.angryTimer = 0;
 
-      // Arrange body in a neat coiled S-wave below the head
-      const visibleLen = Math.min(s.segments.length, 16);
+      // Stretch ALL segments naturally across the showcase card in a proud, graceful S-wave!
+      const segTotal = Math.max(1, s.segments.length - 1);
+      const naturalSpan = segTotal * 5.6 * mScale;
+      const spanH = Math.min(rect.tailH, Math.max(rect.tailH * 0.62, naturalSpan));
+      const waveAmp = Math.min(rect.cellW * 0.24, 24 * mScale);
       for (let i = 1; i < s.segments.length; i++) {
-        const segIdx = Math.min(i, visibleLen);
-        const wave = Math.sin(timeSec * 3.2 + rank + segIdx * 0.55) * (5 + Math.min(8, segIdx * 0.6)) * mScale;
-        const tx = home.x + wave;
-        const ty = home.y + segIdx * 3.9 * mScale;
+        const frac = i / segTotal;
+        const env = Math.sin(frac * Math.PI * 0.88 + 0.12); // smooth wide curve in middle, graceful taper at tail
+        const wave = Math.sin(timeSec * 2.8 + rank * 0.9 - frac * Math.PI * 2.2) * waveAmp * env;
+        const tx = rect.x + wave;
+        const ty = baseHeadY + frac * spanH;
         s.segments[i].x += (tx - s.segments[i].x) * clamp(dt * 7.5, 0, 1);
         s.segments[i].y += (ty - s.segments[i].y) * clamp(dt * 7.5, 0, 1);
       }
@@ -4090,9 +4126,10 @@ function drawLineupStage(timeSec) {
   for (const s of arenaSnakes) {
     const meta = lineupRankMap[s.pgd.code] || { rank: 7, progressPct: 0, nextDayBuffPct: 4 };
     const rank = meta.rank;
-    const pos = getLineupSlotPos(rank);
+    const rect = getLineupSlotRect(rank);
     const isHover = lineupHoveredCode === s.pgd.code;
     const isAnim = !!s.showAnim;
+    const isCocoon = getEvolutionInfo(s.pgd).stage === -1;
 
     // Color theme fades from radiant gold (#1) -> neon (#2-3) -> emerald (#4-7) -> amber (#8-11) -> gloomy gray (#12-14)
     let ringCol = "#34d399";
@@ -4104,66 +4141,87 @@ function drawLineupStage(timeSec) {
     else ringCol = "#64748b";
 
     ctx.save();
-    // Pedestal spotlight ellipse under each snake
-    const radX = ((rank === 1 ? 42 : (rank <= 3 ? 36 : 31)) + (isHover || isAnim ? 5 : 0)) * mScale;
-    const radY = radX * 0.48;
-    const pedY = pos.y + 52 * mScale;
-    const pulse = 0.65 + 0.35 * Math.sin(timeSec * (rank <= 3 ? 4.5 : 2.2) + rank);
+    const pulse = 0.65 + 0.35 * Math.sin(timeSec * (rank <= 3 ? 4.2 : 2.0) + rank);
 
-    const grad = ctx.createRadialGradient(pos.x, pedY, 2, pos.x, pedY, radX * 1.25);
-    grad.addColorStop(0, ringCol + (isHover || isAnim ? "55" : (rank <= 3 ? "38" : "22")));
-    grad.addColorStop(1, "rgba(0,0,0,0)");
-    ctx.fillStyle = grad;
-    ctx.beginPath();
-    ctx.ellipse(pos.x, pedY, radX * 1.25, radY * 1.25, 0, 0, Math.PI * 2);
-    ctx.fill();
-
+    // Sleek full-height Cyber-Tết Showcase Card behind each snake
+    const cardGrad = ctx.createLinearGradient(rect.left, rect.topY, rect.left, rect.botY);
+    if (rank === 1) {
+      cardGrad.addColorStop(0, "rgba(255, 209, 59, 0.16)");
+      cardGrad.addColorStop(0.55, "rgba(45, 16, 66, 0.36)");
+      cardGrad.addColorStop(1, "rgba(255, 140, 0, 0.12)");
+    } else if (rank === 2) {
+      cardGrad.addColorStop(0, "rgba(244, 114, 182, 0.14)");
+      cardGrad.addColorStop(0.55, "rgba(32, 12, 52, 0.34)");
+      cardGrad.addColorStop(1, "rgba(244, 114, 182, 0.08)");
+    } else if (rank >= 12) {
+      cardGrad.addColorStop(0, "rgba(30, 41, 59, 0.34)");
+      cardGrad.addColorStop(1, "rgba(15, 23, 42, 0.24)");
+    } else {
+      cardGrad.addColorStop(0, "rgba(24, 14, 48, 0.34)");
+      cardGrad.addColorStop(1, "rgba(12, 8, 28, 0.24)");
+    }
+    ctx.fillStyle = cardGrad;
     ctx.strokeStyle = ringCol;
-    ctx.globalAlpha = isHover || isAnim ? 0.95 : (rank <= 3 ? 0.65 * pulse + 0.2 : 0.38);
-    ctx.lineWidth = isHover || isAnim ? 2.4 : (rank === 1 ? 2.2 : 1.3);
-    ctx.shadowColor = ringCol;
-    ctx.shadowBlur = isHover || isAnim ? 16 : (rank === 1 ? 14 : 6);
+    ctx.globalAlpha = isHover || isAnim ? 0.95 : (rank <= 2 ? 0.55 + 0.2 * pulse : 0.30);
+    ctx.lineWidth = isHover || isAnim ? 2.2 : (rank === 1 ? 1.8 : 1.1);
+    if (isHover || isAnim || rank === 1) {
+      ctx.shadowColor = ringCol;
+      ctx.shadowBlur = isHover || isAnim ? 18 : 12;
+    }
     ctx.beginPath();
-    ctx.ellipse(pos.x, pedY, radX, radY, 0, 0, Math.PI * 2);
+    ctx.roundRect(rect.left, rect.topY, rect.cellW, rect.cellH, isMob ? 10 : 14);
+    ctx.fill();
     ctx.stroke();
 
-    // Rank pill above head
+    // Soft spotlight glow behind snake body / cocoon
     ctx.shadowBlur = 0;
     ctx.globalAlpha = 1;
+    const glowY = isCocoon ? rect.centerY + 12 * mScale : rect.botY - rect.footerH - 16 * mScale;
+    const radX = Math.min(rect.cellW * 0.36, 46 * mScale);
+    const radY = radX * 0.42;
+    const spotGrad = ctx.createRadialGradient(rect.x, glowY, 2, rect.x, glowY, radX * 1.3);
+    spotGrad.addColorStop(0, ringCol + (isHover || isAnim ? "48" : (rank <= 3 ? "30" : "1c")));
+    spotGrad.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = spotGrad;
+    ctx.beginPath();
+    ctx.ellipse(rect.x, glowY, radX * 1.3, radY * 1.3, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Card Header: Rank + PGD name cleanly anchored at top of card
     const rankIcon = rank === 1 ? "👑" : (rank === 2 ? "🥈" : (rank === 3 ? "🥉" : (rank >= 12 ? "🌧️" : "")));
     const shortName = isMob ? s.pgd.short.split(" ")[0] : s.pgd.short;
     const topLabel = `${rankIcon ? rankIcon + " " : ""}#${rank} ${shortName}`;
-    ctx.font = isMob ? "800 8.5px Segoe UI, sans-serif" : "800 10.5px Segoe UI, sans-serif";
-    const tw = Math.max(isMob ? 46 : 66, ctx.measureText(topLabel).width + (isMob ? 8 : 14));
-    const pillH = isMob ? 14 : 18;
-    const pillY = pos.y - (isMob ? 22 : 36);
-    ctx.fillStyle = rank === 1 ? "rgba(66, 36, 4, 0.9)" : (rank >= 12 ? "rgba(15, 23, 42, 0.88)" : "rgba(18, 9, 36, 0.86)");
-    ctx.strokeStyle = ringCol + (isHover ? "ff" : "99");
-    ctx.lineWidth = 1.1;
-    ctx.beginPath();
-    ctx.roundRect(pos.x - tw / 2, pillY - pillH / 2, tw, pillH, pillH / 2);
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = rank === 1 ? "#ffd13b" : (rank === 2 ? "#fbcfe8" : (rank >= 12 ? "#cbd5e1" : "#f1f5f9"));
+    ctx.font = isMob ? "800 8.5px Segoe UI, sans-serif" : "800 11px Segoe UI, sans-serif";
+    const maxTextW = rect.cellW - 8;
+    const pillY = rect.topY + rect.headerH * 0.56;
+    ctx.fillStyle = rank === 1 ? "#ffd13b" : (rank === 2 ? "#fbcfe8" : (rank === 3 ? "#7dd3fc" : (rank >= 12 ? "#cbd5e1" : "#f1f5f9")));
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText(topLabel, pos.x, pillY + 0.5);
+    ctx.fillText(topLabel, rect.x, pillY, maxTextW);
 
-    // Compact % distance + tomorrow buff badge below pedestal
-    const subLabel = isMob ? `${meta.progressPct.toFixed(0)}%·+${meta.nextDayBuffPct}%` : `🏁${meta.progressPct.toFixed(0)}% · ⚡+${meta.nextDayBuffPct}%`;
-    ctx.font = isMob ? "700 8px Segoe UI, sans-serif" : "700 9.5px Segoe UI, sans-serif";
-    const sw = ctx.measureText(subLabel).width + (isMob ? 8 : 12);
-    const subH = isMob ? 13 : 16;
-    const subY = pedY + radY + (isMob ? 8 : 11);
-    ctx.fillStyle = "rgba(8, 5, 20, 0.82)";
-    ctx.strokeStyle = "rgba(255,255,255,0.14)";
+    // Subtle divider under header
+    ctx.strokeStyle = ringCol + "33";
+    ctx.lineWidth = 0.8;
+    ctx.beginPath();
+    ctx.moveTo(rect.left + 8, rect.topY + rect.headerH);
+    ctx.lineTo(rect.left + rect.cellW - 8, rect.topY + rect.headerH);
+    ctx.stroke();
+
+    // Card Footer: % distance + tomorrow buff pill cleanly anchored at bottom
+    const subLabel = isMob ? `${meta.progressPct.toFixed(0)}% · +${meta.nextDayBuffPct}%` : `🏁 ${meta.progressPct.toFixed(1)}% · ⚡ +${meta.nextDayBuffPct}%`;
+    ctx.font = isMob ? "800 8px Segoe UI, sans-serif" : "800 10px Segoe UI, sans-serif";
+    const sw = Math.min(rect.cellW - 10, ctx.measureText(subLabel).width + (isMob ? 8 : 14));
+    const subH = isMob ? 14 : 18;
+    const subY = rect.botY - rect.footerH * 0.56;
+    ctx.fillStyle = "rgba(8, 5, 22, 0.82)";
+    ctx.strokeStyle = ringCol + "55";
     ctx.lineWidth = 0.9;
     ctx.beginPath();
-    ctx.roundRect(pos.x - sw / 2, subY - subH / 2, sw, subH, subH / 2);
+    ctx.roundRect(rect.x - sw / 2, subY - subH / 2, sw, subH, subH / 2);
     ctx.fill();
     ctx.stroke();
     ctx.fillStyle = rank <= 2 ? "#ffd13b" : (rank <= 7 ? "#67e8f9" : "#94a3b8");
-    ctx.fillText(subLabel, pos.x, subY + 0.5);
+    ctx.fillText(subLabel, rect.x, subY + 0.5, sw - 6);
 
     ctx.restore();
   }
@@ -4639,7 +4697,7 @@ function renderBackground(timeSec) {
   });
 
   // Draw Roaming Golden Hot Zone ring (moves across the arena every 18s!)
-  if (currentMode === "arena") {
+  if (currentMode === "arena" && !lineupMode) {
     const hzR = Math.min(W, H) * 0.21;
     const hzx = hotZone.x * W;
     const hzy = hotZone.y * H;
@@ -5657,20 +5715,27 @@ function handleArenaPointer(clientX, clientY, isTouch = false) {
   const { x: cx, y: cy } = getCanvasCoords(clientX, clientY);
   const pad = isTouch ? 18 : 0;
 
-  // (0) Chế độ ĐỘI HÌNH XẾP HẠNG CUỐI NGÀY: Click chuột vào con rắn nào -> hoạt náo theo thứ hạng!
+  // (0) Chế độ ĐỘI HÌNH XẾP HẠNG CUỐI NGÀY: Click chuột vào con rắn hoặc khung trưng bày của con nào -> hoạt náo theo thứ hạng!
   if (lineupMode) {
-    let hitSnake = null, bestD = 52 + pad;
+    // Prioritize hitting an actively animating snake first
+    let hitSnake = null, bestD = 48 + pad;
     for (const s of arenaSnakes) {
-      // Check head & body segments
-      for (let i = 0; i < Math.min(14, s.segments.length); i++) {
+      if (!s.showAnim) continue;
+      for (let i = 0; i < Math.min(18, s.segments.length); i++) {
         const d = Math.hypot(s.segments[i].x - cx, s.segments[i].y - cy);
         if (d < bestD) { bestD = d; hitSnake = s; }
       }
-      // Also check pedestal slot center so clicking near its label/pedestal works effortlessly
-      const rk = s.lineupRank || (lineupRankMap[s.pgd.code] ? lineupRankMap[s.pgd.code].rank : 7);
-      const slot = getLineupSlotPos(rk);
-      const sd = Math.hypot(slot.x - cx, (slot.y + 18) - cy);
-      if (sd < bestD) { bestD = sd; hitSnake = s; }
+    }
+    // Otherwise check the full showcase card rectangle of each snake!
+    if (!hitSnake) {
+      for (const s of arenaSnakes) {
+        const rk = s.lineupRank || (lineupRankMap[s.pgd.code] ? lineupRankMap[s.pgd.code].rank : 7);
+        const r = getLineupSlotRect(rk);
+        if (cx >= r.left && cx <= r.left + r.cellW && cy >= r.topY && cy <= r.botY) {
+          hitSnake = s;
+          break;
+        }
+      }
     }
     if (hitSnake) {
       triggerLineupReaction(hitSnake);
@@ -5783,17 +5848,14 @@ canvas.addEventListener("mousemove", e => {
   if (currentMode !== "arena") { canvas.style.cursor = "default"; return; }
   if (lineupMode) {
     const { x: cx, y: cy } = getCanvasCoords(e.clientX, e.clientY);
-    let hover = null, bestD = 52;
+    let hover = null;
     for (const s of arenaSnakes) {
-      const h = s.segments[0];
-      if (h) {
-        const d = Math.hypot(h.x - cx, h.y - cy);
-        if (d < bestD) { bestD = d; hover = s; }
-      }
       const rk = s.lineupRank || (lineupRankMap[s.pgd.code] ? lineupRankMap[s.pgd.code].rank : 7);
-      const slot = getLineupSlotPos(rk);
-      const sd = Math.hypot(slot.x - cx, (slot.y + 18) - cy);
-      if (sd < bestD) { bestD = sd; hover = s; }
+      const r = getLineupSlotRect(rk);
+      if (cx >= r.left && cx <= r.left + r.cellW && cy >= r.topY && cy <= r.botY) {
+        hover = s;
+        break;
+      }
     }
     lineupHoveredCode = hover ? hover.pgd.code : null;
     canvas.style.cursor = hover ? "pointer" : "default";
