@@ -457,7 +457,12 @@
   .lineup-banner.show { display: flex; }
   @media (max-width: 640px) {
     .gala-podium, .gala-grid14 { grid-template-columns: 1fr; }
-    .lineup-banner { border-radius: 14px; padding: 6px 10px; font-size: 11px; gap: 6px; }
+    .lineup-banner {
+      top: 4px; border-radius: 10px; padding: 4px 8px;
+      font-size: 10px; gap: 5px; max-width: 97%; flex-wrap: nowrap;
+    }
+    .lineup-banner .btn.sm { padding: 3px 7px; font-size: 10px; white-space: nowrap; flex-shrink: 0; }
+    #lineupBannerText { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   }
 
   /* Surge Toast */
@@ -2551,7 +2556,9 @@ function getArenaMobileScale() {
   if (W >= 900 && Math.min(W, H) >= 560) return 1;
   const wScale = clamp(W / 760, 0.54, 1);
   const hScale = clamp(H / 580, 0.62, 1);
-  return Math.round(Math.min(wScale, hScale) * 100) / 100;
+  let sc = Math.min(wScale, hScale);
+  if (lineupMode && W < 620) sc = Math.min(sc, 0.45);
+  return Math.round(sc * 100) / 100;
 }
 
 function drawTetSnake(segments, angle, pgd, isSpotlight, boostActive, timeSec, rankCrown = 0, rankPos = 7, isDizzy = false, isAngry = false) {
@@ -3480,9 +3487,12 @@ function drawTetSnake(segments, angle, pgd, isSpotlight, boostActive, timeSec, r
   // Floating Animated Chess King Crown ♔ (#1) & Chess Queen Crown ♕ (#2)!
   if (rankCrown === 1 && currentMode === "arena") {
     // TOP 1: Vương Miện Quân Vua Cờ Vua (Vàng ròng + Chữ thập đỉnh + Ngọc Ruby)
-    const crownY = head.y - baseR - 36 + Math.sin(timeSec * 5) * 3;
+    const cScale = clamp(mScale, 0.55, 1);
+    const crownOff = (lineupMode ? 18 : 34) * cScale;
+    const crownY = head.y - baseR - crownOff + Math.sin(timeSec * 5) * 2.5 * cScale;
     ctx.save();
     ctx.translate(head.x, crownY);
+    ctx.scale(cScale, cScale);
     ctx.shadowColor = "#ffd13b";
     ctx.shadowBlur = 18;
     ctx.fillStyle = "#ffd13b";
@@ -3511,9 +3521,12 @@ function drawTetSnake(segments, angle, pgd, isSpotlight, boostActive, timeSec, r
     ctx.restore();
   } else if (rankCrown === 2 && currentMode === "arena") {
     // TOP 2: Nón / Vương Miện Hoàng Hậu Cờ Vua (Bạch kim + 5 chóp nhọn đính hạt ngọc tròn ♕)
-    const crownY = head.y - baseR - 35 + Math.sin(timeSec * 5 + 1.2) * 3;
+    const cScale = clamp(mScale, 0.55, 1);
+    const crownOff = (lineupMode ? 17 : 33) * cScale;
+    const crownY = head.y - baseR - crownOff + Math.sin(timeSec * 5 + 1.2) * 2.5 * cScale;
     ctx.save();
     ctx.translate(head.x, crownY);
+    ctx.scale(cScale, cScale);
     ctx.shadowColor = "#f472b6";
     ctx.shadowBlur = 16;
     ctx.fillStyle = "#e2e8f0";
@@ -3769,27 +3782,29 @@ let lineupHoveredCode = null;
 function getLineupSlotRect(rank) {
   const idx = clamp((Number(rank) || 1) - 1, 0, 13);
   const isMob = W < 620;
-  const topSafe = isMob ? 66 : 70;
-  const botSafe = isMob ? 18 : 22;
-  const sidePad = isMob ? 10 : Math.max(18, W * 0.022);
+  const topSafe = isMob ? 42 : 70;
+  const botSafe = isMob ? 10 : 22;
+  const sidePad = isMob ? 8 : Math.max(18, W * 0.022);
   const gapX = isMob ? 6 : 12;
-  const gapY = isMob ? 8 : 14;
+  const gapY = isMob ? 6 : 14;
   const usableW = Math.max(200, W - sidePad * 2);
   const usableH = Math.max(220, H - topSafe - botSafe);
 
   let row = 0, col = 0, colsInRow = 7, totalRows = 2;
   if (isMob) {
-    totalRows = 3;
-    if (idx < 5) { row = 0; col = idx; colsInRow = 5; }
-    else if (idx < 10) { row = 1; col = idx - 5; colsInRow = 5; }
-    else { row = 2; col = idx - 10; colsInRow = 4; }
+    // 4 rows on phone portrait: 4 + 4 + 3 + 3 -> mỗi khung rộng thoáng (~90px) không co cụm!
+    totalRows = 4;
+    if (idx < 4) { row = 0; col = idx; colsInRow = 4; }
+    else if (idx < 8) { row = 1; col = idx - 4; colsInRow = 4; }
+    else if (idx < 11) { row = 2; col = idx - 8; colsInRow = 3; }
+    else { row = 3; col = idx - 11; colsInRow = 3; }
   } else {
     row = idx < 7 ? 0 : 1;
     col = idx < 7 ? idx : idx - 7;
     colsInRow = 7;
   }
 
-  const maxCols = isMob ? 5 : 7;
+  const maxCols = isMob ? 4 : 7;
   const cellW = (usableW - gapX * (maxCols - 1)) / maxCols;
   const cellH = (usableH - gapY * (totalRows - 1)) / totalRows;
   const rowTotalW = colsInRow * cellW + (colsInRow - 1) * gapX;
@@ -3800,12 +3815,12 @@ function getLineupSlotRect(rank) {
   const x = left + cellW * 0.5;
 
   // Reserve header space at top (extra room for Top 1/2 crown!) and metric footer at bottom
-  const headerH = isMob ? 22 : 28;
-  const footerH = isMob ? 20 : 26;
-  const crownRoom = (rank <= 2 ? (isMob ? 26 : 46) : (isMob ? 10 : 16));
+  const headerH = isMob ? 19 : 28;
+  const footerH = isMob ? 18 : 26;
+  const crownRoom = (rank <= 2 ? (isMob ? 20 : 34) : (isMob ? 10 : 16));
   const headY = topY + headerH + crownRoom;
-  const tailBottomY = botY - footerH - (isMob ? 8 : 12);
-  const tailH = Math.max(28, tailBottomY - headY);
+  const tailBottomY = botY - footerH - (isMob ? 7 : 12);
+  const tailH = Math.max(24, tailBottomY - headY);
   const centerY = topY + headerH + (cellH - headerH - footerH) * 0.52;
 
   return { x, y: headY, headY, centerY, left, topY, botY, cellW, cellH, tailH, headerH, footerH };
@@ -3862,10 +3877,16 @@ function enterPostGalaLineup(rec) {
 
   const banner = document.getElementById("lineupBanner");
   const txt = document.getElementById("lineupBannerText");
-  if (txt) txt.innerHTML = `🏆 ĐỘI HÌNH XẾP HẠNG NGÀY <b>${lineupDateStr}</b> · Bấm chuột vào từng rắn để xem hoạt náo theo thứ hạng!`;
+  if (txt) {
+    txt.innerHTML = W < 620
+      ? `🏆 <b>Xếp hạng ${lineupDateStr.slice(5)}</b> · Chạm rắn!`
+      : `🏆 ĐỘI HÌNH XẾP HẠNG NGÀY <b>${lineupDateStr}</b> · Bấm chuột vào từng rắn để xem hoạt náo theo thứ hạng!`;
+  }
   if (banner) banner.classList.add("show");
   const leg = document.getElementById("arenaLegend");
   if (leg) leg.style.display = "none";
+  const drw = document.getElementById("openDrawerBtn");
+  if (drw) drw.style.display = "none";
   document.querySelectorAll(".hud-top-left, .hud-top-right").forEach(el => { el.style.display = "none"; });
 
   // Celebratory sparkle burst on Top 1 & Top 2 slots
@@ -3888,6 +3909,8 @@ function exitPostGalaLineup() {
   if (banner) banner.classList.remove("show");
   const leg = document.getElementById("arenaLegend");
   if (leg) leg.style.display = "";
+  const drw = document.getElementById("openDrawerBtn");
+  if (drw) drw.style.display = "";
   document.querySelectorAll(".hud-top-left, .hud-top-right").forEach(el => { el.style.display = ""; });
 }
 
