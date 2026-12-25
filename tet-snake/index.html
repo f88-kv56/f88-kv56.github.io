@@ -700,7 +700,7 @@
     </div>
 
     <div class="mode-tabs" id="pilotHudWrap" style="padding:4px 10px;align-items:center;gap:8px">
-      <span id="pilotHudStatus" style="font-size:12px;font-weight:800;color:var(--cyan)">🖱️ Chọn PGD bên phải → Bấm [🎮 Lái 60s] rồi click chuột trên sân để ăn quà!</span>
+      <span id="pilotHudStatus" style="font-size:12px;font-weight:800;color:var(--cyan)">🖱️ Chọn PGD bên phải → Bấm [🎮 Lái 120s] rồi click chuột trên sân để ăn quà!</span>
       <button class="btn sm" id="btnStopPilot" style="display:none" onclick="stopManualPilot()">⏹ Dừng lái</button>
     </div>
 
@@ -710,7 +710,7 @@
         <option value="slot14">☀️ Khung trước 14h (K–R)</option>
         <option value="slot19">🌙 Khung sau 14h (T–AA)</option>
       </select>
-      <div class="pill" id="clickWindowPill" title="Mỗi đầu giờ tròn (vd 8h00, 9h00) mở 5 phút click đầu rắn nạp +0.05x tốc độ; quá 5 phút mất lượt">
+      <div class="pill" id="clickWindowPill" title="Mỗi đầu giờ tròn (vd 8h00, 9h00) mở 5 phút click đầu rắn nạp +0.10x tốc độ; quá 5 phút mất lượt">
         <span class="dot-live" id="clickWindowDot"></span>
         <span id="clickWindowText">🔒 Nạp đầu rắn: --:--</span>
       </div>
@@ -733,7 +733,7 @@
       <canvas id="gameCanvas"></canvas>
 
       <!-- Nút nổi cực dễ thấy ở mép phải khi đang thu gọn Thanh Điều Khiển Rắn -->
-      <button class="drawer-toggle-btn" id="openDrawerBtn" onclick="toggleControlSidebar()" title="Mở Thanh Điều Khiển Rắn (Lái 60s, BXH 14 PGD, Lịch sử thưởng)">
+      <button class="drawer-toggle-btn" id="openDrawerBtn" onclick="toggleControlSidebar()" title="Mở Thanh Điều Khiển Rắn (Lái 120s, BXH 14 PGD, Lịch sử thưởng)">
         ◀ 🎮 Thanh Điều Khiển Rắn
       </button>
 
@@ -777,7 +777,7 @@
           <span>🧨 Pháo Hoa (+10 · Hyper)</span>
           <span>🍡 Bánh Chưng (+20)</span>
           <span style="color:#a78bfa">🍶 Say Rượu (Bẫy -35% 5s)</span>
-          <span style="color:var(--gold)">· ⚡ Đầu giờ mở 5p: Click đầu rắn +0.05x</span>
+          <span style="color:var(--gold)">· ⚡ Đầu giờ mở 5p: Click đầu rắn +0.10x</span>
         </div>
       </div>
 
@@ -798,7 +798,7 @@
       <div class="center-modal" id="adminPinModal">
         <div class="modal-box" style="max-width:360px">
           <h2>🔐 MỞ KHÓA ĐIỀU CHỈNH QLKV</h2>
-          <p style="margin-bottom:10px">Mỗi PGD dùng mật khẩu riêng để Lái 60s, Đóng băng &amp; Nạp đầu rắn. Mật khẩu QLKV dùng cho toàn quyền quản trị (chỉnh link, chốt thưởng, thử số).</p>
+          <p style="margin-bottom:10px">Mỗi PGD dùng mật khẩu riêng để Lái 120s, Đóng băng &amp; Nạp đầu rắn. Mật khẩu QLKV dùng cho toàn quyền quản trị (chỉnh link, chốt thưởng, thử số).</p>
           <input class="input" type="password" id="adminPinInput" placeholder="Nhập mật khẩu QLKV..." style="text-align:center;font-size:15px;letter-spacing:3px;margin-bottom:10px" onkeydown="if(event.key==='Enter')submitAdminPin()" />
           <div id="adminPinErr" style="color:#ff627f;font-size:11.5px;min-height:16px;margin-bottom:8px"></div>
           <div style="display:flex;gap:8px;justify-content:center">
@@ -891,7 +891,7 @@
             – <b>GNN · Giải ngân Net (40% · cột K/T):</b> <code>+0.50x</code> theo tỷ lệ tới trần <b>300tr</b> (~<code>+0.083x</code> mỗi +50tr).<br/>
             – <b>Tăng trưởng Net (20% · cột R/AA):</b> <code>+0.10x</code> mỗi +100tr (<b>không giới hạn trần</b>; âm Net trừ nhẹ tối đa <code>-0.12x</code>).<br/>
           • <b>Trước 14h00</b> quét khung <code>K–R</code> · <b>Từ 14h00</b> quét khung <code>T–AA</code>.<br/>
-          • <b>🧊 Quyền Làm Chậm Top 1</b>: Top 1 Net, GNN, KHM (bằng KHM tất cả đều được) có 1 quyền <code>-0.20x</code>/tiếng; mỗi rắn bị làm chậm tối đa 1 lần/tiếng!<br/>
+          • <b>🧊 Quyền Làm Chậm Top 1</b>: Top 1 Net, GNN, KHM (bằng KHM tất cả đều được) có 1 quyền <code>-0.40x</code>/tiếng; mỗi rắn bị làm chậm tối đa 1 lần/tiếng!<br/>
           • <b>✨ Vòng Đời Tiến Hóa (Đích 32.700đ):</b> Dưới <code>30%</code> là <b>🥚 Kén Non</b> · <code>30%</code> (9.810đ) → <b>🐣 Nở Kén (Rắn Chibi)</b> · <code>50%</code> (16.350đ) → <b>⚔️ Cấp 1 Chiến Giáp</b> · <code>70%</code> (22.890đ) → <b>🔥 Cấp 2 Long Dực</b> · <code>90%</code> (29.430đ) → <b>👑 Cấp 3 Thần Long</b>!
         </div>
 
@@ -1766,11 +1766,11 @@ function restoreDefaultUrl() {
 /* ============================================================================
  * 4B. HOURLY 5-MINUTE HEAD-CLICK ENERGY WINDOW (USE-IT-OR-LOSE-IT)
  *     - Mỗi mốc giờ tròn (HH:00 -> HH:05) mở cửa sổ 5 phút cho phép click vào đầu rắn
- *     - Tăng tốc rất nhẹ (+0.05x) trong suốt khung giờ đó
+ *     - Tăng tốc rất nhẹ (+0.10x) trong suốt khung giờ đó
  *     - Sau HH:05 đóng cửa sổ (ko dùng = mất); sang giờ kế tiếp (HH+1:00) reset toàn bộ & cấp lượt mới
  * ============================================================================ */
-const HEAD_CLICK_BONUS = 0.05; // Tăng tốc rất nhẹ (+0.05x)
-const FREEZE_PENALTY = 0.20;   // Quyền làm chậm Top 1 (-0.20x trong 1 tiếng, sàn 0.50x)
+const HEAD_CLICK_BONUS = 0.10; // Nạp đầu rắn 5p đầu giờ: +0.10x tốc độ suốt khung giờ!
+const FREEZE_PENALTY = 0.40;   // Quyền làm chậm Top 1: -0.40x tốc độ trong 1 tiếng (sàn 0.45x)!
 const WINDOW_DURATION_SEC = 5 * 60; // 5 phút mỗi mốc 60 phút
 
 let currentHourSlotKey = "";
@@ -1782,14 +1782,14 @@ const iceBeams = [];       // Hiệu ứng tia băng bay từ Top 1 tới mục 
 let testWindowEndMs = 0;   // Cho phép test mở 5 phút bất cứ lúc nào
 
 // ĐIỀU KHIỂN CHUỘT TRỰC TIẾP TRÊN SÂN (Mỗi PGD tối đa 1 phút = 60s mỗi tiếng!)
-const PILOT_DURATION_SEC = 60;
+const PILOT_DURATION_SEC = 120; // Tự lái trực tiếp 120s (2 phút/tiếng) + cộng tốc & hút quà rộng!
 let pilotUsedThisHour = {}; // { [pgdCode]: true } — đã dùng hết 1 phút trong khung giờ hiện tại
 let activePilotCode = null; // Mã PGD đang được lái bằng chuột
 let pilotEndMs = 0;         // Thời điểm hết 60s lái
 let pilotTarget = null;     // { x, y, pulse } điểm đích vừa click chuột trên màn hình
 
 function startManualPilot(code) {
-  if (!requirePgdAuth(code, "🎮 Lái rắn 60 giây", () => startManualPilot(code))) return;
+  if (!requirePgdAuth(code, "🎮 Lái rắn 120 giây", () => startManualPilot(code))) return;
   if (pilotUsedThisHour[code] && activePilotCode !== code) {
     showToast("⏳ PGD này đã dùng hết 1 phút tự lái trong giờ này — chờ sang mốc giờ sau!");
     return;
@@ -1812,7 +1812,7 @@ function startManualPilot(code) {
       resizeCanvas();
     }
   }
-  showToast(`🎮 ĐÃ CẤP QUYỀN LÁI ${pgd.icon} ${pgd.short} TRONG 60 GIÂY! Chạm/vuốt trên sân để ăn quà!`);
+  showToast(`🎮 ĐÃ CẤP QUYỀN LÁI ${pgd.icon} ${pgd.short} TRONG 120 GIÂY! Chạm/vuốt trên sân để ăn quà!`);
   sfxSurge();
 }
 
@@ -1830,7 +1830,7 @@ function updatePilotHud() {
   const stopBtn = document.getElementById("btnStopPilot");
   if (!statusEl || !stopBtn) return;
   if (!activePilotCode) {
-    statusEl.innerHTML = "🖱️ Chọn PGD bên phải → Bấm <b style='color:var(--gold)'>🎮 Lái 60s</b> rồi click chuột trên sân để ăn quà!";
+    statusEl.innerHTML = "🖱️ Chọn PGD bên phải → Bấm <b style='color:var(--gold)'>🎮 Lái 120s</b> rồi click chuột trên sân để ăn quà!";
     stopBtn.style.display = "none";
     return;
   }
@@ -1843,7 +1843,7 @@ function updatePilotHud() {
     statusEl.innerHTML = "🖱️ Hết 1 phút lái! Chọn PGD khác hoặc chờ đầu giờ mới.";
     stopBtn.style.display = "none";
     renderSidebar();
-    if (ended) showToast(`⏱️ Hết 60 giây lái ${ended.icon} ${ended.short} — rắn quay lại chạy tự động!`);
+    if (ended) showToast(`⏱️ Hết 120 giây lái ${ended.icon} ${ended.short} — rắn quay lại chạy tự động!`);
     return;
   }
   const pgd = pgdState.find(p => p.code === activePilotCode);
@@ -1922,10 +1922,10 @@ function applyFreezeSlow(casterCode, targetCode) {
       life: 0.75
     });
     spawnParticles(sTo.segments[0].x, sTo.segments[0].y, "#38bdf8", 26);
-    spawnFloatText(sTo.segments[0].x, sTo.segments[0].y - 20, `❄️ -0.20x BỞI ${caster.short.split(" ")[0]}!`, "#38bdf8");
+    spawnFloatText(sTo.segments[0].x, sTo.segments[0].y - 20, `❄️ -0.40x BỞI ${caster.short.split(" ")[0]}!`, "#38bdf8");
   }
   playTone(720, 0.22, "triangle", 0.08, 220);
-  showToast(`❄️ ${caster.icon} ${caster.short} đã đóng băng ${target.icon} ${target.short} (-0.20x trong 1 tiếng)!`);
+  showToast(`❄️ ${caster.icon} ${caster.short} đã đóng băng ${target.icon} ${target.short} (-0.40x trong 1 tiếng)!`);
   renderFreezeBar();
   renderSidebar();
   updateTopHud();
@@ -1945,13 +1945,13 @@ function renderFreezeBar() {
     const used = !!freezeUsedBy[h.pgd.code];
     const active = pendingFreezeCaster === h.pgd.code;
     const roleTxt = h.roles.join(" + ");
-    return `<button class="freeze-chip ${active ? "active" : ""} ${used ? "used" : ""}" onclick="toggleFreezeCaster('${h.pgd.code}')" ${used ? "disabled" : ""} title="${roleTxt} — Quyền làm chậm 1 rắn bất kỳ (-0.20x/giờ)">${h.pgd.icon} ${h.pgd.short.split(" ")[0]} <span style="opacity:0.8">(${roleTxt})</span>${used ? " ✓" : ""}</button>`;
+    return `<button class="freeze-chip ${active ? "active" : ""} ${used ? "used" : ""}" onclick="toggleFreezeCaster('${h.pgd.code}')" ${used ? "disabled" : ""} title="${roleTxt} — Quyền làm chậm 1 rắn bất kỳ (-0.40x/giờ)">${h.pgd.icon} ${h.pgd.short.split(" ")[0]} <span style="opacity:0.8">(${roleTxt})</span>${used ? " ✓" : ""}</button>`;
   }).join("");
 
   const activeCaster = pendingFreezeCaster ? pgdState.find(p => p.code === pendingFreezeCaster) : null;
   el.innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center">
-      <b style="color:#38bdf8">🧊 Quyền Làm Chậm Top 1 (-0.20x · PGD tự bấm)</b>
+      <b style="color:#38bdf8">🧊 Quyền Làm Chậm Top 1 (-0.40x · PGD tự bấm)</b>
       ${pendingFreezeCaster ? `<button class="btn-freeze-target" onclick="toggleFreezeCaster('${pendingFreezeCaster}')">Hủy chọn</button>` : ""}
     </div>
     <div style="font-size:10px;color:#9b8ec4;margin-top:2px">
@@ -1990,7 +1990,7 @@ function getClickWindowState() {
     updatePilotHud();
     renderSidebar();
     updateTopHud();
-    showToast(`⏰ MỐC ${String(now.getHours()).padStart(2, "0")}:00! Reset quyền Lái 60s, Quyền Băng Top 1 & mở 5p click đầu rắn!`);
+    showToast(`⏰ MỐC ${String(now.getHours()).padStart(2, "0")}:00! Reset quyền Lái 120s, Quyền Băng Top 1 & mở 5p click đầu rắn!`);
     triggerEnergySync(false);
   } else if (!currentHourSlotKey) {
     currentHourSlotKey = slotKey;
@@ -2024,7 +2024,8 @@ function getClickWindowState() {
 function getEffectiveSpeedMult(pgd) {
   const bonus = headClickBoosted[pgd.code] ? HEAD_CLICK_BONUS : 0;
   const penalty = slowedBy[pgd.code] ? FREEZE_PENALTY : 0;
-  return Math.round(clamp(pgd.speedMult + bonus - penalty, 0.50, 2.30) * 100) / 100;
+  const pilotBoost = (activePilotCode === pgd.code && Date.now() < pilotEndMs) ? 0.20 : 0;
+  return Math.round(clamp(pgd.speedMult + bonus + pilotBoost - penalty, 0.45, 3.60) * 100) / 100;
 }
 
 function startTestClickWindow() {
@@ -2033,7 +2034,7 @@ function startTestClickWindow() {
   testWindowEndMs = Date.now() + WINDOW_DURATION_SEC * 1000;
   updateClickWindowHud();
   renderSidebar();
-  showToast("🧪 ĐÃ MỞ THỬ 5 PHÚT! Bấm trực tiếp vào ĐẦU RẮN để nạp +0.05x tốc độ!");
+  showToast("🧪 ĐÃ MỞ THỬ 5 PHÚT! Bấm trực tiếp vào ĐẦU RẮN để nạp +0.10x tốc độ!");
   sfxSurge();
 }
 
@@ -3706,8 +3707,9 @@ function updateArena(dt) {
       spawnParticles(tail.x, tail.y, curEvo.stage >= 2 ? curEvo.color : s.pgd.secondary, curEvo.stage === 3 ? 2 : 1, curEvo.stage === 3 ? "spark" : "dot");
     }
 
-    // Magnet pickup radius scales gently with speedMult (16px -> 27px); traps only hit on direct collision (16px)
-    const pickupR = 14 + effMult * 7;
+    // Magnet pickup radius scales with speedMult; when manually piloted, +45% wider magnet!
+    const isManualNow = activePilotCode === s.pgd.code && Date.now() < pilotEndMs;
+    const pickupR = (14 + effMult * 7) * (isManualNow ? 1.45 : 1.0);
     for (let fi = arenaFoods.length - 1; fi >= 0; fi--) {
       const f = arenaFoods[fi];
       const hitDist = f.trapSlow > 0 ? 16 : pickupR;
@@ -4348,7 +4350,7 @@ function applyCloudLiveState(remote) {
     saveDailyProgress(!amHost);
   }
 
-  // Đồng bộ trạng thái Đóng băng / Nạp đầu rắn / Lái 60s trong cùng khung giờ giữa mọi thiết bị!
+  // Đồng bộ trạng thái Đóng băng / Nạp đầu rắn / Lái 120s trong cùng khung giờ giữa mọi thiết bị!
   if (remote.hourKey === nowHour) {
     if (remote.slowedBy && typeof remote.slowedBy === "object") slowedBy = { ...slowedBy, ...remote.slowedBy };
     if (remote.freezeUsedBy && typeof remote.freezeUsedBy === "object") freezeUsedBy = { ...freezeUsedBy, ...remote.freezeUsedBy };
@@ -4389,7 +4391,7 @@ async function pushCloudLiveState(force = false, actionOnly = false) {
   if (cloudPushInFlight && !force) return;
   const amHost = isCloudHost();
   // Chỉ duy nhất 1 Trọng Tài Chính (Host) được đẩy điểm đua lên Cloud!
-  // Máy Viewer chỉ đẩy lên khi vừa thao tác Đóng băng / Nạp đầu rắn / Lái 60s (và giữ nguyên điểm chuẩn của Host!).
+  // Máy Viewer chỉ đẩy lên khi vừa thao tác Đóng băng / Nạp đầu rắn / Lái 120s (và giữ nguyên điểm chuẩn của Host!).
   if (!amHost && !force && !actionOnly) return;
 
   const scores = {}, wins = {};
@@ -4736,8 +4738,8 @@ function renderSidebar() {
     const pilotBtn = isPiloting
       ? `<button class="btn-freeze-target" style="background:#00ff9d;color:#041510;border-color:#6ee7b7" onclick="event.stopPropagation();stopManualPilot()">🎮 Đang lái</button>`
       : pilotUsed
-        ? `<button class="btn-freeze-target" style="opacity:0.4;cursor:not-allowed" disabled title="Đã dùng hết 1 phút lái giờ này">⏳ Hết 1p</button>`
-        : `<button class="btn-freeze-target" style="background:rgba(0,245,255,0.18);color:#00f5ff;border-color:rgba(0,245,255,0.5)" onclick="event.stopPropagation();startManualPilot('${p.code}')" title="Lái rắn bằng click/chạm trên sân (1 phút/tiếng)">🎮 Lái 60s</button>`;
+        ? `<button class="btn-freeze-target" style="opacity:0.4;cursor:not-allowed" disabled title="Đã dùng hết 1 phút lái giờ này">⏳ Hết 2p</button>`
+        : `<button class="btn-freeze-target" style="background:rgba(0,245,255,0.18);color:#00f5ff;border-color:rgba(0,245,255,0.5)" onclick="event.stopPropagation();startManualPilot('${p.code}')" title="Lái rắn bằng click/chạm trên sân (1 phút/tiếng)">🎮 Lái 120s</button>`;
     let actionBtns = "";
     if (pendingFreezeCaster) {
       if (isCurrentCaster) {
@@ -4749,7 +4751,7 @@ function renderSidebar() {
       }
     } else {
       const castBtn = canCastFreeze
-        ? `<button class="btn-freeze-target" style="background:rgba(56,189,248,0.25);color:#7dd3fc;border-color:#38bdf8" onclick="event.stopPropagation();toggleFreezeCaster('${p.code}')" title="Top 1: Bấm để chọn rắn đối thủ muốn làm chậm (-0.20x)">🧊 Đóng băng</button>`
+        ? `<button class="btn-freeze-target" style="background:rgba(56,189,248,0.25);color:#7dd3fc;border-color:#38bdf8" onclick="event.stopPropagation();toggleFreezeCaster('${p.code}')" title="Top 1: Bấm để chọn rắn đối thủ muốn làm chậm (-0.40x)">🧊 Đóng băng</button>`
         : "";
       actionBtns = `${castBtn}${pilotBtn}`;
     }
@@ -4761,7 +4763,7 @@ function renderSidebar() {
             <span class="swatch" style="background:${p.primary};color:${p.primary}"></span>
             <div style="min-width:0">
               <div class="pgd-name">${crownMark}${p.icon} ${p.short}${cupMark}${evoBadgeHtml}</div>
-              <div class="pgd-theme">${p.theme} · ${p.tierLabel} · ${Math.min(100, Math.round(evo.pct))}% đích${slowedBy[p.code] ? ` · ❄️ Chậm (-0.20x bởi ${slowedBy[p.code]})` : ""}</div>
+              <div class="pgd-theme">${p.theme} · ${p.tierLabel} · ${Math.min(100, Math.round(evo.pct))}% đích${slowedBy[p.code] ? ` · ❄️ Chậm (-0.40x bởi ${slowedBy[p.code]})` : ""}</div>
             </div>
           </div>
           <div style="display:flex;align-items:center;gap:3px;flex-wrap:wrap;justify-content:flex-end">
@@ -4830,8 +4832,8 @@ function resetBaselineData() {
 
 // Click & Touch on snake head / arena in Arena mode:
 // (A) Nếu đang ở chế độ Chọn Mục Tiêu Làm Chậm Top 1 -> đóng băng con rắn vừa bấm!
-// (B) Ngược lại -> nạp năng lượng 5 phút đầu giờ (+0.05x, 1 lượt/con, tổng 14 lượt/tiếng)
-// (C) Nếu đang Lái 60s -> chạm/vuốt đâu rắn lao tới đó ăn vật phẩm!
+// (B) Ngược lại -> nạp năng lượng 5 phút đầu giờ (+0.10x, 1 lượt/con, tổng 14 lượt/tiếng)
+// (C) Nếu đang Lái 120s -> chạm/vuốt đâu rắn lao tới đó ăn vật phẩm!
 function getCanvasCoords(clientX, clientY) {
   const rect = canvas.getBoundingClientRect();
   const scaleX = rect.width > 0 ? W / rect.width : 1;
@@ -4886,7 +4888,7 @@ function handleArenaPointer(clientX, clientY, isTouch = false) {
         if (h) {
           spawnParticles(h.x, h.y, "#ffd13b", 22, "spark");
           spawnParticles(h.x, h.y, sObj.pgd.primary, 12, "dot");
-          spawnFloatText(h.x, h.y - 16, `⚡ ${sObj.pgd.short.split(" ")[0]} +0.05x (${doneCount}/14)`, "#ffd13b");
+          spawnFloatText(h.x, h.y - 16, `⚡ ${sObj.pgd.short.split(" ")[0]} +0.10x (${doneCount}/14)`, "#ffd13b");
         }
         sfxEat(true);
         updateClickWindowHud();
@@ -4894,14 +4896,14 @@ function handleArenaPointer(clientX, clientY, isTouch = false) {
         updateTopHud();
         pushCloudLiveState(false, true);
       };
-      if (requirePgdAuth(targetCode, "⚡ Nạp đầu rắn +0.05x", doBoost)) {
+      if (requirePgdAuth(targetCode, "⚡ Nạp đầu rắn +0.10x", doBoost)) {
         doBoost();
       }
       return true;
     }
   }
 
-  // (C) Chế độ LÁI TRỰC TIẾP 60 GIÂY (Click / chạm / vuốt đâu rắn lao tới đó ăn vật phẩm!)
+  // (C) Chế độ LÁI TRỰC TIẾP 120 GIÂY (Click / chạm / vuốt đâu rắn lao tới đó ăn vật phẩm!)
   if (activePilotCode && Date.now() < pilotEndMs) {
     pilotTarget = { x: clamp(cx, 18, W - 18), y: clamp(cy, 18, H - 18) };
     spawnShockwave(pilotTarget.x, pilotTarget.y, "#00ff9d", 28);
@@ -4963,7 +4965,7 @@ canvas.addEventListener("mousemove", e => {
   canvas.style.cursor = over ? "pointer" : "default";
 });
 
-// Hỗ trợ vuốt cảm ứng liên tục trên điện thoại khi đang Lái 60s
+// Hỗ trợ vuốt cảm ứng liên tục trên điện thoại khi đang Lái 120s
 canvas.addEventListener("touchmove", e => {
   if (!activePilotCode || Date.now() >= pilotEndMs || !e.touches || !e.touches[0]) return;
   e.preventDefault();
