@@ -3579,17 +3579,26 @@ function updateArena(dt) {
     }
   });
 
-  // Snake-to-snake elastic bounce physics (RANK-WEIGHTED: hạng thấp bị đá văng xa hơn!)
+  // Snake-to-snake POWER-RATIO RAMMING PHYSICS (con mạnh hơn ủi thẳng con yếu văng ra theo tỷ lệ sức mạnh!)
   const rankMap = {};
   [...pgdState]
     .sort((x, y) => (y.arenaScore - x.arenaScore) || (getEffectiveSpeedMult(y) - getEffectiveSpeedMult(x)))
     .forEach((p, idx) => { rankMap[p.code] = idx + 1; });
+
+  const getSnakePower = (s) => {
+    const spd = getEffectiveSpeedMult(s.pgd);
+    const evoBonus = getEvolutionInfo(s.pgd).stage * 0.18;
+    const rankBonus = Math.max(0, 14 - (rankMap[s.pgd.code] || 7)) * 0.025;
+    const debuff = (slowedBy[s.pgd.code] || s.selfSlowTimer > 0) ? 0.75 : 1.0;
+    return Math.max(0.35, (spd + evoBonus + rankBonus) * debuff);
+  };
 
   for (let i = 0; i < arenaSnakes.length; i++) {
     const a = arenaSnakes[i];
     const ha = a.segments[0];
     if (!ha || a.bounceCd > 0) continue;
     const rA = rankMap[a.pgd.code] || 7;
+    const powA = getSnakePower(a);
 
     for (let j = 0; j < arenaSnakes.length; j++) {
       if (i === j) continue;
@@ -3597,43 +3606,76 @@ function updateArena(dt) {
       const hb = b.segments[0];
       if (!hb) continue;
       const rB = rankMap[b.pgd.code] || 7;
+      const powB = getSnakePower(b);
+      const ratioAB = powA / powB; // > 1 nghĩa là A mạnh hơn B
 
-      // 1. Head-to-Head bounce (con hạng thấp hơn bị đá văng xa hơn rõ rệt!)
+      // 1. Head-to-Head collision (tỷ lệ sức mạnh quyết định ai ủi ai văng!)
       const dxH = ha.x - hb.x;
       const dyH = ha.y - hb.y;
       const dH = Math.hypot(dxH, dyH);
       if (dH > 0.01 && dH < 28) {
         const ux = dxH / dH, uy = dyH / dH;
-        const push = (28 - dH) * 0.65;
-        ha.x = clamp(ha.x + ux * push, 18, W - 18);
-        ha.y = clamp(ha.y + uy * push, 18, H - 18);
-        hb.x = clamp(hb.x - ux * push, 18, W - 18);
-        hb.y = clamp(hb.y - uy * push, 18, H - 18);
-
-        // Chênh lệch thứ hạng (rA - rB > 0 nghĩa là A hạng thấp hơn B -> A văng mạnh hơn!)
-        const diffAB = rA - rB;
-        const debuffA = (slowedBy[a.pgd.code] || a.selfSlowTimer > 0) ? 1.3 : 1.0;
-        const debuffB = (slowedBy[b.pgd.code] || b.selfSlowTimer > 0) ? 1.3 : 1.0;
-        const forceA = clamp(240 + diffAB * 22, 110, 440) * debuffA;
-        const forceB = clamp(240 - diffAB * 22, 110, 440) * debuffB;
-
-        a.bounceVx = ux * forceA; a.bounceVy = uy * forceA;
-        b.bounceVx = -ux * forceB; b.bounceVy = -uy * forceB;
-        a.angle = Math.atan2(uy, ux) + (Math.random() - 0.5) * 0.35;
-        b.angle = Math.atan2(-uy, -ux) + (Math.random() - 0.5) * 0.35;
-        a.bounceCd = 0.28;
-        b.bounceCd = 0.28;
-
-        // Rắn to hơn (hạng cao hơn) chạm phải rắn nhỏ -> nổi biểu tượng giận đỏ 💢!
-        if (rA < rB) a.angryTimer = 1.9;
-        else if (rB < rA) b.angryTimer = 1.9;
-
+        const overlap = 28 - dH;
         const mx = (ha.x + hb.x) * 0.5, my = (ha.y + hb.y) * 0.5;
+
+        if (ratioAB >= 1.15) {
+          // A mạnh hơn rõ -> A ủi thẳng (ko bật ngược!), B bị ủi văng theo tỷ lệ sức mạnh!
+          const adv = clamp(ratioAB - 1, 0.15, 1.5);
+          hb.x = clamp(hb.x - ux * (overlap + 8 + adv * 10), 18, W - 18);
+          hb.y = clamp(hb.y - uy * (overlap + 8 + adv * 10), 18, H - 18);
+          const knockB = clamp(210 + adv * 250, 210, 480);
+          b.bounceVx = -ux * knockB;
+          b.bounceVy = -uy * knockB;
+          b.angle = Math.atan2(-uy, -ux) + (Math.random() - 0.5) * 0.3;
+          b.bounceCd = 0.28;
+          // A chỉ rung nhẹ nếu chênh ít; chênh >= 1.45x thì ủi xuyên ko bật!
+          const recoilA = ratioAB >= 1.45 ? 0 : clamp((1.45 - ratioAB) * 140, 0, 55);
+          if (recoilA > 0) {
+            a.bounceVx = ux * recoilA;
+            a.bounceVy = uy * recoilA;
+          }
+          a.bounceCd = 0.14;
+          a.angryTimer = 1.6;
+        } else if (ratioAB <= 0.87) {
+          // B mạnh hơn rõ -> B ủi thẳng, A bị ủi văng!
+          const ratioBA = powB / powA;
+          const adv = clamp(ratioBA - 1, 0.15, 1.5);
+          ha.x = clamp(ha.x + ux * (overlap + 8 + adv * 10), 18, W - 18);
+          ha.y = clamp(ha.y + uy * (overlap + 8 + adv * 10), 18, H - 18);
+          const knockA = clamp(210 + adv * 250, 210, 480);
+          a.bounceVx = ux * knockA;
+          a.bounceVy = uy * knockA;
+          a.angle = Math.atan2(uy, ux) + (Math.random() - 0.5) * 0.3;
+          a.bounceCd = 0.28;
+          const recoilB = ratioBA >= 1.45 ? 0 : clamp((1.45 - ratioBA) * 140, 0, 55);
+          if (recoilB > 0) {
+            b.bounceVx = -ux * recoilB;
+            b.bounceVy = -uy * recoilB;
+          }
+          b.bounceCd = 0.14;
+          b.angryTimer = 1.6;
+        } else {
+          // Ngang sức nhau -> cả 2 cùng bật nhẹ cân bằng
+          const push = overlap * 0.65;
+          ha.x = clamp(ha.x + ux * push, 18, W - 18);
+          ha.y = clamp(ha.y + uy * push, 18, H - 18);
+          hb.x = clamp(hb.x - ux * push, 18, W - 18);
+          hb.y = clamp(hb.y - uy * push, 18, H - 18);
+          const forceA = clamp(200 / ratioAB, 150, 260);
+          const forceB = clamp(200 * ratioAB, 150, 260);
+          a.bounceVx = ux * forceA; a.bounceVy = uy * forceA;
+          b.bounceVx = -ux * forceB; b.bounceVy = -uy * forceB;
+          a.angle = Math.atan2(uy, ux) + (Math.random() - 0.5) * 0.35;
+          b.angle = Math.atan2(-uy, -ux) + (Math.random() - 0.5) * 0.35;
+          a.bounceCd = 0.26;
+          b.bounceCd = 0.26;
+        }
+
         spawnCollisionVfx(mx, my, a, b, true);
         break;
       }
 
-      // 2. Head-to-Body bounce (rắn hạng thấp đâm vào thân rắn hạng cao cũng văng xa hơn!)
+      // 2. Head-to-Body collision (con mạnh hơn ủi dạt thân con yếu sang 1 bên thay vì tự bật ngược!)
       let hitBody = false;
       for (let k = 2; k < b.segments.length; k += 2) {
         const seg = b.segments[k];
@@ -3642,18 +3684,32 @@ function updateArena(dt) {
         const d = Math.hypot(dx, dy);
         if (d > 0.01 && d < 23) {
           const ux = dx / d, uy = dy / d;
-          ha.x = clamp(ha.x + ux * (23 - d + 2), 18, W - 18);
-          ha.y = clamp(ha.y + uy * (23 - d + 2), 18, H - 18);
-          const diffAB = rA - rB;
-          const debuffA = (slowedBy[a.pgd.code] || a.selfSlowTimer > 0) ? 1.3 : 1.0;
-          const forceA = clamp(220 + diffAB * 18, 120, 410) * debuffA;
-          a.bounceVx = ux * forceA;
-          a.bounceVy = uy * forceA;
-          a.angle = Math.atan2(uy, ux) + (Math.random() - 0.5) * 0.3;
-          a.bounceCd = 0.24;
-          // Rắn to hơn chạm phải rắn nhỏ -> nổi biểu tượng giận đỏ 💢!
-          if (rA < rB) a.angryTimer = 1.9;
-          else if (rB < rA) b.angryTimer = 1.9;
+          if (ratioAB >= 1.15) {
+            // A mạnh hơn -> ủi dạt thân B văng sang bên theo tỷ lệ sức mạnh, A giữ nguyên đà tiến!
+            const adv = clamp(ratioAB - 1, 0.15, 1.5);
+            const shove = clamp(12 + adv * 14, 12, 30);
+            for (let m = Math.max(0, k - 3); m <= Math.min(b.segments.length - 1, k + 3); m++) {
+              const falloff = 1 - Math.abs(m - k) * 0.2;
+              b.segments[m].x = clamp(b.segments[m].x - ux * shove * falloff, 18, W - 18);
+              b.segments[m].y = clamp(b.segments[m].y - uy * shove * falloff, 18, H - 18);
+            }
+            const knockB = clamp(150 + adv * 210, 150, 390);
+            b.bounceVx = -ux * knockB;
+            b.bounceVy = -uy * knockB;
+            b.bounceCd = 0.24;
+            a.bounceCd = 0.12;
+            a.angryTimer = 1.4;
+          } else {
+            // A yếu hơn hoặc ngang -> A bật ra khỏi thân B theo tỷ lệ sức mạnh
+            ha.x = clamp(ha.x + ux * (23 - d + 2), 18, W - 18);
+            ha.y = clamp(ha.y + uy * (23 - d + 2), 18, H - 18);
+            const forceA = clamp(200 * (powB / powA), 130, 420);
+            a.bounceVx = ux * forceA;
+            a.bounceVy = uy * forceA;
+            a.angle = Math.atan2(uy, ux) + (Math.random() - 0.5) * 0.3;
+            a.bounceCd = 0.24;
+            if (rB < rA) b.angryTimer = 1.6;
+          }
           spawnCollisionVfx(ha.x - ux * 8, ha.y - uy * 8, a, b, false);
           hitBody = true;
           break;
