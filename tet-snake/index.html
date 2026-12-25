@@ -1345,14 +1345,19 @@ function previewEvolutions() {
 }
 const ARENA_FOOD_COUNT = 18;
 const DAILY_PROGRESS_KEY = "kv56_tet_snake_progress_v1";
+const CLOUD_LIVE_KEY = "kv56-snake-live-v1";
 let raceFinished = false;
 let raceRound = 1;
 let progressSaveAccum = 0;
+let localResetNonce = 0;
+let lastCloudLiveScores = null;
+let cloudPushInFlight = false;
 
 function loadDailyProgress() {
   try {
     const raw = JSON.parse(localStorage.getItem(DAILY_PROGRESS_KEY) || "null");
     if (raw && raw.date === _todayDateStr && raw.scores) {
+      if (typeof raw.resetNonce === "number") localResetNonce = raw.resetNonce;
       pgdState.forEach(p => {
         if (typeof raw.scores[p.code] === "number") p.arenaScore = raw.scores[p.code];
         if (raw.wins && typeof raw.wins[p.code] === "number") p.wins = raw.wins[p.code];
@@ -1362,11 +1367,29 @@ function loadDailyProgress() {
   } catch (e) {}
 }
 
-function saveDailyProgress() {
+function saveDailyProgress(forceOverwrite = false) {
   try {
+    const existing = JSON.parse(localStorage.getItem(DAILY_PROGRESS_KEY) || "null");
+    const sameSession = !forceOverwrite && existing && existing.date === _todayDateStr && (existing.resetNonce || 0) === localResetNonce;
     const scores = {}, wins = {};
-    pgdState.forEach(p => { scores[p.code] = p.arenaScore; wins[p.code] = p.wins || 0; });
-    localStorage.setItem(DAILY_PROGRESS_KEY, JSON.stringify({ date: _todayDateStr, round: raceRound, scores, wins }));
+    pgdState.forEach(p => {
+      if (sameSession && existing.scores && typeof existing.scores[p.code] === "number") {
+        // Chống tab cũ ghi đè tụt điểm tab mới: luôn giữ điểm cao hơn!
+        p.arenaScore = Math.max(p.arenaScore, existing.scores[p.code]);
+      }
+      if (sameSession && existing.wins && typeof existing.wins[p.code] === "number") {
+        p.wins = Math.max(p.wins || 0, existing.wins[p.code]);
+      }
+      scores[p.code] = p.arenaScore;
+      wins[p.code] = p.wins || 0;
+    });
+    localStorage.setItem(DAILY_PROGRESS_KEY, JSON.stringify({
+      date: _todayDateStr,
+      round: raceRound,
+      resetNonce: localResetNonce,
+      scores,
+      wins
+    }));
   } catch (e) {}
 }
 
@@ -1748,6 +1771,7 @@ function startManualPilot(code) {
   pilotTarget = null;
   updatePilotHud();
   renderSidebar();
+  pushCloudLiveState(false);
   if (window.innerWidth <= 960) {
     const mainEl = document.getElementById("mainLayout");
     if (mainEl && !mainEl.classList.contains("sidebar-collapsed")) {
@@ -1873,6 +1897,7 @@ function applyFreezeSlow(casterCode, targetCode) {
   renderFreezeBar();
   renderSidebar();
   updateTopHud();
+  pushCloudLiveState(false);
   return true;
 }
 
@@ -2315,10 +2340,13 @@ function resetArenaScores(forceInternal = false) {
   if (!forceInternal && !requireAdmin(() => resetArenaScores(true))) return;
   raceFinished = false;
   closeGalaBoard();
+  localResetNonce = Date.now();
   pgdState.forEach(p => { p.arenaScore = 0; });
   arenaSnakes.forEach(s => { s.targetLen = computeTargetSnakeLen(s.pgd); s.lastEvoStage = 0; });
-  saveDailyProgress();
+  saveDailyProgress(true);
+  pushCloudLiveState(true);
   renderSidebar();
+  updateTopHud();
 }
 
 function triggerRaceVictory(winnerPgd) {
@@ -4053,21 +4081,127 @@ function saveDailyArchive(obj) {
   localStorage.setItem(DAILY_STORAGE_KEY, JSON.stringify(obj));
 }
 
+function applyCloudLiveState(remote) {
+  if (!remote || typeof remote !== "object" || remote.date !== _todayDateStr) return;
+  const rNonce = Number(remote.resetNonce || 0);
+  const nowHour = getHourSlotKey(new Date());
+
+  if (rNonce > localResetNonce) {
+    // QLKV vừa bấm Reset điểm từ thiết bị khác -> đồng bộ reset sạch về theo Cloud!
+    localResetNonce = rNonce;
+    raceFinished = false;
+    pgdState.forEach(p => {
+      p.arenaScore = (remote.scores && typeof remote.scores[p.code] === "number") ? remote.scores[p.code] : 0;
+      if (remote.wins && typeof remote.wins[p.code] === "number") p.wins = remote.wins[p.code];
+    });
+    arenaSnakes.forEach(s => {
+      s.targetLen = computeTargetSnakeLen(s.pgd);
+      s.lastEvoStage = getEvolutionInfo(s.pgd).stage;
+    });
+    saveDailyProgress(true);
+  } else if (rNonce === localResetNonce || localResetNonce === 0) {
+    if (rNonce > 0 && localResetNonce === 0) localResetNonce = rNonce;
+    pgdState.forEach(p => {
+      if (remote.scores && typeof remote.scores[p.code] === "number") {
+        p.arenaScore = Math.max(p.arenaScore, remote.scores[p.code]);
+      }
+      if (remote.wins && typeof remote.wins[p.code] === "number") {
+        p.wins = Math.max(p.wins || 0, remote.wins[p.code]);
+      }
+    });
+    arenaSnakes.forEach(s => {
+      s.targetLen = computeTargetSnakeLen(s.pgd);
+      const stg = getEvolutionInfo(s.pgd).stage;
+      if (stg > (s.lastEvoStage || 0)) s.lastEvoStage = stg;
+    });
+    saveDailyProgress(false);
+  }
+
+  // Đồng bộ trạng thái Đóng băng / Nạp đầu rắn / Lái 60s trong cùng khung giờ giữa mọi thiết bị!
+  if (remote.hourKey === nowHour) {
+    if (remote.slowedBy && typeof remote.slowedBy === "object") slowedBy = { ...slowedBy, ...remote.slowedBy };
+    if (remote.freezeUsedBy && typeof remote.freezeUsedBy === "object") freezeUsedBy = { ...freezeUsedBy, ...remote.freezeUsedBy };
+    if (remote.headClickBoosted && typeof remote.headClickBoosted === "object") headClickBoosted = { ...headClickBoosted, ...remote.headClickBoosted };
+    if (remote.pilotUsedThisHour && typeof remote.pilotUsedThisHour === "object") pilotUsedThisHour = { ...pilotUsedThisHour, ...remote.pilotUsedThisHour };
+  }
+
+  lastCloudLiveScores = {};
+  pgdState.forEach(p => { lastCloudLiveScores[p.code] = p.arenaScore; });
+  renderFreezeBar();
+  renderSidebar();
+  updateTopHud();
+}
+
 async function pullCloudRewards() {
   try {
     const resp = await fetch(CLOUD_SYNC_URL, { method: "GET", cache: "no-store" });
     if (!resp.ok) return;
     const data = await resp.json();
-    if (data && data.entries && data.entries[CLOUD_ARCHIVE_KEY]) {
-      const remote = JSON.parse(data.entries[CLOUD_ARCHIVE_KEY]);
-      if (remote && typeof remote === "object") {
-        const merged = { ...loadDailyArchive(), ...remote };
-        saveDailyArchive(merged);
-        renderHistoryPanel();
+    if (data && data.entries) {
+      if (data.entries[CLOUD_ARCHIVE_KEY]) {
+        const remote = JSON.parse(data.entries[CLOUD_ARCHIVE_KEY]);
+        if (remote && typeof remote === "object") {
+          const merged = { ...loadDailyArchive(), ...remote };
+          saveDailyArchive(merged);
+          renderHistoryPanel();
+        }
+      }
+      if (data.entries[CLOUD_LIVE_KEY]) {
+        const live = JSON.parse(data.entries[CLOUD_LIVE_KEY]);
+        applyCloudLiveState(live);
       }
     }
   } catch (e) {}
 }
+
+async function pushCloudLiveState(force = false) {
+  if (cloudPushInFlight && !force) return;
+  // Nếu chưa phải reset/force, chỉ đẩy khi máy này có ít nhất 1 điểm cao hơn bản Cloud gần nhất hoặc vừa có thao tác
+  const scores = {}, wins = {};
+  let hasAdvance = force;
+  pgdState.forEach(p => {
+    const prev = (lastCloudLiveScores && typeof lastCloudLiveScores[p.code] === "number") ? lastCloudLiveScores[p.code] : 0;
+    const val = force ? p.arenaScore : Math.max(p.arenaScore, prev);
+    if (!force && val > prev) hasAdvance = true;
+    scores[p.code] = val;
+    wins[p.code] = p.wins || 0;
+  });
+  if (!hasAdvance && !Object.keys(slowedBy).length && !Object.keys(headClickBoosted).length && !Object.keys(pilotUsedThisHour).length) {
+    return;
+  }
+  cloudPushInFlight = true;
+  try {
+    const payload = {
+      date: _todayDateStr,
+      hourKey: getHourSlotKey(new Date()),
+      resetNonce: localResetNonce,
+      scores,
+      wins,
+      slowedBy,
+      freezeUsedBy,
+      headClickBoosted,
+      pilotUsedThisHour,
+      updatedAt: Date.now()
+    };
+    await fetch(CLOUD_SYNC_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({
+        action: "upsert",
+        actor: isAdminUnlocked ? "QLKV 5.6" : (authedPgdCode || "PGD KV 5.6"),
+        entries: { [CLOUD_LIVE_KEY]: JSON.stringify(payload) }
+      })
+    });
+    lastCloudLiveScores = { ...scores };
+  } catch (e) {
+  } finally {
+    cloudPushInFlight = false;
+  }
+}
+
+// Tự đồng bộ 2 chiều điểm đua & trạng thái Đóng băng/Nạp/Lái qua Cloud Google Sheet (mọi thiết bị chung 1 bảng điểm!)
+setInterval(() => { pullCloudRewards(); }, 15000);
+setInterval(() => { pushCloudLiveState(false); }, 25000);
 
 async function pushCloudRewards(archiveObj) {
   try {
@@ -4517,6 +4651,7 @@ function handleArenaPointer(clientX, clientY, isTouch = false) {
         updateClickWindowHud();
         renderSidebar();
         updateTopHud();
+        pushCloudLiveState(false);
       };
       if (requirePgdAuth(targetCode, "⚡ Nạp đầu rắn +0.05x", doBoost)) {
         doBoost();
