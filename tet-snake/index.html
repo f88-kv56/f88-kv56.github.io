@@ -953,9 +953,13 @@
       <!-- TAB 1: LEADERBOARD -->
       <div class="side-content" id="panelRank">
         <div class="freeze-bar" id="freezeBar"></div>
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:11px;color:var(--muted)">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:11px;color:var(--muted)">
           <span>Đích: <b style="color:var(--gold)">32.700đ · Chốt 20h00</b> · ♔ #1 · ♕ #2</span>
           <button class="btn sm cyan" onclick="resetArenaScores()">↺ Reset điểm</button>
+        </div>
+        <div style="display:flex;gap:6px;margin-bottom:8px">
+          <button class="btn sm" id="btnSortScore" style="flex:1;justify-content:center" onclick="setSidebarSortMode('score')">🏆 Xếp theo điểm</button>
+          <button class="btn sm cyan" id="btnSortSpeed" style="flex:1;justify-content:center" onclick="setSidebarSortMode('speed')">⚡ Xếp theo tốc độ</button>
         </div>
         <div id="pgdList"></div>
       </div>
@@ -6791,9 +6795,30 @@ function updateTopHud() {
   updateTopRightHud();
 }
 
+let sidebarSortMode = localStorage.getItem("kv56_sidebar_sort") || "score"; // "score" | "speed"
+
+function setSidebarSortMode(mode) {
+  sidebarSortMode = mode === "speed" ? "speed" : "score";
+  localStorage.setItem("kv56_sidebar_sort", sidebarSortMode);
+  renderSidebar();
+}
+
 function renderSidebar() {
   updateTopRightHud();
-  const sorted = [...pgdState].sort((a, b) => (b.arenaScore - a.arenaScore) || (getEffectiveSpeedMult(b) - getEffectiveSpeedMult(a)));
+  const btnScore = document.getElementById("btnSortScore");
+  const btnSpeed = document.getElementById("btnSortSpeed");
+  if (btnScore && btnSpeed) {
+    const isSpd = sidebarSortMode === "speed";
+    btnScore.style.opacity = isSpd ? "0.55" : "1";
+    btnScore.style.borderColor = isSpd ? "rgba(255,255,255,0.18)" : "rgba(255,209,59,0.85)";
+    btnSpeed.style.opacity = isSpd ? "1" : "0.55";
+    btnSpeed.style.borderColor = isSpd ? "rgba(0,245,255,0.9)" : "rgba(255,255,255,0.18)";
+  }
+  const sorted = [...pgdState].sort((a, b) =>
+    sidebarSortMode === "speed"
+      ? ((getEffectiveSpeedMult(b) - getEffectiveSpeedMult(a)) || (b.arenaScore - a.arenaScore))
+      : ((b.arenaScore - a.arenaScore) || (getEffectiveSpeedMult(b) - getEffectiveSpeedMult(a)))
+  );
   const { top1, top2 } = getTop2PgdCodes();
   const freezeHolderCodes = new Set(getTop1FreezeHolders().map(h => h.pgd.code));
   const listEl = document.getElementById("pgdList");
