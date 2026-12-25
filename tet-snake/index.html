@@ -1554,7 +1554,7 @@ function computeQlkvProgress() {
   qlkvPgd.tier = weightedPct >= 90 ? "overdrive" : (weightedPct >= 50 ? "turbo" : "cruise");
 
   if (qlkvSnake) {
-    qlkvSnake.targetLen = clamp(16 + Math.round((Math.min(weightedPct, 120) / 100) * 30), 16, 48);
+    qlkvSnake.targetLen = clamp(26 + Math.round((Math.min(weightedPct, 120) / 100) * 32), 26, 58);
     const newEvo = getEvolutionInfo(qlkvPgd);
     const qh = qlkvSnake.segments[0];
     if (typeof qlkvSnake.lastEvoStage === "number" && newEvo.stage > qlkvSnake.lastEvoStage) {
@@ -2623,9 +2623,9 @@ function initArena() {
       trailTick: 0
     };
   });
-  // Khởi tạo Rắn QLKV 5.6 (chỉ huy khu vực — không xếp hạng, tiến hóa theo % MT ngày!)
+  // Khởi tạo Rắn QLKV 5.6 (chỉ huy khu vực — không xếp hạng, đuôi dài nổi bật, tiến hóa theo % MT ngày!)
   computeQlkvProgress();
-  const qLen = clamp(16 + Math.round((Math.min(qlkvPgd.qlkvWeightedPct, 120) / 100) * 30), 16, 48);
+  const qLen = clamp(26 + Math.round((Math.min(qlkvPgd.qlkvWeightedPct, 120) / 100) * 32), 26, 58);
   const qSegs = [];
   for (let i = 0; i < qLen; i++) {
     qSegs.push({ x: W * 0.5 - i * 5.2, y: H * 0.5 });
@@ -2771,6 +2771,34 @@ function drawTetSnake(segments, angle, pgd, isSpotlight, boostActive, timeSec, r
   // DẠNG < 30%: BÉ KÉN TƠ TẾT SIÊU CUTE (nảy lon ton, thắt nơ vàng, mặt kawaii!)
   // ==========================================================================
   if (isCocoon) {
+    // Riêng Rắn QLKV: kể cả khi đang là Trứng (<30%) vẫn có đuôi Hoàng Kim dài uốn lượn phía sau để nhận diện ngay!
+    if (pgd.isQlkv && segments.length > 2) {
+      ctx.save();
+      ctx.lineCap = "round"; ctx.lineJoin = "round";
+      const tailLen = Math.min(segments.length, 24);
+      for (let i = tailLen - 1; i >= 1; i--) {
+        const frac = 1 - i / tailLen;
+        const p0 = segments[i];
+        const p1 = segments[i - 1];
+        ctx.strokeStyle = i % 2 === 0 ? "#ffd13b" : "#a855f7";
+        ctx.globalAlpha = 0.25 + frac * 0.7;
+        ctx.lineWidth = Math.max(2 * mScale, baseR * (0.18 + frac * 0.65));
+        ctx.beginPath();
+        ctx.moveTo(p0.x, p0.y);
+        ctx.lineTo(p1.x, p1.y);
+        ctx.stroke();
+      }
+      const tip = segments[tailLen - 1];
+      ctx.globalAlpha = 0.95;
+      ctx.fillStyle = "#fff7c2";
+      ctx.strokeStyle = "#ffd13b";
+      ctx.lineWidth = 1.2;
+      ctx.translate(tip.x, tip.y);
+      ctx.rotate(timeSec * 3);
+      drawStarShape(Math.max(4 * mScale, baseR * 0.55), Math.max(2 * mScale, baseR * 0.24));
+      ctx.fill(); ctx.stroke();
+      ctx.restore();
+    }
     const hopPhase = timeSec * 7.5 + pgd.short.length * 1.3;
     const nearHatch = evo.pct >= 24;
     const tremble = nearHatch ? Math.sin(timeSec * 36) * 0.09 : 0;
@@ -5172,7 +5200,7 @@ function updateArena(dt) {
     if (qs.segments.length < qs.targetLen) {
       const tail = qs.segments[qs.segments.length - 1];
       qs.segments.push({ x: tail.x, y: tail.y });
-    } else if (qs.segments.length > qs.targetLen && qs.segments.length > 16) {
+    } else if (qs.segments.length > qs.targetLen && qs.segments.length > 26) {
       qs.segments.pop();
     }
     // Giành ăn quà Tết với 14 PGD nhưng không tăng trưởng nhờ ăn!
@@ -5782,6 +5810,35 @@ function renderLoop(ts) {
           ctx.beginPath();
           ctx.arc(qlkvPilotTarget.x, qlkvPilotTarget.y, 10 + Math.sin(timeSec * 8) * 2, 0, Math.PI * 2);
           ctx.stroke();
+          ctx.restore();
+        }
+        if (qlkvSnake.segments.length >= 2 && getEvolutionInfo(qlkvPgd).stage >= 0) {
+          const tip = qlkvSnake.segments[qlkvSnake.segments.length - 1];
+          const prevTip = qlkvSnake.segments[qlkvSnake.segments.length - 2];
+          const tAng = Math.atan2(tip.y - prevTip.y, tip.x - prevTip.x);
+          const qSc = getArenaMobileScale();
+          const plumeLen = 30 * qSc;
+          const sway = Math.sin(timeSec * 8) * 7 * qSc;
+          ctx.save();
+          ctx.translate(tip.x, tip.y);
+          ctx.rotate(tAng);
+          ctx.strokeStyle = "#ffd13b";
+          ctx.lineWidth = Math.max(2.2 * qSc, 3.8 * qSc);
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.quadraticCurveTo(plumeLen * 0.5, sway, plumeLen, -sway * 0.6);
+          ctx.stroke();
+          ctx.strokeStyle = "#c084fc";
+          ctx.lineWidth = Math.max(1.4 * qSc, 2.2 * qSc);
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.quadraticCurveTo(plumeLen * 0.55, -sway * 0.85, plumeLen * 0.92, sway * 0.55);
+          ctx.stroke();
+          ctx.fillStyle = "#fff7c2";
+          ctx.beginPath();
+          ctx.arc(plumeLen, -sway * 0.6, Math.max(2.5 * qSc, 3.2 * qSc), 0, Math.PI * 2);
+          ctx.fill();
           ctx.restore();
         }
         drawTetSnake(qlkvSnake.segments, qlkvSnake.angle, qlkvPgd, true, qlkvPgd.qlkvWeightedPct >= 90 || qlkvManualPilot, timeSec, 0, 1, qlkvSnake.selfSlowTimer > 0, false, qlkvPgd.qlkvWeightedPct >= 100 ? "happy" : "", (qlkvSnake.eatPopTimer || 0) / 0.24);
