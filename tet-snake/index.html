@@ -749,12 +749,26 @@
       <div class="center-modal" id="adminPinModal">
         <div class="modal-box" style="max-width:360px">
           <h2>🔐 MỞ KHÓA ĐIỀU CHỈNH QLKV</h2>
-          <p style="margin-bottom:10px">PGD được tự do Lái 60s, Nạp đầu rắn 5p &amp; dùng Quyền Đóng Băng Top 1. Chỉ cần mật khẩu QLKV để chỉnh link, chốt thưởng hoặc thử số.</p>
+          <p style="margin-bottom:10px">Mỗi PGD dùng mật khẩu riêng để Lái 60s, Đóng băng &amp; Nạp đầu rắn. Mật khẩu QLKV dùng cho toàn quyền quản trị (chỉnh link, chốt thưởng, thử số).</p>
           <input class="input" type="password" id="adminPinInput" placeholder="Nhập mật khẩu QLKV..." style="text-align:center;font-size:15px;letter-spacing:3px;margin-bottom:10px" onkeydown="if(event.key==='Enter')submitAdminPin()" />
           <div id="adminPinErr" style="color:#ff627f;font-size:11.5px;min-height:16px;margin-bottom:8px"></div>
           <div style="display:flex;gap:8px;justify-content:center">
             <button class="btn" onclick="submitAdminPin()">🔓 Xác Nhận</button>
             <button class="btn cyan" onclick="closeAdminModal()">Hủy</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PGD Individual Password Auth Modal (14 Unique PGD PINs) -->
+      <div class="center-modal" id="pgdPinModal">
+        <div class="modal-box" style="max-width:360px">
+          <h2>🔑 XÁC THỰC MẬT KHẨU PGD</h2>
+          <p id="pgdPinSubtitle" style="margin-bottom:10px">Nhập mã PIN 6 số riêng của PGD để thao tác.</p>
+          <input class="input" type="password" inputmode="numeric" autocomplete="one-time-code" id="pgdPinInput" placeholder="Nhập PIN 6 số của PGD..." style="text-align:center;font-size:16px;letter-spacing:4px;margin-bottom:10px" onkeydown="if(event.key==='Enter')submitPgdPin()" />
+          <div id="pgdPinErr" style="color:#ff627f;font-size:11.5px;min-height:16px;margin-bottom:8px"></div>
+          <div style="display:flex;gap:8px;justify-content:center">
+            <button class="btn" onclick="submitPgdPin()">🔓 Xác Nhận</button>
+            <button class="btn cyan" onclick="closePgdPinModal()">Hủy</button>
           </div>
         </div>
       </div>
@@ -767,8 +781,11 @@
         <button class="btn sm" onclick="toggleControlSidebar()" title="Thu gọn thanh này để xem toàn sân rộng hơn">Thu gọn ▶</button>
       </div>
       <div class="admin-bar" id="adminBar">
-        <span id="adminStatusTxt" style="color:#ffd13b;font-weight:700">🔒 Chế độ Xem (PGD)</span>
-        <button class="btn sm cyan" id="adminToggleBtn" onclick="onAdminToggleClick()">🔑 Mở khóa QLKV</button>
+        <span id="adminStatusTxt" style="color:#ffd13b;font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">🔒 Chế độ Xem (PGD)</span>
+        <div style="display:flex;gap:4px;flex-shrink:0">
+          <button class="btn sm" id="pgdLogoutBtn" style="display:none" onclick="logoutPgdAuth()" title="Đăng xuất PGD hiện tại">Đổi PGD</button>
+          <button class="btn sm cyan" id="adminToggleBtn" onclick="onAdminToggleClick()">🔑 QLKV</button>
+        </div>
       </div>
       <div class="side-tabs">
         <button class="side-tab active" id="stRank" onclick="setSideTab('rank')">🏆 14 Rắn</button>
@@ -968,6 +985,106 @@ const ADMIN_PIN_CODE = "2106026";
 let isAdminUnlocked = sessionStorage.getItem("kv56_snake_admin_ok") === "1";
 let pendingAdminAction = null;
 
+// 14 Mật khẩu riêng từng PGD (lưu dạng băm bảo mật — mỗi PGD chỉ điều khiển/đóng băng/nạp rắn của mình!)
+const PGD_PIN_HASHES = {
+  "BDH21001.294":  "fe61e4917a602344",
+  "BDH21002.18":   "d791f435c4b80d88",
+  "BDH21003.74":   "4be9104d4f1b317a",
+  "BDH21004.01":   "8912f1c9cb073fef",
+  "BDH21006.138":  "e901c837d829dfea",
+  "BDH21007.756A": "59ab44ad58c1cf3d",
+  "BDH21008.87A":  "f14faa7c60d9e363",
+  "BDH22009.772":  "a319acd253dd10ab",
+  "BDH22010.439":  "37cebd34498265a7",
+  "BDH22011.281":  "18772074a4b4365e",
+  "BDH23012":      "42cc30b0ec1ab2f9",
+  "BDH23013.161":  "ae0bf4fc9a0100da",
+  "BDH24014.254":  "29af05200c3dbb77",
+  "GLI26014.175":  "0d5ff9a32340ad3f"
+};
+let authedPgdCode = localStorage.getItem("kv56_snake_pgd_auth_v1") || "";
+if (authedPgdCode && !PGD_PIN_HASHES[authedPgdCode]) authedPgdCode = "";
+let pendingPgdAuth = null; // { code, actionLabel, onSuccess }
+
+function hashPgdPin(code, pin) {
+  const s = `kv56-tet-2027|${code}|${pin}`;
+  let h1 = 0x811c9dc5 >>> 0;
+  let h2 = 0x9e3779b9 >>> 0;
+  for (let i = 0; i < s.length; i++) {
+    const c = s.charCodeAt(i);
+    h1 = Math.imul((h1 ^ c) >>> 0, 0x01000193) >>> 0;
+    h2 = (h2 ^ ((c + 0x517cc1b7) >>> 0)) >>> 0;
+    h2 = ((h2 << 5) | (h2 >>> 27)) >>> 0;
+    h2 = Math.imul(h2, 0x85ebca6b) >>> 0;
+  }
+  return h1.toString(16).padStart(8, "0") + h2.toString(16).padStart(8, "0");
+}
+
+function isPgdAuthorized(code) {
+  if (isAdminUnlocked) return true;
+  return !!code && authedPgdCode === code;
+}
+
+function requirePgdAuth(code, actionLabel, onSuccess) {
+  if (isPgdAuthorized(code)) return true;
+  pendingPgdAuth = { code, actionLabel, onSuccess };
+  openPgdPinModal(code, actionLabel);
+  return false;
+}
+
+function openPgdPinModal(code, actionLabel) {
+  const pgd = pgdState.find(p => p.code === code);
+  const sub = document.getElementById("pgdPinSubtitle");
+  if (sub) {
+    sub.innerHTML = `Nhập mã PIN 6 số của <b style="color:var(--gold)">${pgd ? pgd.icon + " " + pgd.short : code}</b> để <b>${actionLabel || "thao tác"}</b>.`;
+  }
+  document.getElementById("pgdPinInput").value = "";
+  document.getElementById("pgdPinErr").textContent = "";
+  document.getElementById("pgdPinModal").classList.add("show");
+  setTimeout(() => document.getElementById("pgdPinInput").focus(), 60);
+}
+
+function closePgdPinModal() {
+  pendingPgdAuth = null;
+  document.getElementById("pgdPinModal").classList.remove("show");
+}
+
+function submitPgdPin() {
+  if (!pendingPgdAuth) { closePgdPinModal(); return; }
+  const { code, onSuccess } = pendingPgdAuth;
+  const val = (document.getElementById("pgdPinInput").value || "").trim();
+  const expected = PGD_PIN_HASHES[code];
+  const isAdminBypass = (val === ADMIN_PIN_CODE);
+  if (isAdminBypass || (expected && hashPgdPin(code, val) === expected)) {
+    if (isAdminBypass) {
+      isAdminUnlocked = true;
+      sessionStorage.setItem("kv56_snake_admin_ok", "1");
+    } else {
+      authedPgdCode = code;
+      localStorage.setItem("kv56_snake_pgd_auth_v1", code);
+    }
+    const pgd = pgdState.find(p => p.code === code);
+    document.getElementById("pgdPinModal").classList.remove("show");
+    pendingPgdAuth = null;
+    applyAdminLockUI();
+    showToast(isAdminBypass
+      ? "🔓 Đã xác thực QLKV (toàn quyền 14 PGD)!"
+      : `🔓 Đã xác thực ${pgd ? pgd.icon + " " + pgd.short : code}!`);
+    if (typeof onSuccess === "function") onSuccess();
+  } else {
+    document.getElementById("pgdPinErr").textContent = "❌ Sai mã PIN PGD! Vui lòng nhập đúng mật khẩu được QLKV cấp.";
+    playTone(190, 0.14, "sawtooth", 0.05, 110);
+  }
+}
+
+function logoutPgdAuth() {
+  authedPgdCode = "";
+  pendingFreezeCaster = null;
+  localStorage.removeItem("kv56_snake_pgd_auth_v1");
+  applyAdminLockUI();
+  showToast("🔒 Đã đăng xuất PGD — chọn PGD mới để nhập mật khẩu!");
+}
+
 function requireAdmin(actionFn) {
   if (isAdminUnlocked) {
     if (typeof actionFn === "function") actionFn();
@@ -1023,11 +1140,22 @@ function applyAdminLockUI() {
   const bar = document.getElementById("adminBar");
   const txt = document.getElementById("adminStatusTxt");
   const btn = document.getElementById("adminToggleBtn");
+  const logoutBtn = document.getElementById("pgdLogoutBtn");
   if (bar && txt && btn) {
-    bar.classList.toggle("unlocked", isAdminUnlocked);
-    txt.textContent = isAdminUnlocked ? "🔓 Đã mở khóa QLKV" : "🔒 Chế độ Xem (PGD)";
-    txt.style.color = isAdminUnlocked ? "#00ff9d" : "#ffd13b";
-    btn.textContent = isAdminUnlocked ? "🔒 Khóa lại" : "🔑 Mở khóa QLKV";
+    const authedPgd = authedPgdCode ? pgdState.find(p => p.code === authedPgdCode) : null;
+    bar.classList.toggle("unlocked", isAdminUnlocked || !!authedPgd);
+    if (isAdminUnlocked) {
+      txt.textContent = "🔓 QLKV · Toàn quyền";
+      txt.style.color = "#00ff9d";
+    } else if (authedPgd) {
+      txt.textContent = `✅ ${authedPgd.icon} ${authedPgd.short}`;
+      txt.style.color = "#38bdf8";
+    } else {
+      txt.textContent = "🔒 Chưa nhập PIN PGD";
+      txt.style.color = "#ffd13b";
+    }
+    btn.textContent = isAdminUnlocked ? "🔒 Khóa QLKV" : "🔑 QLKV";
+    if (logoutBtn) logoutBtn.style.display = (!isAdminUnlocked && authedPgd) ? "inline-flex" : "none";
   }
 
   // Ẩn nút 🧪 Test 5p & ✨ Test Tiến Hóa ở chế độ Xem (PGD) — chỉ hiện khi đã mở khóa QLKV!
@@ -1547,6 +1675,7 @@ let pilotEndMs = 0;         // Thời điểm hết 60s lái
 let pilotTarget = null;     // { x, y, pulse } điểm đích vừa click chuột trên màn hình
 
 function startManualPilot(code) {
+  if (!requirePgdAuth(code, "🎮 Lái rắn 60 giây", () => startManualPilot(code))) return;
   if (pilotUsedThisHour[code] && activePilotCode !== code) {
     showToast("⏳ PGD này đã dùng hết 1 phút tự lái trong giờ này — chờ sang mốc giờ sau!");
     return;
@@ -1630,6 +1759,9 @@ function getTop1FreezeHolders() {
 
 function toggleFreezeCaster(code) {
   if (freezeUsedBy[code]) return;
+  if (pendingFreezeCaster !== code) {
+    if (!requirePgdAuth(code, "🧊 Dùng quyền làm chậm Top 1", () => toggleFreezeCaster(code))) return;
+  }
   selectedPgdCode = code;
   pendingFreezeCaster = (pendingFreezeCaster === code) ? null : code;
   renderFreezeBar();
@@ -1642,6 +1774,7 @@ function toggleFreezeCaster(code) {
 
 function applyFreezeSlow(casterCode, targetCode) {
   if (!casterCode || !targetCode) return false;
+  if (!requirePgdAuth(casterCode, "🧊 Đóng băng đối thủ", () => applyFreezeSlow(casterCode, targetCode))) return false;
   if (freezeUsedBy[casterCode]) {
     showToast("⚠️ PGD này đã dùng hết 1 lượt làm chậm trong giờ này!");
     return false;
@@ -4281,17 +4414,27 @@ function handleArenaPointer(clientX, clientY, isTouch = false) {
       if (d < bestD) { bestD = d; hitSnake = s; }
     }
     if (hitSnake) {
-      const h = hitSnake.segments[0];
-      headClickBoosted[hitSnake.pgd.code] = true;
-      selectedPgdCode = hitSnake.pgd.code;
-      const doneCount = Object.keys(headClickBoosted).length;
-      spawnParticles(h.x, h.y, "#ffd13b", 22, "spark");
-      spawnParticles(h.x, h.y, hitSnake.pgd.primary, 12, "dot");
-      spawnFloatText(h.x, h.y - 16, `⚡ ${hitSnake.pgd.short.split(" ")[0]} +0.05x (${doneCount}/14)`, "#ffd13b");
-      sfxEat(true);
-      updateClickWindowHud();
-      renderSidebar();
-      updateTopHud();
+      const targetCode = hitSnake.pgd.code;
+      const doBoost = () => {
+        const sObj = arenaSnakes.find(s => s.pgd.code === targetCode);
+        if (!sObj || headClickBoosted[targetCode] || !getClickWindowState().open) return;
+        const h = sObj.segments[0];
+        headClickBoosted[targetCode] = true;
+        selectedPgdCode = targetCode;
+        const doneCount = Object.keys(headClickBoosted).length;
+        if (h) {
+          spawnParticles(h.x, h.y, "#ffd13b", 22, "spark");
+          spawnParticles(h.x, h.y, sObj.pgd.primary, 12, "dot");
+          spawnFloatText(h.x, h.y - 16, `⚡ ${sObj.pgd.short.split(" ")[0]} +0.05x (${doneCount}/14)`, "#ffd13b");
+        }
+        sfxEat(true);
+        updateClickWindowHud();
+        renderSidebar();
+        updateTopHud();
+      };
+      if (requirePgdAuth(targetCode, "⚡ Nạp đầu rắn +0.05x", doBoost)) {
+        doBoost();
+      }
       return true;
     }
   }
