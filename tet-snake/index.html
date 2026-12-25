@@ -2494,15 +2494,24 @@ function getLeaderPgdCode() {
   return getTop2PgdCodes().top1;
 }
 
+function getArenaMobileScale() {
+  if (currentMode !== "arena") return 1;
+  if (W >= 900 && Math.min(W, H) >= 560) return 1;
+  const wScale = clamp(W / 760, 0.54, 1);
+  const hScale = clamp(H / 580, 0.62, 1);
+  return Math.round(Math.min(wScale, hScale) * 100) / 100;
+}
+
 function drawTetSnake(segments, angle, pgd, isSpotlight, boostActive, timeSec, rankCrown = 0, rankPos = 7, isDizzy = false, isAngry = false) {
   if (!segments.length) return;
   const evo = getEvolutionInfo(pgd);
   const evoStage = evo.stage;
   const isCocoon = evoStage === -1;
-  // Chênh lệch kích thước +2%/hạng + phình oai vệ theo cấp tiến hóa (+8% / +16% / +24%)
+  const mScale = getArenaMobileScale();
+  // Chênh lệch kích thước +2%/hạng + phình oai vệ theo cấp tiến hóa (+8% / +16% / +24%) + tự co gọn theo màn hình điện thoại
   const rankScale = 1.0 + Math.max(0, 14 - rankPos) * 0.02;
   const evoScale = 1.0 + Math.max(0, evoStage) * 0.08;
-  const baseR = (isSpotlight ? 12.2 : 11.2) * rankScale * evoScale;
+  const baseR = (isSpotlight ? 12.2 : 11.2) * rankScale * evoScale * mScale;
   const r = baseR;
   const isSlowed = !!slowedBy[pgd.code];
   const head = segments[0];
@@ -2701,7 +2710,7 @@ function drawTetSnake(segments, angle, pgd, isSpotlight, boostActive, timeSec, r
       const prev = segments[i - 1];
       const segAng = Math.atan2(prev.y - seg.y, prev.x - seg.x);
       const t = 1 - i / segments.length;
-      const rr = Math.max(5, baseR * (0.48 + 0.52 * t));
+      const rr = Math.max(2.6 * mScale, baseR * (0.48 + 0.52 * t));
       const pulse = 1 + Math.sin(timeSec * 8 - i * 0.5) * 0.12;
       ctx.save();
       ctx.translate(seg.x, seg.y);
@@ -2766,7 +2775,7 @@ function drawTetSnake(segments, angle, pgd, isSpotlight, boostActive, timeSec, r
     const tail = segments[segments.length - 1];
     const prevT = segments[segments.length - 2];
     const tailAng = Math.atan2(tail.y - prevT.y, tail.x - prevT.x);
-    const tr = Math.max(5.5, baseR * 0.56);
+    const tr = Math.max(3.0 * mScale, baseR * 0.56);
     const wag = Math.sin(timeSec * 8 + pgd.short.length) * 0.22;
 
     ctx.save();
@@ -2859,7 +2868,7 @@ function drawTetSnake(segments, angle, pgd, isSpotlight, boostActive, timeSec, r
     const prev = segments[i - 1];
     const segAng = Math.atan2(prev.y - seg.y, prev.x - seg.x);
     const t = 1 - i / segments.length;
-    const r = Math.max(5, baseR * (0.48 + 0.52 * t));
+    const r = Math.max(2.6 * mScale, baseR * (0.48 + 0.52 * t));
 
     ctx.save();
     ctx.translate(seg.x, seg.y);
@@ -3488,19 +3497,30 @@ function drawTetSnake(segments, angle, pgd, isSpotlight, boostActive, timeSec, r
     ctx.restore();
   }
 
-  // Crisp HD PGD label pill above head in Arena mode
-  if (currentMode === "arena") {
+  // Crisp HD PGD label pill above head in Arena mode (hidden during Lineup mode to avoid overlap with rank pedestals)
+  if (currentMode === "arena" && !lineupMode) {
     const isLeader = rankCrown === 1;
     const isQueen = rankCrown === 2;
     const isPiloted = activePilotCode === pgd.code;
     const effSpd = getEffectiveSpeedMult(pgd);
+    const isCompactMob = mScale < 0.78;
     const marks = (isCocoon ? " 🥚" : (evoStage >= 1 ? ` ${evo.icon}` : "")) + (headClickBoosted[pgd.code] ? " ⚡" : "") + (isSlowed ? " ❄️" : "") + (isPiloted ? " 🎮" : "");
     const crownPrefix = isLeader ? "♔ " : (isQueen ? "♕ " : "");
     ctx.save();
-    ctx.font = isSpotlight || isLeader || isQueen || isPiloted || evoStage >= 2 ? "800 12px Segoe UI" : "700 11px Segoe UI";
+    const fontSz = isCompactMob
+      ? (isSpotlight || isLeader || isQueen || isPiloted || evoStage >= 2 ? 9.5 : 8.5)
+      : (isSpotlight || isLeader || isQueen || isPiloted || evoStage >= 2 ? 12 : 11);
+    const fontWt = isSpotlight || isLeader || isQueen || isPiloted || evoStage >= 2 ? "800" : "700";
+    ctx.font = `${fontWt} ${fontSz}px Segoe UI`;
     ctx.textAlign = "center";
-    const lbl = `${crownPrefix}${pgd.icon} ${pgd.short.split(" ")[0]} · ${effSpd.toFixed(2)}x${marks}`;
-    const tw = ctx.measureText(lbl).width + 14;
+    const lbl = isCompactMob
+      ? `${crownPrefix}${pgd.short.split(" ")[0]} ${effSpd.toFixed(1)}x${marks}`
+      : `${crownPrefix}${pgd.icon} ${pgd.short.split(" ")[0]} · ${effSpd.toFixed(2)}x${marks}`;
+    const pillPadX = isCompactMob ? 8 : 14;
+    const pillH = isCompactMob ? 13.5 : 18;
+    const pillOffY = isCompactMob ? 16 : 23;
+    const textOffY = isCompactMob ? 6.5 : 10;
+    const tw = ctx.measureText(lbl).width + pillPadX;
     ctx.fillStyle = isPiloted ? "rgba(0, 50, 60, 0.92)"
                   : evoStage === 3 ? "rgba(52, 22, 4, 0.92)"
                   : isLeader ? "rgba(45, 24, 0, 0.88)"
@@ -3511,12 +3531,12 @@ function drawTetSnake(segments, angle, pgd, isSpotlight, boostActive, timeSec, r
                     : isLeader ? "#ffd13b"
                     : isQueen ? "#f472b6"
                     : (isSlowed ? "#38bdf8" : (isSpotlight ? "#00f5ff" : pgd.primary));
-    ctx.lineWidth = isLeader || isQueen || isSpotlight || isPiloted || evoStage >= 2 ? 1.9 : 1.1;
+    ctx.lineWidth = isLeader || isQueen || isSpotlight || isPiloted || evoStage >= 2 ? (isCompactMob ? 1.4 : 1.9) : 1.0;
     ctx.beginPath();
-    ctx.roundRect(head.x - tw / 2, head.y - baseR - 23, tw, 18, 6);
+    ctx.roundRect(head.x - tw / 2, head.y - baseR - pillOffY, tw, pillH, isCompactMob ? 4.5 : 6);
     ctx.fill(); ctx.stroke();
     ctx.fillStyle = isPiloted ? "#6ee7b7" : (isLeader ? "#ffe57f" : (isQueen ? "#fbcfe8" : "#ffffff"));
-    ctx.fillText(lbl, head.x, head.y - baseR - 10);
+    ctx.fillText(lbl, head.x, head.y - baseR - textOffY);
     ctx.restore();
   }
 }
@@ -3525,8 +3545,10 @@ function drawTetSnake(segments, angle, pgd, isSpotlight, boostActive, timeSec, r
  * 6B. ULTRA-CRISP VECTOR TẾT ITEM RENDERER (DISTINCT SHAPES & VALUE BADGES)
  * ============================================================================ */
 function drawTetItem(x, y, f, timeSec) {
+  const itemScale = Math.max(0.68, getArenaMobileScale());
   ctx.save();
   ctx.translate(x, y);
+  if (itemScale < 0.99) ctx.scale(itemScale, itemScale);
 
   if (f.id === "banh") {
     // ★ BÁNH CHƯNG HOÀNG GIA (+50) — LỚN NHẤT, 2 VÒNG HÀO QUANG LỤC BẢO & VÀNG
@@ -3900,7 +3922,8 @@ function triggerLineupReaction(snake) {
 
 function updateLineupSnakes(dt) {
   const timeSec = performance.now() / 1000;
-  const segStep = 5.4;
+  const mScale = getArenaMobileScale();
+  const segStep = 5.4 * mScale;
 
   for (const s of arenaSnakes) {
     const rank = s.lineupRank || (lineupRankMap[s.pgd.code] ? lineupRankMap[s.pgd.code].rank : 7);
@@ -4051,9 +4074,9 @@ function updateLineupSnakes(dt) {
       const visibleLen = Math.min(s.segments.length, 16);
       for (let i = 1; i < s.segments.length; i++) {
         const segIdx = Math.min(i, visibleLen);
-        const wave = Math.sin(timeSec * 3.2 + rank + segIdx * 0.55) * (5 + Math.min(8, segIdx * 0.6));
+        const wave = Math.sin(timeSec * 3.2 + rank + segIdx * 0.55) * (5 + Math.min(8, segIdx * 0.6)) * mScale;
         const tx = home.x + wave;
-        const ty = home.y + segIdx * 3.9;
+        const ty = home.y + segIdx * 3.9 * mScale;
         s.segments[i].x += (tx - s.segments[i].x) * clamp(dt * 7.5, 0, 1);
         s.segments[i].y += (ty - s.segments[i].y) * clamp(dt * 7.5, 0, 1);
       }
@@ -4062,6 +4085,8 @@ function updateLineupSnakes(dt) {
 }
 
 function drawLineupStage(timeSec) {
+  const mScale = getArenaMobileScale();
+  const isMob = W < 620;
   for (const s of arenaSnakes) {
     const meta = lineupRankMap[s.pgd.code] || { rank: 7, progressPct: 0, nextDayBuffPct: 4 };
     const rank = meta.rank;
@@ -4080,9 +4105,9 @@ function drawLineupStage(timeSec) {
 
     ctx.save();
     // Pedestal spotlight ellipse under each snake
-    const radX = (rank === 1 ? 42 : (rank <= 3 ? 36 : 31)) + (isHover || isAnim ? 5 : 0);
+    const radX = ((rank === 1 ? 42 : (rank <= 3 ? 36 : 31)) + (isHover || isAnim ? 5 : 0)) * mScale;
     const radY = radX * 0.48;
-    const pedY = pos.y + 52;
+    const pedY = pos.y + 52 * mScale;
     const pulse = 0.65 + 0.35 * Math.sin(timeSec * (rank <= 3 ? 4.5 : 2.2) + rank);
 
     const grad = ctx.createRadialGradient(pos.x, pedY, 2, pos.x, pedY, radX * 1.25);
@@ -4106,15 +4131,17 @@ function drawLineupStage(timeSec) {
     ctx.shadowBlur = 0;
     ctx.globalAlpha = 1;
     const rankIcon = rank === 1 ? "👑" : (rank === 2 ? "🥈" : (rank === 3 ? "🥉" : (rank >= 12 ? "🌧️" : "")));
-    const topLabel = `${rankIcon ? rankIcon + " " : ""}#${rank} ${s.pgd.short}`;
-    ctx.font = "800 10.5px Segoe UI, sans-serif";
-    const tw = Math.max(66, ctx.measureText(topLabel).width + 14);
-    const pillY = pos.y - 36;
+    const shortName = isMob ? s.pgd.short.split(" ")[0] : s.pgd.short;
+    const topLabel = `${rankIcon ? rankIcon + " " : ""}#${rank} ${shortName}`;
+    ctx.font = isMob ? "800 8.5px Segoe UI, sans-serif" : "800 10.5px Segoe UI, sans-serif";
+    const tw = Math.max(isMob ? 46 : 66, ctx.measureText(topLabel).width + (isMob ? 8 : 14));
+    const pillH = isMob ? 14 : 18;
+    const pillY = pos.y - (isMob ? 22 : 36);
     ctx.fillStyle = rank === 1 ? "rgba(66, 36, 4, 0.9)" : (rank >= 12 ? "rgba(15, 23, 42, 0.88)" : "rgba(18, 9, 36, 0.86)");
     ctx.strokeStyle = ringCol + (isHover ? "ff" : "99");
     ctx.lineWidth = 1.1;
     ctx.beginPath();
-    ctx.roundRect(pos.x - tw / 2, pillY - 9, tw, 18, 9);
+    ctx.roundRect(pos.x - tw / 2, pillY - pillH / 2, tw, pillH, pillH / 2);
     ctx.fill();
     ctx.stroke();
     ctx.fillStyle = rank === 1 ? "#ffd13b" : (rank === 2 ? "#fbcfe8" : (rank >= 12 ? "#cbd5e1" : "#f1f5f9"));
@@ -4123,15 +4150,16 @@ function drawLineupStage(timeSec) {
     ctx.fillText(topLabel, pos.x, pillY + 0.5);
 
     // Compact % distance + tomorrow buff badge below pedestal
-    const subLabel = `🏁${meta.progressPct.toFixed(0)}% · ⚡+${meta.nextDayBuffPct}%`;
-    ctx.font = "700 9.5px Segoe UI, sans-serif";
-    const sw = ctx.measureText(subLabel).width + 12;
-    const subY = pedY + radY + 11;
+    const subLabel = isMob ? `${meta.progressPct.toFixed(0)}%·+${meta.nextDayBuffPct}%` : `🏁${meta.progressPct.toFixed(0)}% · ⚡+${meta.nextDayBuffPct}%`;
+    ctx.font = isMob ? "700 8px Segoe UI, sans-serif" : "700 9.5px Segoe UI, sans-serif";
+    const sw = ctx.measureText(subLabel).width + (isMob ? 8 : 12);
+    const subH = isMob ? 13 : 16;
+    const subY = pedY + radY + (isMob ? 8 : 11);
     ctx.fillStyle = "rgba(8, 5, 20, 0.82)";
     ctx.strokeStyle = "rgba(255,255,255,0.14)";
     ctx.lineWidth = 0.9;
     ctx.beginPath();
-    ctx.roundRect(pos.x - sw / 2, subY - 8, sw, 16, 8);
+    ctx.roundRect(pos.x - sw / 2, subY - subH / 2, sw, subH, subH / 2);
     ctx.fill();
     ctx.stroke();
     ctx.fillStyle = rank <= 2 ? "#ffd13b" : (rank <= 7 ? "#67e8f9" : "#94a3b8");
@@ -4347,7 +4375,8 @@ function updateArena(dt) {
     // SPEED DIRECTLY DRIVEN BY MARKET HANDICAP + NET/GNN/KHM + HEAD-CLICK + FREEZE + TRAP + BOUNCE!
     if (s.bounceCd > 0) s.bounceCd = Math.max(0, s.bounceCd - dt);
     const trapFactor = s.selfSlowTimer > 0 ? 0.65 : 1.0;
-    const speedPx = 88 * effMult * (s.boostTimer > 0 ? 1.42 : 1.0) * trapFactor;
+    const mScale = getArenaMobileScale();
+    const speedPx = 88 * (0.68 + 0.32 * mScale) * effMult * (s.boostTimer > 0 ? 1.42 : 1.0) * trapFactor;
     const nx = clamp(head.x + (Math.cos(s.angle) * speedPx + s.bounceVx) * dt, 18, W - 18);
     const ny = clamp(head.y + (Math.sin(s.angle) * speedPx + s.bounceVy) * dt, 18, H - 18);
     // Smooth exponential damping of knockback bounce velocity
@@ -4355,8 +4384,8 @@ function updateArena(dt) {
     s.bounceVx *= damp;
     s.bounceVy *= damp;
 
-    // Move head and follow segments with tighter spacing (5.2px) for silky-smooth HD curves
-    const spacing = 5.2;
+    // Move head and follow segments with tighter spacing (scales down on mobile for spacious arena!)
+    const spacing = 5.2 * mScale;
     s.segments[0].x = nx;
     s.segments[0].y = ny;
     for (let i = 1; i < s.segments.length; i++) {
