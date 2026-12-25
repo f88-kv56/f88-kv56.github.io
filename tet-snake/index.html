@@ -1760,26 +1760,6 @@ let freezeUsedBy = {};     // { [casterCode]: targetCode } — mỗi Top 1 chỉ
 let slowedBy = {};         // { [targetCode]: casterShort } — mỗi rắn chỉ bị làm chậm tối đa 1 lần/tiếng
 let pendingFreezeCaster = null; // Mã PGD Top 1 đang chọn mục tiêu làm chậm
 const iceBeams = [];       // Hiệu ứng tia băng bay từ Top 1 tới mục tiêu
-const bonkAnims = [];      // Hiệu ứng hài hước: rắn to cầm búa nhựa đồ chơi gõ đầu rắn nhỏ (BONK / BỐP!)
-const BONK_WORDS = ["BỐP!", "BONK!", "CỐP!", "GÕ NÈ!"];
-
-function spawnBonkHammer(bigSnake, smallSnake) {
-  if (!bigSnake || !smallSnake || bonkAnims.length >= 4) return;
-  // Chống spam trùng cặp trong 0.9s
-  if (bonkAnims.some(b => b.bigSnake === bigSnake && b.smallSnake === smallSnake)) return;
-  const bh = bigSnake.segments[0], sh = smallSnake.segments[0];
-  if (!bh || !sh) return;
-  smallSnake.bonkBumpTimer = 2.4;
-  bonkAnims.push({
-    bigSnake,
-    smallSnake,
-    t: 0,
-    dur: 0.78,
-    word: BONK_WORDS[Math.floor(Math.random() * BONK_WORDS.length)],
-    impactDone: false,
-    dir: sh.x >= bh.x ? 1 : -1
-  });
-}
 let testWindowEndMs = 0;   // Cho phép test mở 5 phút bất cứ lúc nào
 
 // ĐIỀU KHIỂN CHUỘT TRỰC TIẾP TRÊN SÂN (Mỗi PGD tối đa 1 phút = 60s mỗi tiếng!)
@@ -2327,7 +2307,6 @@ function initArena() {
       boostTimer: 0,
       selfSlowTimer: 0,
       angryTimer: 0,
-      bonkBumpTimer: 0,
       bounceVx: 0,
       bounceVy: 0,
       bounceCd: 0,
@@ -2417,7 +2396,7 @@ function getLeaderPgdCode() {
   return getTop2PgdCodes().top1;
 }
 
-function drawTetSnake(segments, angle, pgd, isSpotlight, boostActive, timeSec, rankCrown = 0, rankPos = 7, isDizzy = false, isAngry = false, hasBump = false) {
+function drawTetSnake(segments, angle, pgd, isSpotlight, boostActive, timeSec, rankCrown = 0, rankPos = 7, isDizzy = false, isAngry = false) {
   if (!segments.length) return;
   const evo = getEvolutionInfo(pgd);
   const evoStage = evo.stage;
@@ -3114,43 +3093,6 @@ function drawTetSnake(segments, angle, pgd, isSpotlight, boostActive, timeSec, r
     ctx.restore();
   }
 
-  // --- Hilarious Swollen Anime Head Bump (cục u đầu đỏ phồng khi bị rắn to cầm búa gõ!) ---
-  if (hasBump && currentMode === "arena") {
-    const throb = 1.0 + Math.sin(timeSec * 20) * 0.14;
-    const bx = head.x;
-    const by = head.y - baseR * 1.02;
-    ctx.save();
-    ctx.translate(bx, by);
-    ctx.scale(throb, throb);
-    // Cục u tròn hồng-đỏ bóng loáng kiểu hoạt hình
-    const bg = ctx.createRadialGradient(-2, -3, 1, 0, 0, 8.5);
-    bg.addColorStop(0, "#ffe4e6");
-    bg.addColorStop(0.45, "#fb7185");
-    bg.addColorStop(1, "#e11d48");
-    ctx.fillStyle = bg;
-    ctx.strokeStyle = "#881337";
-    ctx.lineWidth = 1.5;
-    ctx.shadowColor = "#fb7185"; ctx.shadowBlur = 8;
-    ctx.beginPath();
-    ctx.arc(0, 0, 7.2, Math.PI * 0.85, Math.PI * 2.15);
-    ctx.closePath();
-    ctx.fill(); ctx.stroke();
-    // Vệt bóng sáng + 2 làn khói bốc lên từ cục u
-    ctx.fillStyle = "rgba(255,255,255,0.8)";
-    ctx.beginPath(); ctx.ellipse(-2.2, -3.2, 2.2, 1.2, -0.4, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = "rgba(255, 228, 230, 0.85)";
-    ctx.lineWidth = 1.3;
-    ctx.lineCap = "round";
-    const puff = (timeSec * 14) % 8;
-    [-3.5, 3.5].forEach((sx, idx) => {
-      ctx.beginPath();
-      ctx.moveTo(sx, -7 - puff * 0.4);
-      ctx.quadraticCurveTo(sx + (idx === 0 ? -3 : 3), -11 - puff * 0.6, sx, -14 - puff * 0.8);
-      ctx.stroke();
-    });
-    ctx.restore();
-  }
-
   // --- Anime Red Anger Vein Mark (💢 biểu tượng đỏ hình chữ X khi rắn to chạm rắn nhỏ!) ---
   if (isAngry && currentMode === "arena") {
     const pulse = 1.0 + Math.sin(timeSec * 24) * 0.18;
@@ -3519,7 +3461,6 @@ function updateArena(dt) {
     if (s.boostTimer > 0) s.boostTimer = Math.max(0, s.boostTimer - dt);
     if (s.selfSlowTimer > 0) s.selfSlowTimer = Math.max(0, s.selfSlowTimer - dt);
     if (s.angryTimer > 0) s.angryTimer = Math.max(0, s.angryTimer - dt);
-    if (s.bonkBumpTimer > 0) s.bonkBumpTimer = Math.max(0, s.bonkBumpTimer - dt);
     const effMult = getEffectiveSpeedMult(s.pgd);
 
     // Nếu PGD này đang được điều khiển thủ công (1 phút/tiếng) và người chơi đã click điểm đích trên sân
@@ -3708,7 +3649,6 @@ function updateArena(dt) {
           }
           a.bounceCd = 0.14;
           a.angryTimer = 1.6;
-          spawnBonkHammer(a, b);
         } else if (ratioAB <= 0.87) {
           // B mạnh hơn rõ -> B ủi thẳng, A bị ủi văng!
           const ratioBA = powB / powA;
@@ -3727,7 +3667,6 @@ function updateArena(dt) {
           }
           b.bounceCd = 0.14;
           b.angryTimer = 1.6;
-          spawnBonkHammer(b, a);
         } else {
           // Ngang sức nhau -> cả 2 cùng bật nhẹ cân bằng
           const push = overlap * 0.65;
@@ -3773,7 +3712,6 @@ function updateArena(dt) {
             b.bounceCd = 0.24;
             a.bounceCd = 0.12;
             a.angryTimer = 1.4;
-            spawnBonkHammer(a, b);
           } else {
             // A yếu hơn hoặc ngang -> A bật ra khỏi thân B theo tỷ lệ sức mạnh
             ha.x = clamp(ha.x + ux * (23 - d + 2), 18, W - 18);
@@ -4014,135 +3952,20 @@ function renderLoop(ts) {
 
     arenaSnakes.forEach(s => {
       if (s.pgd.code !== selectedPgdCode && s.pgd.code !== top1 && s.pgd.code !== top2) {
-        drawTetSnake(s.segments, s.angle, s.pgd, false, s.boostTimer > 0, timeSec, 0, drawRankMap[s.pgd.code] || 7, s.selfSlowTimer > 0, s.angryTimer > 0, s.bonkBumpTimer > 0);
+        drawTetSnake(s.segments, s.angle, s.pgd, false, s.boostTimer > 0, timeSec, 0, drawRankMap[s.pgd.code] || 7, s.selfSlowTimer > 0, s.angryTimer > 0);
       }
     });
     const spot = arenaSnakes.find(s => s.pgd.code === selectedPgdCode);
     if (spot && spot.pgd.code !== top1 && spot.pgd.code !== top2) {
-      drawTetSnake(spot.segments, spot.angle, spot.pgd, true, spot.boostTimer > 0, timeSec, 0, drawRankMap[spot.pgd.code] || 7, spot.selfSlowTimer > 0, spot.angryTimer > 0, spot.bonkBumpTimer > 0);
+      drawTetSnake(spot.segments, spot.angle, spot.pgd, true, spot.boostTimer > 0, timeSec, 0, drawRankMap[spot.pgd.code] || 7, spot.selfSlowTimer > 0, spot.angryTimer > 0);
     }
     const qSnake = arenaSnakes.find(s => s.pgd.code === top2);
     if (qSnake) {
-      drawTetSnake(qSnake.segments, qSnake.angle, qSnake.pgd, qSnake.pgd.code === selectedPgdCode, qSnake.boostTimer > 0, timeSec, 2, 2, qSnake.selfSlowTimer > 0, qSnake.angryTimer > 0, qSnake.bonkBumpTimer > 0);
+      drawTetSnake(qSnake.segments, qSnake.angle, qSnake.pgd, qSnake.pgd.code === selectedPgdCode, qSnake.boostTimer > 0, timeSec, 2, 2, qSnake.selfSlowTimer > 0, qSnake.angryTimer > 0);
     }
     const kSnake = arenaSnakes.find(s => s.pgd.code === top1);
     if (kSnake) {
-      drawTetSnake(kSnake.segments, kSnake.angle, kSnake.pgd, kSnake.pgd.code === selectedPgdCode, kSnake.boostTimer > 0, timeSec, 1, 1, kSnake.selfSlowTimer > 0, kSnake.angryTimer > 0, kSnake.bonkBumpTimer > 0);
-    }
-
-    // Draw Hilarious Cartoon Squeaky Hammer (🔨 Rắn to vung búa đồ chơi đỏ-vàng gõ đầu rắn nhỏ!)
-    for (let i = bonkAnims.length - 1; i >= 0; i--) {
-      const b = bonkAnims[i];
-      b.t += dt;
-      if (b.t >= b.dur) { bonkAnims.splice(i, 1); continue; }
-      const bh = b.bigSnake.segments[0];
-      const sh = b.smallSnake.segments[0];
-      if (!bh || !sh) continue;
-
-      const prog = b.t / b.dur;
-      const dir = b.dir; // +1 gõ sang phải, -1 gõ sang trái
-      // 3 pha vung búa siêu hài: giơ lên (0..0.22) -> đập BỐP xuống đầu (0.22..0.38) -> nảy rung & mờ dần (0.38..1)
-      let swingAng = 0;
-      if (prog < 0.22) {
-        const k = prog / 0.22;
-        swingAng = -1.35 * k; // Giơ búa ngược ra sau lấy đà
-      } else if (prog < 0.38) {
-        const k = (prog - 0.22) / 0.16;
-        swingAng = -1.35 + k * 1.95; // Phang mạnh xuống (+0.60 rad)
-      } else {
-        const k = (prog - 0.38) / 0.62;
-        swingAng = 0.60 - Math.sin(k * Math.PI * 2.5) * 0.28 * (1 - k); // Rung nảy piko-piko!
-        if (!b.impactDone) {
-          b.impactDone = true;
-          // Hiệu ứng âm thanh "BỐP-PÍP!" kiểu búa nhựa đồ chơi + tia sao comic
-          playTone(540, 0.055, "triangle", 0.08, 170);
-          setTimeout(() => playTone(920, 0.075, "sine", 0.05, 1380), 55);
-          spawnParticles(sh.x, sh.y - 10, "#ffd13b", 12, "spark");
-          spawnParticles(sh.x, sh.y - 10, "#ff2a55", 8, "dot");
-        }
-      }
-
-      const alpha = prog > 0.72 ? clamp(1 - (prog - 0.72) / 0.28, 0, 1) : 1;
-      // Tâm xoay nằm ngay cạnh đầu rắn to, vươn tới đầu rắn nhỏ
-      const pivotX = bh.x + dir * 10;
-      const pivotY = bh.y - 10;
-
-      ctx.save();
-      ctx.globalAlpha = alpha;
-      ctx.translate(pivotX, pivotY);
-      ctx.scale(dir, 1);
-      ctx.rotate(swingAng);
-
-      // Vệt gió vung búa trắng (motion swoosh) trong lúc đập xuống
-      if (prog >= 0.18 && prog <= 0.42) {
-        ctx.strokeStyle = "rgba(255, 255, 255, 0.75)";
-        ctx.lineWidth = 2.6;
-        ctx.lineCap = "round";
-        ctx.beginPath(); ctx.arc(0, 0, 34, -1.25, -0.15); ctx.stroke();
-        ctx.lineWidth = 1.6;
-        ctx.beginPath(); ctx.arc(0, 0, 26, -1.1, -0.2); ctx.stroke();
-      }
-
-      // Cán búa gỗ/vàng
-      ctx.fillStyle = "#fde047";
-      ctx.strokeStyle = "#78350f";
-      ctx.lineWidth = 1.8;
-      ctx.beginPath();
-      ctx.roundRect(-3.2, -32, 6.4, 34, 3);
-      ctx.fill(); ctx.stroke();
-
-      // Đầu búa nhựa Piko-Piko đỏ tươi khổng lồ với 2 chụp vàng phát tiếng kêu!
-      ctx.shadowColor = "#ff2a55"; ctx.shadowBlur = 12;
-      ctx.fillStyle = "#ef4444";
-      ctx.strokeStyle = "#7f1d1d";
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.roundRect(-17, -44, 34, 18, 6);
-      ctx.fill(); ctx.stroke();
-
-      // 2 đầu chụp vàng accordion 2 bên búa
-      ctx.shadowBlur = 0;
-      ctx.fillStyle = "#ffd13b";
-      ctx.beginPath();
-      ctx.roundRect(-21, -46, 7, 22, 3);
-      ctx.roundRect(14, -46, 7, 22, 3);
-      ctx.fill(); ctx.stroke();
-
-      // Vệt bóng sáng hoạt hình trên thân búa
-      ctx.fillStyle = "rgba(255,255,255,0.55)";
-      ctx.beginPath(); ctx.roundRect(-11, -41, 22, 4, 2); ctx.fill();
-      ctx.restore();
-
-      // Chữ comic "BỐP! / BONK!" nổ ngay trên đầu rắn nhỏ lúc va chạm!
-      if (prog >= 0.30) {
-        const popK = clamp((prog - 0.30) / 0.14, 0, 1);
-        const sc = 0.65 + Math.sin(popK * Math.PI * 0.7) * 0.55;
-        ctx.save();
-        ctx.globalAlpha = alpha;
-        ctx.translate(sh.x, sh.y - 28 - (prog - 0.30) * 22);
-        ctx.rotate(dir * -0.14);
-        ctx.scale(sc, sc);
-        // Nền sao nổ vàng-đỏ kiểu truyện tranh
-        ctx.fillStyle = "#ffd13b";
-        ctx.strokeStyle = "#dc2626";
-        ctx.lineWidth = 2.2;
-        ctx.beginPath();
-        for (let p = 0; p < 14; p++) {
-          const rr = p % 2 === 0 ? 24 : 15;
-          const aa = (p * Math.PI) / 7;
-          if (p === 0) ctx.moveTo(Math.cos(aa) * rr, Math.sin(aa) * rr * 0.65);
-          else ctx.lineTo(Math.cos(aa) * rr, Math.sin(aa) * rr * 0.65);
-        }
-        ctx.closePath();
-        ctx.fill(); ctx.stroke();
-
-        ctx.font = "900 12px Segoe UI";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillStyle = "#991b1b";
-        ctx.fillText(b.word, 0, 1);
-        ctx.restore();
-      }
+      drawTetSnake(kSnake.segments, kSnake.angle, kSnake.pgd, kSnake.pgd.code === selectedPgdCode, kSnake.boostTimer > 0, timeSec, 1, 1, kSnake.selfSlowTimer > 0, kSnake.angryTimer > 0);
     }
   } else {
     updateSolo(dt);
