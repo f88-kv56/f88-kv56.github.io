@@ -837,10 +837,10 @@
         <div class="info-box">
           <b style="color:var(--gold)">📐 Công thức Công Bằng Thị Trường (Không dùng Mục tiêu ngày)</b><br/>
           • <b>Tốc độ nền theo năng lực thị trường</b> (dựa vào tỷ trọng chia MT GNN tháng 14 PGD, tổng 19.191 tr): hỗ trợ nhẹ nhóm thị trường yếu (<code>0.81x</code> cho shop lớn nhất 87A 9,4% → <code>0.94x</code> cho tân binh 175 CD 2,0%). Nếu <b>chưa phát sinh số</b> (Net ≤ 0, GNN = 0, KHM = 0) tự động giảm <code>-0.08x</code> (chống ngồi không đứng Top!).<br/>
-          • <b>Cộng thưởng thực chiến từ Google Sheet:</b><br/>
-            – <b>Tăng trưởng Net (cột R/AA):</b> <code>+0.25x</code> mỗi +100tr (tối đa <code>+0.60x</code>; âm Net trừ nhẹ tối đa <code>-0.18x</code>).<br/>
-            – <b>GNN · Giải ngân Net (cột K/T):</b> <code>+0.12x</code> mỗi +50tr (tối đa <code>+0.30x</code>).<br/>
-            – <b>KHM (cột L/U):</b> <code>+0.14x</code> mỗi +1 HĐ (tối đa <code>+0.45x</code> — đòn bẩy vàng khi có phát sinh!).<br/>
+          • <b>Cộng thưởng thực chiến từ Google Sheet (Trọng số 40% KHM · 40% GNN · 20% Net):</b><br/>
+            – <b>KHM (40% · cột L/U):</b> <code>+0.15x</code> mỗi +1 HĐ (tối đa <code>+0.50x</code>).<br/>
+            – <b>GNN · Giải ngân Net (40% · cột K/T):</b> <code>+0.20x</code> mỗi +50tr (tối đa <code>+0.50x</code>).<br/>
+            – <b>Tăng trưởng Net (20% · cột R/AA):</b> <code>+0.10x</code> mỗi +100tr (tối đa <code>+0.25x</code>; âm Net trừ nhẹ tối đa <code>-0.12x</code>).<br/>
           • <b>Trước 14h00</b> quét khung <code>K–R</code> · <b>Từ 14h00</b> quét khung <code>T–AA</code>.<br/>
           • <b>🧊 Quyền Làm Chậm Top 1</b>: Top 1 Net, GNN, KHM (bằng KHM tất cả đều được) có 1 quyền <code>-0.20x</code>/tiếng; mỗi rắn bị làm chậm tối đa 1 lần/tiếng!<br/>
           • <b>✨ Tiến Hóa 3 Cấp theo Điểm Đua (202.700đ):</b> Chạm <code>50%</code> → <b>⚔️ Cấp 1 Chiến Giáp</b> · <code>70%</code> → <b>🔥 Cấp 2 Long Dực</b> · <code>90%</code> → <b>👑 Cấp 3 Thần Long Tối Thượng</b>!
@@ -1197,12 +1197,15 @@ function computeSnakeEnergy(pgd) {
   const isIdle = (pgd.gnn || 0) <= 0 && (pgd.khm || 0) <= 0 && (pgd.net || 0) <= 0;
   const idlePenalty = isIdle ? -0.08 : 0;
 
-  // Cộng thực chiến trực tiếp (tăng trọng số thực chiến để PGD có HĐ bứt tốc rõ rệt qua nhóm 0 HĐ!)
+  // Cộng thực chiến trực tiếp — Trọng số chuẩn 40% KHM · 40% GNN · 20% Net (tổng trần thưởng +1.25x):
+  // - KHM (40%): +0.15x mỗi +1 HĐ (tối đa +0.50x)
+  // - GNN (40%): +0.20x mỗi +50tr (tối đa +0.50x)
+  // - Net (20%): +0.10x mỗi +100tr (tối đa +0.25x; âm Net trừ nhẹ tối đa -0.12x)
+  const khmBoost = clamp(Math.max(0, pgd.khm) * 0.15, 0, 0.50);
+  const gnnBoost = clamp((Math.max(0, pgd.gnn) / 50) * 0.20, 0, 0.50);
   const netBoost = pgd.net >= 0
-    ? clamp((pgd.net / 100) * 0.25, 0, 0.60)
-    : clamp((pgd.net / 100) * 0.15, -0.18, 0);
-  const gnnBoost = clamp((Math.max(0, pgd.gnn) / 50) * 0.12, 0, 0.30);
-  const khmBoost = clamp(Math.max(0, pgd.khm) * 0.14, 0, 0.45);
+    ? clamp((pgd.net / 100) * 0.10, 0, 0.25)
+    : clamp((pgd.net / 100) * 0.08, -0.12, 0);
 
   const speedMult = Math.round(clamp(baseSpeed + idlePenalty + netBoost + gnnBoost + khmBoost, 0.55, 2.25) * 100) / 100;
   const energy = Math.round(clamp(((speedMult - 0.55) / (2.25 - 0.55)) * 190 + 10, 10, 200));
