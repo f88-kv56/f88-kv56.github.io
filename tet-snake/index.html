@@ -2466,10 +2466,13 @@ function resizeCanvas() {
   const rect = canvas.parentElement.getBoundingClientRect();
   if (rect.width < 10 || rect.height < 10) return;
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  W = Math.max(200, Math.floor(rect.width));
-  H = Math.max(160, Math.floor(rect.height));
-  canvas.width = W * dpr;
-  canvas.height = H * dpr;
+  const newW = Math.max(200, Math.round(rect.width));
+  const newH = Math.max(160, Math.round(rect.height));
+  if (newW === W && newH === H && canvas.width === Math.round(newW * dpr) && canvas.height === Math.round(newH * dpr)) return;
+  W = newW;
+  H = newH;
+  canvas.width = Math.round(W * dpr);
+  canvas.height = Math.round(H * dpr);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
 window.addEventListener("resize", resizeCanvas);
@@ -2477,7 +2480,20 @@ window.addEventListener("orientationchange", () => setTimeout(resizeCanvas, 220)
 if (window.visualViewport) {
   window.visualViewport.addEventListener("resize", () => setTimeout(resizeCanvas, 120));
 }
+if (typeof ResizeObserver !== "undefined" && canvas.parentElement) {
+  new ResizeObserver(() => resizeCanvas()).observe(canvas.parentElement);
+}
 resizeCanvas();
+
+function getArenaSafeBounds() {
+  const isMob = W < 620;
+  return {
+    left: isMob ? 18 : 26,
+    right: W - (isMob ? 18 : 26),
+    top: isMob ? 114 : 60,
+    bot: H - (isMob ? 84 : 72)
+  };
+}
 
 let currentMode = "arena"; // "arena" | "solo"
 let selectedPgdCode = "BDH22011.281"; // Default spotlight: 281 QT (highest Net!)
@@ -2591,7 +2607,13 @@ const lanternsBg = Array.from({ length: 16 }, (_, i) => ({
 }));
 
 function spawnFloatText(x, y, text, color = "#ffd13b") {
-  floatTexts.push({ x, y, text, color, life: 1.0 });
+  // Chống đè chữ spam trùng nhau và giới hạn tối đa 5 dòng chữ nổi cùng lúc
+  if (floatTexts.some(ft => ft.text === text && ft.life > 0.35)) return;
+  if (floatTexts.length >= 5) floatTexts.shift();
+  const padX = W < 620 ? 78 : 110;
+  const safeX = clamp(x, padX, Math.max(padX, W - padX));
+  const safeY = clamp(y, W < 620 ? 116 : 62, Math.max(120, H - 70));
+  floatTexts.push({ x: safeX, y: safeY, text, color, life: 1.0 });
 }
 
 // Tết Food Types (+ rare self-slow trap ~6% spawn chance)
@@ -2710,19 +2732,21 @@ function syncArenaPgdRefs() {
 }
 
 function spawnArenaFood() {
-  const pad = 44;
+  const b = getArenaSafeBounds();
+  const padL = b.left + 14, padR = b.right - 14;
+  const padT = b.top + 12, padB = b.bot - 12;
   const f = pickFoodType();
   let x, y;
   // Quà xịn (Bánh Chưng +50, Kim Nguyên Bảo +30, Pháo Hoa) rơi trong Vòng Quà Vàng Di Động
   // để cả 14 con rắn rượt đuổi nhau băng ngang khắp bản đồ!
   if (f.pts >= 25) {
-    const r = Math.min(W, H) * 0.20 * Math.sqrt(Math.random());
+    const r = Math.min(W, H) * 0.18 * Math.sqrt(Math.random());
     const a = Math.random() * Math.PI * 2;
-    x = clamp(hotZone.x * W + Math.cos(a) * r, pad, W - pad);
-    y = clamp(hotZone.y * H + Math.sin(a) * r, pad, H - pad);
+    x = clamp(hotZone.x * W + Math.cos(a) * r, padL, padR);
+    y = clamp(hotZone.y * H + Math.sin(a) * r, padT, padB);
   } else {
-    x = pad + Math.random() * Math.max(80, W - pad * 2);
-    y = pad + Math.random() * Math.max(80, H - pad * 2);
+    x = padL + Math.random() * Math.max(40, padR - padL);
+    y = padT + Math.random() * Math.max(40, padB - padT);
   }
   arenaFoods.push({
     x, y,
@@ -5897,11 +5921,11 @@ function renderBackground(timeSec) {
   }
   ctx.restore();
 
-  // 2 swaying hanging Tết lanterns at top corners (super festive, compact on mobile!)
-  const lScale = W < 620 ? 0.62 : 0.9;
-  const lPad = W < 620 ? 18 : 26;
-  drawHangingTetLantern(lPad, 0, lScale, Math.sin(timeSec * 1.6) * 0.09);
-  drawHangingTetLantern(W - lPad, 0, lScale, Math.sin(timeSec * 1.6 + 1.4) * 0.09);
+  // 2 swaying hanging Tết lanterns at top corners (chỉ hiện trên màn hình rộng >= 620px để không đè HUD mobile)
+  if (W >= 620) {
+    drawHangingTetLantern(26, 0, 0.9, Math.sin(timeSec * 1.6) * 0.09);
+    drawHangingTetLantern(W - 26, 0, 0.9, Math.sin(timeSec * 1.6 + 1.4) * 0.09);
+  }
 
   // Draw Roaming Golden Hot Zone ring (moves across the arena every 18s!)
   if (currentMode === "arena" && !lineupMode) {
@@ -5938,6 +5962,14 @@ function renderBackground(timeSec) {
 }
 
 function renderLoop(ts) {
+  // Tự kiểm tra kích thước khung thực tế mỗi khung hình -> chống tuyệt đối lỗi kéo giãn dọc/ngang trên điện thoại!
+  if (canvas.parentElement) {
+    const cw = Math.round(canvas.parentElement.clientWidth);
+    const ch = Math.round(canvas.parentElement.clientHeight);
+    if (cw > 20 && ch > 20 && (Math.abs(cw - W) >= 2 || Math.abs(ch - H) >= 2)) {
+      resizeCanvas();
+    }
+  }
   const dt = Math.min(0.05, (ts - lastTs) / 1000);
   lastTs = ts;
   const timeSec = ts / 1000;
@@ -6268,18 +6300,21 @@ function renderLoop(ts) {
     ctx.restore();
   }
 
-  // Update & draw floating score texts
+  // Update & draw floating score texts (responsive font size + crisp outline, zero pileup!)
+  const isMobTxt = W < 620;
   for (let i = floatTexts.length - 1; i >= 0; i--) {
     const ft = floatTexts[i];
-    ft.y -= 28 * dt;
+    ft.y -= (isMobTxt ? 22 : 28) * dt;
     ft.life -= dt;
     if (ft.life <= 0) { floatTexts.splice(i, 1); continue; }
     ctx.save();
     ctx.globalAlpha = clamp(ft.life, 0, 1);
-    ctx.font = "900 13px Segoe UI";
+    ctx.font = isMobTxt ? "800 10px Segoe UI, sans-serif" : "900 12.5px Segoe UI, sans-serif";
     ctx.textAlign = "center";
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = "rgba(8, 3, 20, 0.88)";
+    ctx.strokeText(ft.text, ft.x, ft.y);
     ctx.fillStyle = ft.color;
-    ctx.shadowColor = "#000"; ctx.shadowBlur = 6;
     ctx.fillText(ft.text, ft.x, ft.y);
     ctx.restore();
   }
