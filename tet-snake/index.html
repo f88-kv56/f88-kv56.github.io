@@ -947,7 +947,7 @@
         <button class="side-tab active" id="stRank" onclick="setSideTab('rank')">🏆 14 Rắn</button>
         <button class="side-tab" id="stHistory" onclick="setSideTab('history')">📅 Thưởng</button>
         <button class="side-tab" id="stSync" onclick="setSideTab('sync')">🔗 Link</button>
-        <button class="side-tab" id="stSim" onclick="setSideTab('sim')">🎛️ Thử Số</button>
+        <button class="side-tab" id="stSim" onclick="setSideTab('sim')">✨ Tiến Hóa</button>
       </div>
 
       <!-- TAB 1: LEADERBOARD -->
@@ -1032,22 +1032,32 @@
         </div>
       </div>
 
-      <!-- TAB 3: LIVE SIMULATOR -->
+      <!-- TAB 3: EVOLUTION DESIGN SELECTOR (QLKV ONLY) -->
       <div class="side-content" id="panelSim" style="display:none">
-        <div style="font-size:11px;color:var(--muted);margin-bottom:8px">
-          Thử tăng/giảm <b>Net (tr)</b>, <b>GNN (tr)</b> hoặc <b>KHM (HĐ)</b> rồi bấm <b>Nạp ngay</b> để xem con rắn PGD đó bứt tốc trên đấu trường!
+        <div class="info-box" id="evoLockNotice" style="margin-bottom:8px;font-size:11px;border-color:rgba(255,209,59,0.35);background:rgba(255,209,59,0.07)">
+          🔒 <b>Chỉ QLKV</b> (bấm <b>🔑 QLKV</b> nhập PIN) mới được chọn dạng &amp; cấp tiến hóa cho 14 rắn!
         </div>
-        <div class="sim-row" style="font-weight:800;color:var(--gold);border-bottom:1px solid rgba(255,209,59,0.3)">
-          <span>PGD</span><span style="text-align:right">Net</span><span style="text-align:right;color:#c084fc">GNN</span><span style="text-align:right;color:var(--cyan)">KHM</span>
+
+        <div style="font-size:11px;font-weight:800;color:var(--gold);margin-bottom:5px">🎨 Chọn nhanh dạng tiến hóa cho cả 14 rắn:</div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:10px" id="evoGlobalBtns">
+          <button class="btn sm cyan" data-qlkv-only="1" style="justify-content:center" onclick="setGlobalEvoStyle('auto')">🎲 Theo Skin</button>
+          <button class="btn sm" data-qlkv-only="1" style="justify-content:center" onclick="setGlobalEvoStyle('mecha_cyber')">⚡ Cyber</button>
+          <button class="btn sm" data-qlkv-only="1" style="justify-content:center" onclick="setGlobalEvoStyle('imperial_cloud')">☁️ Tường Vân</button>
+          <button class="btn sm" data-qlkv-only="1" style="justify-content:center" onclick="setGlobalEvoStyle('blossom_spirit')">🌸 Tiên Hoa</button>
+          <button class="btn sm" data-qlkv-only="1" style="justify-content:center" onclick="setGlobalEvoStyle('star_comet')">☄️ Sao Chổi</button>
+          <button class="btn sm" data-qlkv-only="1" style="justify-content:center" onclick="setGlobalEvoStyle('flame_phoenix')">🔥 Phượng Lửa</button>
         </div>
+
+        <div style="font-size:11px;font-weight:800;color:var(--cyan);margin-bottom:5px">✨ Xem trước cấp tiến hóa (đổi ngay trên sân):</div>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px">
+          <button class="btn sm" data-qlkv-only="1" style="flex:1;justify-content:center" onclick="previewEvolutions()">✨ Đủ 5 cấp</button>
+          <button class="btn sm cyan" data-qlkv-only="1" style="justify-content:center" onclick="setAllEvoStage(1)">⚔️ Cấp 1</button>
+          <button class="btn sm cyan" data-qlkv-only="1" style="justify-content:center" onclick="setAllEvoStage(2)">🔥 Cấp 2</button>
+          <button class="btn sm cyan" data-qlkv-only="1" style="justify-content:center" onclick="setAllEvoStage(3)">👑 Cấp 3</button>
+        </div>
+
+        <div style="font-size:11px;font-weight:800;color:var(--gold);margin-bottom:5px">🐉 Tùy chọn dạng tiến hóa từng PGD:</div>
         <div id="simList"></div>
-        <div style="display:flex;gap:8px;margin-top:10px">
-          <button class="btn" style="flex:1;justify-content:center" onclick="applySimData()">⚡ Nạp Số & Bứt Tốc</button>
-          <button class="btn cyan" onclick="resetBaselineData()">↺ Về số 23/12</button>
-        </div>
-        <div style="display:flex;gap:8px;margin-top:8px">
-          <button class="btn sm" id="btnTestEvoSide" style="display:none;flex:1;justify-content:center" onclick="previewEvolutions()" title="Chỉ QLKV: Bật nhanh đủ 5 cấp Tiến Hóa để xem trước">✨ Test Tiến Hóa (5 cấp)</button>
-        </div>
       </div>
     </aside>
   </div>
@@ -1328,8 +1338,16 @@ function applyAdminLockUI() {
   if (testBtn) testBtn.style.display = isAdminUnlocked ? "inline-flex" : "none";
   const testEvoBtn = document.getElementById("btnTestEvo");
   if (testEvoBtn) testEvoBtn.style.display = isAdminUnlocked ? "inline-flex" : "none";
-  const testEvoSideBtn = document.getElementById("btnTestEvoSide");
-  if (testEvoSideBtn) testEvoSideBtn.style.display = isAdminUnlocked ? "inline-flex" : "none";
+  const evoLockNotice = document.getElementById("evoLockNotice");
+  if (evoLockNotice) {
+    evoLockNotice.innerHTML = isAdminUnlocked
+      ? "✅ <b>Đã mở khóa QLKV:</b> Chọn dạng &amp; cấp tiến hóa bên dưới để áp dụng ngay lên đấu trường!"
+      : "🔒 <b>Chỉ QLKV</b> (bấm <b>🔑 QLKV</b> nhập PIN) mới được chọn dạng &amp; cấp tiến hóa cho 14 rắn!";
+  }
+  document.querySelectorAll("#panelSim [data-qlkv-only]").forEach(el => {
+    el.disabled = !isAdminUnlocked;
+    el.style.opacity = isAdminUnlocked ? "1" : "0.48";
+  });
   const pilotQlkvBtn = document.getElementById("btnPilotQlkv");
   if (pilotQlkvBtn) {
     pilotQlkvBtn.style.display = isAdminUnlocked ? "inline-flex" : "none";
@@ -1346,8 +1364,9 @@ function applyAdminLockUI() {
   if (urlInp) urlInp.disabled = !isAdminUnlocked;
   if (intInp) intInp.disabled = !isAdminUnlocked;
 
-  document.querySelectorAll("#simList input").forEach(inp => {
+  document.querySelectorAll("#simList input, #simList select").forEach(inp => {
     inp.disabled = !isAdminUnlocked;
+    inp.style.opacity = isAdminUnlocked ? "1" : "0.5";
   });
 
   renderFreezeBar();
@@ -3890,12 +3909,13 @@ function drawTetSnake(segments, angle, pgd, isSpotlight, boostActive, timeSec, r
 
   // --- 5 DISTINCT CHIBI TẾT EVOLUTION ARCHETYPES (drawn majestically behind head!) ---
   const _evoSkin = pgd.pattern || "";
-  const _evoStyle =
+  const _defaultEvoStyle =
     (_evoSkin === "cyber_dragon" || _evoSkin === "ice_crystal" || _evoSkin === "prism_orbs") ? "mecha_cyber" :
     (_evoSkin === "gold_coins" || _evoSkin === "red_envelope" || _evoSkin === "banh_chung") ? "imperial_cloud" :
     (_evoSkin === "mai_branch" || _evoSkin === "dao_petal" || _evoSkin === "jade_ribbon") ? "blossom_spirit" :
     (_evoSkin === "firework_star" || _evoSkin === "melon_slice") ? "star_comet" :
     "flame_phoenix";
+  const _evoStyle = (typeof evoStyleOverrides === "object" && evoStyleOverrides[pgd.code]) || (typeof globalEvoStyle === "string" && globalEvoStyle) || _defaultEvoStyle;
 
   if (evoStage >= 1) {
     ctx.save();
@@ -7443,17 +7463,98 @@ function renderSidebar() {
   }).join("");
 }
 
+const EVO_STYLE_STORAGE_KEY = "kv56_tet_snake_evo_styles_v1";
+let globalEvoStyle = "";
+let evoStyleOverrides = {};
+try {
+  const savedEvo = JSON.parse(localStorage.getItem(EVO_STYLE_STORAGE_KEY) || "null");
+  if (savedEvo && typeof savedEvo === "object") {
+    globalEvoStyle = typeof savedEvo.global === "string" ? savedEvo.global : "";
+    evoStyleOverrides = (savedEvo.overrides && typeof savedEvo.overrides === "object") ? savedEvo.overrides : {};
+  }
+} catch (e) {}
+
+function saveEvoStylePrefs() {
+  try {
+    localStorage.setItem(EVO_STYLE_STORAGE_KEY, JSON.stringify({ global: globalEvoStyle, overrides: evoStyleOverrides }));
+  } catch (e) {}
+}
+
+function getEvoStyleLabel(key) {
+  const map = {
+    "": "🎲 Theo Skin",
+    mecha_cyber: "⚡ Cyber",
+    imperial_cloud: "☁️ Tường Vân",
+    blossom_spirit: "🌸 Tiên Hoa",
+    star_comet: "☄️ Sao Chổi",
+    flame_phoenix: "🔥 Phượng Lửa"
+  };
+  return map[key] || "🎲 Theo Skin";
+}
+
+function setGlobalEvoStyle(styleKey) {
+  if (!requireAdmin(() => setGlobalEvoStyle(styleKey))) return;
+  globalEvoStyle = styleKey === "auto" ? "" : styleKey;
+  if (styleKey === "auto") evoStyleOverrides = {};
+  else pgdState.forEach(p => { delete evoStyleOverrides[p.code]; });
+  saveEvoStylePrefs();
+  renderSimList();
+  triggerSurgeVisual(`✨ ĐÃ ĐỔI DẠNG TIẾN HÓA TOÀN BỘ 14 RẮN → ${getEvoStyleLabel(globalEvoStyle).toUpperCase()}!`);
+}
+
+function setPgdEvoStyle(code, styleKey) {
+  if (!requireAdmin(() => setPgdEvoStyle(code, styleKey))) {
+    renderSimList();
+    return;
+  }
+  if (!styleKey) delete evoStyleOverrides[code];
+  else evoStyleOverrides[code] = styleKey;
+  saveEvoStylePrefs();
+  const pgd = pgdState.find(p => p.code === code);
+  if (pgd) showToast(`✨ ${pgd.icon} ${pgd.short} → Dạng tiến hóa: ${getEvoStyleLabel(styleKey)}`);
+  renderSimList();
+}
+
+function setAllEvoStage(stageNum) {
+  if (!requireAdmin(() => setAllEvoStage(stageNum))) return;
+  const pctMap = { 1: 0.55, 2: 0.75, 3: 0.94 };
+  const pct = pctMap[stageNum] || 0.94;
+  pgdState.forEach(p => {
+    p._previewUnlocked = true;
+    p.arenaScore = Math.round(RACE_TARGET_PTS * pct);
+    const s = arenaSnakes.find(sn => sn.pgd.code === p.code);
+    if (s) {
+      s.targetLen = computeTargetSnakeLen(p);
+      s.lastEvoStage = stageNum;
+    }
+  });
+  saveDailyProgress();
+  renderSidebar();
+  renderSimList();
+  triggerSurgeVisual(`✨ ĐÃ BẬT CẤP ${stageNum} CHO CẢ 14 RẮN ĐỂ XEM MẪU TIẾN HÓA!`);
+}
+
 function renderSimList() {
   const el = document.getElementById("simList");
+  if (!el) return;
   const dis = isAdminUnlocked ? "" : "disabled";
-  el.innerHTML = pgdState.map(p => `
-    <div class="sim-row">
-      <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${p.icon} ${p.short}</span>
-      <input type="number" id="sim-net-${p.code}" value="${p.net}" ${dis} />
-      <input type="number" id="sim-gnn-${p.code}" value="${p.gnn}" ${dis} />
-      <input type="number" id="sim-khm-${p.code}" value="${p.khm}" ${dis} />
-    </div>
-  `).join("");
+  el.innerHTML = pgdState.map(p => {
+    const curVal = evoStyleOverrides[p.code] || globalEvoStyle || "";
+    const evo = getEvolutionInfo(p);
+    return `
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;padding:5px 6px;border-radius:8px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);margin-bottom:5px;font-size:11px">
+        <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1">${p.icon} <b>${p.short}</b> <span style="color:${evo.color};font-size:10px">(${evo.icon})</span></span>
+        <select ${dis} onchange="setPgdEvoStyle('${p.code}', this.value)" style="background:rgba(12,6,28,0.92);color:#fff;border:1px solid rgba(255,209,59,0.45);border-radius:6px;padding:3px 6px;font-size:11px;max-width:128px;opacity:${isAdminUnlocked ? "1" : "0.5"}">
+          <option value="" ${curVal === "" ? "selected" : ""}>🎲 Theo Skin</option>
+          <option value="mecha_cyber" ${curVal === "mecha_cyber" ? "selected" : ""}>⚡ Cyber</option>
+          <option value="imperial_cloud" ${curVal === "imperial_cloud" ? "selected" : ""}>☁️ Tường Vân</option>
+          <option value="blossom_spirit" ${curVal === "blossom_spirit" ? "selected" : ""}>🌸 Tiên Hoa</option>
+          <option value="star_comet" ${curVal === "star_comet" ? "selected" : ""}>☄️ Sao Chổi</option>
+          <option value="flame_phoenix" ${curVal === "flame_phoenix" ? "selected" : ""}>🔥 Phượng Lửa</option>
+        </select>
+      </div>
+    `;
+  }).join("");
 }
 
 function applySimData() {
