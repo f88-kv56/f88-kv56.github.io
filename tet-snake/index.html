@@ -969,7 +969,8 @@
         <div class="info-box" style="border-color:rgba(255,209,59,0.35);background:rgba(255,209,59,0.07)">
           <b style="color:var(--gold)">💰 Luật Chốt Giải Ngày · Đấu Trường KV 5.6</b><br/>
           • 🥇 <b>Giải Nhất (♔):</b> <b style="color:var(--green)">100.000đ</b> · 🥈 <b>Giải Nhì (♕):</b> <b style="color:var(--cyan)">50.000đ</b><br/>
-          • Chạy đến <b>20h00</b>: ai chạm đích <b>32.700đ</b> trước đoạt giải ngay; tới <b>20h00</b> chưa ai chạm đích thì <b>Top 1 &amp; Top 2</b> hiện tại nhận giải!
+          • <b>Đủ 2 rắn về đích</b> (<code>32.700đ</code>) mới chốt game &amp; trao giải ngay!<br/>
+          • Nếu tới giờ chốt <b>20h00</b> chưa đủ 2 rắn (hoặc chưa có rắn nào) về đích thì lấy <b>2 rắn cao điểm nhất</b> (ưu tiên rắn đã về đích trước).
         </div>
 
         <div class="form-group">
@@ -995,16 +996,16 @@
       <!-- TAB 2: SYNC LINK & FORMULA -->
       <div class="side-content" id="panelSync" style="display:none">
         <div class="info-box">
-          <b style="color:var(--gold)">📐 Công thức Công Bằng Thị Trường (Không dùng Mục tiêu ngày)</b><br/>
-          • <b>Tốc độ nền theo năng lực thị trường</b> (dựa vào tỷ trọng chia MT GNN tháng 14 PGD, tổng 19.191 tr): hỗ trợ nhẹ nhóm thị trường yếu (<code>0.81x</code> cho shop lớn nhất 87A 9,4% → <code>0.94x</code> cho tân binh 175 CD 2,0%). Nếu <b>cả 3 chỉ số đều chưa phát sinh</b> (Net ≤ 0, GNN = 0, KHM = 0) sẽ tự giảm nhẹ <b>2% tốc độ nền đầu ngày mỗi tiếng</b> tính từ 08h00 (tối đa 25%; có số phát sinh là gỡ phạt ngay!).<br/>
-          • <b>🏅 Thưởng Thứ Hạng Hôm Trước (Cộng vào tốc độ nền đầu ngày hôm sau):</b> Top 1–2 <code>+7%</code> · Top 3–4 <code>+6%</code> · Top 5–6 <code>+5%</code> · Top 7–8 <code>+4%</code> · Top 9–10 <code>+3%</code> · Top 11–12 <code>+2%</code> · Top 13–14 <code>+1%</code>.<br/>
-          • <b>Cộng thưởng thực chiến từ Google Sheet (Trọng số 40% KHM · 40% GNN · 20% Net):</b><br/>
-            – <b>KHM (40% · cột L/U):</b> <code>+0.15x</code> mỗi +1 HĐ (<b>không giới hạn trần</b>!).<br/>
-            – <b>GNN · Giải ngân Net (40% · cột K/T):</b> <code>+0.50x</code> theo tỷ lệ tới trần <b>300tr</b> (~<code>+0.083x</code> mỗi +50tr).<br/>
-            – <b>Tăng trưởng Net (20% · cột R/AA):</b> <code>+0.10x</code> mỗi +100tr (<b>không giới hạn trần</b>; âm Net trừ nhẹ tối đa <code>-0.12x</code>).<br/>
-          • <b>Trước 14h00</b> quét khung <code>K–R</code> · <b>Từ 14h00</b> quét khung <code>T–AA</code>.<br/>
-          • <b>🧊 Quyền Làm Chậm Top 1</b>: Top 1 Net, GNN, KHM (bằng KHM tất cả đều được) có 1 quyền <code>-0.40x</code>/tiếng; mỗi rắn bị làm chậm tối đa 1 lần/tiếng!<br/>
-          • <b>✨ Vòng Đời Tiến Hóa (Đích 32.700đ):</b> Dưới <code>30%</code> là <b>🥚 Kén Non</b> · <code>30%</code> (9.810đ) → <b>🐣 Nở Kén (Rắn Chibi)</b> · <code>50%</code> (16.350đ) → <b>⚔️ Cấp 1 Chiến Giáp</b> · <code>70%</code> (22.890đ) → <b>🔥 Cấp 2 Long Dực</b> · <code>90%</code> (29.430đ) → <b>👑 Cấp 3 Thần Long</b>!
+          <b style="color:var(--gold)">📐 Công thức Đấu Trường KV 5.6 (Tổng Giá Trị Đóng Góp &amp; Cơ Chế Bù)</b><br/>
+          • <b>Tốc độ nền theo năng lực thị trường</b> (tỷ trọng MT GNN tháng 14 PGD, tổng 19.191 tr): hỗ trợ nhẹ nhóm thị trường yếu (<code>0.81x</code> → <code>0.94x</code>). Nếu <b>0 phát sinh</b> (Net ≤ 0, GNN = 0, KHM = 0) sẽ giảm <b>2% nền/tiếng</b> từ 08h00 (tối đa 25%) và <b>🥚 KHÔNG NỞ KÉN</b> dù chạm 30%!<br/>
+          • <b>🏅 Thưởng Thứ Hạng Hôm Trước:</b> Top 1–2 <code>+7%</code> · Top 3–4 <code>+6%</code> · Top 5–6 <code>+5%</code> · Top 7–8 <code>+4%</code> · Top 9–10 <code>+3%</code> · Top 11–12 <code>+2%</code> · Top 13–14 <code>+1%</code>.<br/>
+          • <b>⚡ Tốc độ theo Tổng Giá Trị Đóng Góp (Không giới hạn trần!):</b><br/>
+            – Quy đổi điểm đóng góp <code>ĐG = GNN×1 + KHM×50 + Net×0.5</code> (tương đương trọng số 40% GNN · 40% KHM · 20% Net).<br/>
+            – Thưởng trực tiếp <code>+0.28x</code> mỗi <code>100đ</code> đóng góp + thưởng tỷ trọng gánh toàn KV (<code>+0.60x × %ĐG KV</code>).<br/>
+          • <b>🔥 Cơ Chế Bù Tốc (Catch-up):</b> PGD làm số lớn muộn hơn (VD tối giải ngân 100tr đuổi theo PGD sáng 10tr) sẽ tự bật <b>Bù Tốc</b> (tới <code>+1.35x</code> tốc độ &amp; nhân điểm ăn quà) khi tổng giá trị đóng góp cao hơn rắn đang dẫn điểm phía trước — tự tắt ngay khi vượt qua!<br/>
+          • <b>🐢 Giảm Tốc Dần Sau Tiến Hóa:</b> Rắn càng tiến hóa cấp cao thân càng nặng: <b>🐣 Nở (30%)</b> <code>-4%</code> · <b>⚔️ Chiến Giáp (50%)</b> <code>-8%</code> · <b>🔥 Long Dực (70%)</b> <code>-12%</code> · <b>👑 Thần Long (90%)</b> <code>-16%</code>.<br/>
+          • <b>🏁 Luật Chốt Game:</b> Đủ <b>2 con về đích</b> (<code>32.700đ</code>) mới chốt game! Tới <b>20h00</b> chưa đủ 2 con (hoặc chưa có con nào) thì lấy <b>2 con cao nhất</b>.<br/>
+          • <b>Trước 14h00</b> quét khung <code>K–R</code> · <b>Từ 14h00</b> quét khung <code>T–AA</code> · <b>🧊 Đóng băng Top 1</b>: <code>-0.40x</code>/tiếng.
         </div>
 
         <div class="form-group">
@@ -1374,7 +1375,23 @@ function getPrevDayRankMap() {
   }
 }
 
-function computeSnakeEnergy(pgd) {
+function hasBusinessActivity(pgd) {
+  if (!pgd) return false;
+  return (Number(pgd.gnn) || 0) > 0 || (Number(pgd.khm) || 0) > 0 || (Number(pgd.net) || 0) > 0;
+}
+
+// Tổng giá trị đóng góp quy đổi thống nhất (40% GNN · 40% KHM · 20% Net — không trần!):
+// - GNN: 1 triệu = 1.0đ đóng góp | KHM: 1 HĐ = 50đ đóng góp | Net dương: 1 triệu = 0.5đ (Net âm trừ nhẹ 0.25đ/tr)
+function computeContribValue(pgd) {
+  if (!pgd) return 0;
+  const gnn = Math.max(0, Number(pgd.gnn) || 0);
+  const khm = Math.max(0, Number(pgd.khm) || 0);
+  const net = Number(pgd.net) || 0;
+  const raw = gnn * 1.0 + khm * 50 + (net >= 0 ? net * 0.5 : net * 0.25);
+  return Math.max(0, Math.round(raw * 10) / 10);
+}
+
+function computeSnakeEnergy(pgd, pool) {
   const gnnShare = (pgd.gnnMtMonth || 1371) / TOTAL_KV_GNN_MT_MONTH; // Trung bình = 1/14 = 7.14%
   const avgShare = 1 / 14;
 
@@ -1389,35 +1406,42 @@ function computeSnakeEnergy(pgd) {
   const baseSpeed = Math.round((rawBaseSpeed * (1 + prevBonusPct / 100)) * 100) / 100;
 
   // Luật giảm tốc theo giờ nếu cả 3 chỉ số đều chưa phát sinh (Net <= 0, GNN = 0, KHM = 0):
-  // Mỗi tiếng tính từ 08h00 giảm nhẹ 2% tốc độ nền đầu ngày (<= 3%/tiếng, tổng giảm tối đa 25% nền). Có số là gỡ phạt ngay!
-  const isIdle = (pgd.gnn || 0) <= 0 && (pgd.khm || 0) <= 0 && (pgd.net || 0) <= 0;
+  // Mỗi tiếng tính từ 08h00 giảm nhẹ 2% tốc độ nền đầu ngày (tối đa 25%). Có số là gỡ phạt ngay!
+  const isIdle = !hasBusinessActivity(pgd);
   const idleHours = isIdle ? clamp(new Date().getHours() - 8, 0, 12) : 0;
-  const idleDecayPct = Math.min(idleHours * 2, 25); // 2% / tiếng (ko quá 3%/tiếng), tối đa 25%
+  const idleDecayPct = Math.min(idleHours * 2, 25); // 2% / tiếng, tối đa 25%
   const idlePenalty = isIdle ? -(baseSpeed * (idleDecayPct / 100)) : 0;
 
-  // Cộng thực chiến trực tiếp — Trọng số 40% KHM · 40% GNN · 20% Net:
-  // - KHM (40%): +0.15x mỗi +1 HĐ (KHÔNG trần!)
-  // - GNN (40%): tỷ lệ tới trần 300tr (+0.50x tại 300tr, ~+0.083x mỗi +50tr)
-  // - Net (20%): +0.10x mỗi +100tr dương (KHÔNG trần!; âm Net trừ nhẹ tối đa -0.12x)
-  const khmBoost = Math.max(0, pgd.khm) * 0.15;
-  const gnnBoost = clamp((Math.max(0, pgd.gnn) / 300) * 0.50, 0, 0.50);
-  const netBoost = pgd.net >= 0
-    ? (pgd.net / 100) * 0.10
-    : clamp((pgd.net / 100) * 0.08, -0.12, 0);
+  // CƠ CHẾ TỐC ĐỘ TÍNH THEO TỔNG GIÁ TRỊ ĐÓNG GÓP:
+  // - Quy đổi thực chiến về Tổng giá trị đóng góp (contribValue): GNN*1 + KHM*50 + Net*0.5 (không trần!)
+  // - Thưởng trực tiếp: +0.28x mỗi 100đ đóng góp
+  // - Thưởng tỷ trọng đóng góp vào tổng toàn Khu vực: +0.60x * (% đóng góp KV)
+  // - Net âm (khi chưa đủ GNN/KHM bù): trừ nhẹ tối đa -0.12x
+  const list = Array.isArray(pool) ? pool : (typeof pgdState !== "undefined" && Array.isArray(pgdState) ? pgdState : BASELINE_PGDS);
+  const contribValue = computeContribValue(pgd);
+  const totalKvContrib = list.reduce((sum, item) => sum + computeContribValue(item), 0);
+  const contribShare = totalKvContrib > 0 ? (contribValue / totalKvContrib) : 0;
+  const contribSharePct = Math.round(contribShare * 1000) / 10;
 
-  const speedMult = Math.round(clamp(baseSpeed + idlePenalty + netBoost + gnnBoost + khmBoost, 0.55, 3.50) * 100) / 100;
-  const energy = Math.round(clamp(((speedMult - 0.55) / (2.50 - 0.55)) * 190 + 10, 10, 200));
+  const contribRawBoost = (contribValue / 100) * 0.28;
+  const contribShareBoost = contribShare * 0.60;
+  const negNetPenalty = (pgd.net < 0 && contribValue <= 0) ? clamp((pgd.net / 100) * 0.08, -0.12, 0) : 0;
 
-  let tier = "low", tierLabel = (isIdle && idleDecayPct > 0) ? `0 số (-${idleDecayPct}%/${idleHours}h) · Nền ${baseSpeed.toFixed(2)}x` : `Nền ${baseSpeed.toFixed(2)}x`;
-  if (speedMult >= 1.45) { tier = "overdrive"; tierLabel = `HYPER · Nền ${baseSpeed.toFixed(2)}x`; }
-  else if (speedMult >= 1.15) { tier = "turbo"; tierLabel = `Bứt tốc · Nền ${baseSpeed.toFixed(2)}x`; }
-  else if (speedMult >= 0.90) { tier = "cruise"; tierLabel = `Ổn định · Nền ${baseSpeed.toFixed(2)}x`; }
+  const speedMult = Math.round(clamp(baseSpeed + idlePenalty + contribRawBoost + contribShareBoost + negNetPenalty, 0.50, 3.80) * 100) / 100;
+  const energy = Math.round(clamp(((speedMult - 0.50) / (2.60 - 0.50)) * 190 + 10, 10, 200));
+
+  let tier = "low", tierLabel = (isIdle && idleDecayPct > 0) ? `0 phát sinh (-${idleDecayPct}%/${idleHours}h) · Nền ${baseSpeed.toFixed(2)}x` : `Nền ${baseSpeed.toFixed(2)}x`;
+  if (speedMult >= 1.50) { tier = "overdrive"; tierLabel = `HYPER · ĐG ${Math.round(contribValue)} (${contribSharePct}%)`; }
+  else if (speedMult >= 1.18) { tier = "turbo"; tierLabel = `Bứt tốc · ĐG ${Math.round(contribValue)} (${contribSharePct}%)`; }
+  else if (speedMult >= 0.92) { tier = "cruise"; tierLabel = `Ổn định · ĐG ${Math.round(contribValue)} (${contribSharePct}%)`; }
 
   return {
     gnnSharePct: Math.round(gnnShare * 1000) / 10,
     baseSpeed,
     prevRank,
     prevBonusPct,
+    contribValue,
+    contribSharePct,
     energy,
     speedMult,
     tier,
@@ -1425,13 +1449,15 @@ function computeSnakeEnergy(pgd) {
   };
 }
 
-let pgdState = BASELINE_PGDS.map(p => ({ ...p, ...computeSnakeEnergy(p), arenaScore: 0, wins: 0 }));
+let pgdState = BASELINE_PGDS.map(p => ({ ...p, ...computeSnakeEnergy(p, BASELINE_PGDS), arenaScore: 0, wins: 0 }));
 // Mốc về đích cả ngày (08:00 -> ~17:00 = 9 tiếng trên ngày thường GNN ~600tr, KHM ~15, Net ~1 tỷ):
 // Căn đích 32.700đ chốt 20h00 (~3.800đ/giờ): cán đích đẹp sát giờ đóng cửa 20h00!
 const RACE_TARGET_PTS = 32700;
 
 // ============================================================================
 // 2B. LIFE-CYCLE EVOLUTION SYSTEM (<30% COCOON -> 30% HATCH -> 50% -> 70% -> 90%)
+//     - Luật "0 phát sinh thì không nở": Net <= 0, GNN = 0, KHM = 0 -> giữ nguyên Kén Non!
+//     - Luật "Tốc độ giảm dần sau khi tiến hóa": Nở (-4%) -> Cấp 1 (-8%) -> Cấp 2 (-12%) -> Cấp 3 (-16%)
 // ============================================================================
 const EVO_COCOON = { stage: -1, pct: 0,  name: "Kén Non",    icon: "🥚", color: "#f9a8d4", bg: "rgba(249,168,212,0.18)", border: "rgba(249,168,212,0.55)" };
 const EVO_HATCH  = { stage: 0,  pct: 30, name: "Đã Nở",      icon: "🐣", color: "#34d399", bg: "rgba(52,211,153,0.18)",  border: "rgba(52,211,153,0.55)" };
@@ -1445,11 +1471,52 @@ function getEvolutionInfo(pgd) {
   const pct = pgd && pgd.isQlkv
     ? (pgd.qlkvWeightedPct || 0)
     : (((pgd && pgd.arenaScore) || 0) / RACE_TARGET_PTS) * 100;
-  if (pct >= 90) return { ...EVO_THRESHOLDS[2], pct };
-  if (pct >= 70) return { ...EVO_THRESHOLDS[1], pct };
-  if (pct >= 50) return { ...EVO_THRESHOLDS[0], pct };
-  if (pct >= 30) return { ...EVO_HATCH, pct };
-  return { ...EVO_COCOON, pct };
+  // Luật "0 phát sinh thì không nở" (áp dụng cho 14 PGD; Rắn QLKV tiến hóa theo % MT ngày)
+  if (pgd && !pgd.isQlkv && !hasBusinessActivity(pgd)) {
+    return {
+      ...EVO_COCOON,
+      name: pct >= 30 ? "Kén (0 số)" : EVO_COCOON.name,
+      pct,
+      hatchLocked: pct >= 30
+    };
+  }
+  if (pct >= 90) return { ...EVO_THRESHOLDS[2], pct, hatchLocked: false };
+  if (pct >= 70) return { ...EVO_THRESHOLDS[1], pct, hatchLocked: false };
+  if (pct >= 50) return { ...EVO_THRESHOLDS[0], pct, hatchLocked: false };
+  if (pct >= 30) return { ...EVO_HATCH, pct, hatchLocked: false };
+  return { ...EVO_COCOON, pct, hatchLocked: false };
+}
+
+// Tốc độ giảm dần sau khi tiến hóa (áp dụng cho 14 PGD):
+// Kén (-1): 0% | Đã Nở (0): -4% | Chiến Giáp (1): -8% | Long Dực (2): -12% | Thần Long (3): -16%
+function getEvolutionDecayPct(pgd) {
+  if (!pgd || pgd.isQlkv) return 0;
+  const stg = getEvolutionInfo(pgd).stage;
+  if (stg < 0) return 0;
+  return (stg + 1) * 4;
+}
+
+// Cơ chế Bù Tốc (Catch-up): PGD có tổng giá trị đóng góp cao hơn các rắn đang dẫn điểm phía trước
+// sẽ nhận buff tốc độ đuổi kịp (tối đa +1.35x) & nhân điểm ăn quà cho tới khi vượt qua!
+function getCatchupBoost(pgd) {
+  if (!pgd || pgd.isQlkv) return 0;
+  if (typeof finishOrder !== "undefined" && finishOrder.includes(pgd.code)) return 0;
+  const myVal = computeContribValue(pgd);
+  if (myVal <= 0) return 0;
+  const myScore = pgd.arenaScore || 0;
+  let bestBoost = 0;
+  for (const other of pgdState) {
+    if (other.code === pgd.code) continue;
+    const otherScore = other.arenaScore || 0;
+    if (otherScore <= myScore) continue;
+    const otherVal = computeContribValue(other);
+    if (otherVal >= myVal) continue;
+    const scoreGapPct = (otherScore - myScore) / RACE_TARGET_PTS;
+    const valAdvantage = (myVal - otherVal) / Math.max(20, otherVal);
+    const boost = scoreGapPct * 2.4 * Math.min(2.2, 0.5 + valAdvantage * 0.45);
+    if (boost > bestBoost) bestBoost = boost;
+  }
+  return Math.round(clamp(bestBoost, 0, 1.35) * 100) / 100;
 }
 
 // ============================================================================
@@ -1642,7 +1709,18 @@ const ARENA_FOOD_COUNT = 18;
 const DAILY_PROGRESS_KEY = "kv56_tet_snake_progress_v1";
 const CLOUD_LIVE_KEY = "kv56-snake-live-v1";
 let raceFinished = false;
+let finishOrder = []; // Danh sách mã PGD đã chạm đích 32.700đ theo thứ tự (đủ 2 con về đích mới chốt game!)
 let raceRound = 1;
+
+// So sánh thứ hạng chuẩn: Ưu tiên rắn đã về đích theo thứ tự finishOrder -> điểm arenaScore -> tốc độ hiệu dụng
+function comparePgdRank(a, b) {
+  const idxA = finishOrder.indexOf(a.code);
+  const idxB = finishOrder.indexOf(b.code);
+  if (idxA !== -1 && idxB !== -1) return idxA - idxB;
+  if (idxA !== -1) return -1;
+  if (idxB !== -1) return 1;
+  return (b.arenaScore - a.arenaScore) || (getEffectiveSpeedMult(b) - getEffectiveSpeedMult(a));
+}
 let progressSaveAccum = 0;
 let localResetNonce = 0;
 let localResetByAdmin = false;
@@ -1672,11 +1750,13 @@ function loadDailyProgress() {
     const raw = JSON.parse(localStorage.getItem(DAILY_PROGRESS_KEY) || "null");
     if (raw && raw.date === _todayDateStr && raw.scores) {
       if (typeof raw.resetNonce === "number") localResetNonce = raw.resetNonce;
+      if (Array.isArray(raw.finishOrder)) finishOrder = [...new Set(raw.finishOrder)];
       pgdState.forEach(p => {
         if (typeof raw.scores[p.code] === "number") p.arenaScore = raw.scores[p.code];
         if (raw.wins && typeof raw.wins[p.code] === "number") p.wins = raw.wins[p.code];
       });
       if (raw.round) raceRound = raw.round;
+      if (finishOrder.length >= 2) raceFinished = true;
     }
   } catch (e) {}
 }
@@ -1686,6 +1766,9 @@ function saveDailyProgress(forceOverwrite = false) {
     const existing = JSON.parse(localStorage.getItem(DAILY_PROGRESS_KEY) || "null");
     const sameSession = !forceOverwrite && existing && existing.date === _todayDateStr && (existing.resetNonce || 0) === localResetNonce;
     const scores = {}, wins = {};
+    if (sameSession && existing && Array.isArray(existing.finishOrder) && existing.finishOrder.length > finishOrder.length) {
+      existing.finishOrder.forEach(c => { if (!finishOrder.includes(c)) finishOrder.push(c); });
+    }
     pgdState.forEach(p => {
       if (sameSession && existing.scores && typeof existing.scores[p.code] === "number") {
         // Chống tab cũ ghi đè tụt điểm tab mới: luôn giữ điểm cao hơn!
@@ -1702,6 +1785,7 @@ function saveDailyProgress(forceOverwrite = false) {
       round: raceRound,
       resetNonce: localResetNonce,
       savedAtMs: Date.now(),
+      finishOrder,
       scores,
       wins
     }));
@@ -1810,8 +1894,8 @@ function onSlotModeChange() {
     if (src) {
       p.net = src.net; p.khm = src.khm; p.gnn = src.gnn;
     }
-    Object.assign(p, computeSnakeEnergy(p));
   });
+  pgdState.forEach(p => { Object.assign(p, computeSnakeEnergy(p, pgdState)); });
   lastSyncSource = getSlotLabel(activeSlot);
   syncArenaPgdRefs();
   renderSidebar();
@@ -1907,8 +1991,9 @@ function applyExternalPatch(patchMap, sourceLabel) {
       if (typeof hit.khmMt === "number" && hit.khmMt > 0) p.khmMt = hit.khmMt;
       updatedCount++;
     }
-    Object.assign(p, computeSnakeEnergy(p));
   });
+  // Tính lại năng lượng sau khi cập nhật đủ 14 PGD để tổng giá trị đóng góp toàn KV chính xác 100%!
+  pgdState.forEach(p => { Object.assign(p, computeSnakeEnergy(p, pgdState)); });
   lastSyncSource = sourceLabel;
 
   // Nếu dữ liệu Google Sheet vừa CHUYỂN TỪ CÓ SỐ -> VỀ 0 TOÀN BỘ 14 PGD (sang ngày làm việc mới)
@@ -1918,11 +2003,12 @@ function applyExternalPatch(patchMap, sourceLabel) {
     hadNonZeroSheetData = true;
     sheetZeroResetDone = false;
   }
-  const hasExistingProgress = raceFinished || pgdState.some(p => (p.arenaScore || 0) > 0);
+  const hasExistingProgress = raceFinished || finishOrder.length > 0 || pgdState.some(p => (p.arenaScore || 0) > 0);
   if (allSheetZero && hadNonZeroSheetData && !sheetZeroResetDone && hasExistingProgress && cloudInitialPullDone && isCloudHost()) {
     sheetZeroResetDone = true;
     hadNonZeroSheetData = false;
     raceFinished = false;
+    finishOrder = [];
     pgdState.forEach(p => { p.arenaScore = 0; });
     arenaSnakes.forEach(s => { s.targetLen = computeTargetSnakeLen(s.pgd); s.lastEvoStage = -1; });
     saveDailyProgress(true);
@@ -1931,6 +2017,15 @@ function applyExternalPatch(patchMap, sourceLabel) {
   }
 
   syncArenaPgdRefs();
+  // Kiểm tra các Kén vừa có số phát sinh và đã ≥30% -> kích hoạt hiệu ứng Nở Kén / Tiến hóa ngay!
+  arenaSnakes.forEach(s => {
+    const newEvo = getEvolutionInfo(s.pgd);
+    if (newEvo.stage > (s.lastEvoStage ?? -1)) {
+      triggerEvolutionBurst(s, newEvo);
+    } else if (newEvo.stage < (s.lastEvoStage ?? -1)) {
+      s.lastEvoStage = newEvo.stage;
+    }
+  });
   renderFreezeBar();
   renderSidebar();
   renderSimList();
@@ -2037,8 +2132,8 @@ async function triggerEnergySync(manual = false) {
     pgdState.forEach(p => {
       const src = activeSlotNow === "slot14" ? p.s14 : p.s19;
       if (src) { p.net = src.net; p.khm = src.khm; p.gnn = src.gnn; }
-      Object.assign(p, computeSnakeEnergy(p));
     });
+    pgdState.forEach(p => { Object.assign(p, computeSnakeEnergy(p, pgdState)); });
     lastSyncSource = `Snapshot ${slotLbl}`;
     syncArenaPgdRefs(); renderSidebar(); renderSimList(); updateTopHud();
     statusEl.innerHTML = `⚠️ Chưa kết nối được lúc <b>${nowStr}</b> (${err.message}). Đang chạy snapshot <b>${slotLbl}</b>.`;
@@ -2328,10 +2423,13 @@ function getClickWindowState() {
 }
 
 function getEffectiveSpeedMult(pgd) {
+  const evoDecayPct = getEvolutionDecayPct(pgd);
+  const decayedBase = pgd.speedMult * (1 - evoDecayPct / 100);
+  const catchup = getCatchupBoost(pgd);
   const bonus = headClickBoosted[pgd.code] ? HEAD_CLICK_BONUS : 0;
   const penalty = slowedBy[pgd.code] ? FREEZE_PENALTY : 0;
   const pilotBoost = (activePilotCode === pgd.code && Date.now() < pilotEndMs) ? 0.20 : 0;
-  return Math.round(clamp(pgd.speedMult + bonus + pilotBoost - penalty, 0.45, 3.60) * 100) / 100;
+  return Math.round(clamp(decayedBase + catchup + bonus + pilotBoost - penalty, 0.45, 4.20) * 100) / 100;
 }
 
 function startTestClickWindow() {
@@ -2440,6 +2538,7 @@ function check8hMorningReset(isBoot = false) {
   if (!shouldReset) return;
 
   raceFinished = false;
+  finishOrder = [];
   closeGalaBoard(false);
   if (typeof exitPostGalaLineup === "function") exitPostGalaLineup();
   // Dùng mốc cố định 08:00:00 (eightAmMs) thay vì Date.now() để máy mở trễ không bao giờ tạo nonce lớn hơn ghi đè Cloud!
@@ -2463,16 +2562,20 @@ function check8hMorningReset(isBoot = false) {
 }
 
 function check19hCutoff() {
-  // Đúng 20h00:00 (và chưa chốt giải ngày hôm nay) -> chỉ máy Host tự động nổi còi chốt sổ trao giải Top 1 (100k) & Top 2 (50k)!
+  // Đúng 20h00:00 (và chưa đủ 2 con về đích chốt game) -> chỉ máy Host tự động nổi còi chốt sổ:
+  // Nếu chưa có con nào (hoặc mới 1 con) về đích thì lấy 2 con cao nhất (ưu tiên con đã về đích trước)!
   if (raceFinished || !isCloudHost()) return;
   const now = new Date();
   if (now.getHours() >= 20) {
     const archive = loadDailyArchive();
     if (!archive[_todayDateStr] && pgdState.some(p => p.arenaScore > 0)) {
       raceFinished = true;
-      const top1 = [...pgdState].sort((a, b) => (b.arenaScore - a.arenaScore) || (getEffectiveSpeedMult(b) - getEffectiveSpeedMult(a)))[0];
+      const top1 = [...pgdState].sort(comparePgdRank)[0];
       if (top1) top1.wins = (top1.wins || 0) + 1;
-      saveTodaySnapshot(false, "Chốt giờ 20h00");
+      const reasonTxt = finishOrder.length === 1
+        ? "Chốt giờ 20h00 (1 con về đích + Top 2 cao nhất)"
+        : "Chốt giờ 20h00 (Top 2 cao nhất)";
+      saveTodaySnapshot(false, reasonTxt);
       openGalaBoard(_todayDateStr);
       sfxSurge();
     }
@@ -2782,6 +2885,7 @@ function spawnArenaFood() {
 function resetArenaScores(forceInternal = false) {
   if (!forceInternal && !requireAdmin(() => resetArenaScores(true))) return;
   raceFinished = false;
+  finishOrder = [];
   closeGalaBoard(false);
   exitPostGalaLineup();
   localResetNonce = Date.now();
@@ -2794,18 +2898,52 @@ function resetArenaScores(forceInternal = false) {
   updateTopHud();
 }
 
-function triggerRaceVictory(winnerPgd) {
+function handleSnakeFinish(snake) {
+  if (raceFinished || !snake || !snake.pgd) return;
+  const pgd = snake.pgd;
+  if (finishOrder.includes(pgd.code)) return;
+
+  finishOrder.push(pgd.code);
+  const place = finishOrder.length;
+  const h = snake.segments && snake.segments[0];
+
+  if (place === 1) {
+    // Con thứ 1 về đích -> chúc mừng & khóa ngôi #1, NHƯNG CHƯA CHỐT GAME (chờ đủ 2 con về đích)!
+    if (h) {
+      spawnShockwave(h.x, h.y, "#ffd13b", 96);
+      spawnParticles(h.x, h.y, "#ffd13b", 28, "spark");
+      spawnFloatText(h.x, h.y - 24, `🥇 ${pgd.short.split(" ")[0]} VỀ ĐÍCH #1! (Chờ con #2)`, "#ffd13b");
+    }
+    sfxSurge();
+    showToast(`🥇 ${pgd.icon} ${pgd.short} ĐÃ VỀ ĐÍCH #1 (${RACE_TARGET_PTS.toLocaleString("vi-VN")}đ)! Chờ rắn thứ 2 về đích để chốt game!`);
+    saveDailyProgress();
+    pushCloudLiveState(false, false);
+    renderSidebar();
+    updateTopHud();
+    return;
+  }
+
+  // Đủ 2 con về đích -> CHỐT GAME & MỞ BẢNG VINH DANH!
+  const firstPgd = pgdState.find(p => p.code === finishOrder[0]) || pgd;
+  triggerRaceVictory(firstPgd, pgd);
+}
+
+function triggerRaceVictory(winnerPgd, runnerUpPgd) {
   if (raceFinished) return;
   raceFinished = true;
-  winnerPgd.wins = (winnerPgd.wins || 0) + 1;
+  if (winnerPgd) winnerPgd.wins = (winnerPgd.wins || 0) + 1;
   saveDailyProgress();
-  saveTodaySnapshot(false, `Về đích sớm ${RACE_TARGET_PTS.toLocaleString("vi-VN")}đ`);
+  saveTodaySnapshot(false, `Đủ 2 rắn về đích ${RACE_TARGET_PTS.toLocaleString("vi-VN")}đ`);
+  pushCloudLiveState(false, false);
   sfxSurge();
   for (let k = 0; k < 8; k++) {
     setTimeout(() => {
       spawnParticles(W * (0.15 + Math.random() * 0.7), H * (0.15 + Math.random() * 0.6), k % 2 === 0 ? "#ffd13b" : "#ff2a55", 26, "spark");
       spawnShockwave(W * (0.2 + Math.random() * 0.6), H * (0.2 + Math.random() * 0.5), "#ffd13b", 90);
     }, k * 140);
+  }
+  if (winnerPgd && runnerUpPgd) {
+    showToast(`🏁 ĐỦ 2 RẮN VỀ ĐÍCH! 🥇 ${winnerPgd.short} (+100k) · 🥈 ${runnerUpPgd.short} (+50k)!`);
   }
   openGalaBoard(_todayDateStr);
   renderSidebar();
@@ -2815,9 +2953,7 @@ function triggerRaceVictory(winnerPgd) {
  * 6. HD SMOOTH 14 TẾT SNAKE RENDERER + TOP 1 KING CROWN ♔ + TOP 2 QUEEN CROWN ♕
  * ============================================================================ */
 function getTop2PgdCodes() {
-  const sorted = [...pgdState].sort((a, b) =>
-    (b.arenaScore - a.arenaScore) || (getEffectiveSpeedMult(b) - getEffectiveSpeedMult(a))
-  );
+  const sorted = [...pgdState].sort(comparePgdRank);
   return {
     top1: sorted[0] ? sorted[0].code : null,
     top2: sorted[1] ? sorted[1].code : null
@@ -5504,7 +5640,11 @@ function updateArena(dt) {
           spawnFloatText(f.x, f.y - 10, `🍶 ${s.pgd.short.split(" ")[0]} SAY RƯỢU (-35% 5s)!`, "#c4b5fd");
           playTone(320, 0.16, "sawtooth", 0.05, 130);
         } else {
-          s.pgd.arenaScore += f.pts;
+          // Cơ chế Bù Tốc: nếu rắn có tổng giá trị đóng góp cao hơn rắn dẫn điểm phía trước -> cộng thêm điểm bứt phá khi ăn quà!
+          const catchupBonus = getCatchupBoost(s.pgd);
+          const catchupScoreMult = catchupBonus > 0 ? (1 + catchupBonus * 0.65) : 1;
+          const gainedPts = Math.round(f.pts * catchupScoreMult);
+          s.pgd.arenaScore += gainedPts;
           s.targetLen = computeTargetSnakeLen(s.pgd);
           const newEvo = getEvolutionInfo(s.pgd);
           if (newEvo.stage > (s.lastEvoStage ?? -1)) {
@@ -5512,16 +5652,16 @@ function updateArena(dt) {
           }
           if (f.boost > 0) s.boostTimer = f.boost;
           s.eatPopTimer = 0.24; // hiệu ứng "măm!" phồng nhẹ đầu cực cute
-          spawnParticles(f.x, f.y, f.color, f.pts >= 25 ? 12 : 6);
+          spawnParticles(f.x, f.y, catchupBonus >= 0.25 ? "#fb923c" : f.color, f.pts >= 25 ? 12 : 6);
           if (s.pgd.code === selectedPgdCode || f.pts >= 30) {
-            spawnFloatText(f.x, f.y - 6, `${s.pgd.icon} +${f.pts}`, f.color);
+            spawnFloatText(f.x, f.y - 6, `${s.pgd.icon} +${gainedPts}${catchupBonus >= 0.25 ? "🔥" : ""}`, f.color);
           }
         }
         arenaFoods.splice(fi, 1);
         spawnArenaFood();
-        if (!raceFinished && s.pgd.arenaScore >= RACE_TARGET_PTS && (isCloudHost() || (lastCloudLiveScores && lastCloudLiveScores[s.pgd.code] >= RACE_TARGET_PTS))) {
-          triggerRaceVictory(s.pgd);
-          return;
+        if (!raceFinished && !finishOrder.includes(s.pgd.code) && s.pgd.arenaScore >= RACE_TARGET_PTS && (isCloudHost() || (lastCloudLiveScores && lastCloudLiveScores[s.pgd.code] >= RACE_TARGET_PTS))) {
+          handleSnakeFinish(s);
+          if (raceFinished) return;
         }
       }
     }
@@ -6133,9 +6273,7 @@ function renderLoop(ts) {
     }
 
     // Draw snakes (normal first, then spotlight, Top 2 Queen, Top 1 King on top) with +2%/rank size scaling
-    const sortedForDraw = [...pgdState].sort((a, b) =>
-      (b.arenaScore - a.arenaScore) || (getEffectiveSpeedMult(b) - getEffectiveSpeedMult(a))
-    );
+    const sortedForDraw = [...pgdState].sort(comparePgdRank);
     const drawRankMap = {};
     if (lineupMode) {
       arenaSnakes.forEach(s => {
@@ -6414,7 +6552,8 @@ function applyCloudLiveState(remote) {
     // QLKV vừa bấm Reset điểm từ thiết bị khác hoặc đúng reset 08:00 sáng -> đồng bộ theo Cloud!
     localResetNonce = rNonce;
     localResetByAdmin = !!remote.resetByAdmin;
-    raceFinished = false;
+    finishOrder = Array.isArray(remote.finishOrder) ? [...new Set(remote.finishOrder)] : [];
+    raceFinished = finishOrder.length >= 2;
     pgdState.forEach(p => {
       p.arenaScore = (remote.scores && typeof remote.scores[p.code] === "number") ? remote.scores[p.code] : 0;
       if (remote.wins && typeof remote.wins[p.code] === "number") p.wins = remote.wins[p.code];
@@ -6427,6 +6566,10 @@ function applyCloudLiveState(remote) {
   } else if (rNonce > localResetNonce && !isLegitReset && localTotalScore > 0) {
     // Bỏ qua lệnh reset không phải Admin giữa ngày nếu máy này đang giữ điểm thực (Host sẽ tự đẩy lại điểm đúng lên Cloud!)
     if (remoteTotalScore > localTotalScore) {
+      if (Array.isArray(remote.finishOrder)) {
+        remote.finishOrder.forEach(c => { if (!finishOrder.includes(c)) finishOrder.push(c); });
+        if (finishOrder.length >= 2) raceFinished = true;
+      }
       pgdState.forEach(p => {
         if (remote.scores && typeof remote.scores[p.code] === "number") {
           p.arenaScore = Math.max(p.arenaScore, remote.scores[p.code]);
@@ -6436,6 +6579,14 @@ function applyCloudLiveState(remote) {
     }
   } else if (rNonce === localResetNonce || localResetNonce === 0) {
     if (rNonce > 0 && localResetNonce === 0) localResetNonce = rNonce;
+    if (Array.isArray(remote.finishOrder)) {
+      if (amHost) {
+        remote.finishOrder.forEach(c => { if (!finishOrder.includes(c)) finishOrder.push(c); });
+      } else {
+        finishOrder = [...new Set(remote.finishOrder)];
+      }
+      if (finishOrder.length >= 2) raceFinished = true;
+    }
     pgdState.forEach(p => {
       if (remote.scores && typeof remote.scores[p.code] === "number") {
         // Nếu là máy Viewer (ko phải Host): bám ĐÚNG điểm chuẩn của Host trên Cloud (chống 10 máy cộng dồn nhân tốc độ!)
@@ -6449,7 +6600,7 @@ function applyCloudLiveState(remote) {
     arenaSnakes.forEach(s => {
       s.targetLen = computeTargetSnakeLen(s.pgd);
       const stg = getEvolutionInfo(s.pgd).stage;
-      if (stg > (s.lastEvoStage || 0)) s.lastEvoStage = stg;
+      if (stg > (s.lastEvoStage ?? -1)) s.lastEvoStage = stg;
     });
     saveDailyProgress(!amHost);
   }
@@ -6536,6 +6687,7 @@ async function pushCloudLiveState(force = false, actionOnly = false) {
       hostIsAdmin: amHost || force ? isAdminUnlocked : cloudHostIsAdmin,
       scores,
       wins,
+      finishOrder,
       slowedBy,
       freezeUsedBy,
       headClickBoosted,
@@ -6684,9 +6836,7 @@ function saveTodaySnapshot(showNotif = true, reason = "Chốt sổ ngày") {
   if (showNotif && !requireAdmin(() => saveTodaySnapshot(true, reason))) return;
   const dateKey = getTodayIsoDate();
   const ranked = [...pgdState].sort((a, b) =>
-    (b.arenaScore - a.arenaScore) ||
-    ((b.wins || 0) - (a.wins || 0)) ||
-    (getEffectiveSpeedMult(b) - getEffectiveSpeedMult(a))
+    comparePgdRank(a, b) || ((b.wins || 0) - (a.wins || 0))
   );
   const top1 = ranked[0];
   const top2 = ranked[1];
@@ -6858,8 +7008,8 @@ function updateTopRightHud() {
   const spdEl = document.getElementById("hudTop2Speed");
   if (!rankEl || !spdEl) return;
 
-  const byRank = [...pgdState].sort((a, b) => (b.arenaScore - a.arenaScore) || (getEffectiveSpeedMult(b) - getEffectiveSpeedMult(a)));
-  const bySpeed = [...pgdState].sort((a, b) => (getEffectiveSpeedMult(b) - getEffectiveSpeedMult(a)) || (b.arenaScore - a.arenaScore));
+  const byRank = [...pgdState].sort(comparePgdRank);
+  const bySpeed = [...pgdState].sort((a, b) => (getEffectiveSpeedMult(b) - getEffectiveSpeedMult(a)) || comparePgdRank(a, b));
 
   rankEl.innerHTML = byRank.slice(0, 2).map((p, i) => `
     <div class="hud-top2-row">
@@ -6913,8 +7063,8 @@ function renderSidebar() {
   }
   const sorted = [...pgdState].sort((a, b) =>
     sidebarSortMode === "speed"
-      ? ((getEffectiveSpeedMult(b) - getEffectiveSpeedMult(a)) || (b.arenaScore - a.arenaScore))
-      : ((b.arenaScore - a.arenaScore) || (getEffectiveSpeedMult(b) - getEffectiveSpeedMult(a)))
+      ? ((getEffectiveSpeedMult(b) - getEffectiveSpeedMult(a)) || comparePgdRank(a, b))
+      : comparePgdRank(a, b)
   );
   const { top1, top2 } = getTop2PgdCodes();
   const freezeHolderCodes = new Set(getTop1FreezeHolders().map(h => h.pgd.code));
@@ -6924,11 +7074,18 @@ function renderSidebar() {
     const tierCls = `tier-${p.tier}`;
     const barPct = clamp(Math.round((p.arenaScore / RACE_TARGET_PTS) * 100), 4, 100);
     const evo = getEvolutionInfo(p);
+    const evoDecayPct = getEvolutionDecayPct(p);
+    const catchupBoost = getCatchupBoost(p);
+    const finPos = finishOrder.indexOf(p.code);
+    const finishBadgeHtml = finPos !== -1
+      ? `<span class="evo-badge" style="color:#ffd13b;background:rgba(255,209,59,0.22);border:1px solid rgba(255,209,59,0.85)">🏁 ĐÍCH #${finPos + 1}</span>`
+      : "";
     const evoBadgeText = evo.stage >= 1 ? `${evo.icon} Cấp ${evo.stage} · ${evo.name}` : `${evo.icon} ${evo.name}`;
     const evoBadgeHtml = `<span class="evo-badge" style="color:${evo.color};background:${evo.bg};border:1px solid ${evo.border}">${evoBadgeText}</span>`;
     const effSpd = getEffectiveSpeedMult(p);
     const clickMark = headClickBoosted[p.code] ? " ⚡" : "";
     const slowMark = slowedBy[p.code] ? " ❄️" : "";
+    const catchupMark = catchupBoost >= 0.05 ? " 🔥" : "";
     const crownMark = p.code === top1 ? "♔ " : (p.code === top2 ? "♕ " : "");
     const cupMark = p.wins > 0 ? ` 🏆×${p.wins}` : "";
     const isFreezeHolder = freezeHolderCodes.has(p.code);
@@ -6964,12 +7121,12 @@ function renderSidebar() {
             <span class="rank-num ${rankCls}">${idx + 1}</span>
             <span class="swatch" style="background:${p.primary};color:${p.primary}"></span>
             <div style="min-width:0">
-              <div class="pgd-name">${crownMark}${p.icon} ${p.short}${cupMark}${evoBadgeHtml}</div>
-              <div class="pgd-theme">${p.theme} · ${p.tierLabel}${p.prevBonusPct ? ` · 🏅 #${p.prevRank} hôm trước (+${p.prevBonusPct}%)` : ""} · ${Math.min(100, Math.round(evo.pct))}% đích${slowedBy[p.code] ? ` · ❄️ Chậm (-0.40x bởi ${slowedBy[p.code]})` : ""}</div>
+              <div class="pgd-name">${crownMark}${p.icon} ${p.short}${cupMark}${finishBadgeHtml}${evoBadgeHtml}</div>
+              <div class="pgd-theme">${p.theme} · ${p.tierLabel}${p.prevBonusPct ? ` · 🏅 #${p.prevRank} hôm trước (+${p.prevBonusPct}%)` : ""}${evoDecayPct > 0 ? ` · 🐢 -${evoDecayPct}% tiến hóa` : ""}${catchupBoost >= 0.05 ? ` · 🔥 Bù +${catchupBoost.toFixed(2)}x` : ""} · ${Math.min(100, Math.round(evo.pct))}% đích${slowedBy[p.code] ? ` · ❄️ Chậm (-0.40x bởi ${slowedBy[p.code]})` : ""}</div>
             </div>
           </div>
           <div style="display:flex;align-items:center;gap:3px;flex-wrap:wrap;justify-content:flex-end">
-            <span class="speed-badge ${tierCls}">${effSpd.toFixed(2)}x${clickMark}${slowMark}</span>
+            <span class="speed-badge ${tierCls}">${effSpd.toFixed(2)}x${catchupMark}${clickMark}${slowMark}</span>
             ${actionBtns}
           </div>
         </div>
@@ -7023,7 +7180,9 @@ function applySimData() {
 
 function resetBaselineData() {
   if (!requireAdmin(resetBaselineData)) return;
-  pgdState = BASELINE_PGDS.map(p => ({ ...p, ...computeSnakeEnergy(p), arenaScore: 0, wins: 0 }));
+  raceFinished = false;
+  finishOrder = [];
+  pgdState = BASELINE_PGDS.map(p => ({ ...p, ...computeSnakeEnergy(p, BASELINE_PGDS), arenaScore: 0, wins: 0 }));
   syncArenaPgdRefs();
   renderFreezeBar();
   renderSidebar();
