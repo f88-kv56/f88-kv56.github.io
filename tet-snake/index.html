@@ -995,7 +995,7 @@
 
       <!-- TAB 2: SYNC LINK & FORMULA -->
       <div class="side-content" id="panelSync" style="display:none">
-        <div class="info-box">
+        <div class="info-box" id="formulaRuleBox" style="display:none">
           <b style="color:var(--gold)">📐 Công thức Đấu Trường KV 5.6 (Tổng Giá Trị Đóng Góp &amp; Cơ Chế Bù)</b><br/>
           • <b>Tốc độ nền theo năng lực thị trường</b> (tỷ trọng MT GNN tháng 14 PGD, tổng 19.191 tr): hỗ trợ nhẹ nhóm thị trường yếu (<code>0.58x</code> → <code>0.70x</code>) để rắn số nhỏ không cán đích quá sớm. Nếu <b>0 phát sinh</b> (GNN = 0 và KHM = 0) sẽ giảm <b>2.5% nền/tiếng</b> từ 08h00 (tối đa 30%) và <b>🥚 KHÔNG NỞ KÉN</b> (dừng chờ ở 29,9%)!<br/>
           • <b>🏅 Thưởng Thứ Hạng Hôm Trước:</b> Top 1–2 <code>+7%</code> · Top 3–4 <code>+6%</code> · Top 5–6 <code>+5%</code> · Top 7–8 <code>+4%</code> · Top 9–10 <code>+3%</code> · Top 11–12 <code>+2%</code> · Top 13–14 <code>+1%</code>.<br/>
@@ -1044,6 +1044,9 @@
         <div style="display:flex;gap:8px;margin-top:10px">
           <button class="btn" style="flex:1;justify-content:center" onclick="applySimData()">⚡ Nạp Số & Bứt Tốc</button>
           <button class="btn cyan" onclick="resetBaselineData()">↺ Về số 23/12</button>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <button class="btn sm" id="btnTestEvoSide" style="display:none;flex:1;justify-content:center" onclick="previewEvolutions()" title="Chỉ QLKV: Bật nhanh đủ 5 cấp Tiến Hóa để xem trước">✨ Test Tiến Hóa (5 cấp)</button>
         </div>
       </div>
     </aside>
@@ -1325,6 +1328,8 @@ function applyAdminLockUI() {
   if (testBtn) testBtn.style.display = isAdminUnlocked ? "inline-flex" : "none";
   const testEvoBtn = document.getElementById("btnTestEvo");
   if (testEvoBtn) testEvoBtn.style.display = isAdminUnlocked ? "inline-flex" : "none";
+  const testEvoSideBtn = document.getElementById("btnTestEvoSide");
+  if (testEvoSideBtn) testEvoSideBtn.style.display = isAdminUnlocked ? "inline-flex" : "none";
   const pilotQlkvBtn = document.getElementById("btnPilotQlkv");
   if (pilotQlkvBtn) {
     pilotQlkvBtn.style.display = isAdminUnlocked ? "inline-flex" : "none";
