@@ -1048,12 +1048,13 @@
           <button class="btn sm" data-qlkv-only="1" data-evo-style="flame_phoenix" style="justify-content:center" onclick="setGlobalEvoStyle('flame_phoenix')">🔥 Phượng Lửa</button>
         </div>
 
-        <div style="font-size:11px;font-weight:800;color:var(--cyan);margin-bottom:5px">✨ Xem trước cấp tiến hóa (đổi ngay trên sân):</div>
-        <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px">
+        <div style="font-size:11px;font-weight:800;color:var(--cyan);margin-bottom:5px">✨ Chọn cấp biến hình ngay (không phụ thuộc điểm):</div>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px" id="evoStageBtns">
           <button class="btn sm" data-qlkv-only="1" style="flex:1;justify-content:center" onclick="previewEvolutions()">✨ Đủ 5 cấp</button>
-          <button class="btn sm cyan" data-qlkv-only="1" style="justify-content:center" onclick="setAllEvoStage(1)">⚔️ Cấp 1</button>
-          <button class="btn sm cyan" data-qlkv-only="1" style="justify-content:center" onclick="setAllEvoStage(2)">🔥 Cấp 2</button>
-          <button class="btn sm cyan" data-qlkv-only="1" style="justify-content:center" onclick="setAllEvoStage(3)">👑 Cấp 3</button>
+          <button class="btn sm cyan" data-qlkv-only="1" data-evo-stage="1" style="justify-content:center" onclick="setAllEvoStage(1)">⚔️ Cấp 1</button>
+          <button class="btn sm cyan" data-qlkv-only="1" data-evo-stage="2" style="justify-content:center" onclick="setAllEvoStage(2)">🔥 Cấp 2</button>
+          <button class="btn sm cyan" data-qlkv-only="1" data-evo-stage="3" style="justify-content:center" onclick="setAllEvoStage(3)">👑 Cấp 3</button>
+          <button class="btn sm" data-qlkv-only="1" data-evo-stage="real" style="flex:1;justify-content:center;background:rgba(255,255,255,0.08);border-color:rgba(255,255,255,0.28)" onclick="clearEvoStageOverride()">↺ Theo điểm thật</button>
         </div>
 
         <div style="font-size:11px;font-weight:800;color:var(--gold);margin-bottom:5px">🐉 Tùy chọn dạng tiến hóa từng PGD:</div>
@@ -1492,6 +1493,21 @@ function getEvolutionInfo(pgd) {
   const pct = pgd && pgd.isQlkv
     ? (pgd.qlkvWeightedPct || 0)
     : (((pgd && pgd.arenaScore) || 0) / RACE_TARGET_PTS) * 100;
+
+  // Quyền QLKV chọn biến hình trực tiếp (không phụ thuộc tiến độ điểm hay 0 phát sinh!)
+  if (pgd && !pgd.isQlkv) {
+    const forced = (typeof evoStageByPgd === "object" && evoStageByPgd && typeof evoStageByPgd[pgd.code] === "number")
+      ? evoStageByPgd[pgd.code]
+      : (typeof evoStageOverride === "number" ? evoStageOverride : null);
+    if (forced !== null) {
+      if (forced >= 3) return { ...EVO_THRESHOLDS[2], pct: Math.max(pct, 95), hatchLocked: false };
+      if (forced === 2) return { ...EVO_THRESHOLDS[1], pct: Math.max(pct, 75), hatchLocked: false };
+      if (forced === 1) return { ...EVO_THRESHOLDS[0], pct: Math.max(pct, 55), hatchLocked: false };
+      if (forced === 0) return { ...EVO_HATCH, pct: Math.max(pct, 35), hatchLocked: false };
+      return { ...EVO_COCOON, pct, hatchLocked: false };
+    }
+  }
+
   // Luật "0 phát sinh thì không nở" (áp dụng cho 14 PGD; Rắn QLKV tiến hóa theo % MT ngày)
   if (pgd && !pgd.isQlkv && !hasBusinessActivity(pgd)) {
     return {
@@ -1753,28 +1769,23 @@ function triggerEvolutionBurst(snake, evo) {
 
 function previewEvolutions() {
   if (!requireAdmin(previewEvolutions)) return;
-  const sorted = [...pgdState].sort((a, b) => (b.arenaScore - a.arenaScore) || (getEffectiveSpeedMult(b) - getEffectiveSpeedMult(a)));
-  const targets = [
-    { pgd: sorted[0], pct: 0.92 },
-    { pgd: sorted[1], pct: 0.72 },
-    { pgd: sorted[2], pct: 0.52 },
-    { pgd: sorted[3], pct: 0.35 }
-  ];
-  targets.forEach(item => {
-    if (!item.pgd) return;
-    item.pgd._previewUnlocked = true;
-    item.pgd.arenaScore = Math.round(RACE_TARGET_PTS * item.pct);
-    const s = arenaSnakes.find(sn => sn.pgd.code === item.pgd.code);
+  const sorted = [...pgdState].sort(comparePgdRank);
+  evoStageOverride = null;
+  evoStageByPgd = {};
+  const stages = [3, 2, 1, 0, -1];
+  sorted.forEach((p, idx) => {
+    const stg = stages[idx % stages.length];
+    evoStageByPgd[p.code] = stg;
+    const s = arenaSnakes.find(sn => sn.pgd.code === p.code);
     if (s) {
-      s.targetLen = computeTargetSnakeLen(item.pgd);
-      const evo = getEvolutionInfo(item.pgd);
-      triggerEvolutionBurst(s, evo);
+      s.lastEvoStage = stg;
+      if (stg >= 0) triggerEvolutionBurst(s, getEvolutionInfo(p));
     }
   });
-  saveDailyProgress(true);
+  saveEvoStylePrefs();
   renderSidebar();
   renderSimList();
-  showToast("✨ Xem trước đủ 5 dạng: 92% 👑 Thần Long · 72% 🔥 Long Dực · 52% ⚔️ Chiến Giáp · 35% 🐣 Đã Nở · <30% 🥚 Kén Non!");
+  showToast("✨ Đã biến hình đủ 5 cấp trên sân (không ảnh hưởng điểm thật): 👑 Cấp 3 · 🔥 Cấp 2 · ⚔️ Cấp 1 · 🐣 Nở · 🥚 Kén!");
 }
 const ARENA_FOOD_COUNT = 18;
 const DAILY_PROGRESS_KEY = "kv56_tet_snake_progress_v1";
@@ -7464,17 +7475,26 @@ function renderSidebar() {
 const EVO_STYLE_STORAGE_KEY = "kv56_tet_snake_evo_styles_v1";
 let globalEvoStyle = "";
 let evoStyleOverrides = {};
+let evoStageOverride = null; // null = theo điểm thật | -1,0,1,2,3 = ép biến hình ngay không phụ thuộc điểm!
+let evoStageByPgd = {};
 try {
   const savedEvo = JSON.parse(localStorage.getItem(EVO_STYLE_STORAGE_KEY) || "null");
   if (savedEvo && typeof savedEvo === "object") {
     globalEvoStyle = typeof savedEvo.global === "string" ? savedEvo.global : "";
     evoStyleOverrides = (savedEvo.overrides && typeof savedEvo.overrides === "object") ? savedEvo.overrides : {};
+    if (typeof savedEvo.stageOverride === "number") evoStageOverride = savedEvo.stageOverride;
+    if (savedEvo.stageByPgd && typeof savedEvo.stageByPgd === "object") evoStageByPgd = savedEvo.stageByPgd;
   }
 } catch (e) {}
 
 function saveEvoStylePrefs() {
   try {
-    localStorage.setItem(EVO_STYLE_STORAGE_KEY, JSON.stringify({ global: globalEvoStyle, overrides: evoStyleOverrides }));
+    localStorage.setItem(EVO_STYLE_STORAGE_KEY, JSON.stringify({
+      global: globalEvoStyle,
+      overrides: evoStyleOverrides,
+      stageOverride: evoStageOverride,
+      stageByPgd: evoStageByPgd
+    }));
   } catch (e) {}
 }
 
@@ -7496,20 +7516,30 @@ function updateEvoGlobalBtnHighlights() {
     btn.style.boxShadow = isAct ? "0 0 0 2px #ffd13b, 0 0 12px rgba(255,209,59,0.55)" : "";
     btn.style.borderColor = isAct ? "#ffd13b" : "";
   });
+  document.querySelectorAll("#evoStageBtns [data-evo-stage]").forEach(btn => {
+    const attr = btn.getAttribute("data-evo-stage");
+    const isAct = attr === "real"
+      ? (evoStageOverride === null && Object.keys(evoStageByPgd).length === 0)
+      : (evoStageOverride !== null && String(evoStageOverride) === attr);
+    btn.style.boxShadow = isAct ? "0 0 0 2px #00f5ff, 0 0 10px rgba(0,245,255,0.5)" : "";
+  });
 }
 
 function setGlobalEvoStyle(styleKey) {
   if (!requireAdmin(() => setGlobalEvoStyle(styleKey))) return;
   globalEvoStyle = styleKey === "auto" ? "" : styleKey;
-  if (styleKey === "auto") evoStyleOverrides = {};
-  else pgdState.forEach(p => { delete evoStyleOverrides[p.code]; });
+  evoStyleOverrides = {};
+  evoStageByPgd = {};
+  // Bấm vào là BIẾN HÌNH NGAY (không phụ thuộc tiến độ điểm!): tự bật Cấp 3 nếu đang chưa ở cấp 1–3!
+  if (evoStageOverride === null || evoStageOverride < 1) {
+    evoStageOverride = 3;
+  }
+  arenaSnakes.forEach(s => { s.lastEvoStage = evoStageOverride; });
   saveEvoStylePrefs();
   updateEvoGlobalBtnHighlights();
+  renderSidebar();
   renderSimList();
-  const hasEvolved = pgdState.some(p => getEvolutionInfo(p).stage >= 1);
-  triggerSurgeVisual(hasEvolved
-    ? `✨ ĐÃ ĐỔI DẠNG TIẾN HÓA TOÀN BỘ 14 RẮN → ${getEvoStyleLabel(globalEvoStyle).toUpperCase()}!`
-    : `✨ ĐÃ CHỌN DẠNG ${getEvoStyleLabel(globalEvoStyle).toUpperCase()}! Bấm ⚔️ Cấp 1 / 🔥 Cấp 2 / 👑 Cấp 3 để xem ngay!`);
+  triggerSurgeVisual(`✨ ĐÃ BIẾN HÌNH 14 RẮN SANG DẠNG ${getEvoStyleLabel(globalEvoStyle).toUpperCase()} (CẤP ${evoStageOverride})!`);
 }
 
 function setPgdEvoStyle(code, styleKey) {
@@ -7517,31 +7547,49 @@ function setPgdEvoStyle(code, styleKey) {
     renderSimList();
     return;
   }
-  if (!styleKey) delete evoStyleOverrides[code];
-  else evoStyleOverrides[code] = styleKey;
+  if (!styleKey) {
+    delete evoStyleOverrides[code];
+    delete evoStageByPgd[code];
+  } else {
+    evoStyleOverrides[code] = styleKey;
+    // Biến hình ngay con rắn PGD này lên Cấp 3 nếu đang < Cấp 1!
+    const pgdObj = pgdState.find(p => p.code === code);
+    if (pgdObj && getEvolutionInfo(pgdObj).stage < 1) {
+      evoStageByPgd[code] = 3;
+    }
+  }
   saveEvoStylePrefs();
   const pgd = pgdState.find(p => p.code === code);
-  if (pgd) showToast(`✨ ${pgd.icon} ${pgd.short} → Dạng tiến hóa: ${getEvoStyleLabel(styleKey)}`);
+  const sn = arenaSnakes.find(s => s.pgd.code === code);
+  if (pgd && sn) {
+    const newEvo = getEvolutionInfo(pgd);
+    if (newEvo.stage >= 0) triggerEvolutionBurst(sn, newEvo);
+  }
+  if (pgd) showToast(`✨ ${pgd.icon} ${pgd.short} đã biến hình ngay → ${getEvoStyleLabel(styleKey)}!`);
+  renderSidebar();
   renderSimList();
 }
 
 function setAllEvoStage(stageNum) {
   if (!requireAdmin(() => setAllEvoStage(stageNum))) return;
-  const pctMap = { 1: 0.55, 2: 0.75, 3: 0.94 };
-  const pct = pctMap[stageNum] || 0.94;
-  pgdState.forEach(p => {
-    p._previewUnlocked = true;
-    p.arenaScore = Math.round(RACE_TARGET_PTS * pct);
-    const s = arenaSnakes.find(sn => sn.pgd.code === p.code);
-    if (s) {
-      s.targetLen = computeTargetSnakeLen(p);
-      s.lastEvoStage = stageNum;
-    }
-  });
-  saveDailyProgress(true);
+  evoStageOverride = stageNum;
+  evoStageByPgd = {};
+  arenaSnakes.forEach(s => { s.lastEvoStage = stageNum; });
+  saveEvoStylePrefs();
   renderSidebar();
   renderSimList();
-  triggerSurgeVisual(`✨ ĐÃ BẬT CẤP ${stageNum} CHO CẢ 14 RẮN ĐỂ XEM MẪU TIẾN HÓA!`);
+  triggerSurgeVisual(`✨ ĐÃ BIẾN HÌNH CẢ 14 RẮN LÊN CẤP ${stageNum} NGAY LẬP TỨC (KHÔNG ĐỔI ĐIỂM)!`);
+}
+
+function clearEvoStageOverride() {
+  if (!requireAdmin(clearEvoStageOverride)) return;
+  evoStageOverride = null;
+  evoStageByPgd = {};
+  arenaSnakes.forEach(s => { s.lastEvoStage = getEvolutionInfo(s.pgd).stage; });
+  saveEvoStylePrefs();
+  renderSidebar();
+  renderSimList();
+  triggerSurgeVisual("↺ ĐÃ TRẢ TIẾN HÓA 14 RẮN VỀ THEO ĐIỂM THẬT!");
 }
 
 function renderSimList() {
