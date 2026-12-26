@@ -1645,6 +1645,10 @@ let raceFinished = false;
 let raceRound = 1;
 let progressSaveAccum = 0;
 let localResetNonce = 0;
+let localResetByAdmin = false;
+let cloudInitialPullDone = false;
+let hadNonZeroSheetData = false;
+let sheetZeroResetDone = false;
 let lastCloudLiveScores = null;
 let cloudPushInFlight = false;
 const MY_TAB_ID = "tab-" + Math.random().toString(36).slice(2, 10) + "-" + Date.now().toString(36);
@@ -1654,6 +1658,8 @@ let cloudHostIsAdmin = false;
 const HOST_LEASE_TIMEOUT_MS = 45000;
 
 function isCloudHost() {
+  // Tuyệt đối không nhận làm Host trước khi kéo xong trạng thái Cloud lần đầu (chống tab mới mở ghi đè 0 lên Cloud!)
+  if (!cloudInitialPullDone) return false;
   const leaseExpired = !cloudHostId || (Date.now() - cloudHostHeartbeat > HOST_LEASE_TIMEOUT_MS);
   if (leaseExpired || cloudHostId === MY_TAB_ID) return true;
   // Nếu máy QLKV mở và Host hiện tại chỉ là máy PGD thường -> QLKV tiếp quản làm Host chính (2 tab QLKV ko tranh nhau!)
@@ -1905,16 +1911,22 @@ function applyExternalPatch(patchMap, sourceLabel) {
   });
   lastSyncSource = sourceLabel;
 
-  // Nếu dữ liệu Google Sheet vừa cập nhật toàn bộ 14 PGD về 0 (sang ngày làm việc mới)
-  // -> tự động reset điểm đua, tiến hóa & mở vòng đua mới!
+  // Nếu dữ liệu Google Sheet vừa CHUYỂN TỪ CÓ SỐ -> VỀ 0 TOÀN BỘ 14 PGD (sang ngày làm việc mới)
+  // -> chỉ reset 1 lần duy nhất khi có chuyển trạng thái (tránh sáng sớm sheet đang 0 mà cứ 2 phút lại reset!)
   const allSheetZero = updatedCount >= 10 && pgdState.every(p => (p.net || 0) === 0 && (p.gnn || 0) === 0 && (p.khm || 0) === 0);
+  if (!allSheetZero && updatedCount >= 10) {
+    hadNonZeroSheetData = true;
+    sheetZeroResetDone = false;
+  }
   const hasExistingProgress = raceFinished || pgdState.some(p => (p.arenaScore || 0) > 0);
-  if (allSheetZero && hasExistingProgress) {
+  if (allSheetZero && hadNonZeroSheetData && !sheetZeroResetDone && hasExistingProgress && cloudInitialPullDone && isCloudHost()) {
+    sheetZeroResetDone = true;
+    hadNonZeroSheetData = false;
     raceFinished = false;
     pgdState.forEach(p => { p.arenaScore = 0; });
     arenaSnakes.forEach(s => { s.targetLen = computeTargetSnakeLen(s.pgd); s.lastEvoStage = -1; });
     saveDailyProgress(true);
-    if (isCloudHost()) pushCloudLiveState(true);
+    pushCloudLiveState(true);
     showToast("🌅 Dữ liệu báo cáo đã về 0 toàn bộ — Reset 14 rắn về vạch xuất phát ngày mới!");
   }
 
@@ -2398,21 +2410,31 @@ if (localStorage.getItem("kv56_snake_sidebar_collapsed") === "1") {
 
 const MORNING_RESET_KEY = "kv56_tet_snake_8am_reset_v1";
 
+function getToday8amMs(now = new Date()) {
+  return new Date(now.getFullYear(), now.getMonth(), now.getDate(), 8, 0, 0, 0).getTime();
+}
+
 function check8hMorningReset(isBoot = false) {
   // Tự động reset điểm 14 rắn lúc 08:00 sáng hàng ngày!
+  // QUAN TRỌNG: Chờ kéo xong Cloud lần đầu (cloudInitialPullDone) mới xét reset để máy mới mở giữa ngày KHÔNG BAO GIỜ ghi đè 0 lên Cloud!
+  if (!cloudInitialPullDone) return;
   const now = new Date();
   if (now.getHours() < 8) return;
   const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
   if (localStorage.getItem(MORNING_RESET_KEY) === todayStr) return;
 
-  const eightAmMs = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 8, 0, 0, 0).getTime();
+  const eightAmMs = getToday8amMs(now);
   let shouldReset = true;
   try {
     const raw = JSON.parse(localStorage.getItem(DAILY_PROGRESS_KEY) || "null");
-    if (isBoot && raw && raw.date === todayStr && typeof raw.savedAtMs === "number" && raw.savedAtMs >= eightAmMs) {
+    if (raw && raw.date === todayStr && typeof raw.savedAtMs === "number" && raw.savedAtMs >= eightAmMs) {
       shouldReset = false;
     }
   } catch (e) {}
+  // Nếu Cloud đã có điểm hoặc đã được cập nhật từ sau 08:00 sáng hôm nay -> tuyệt đối KHÔNG reset!
+  if (localResetNonce >= eightAmMs || (lastCloudLiveScores && Object.values(lastCloudLiveScores).some(v => v > 0))) {
+    shouldReset = false;
+  }
 
   localStorage.setItem(MORNING_RESET_KEY, todayStr);
   if (!shouldReset) return;
@@ -2420,7 +2442,9 @@ function check8hMorningReset(isBoot = false) {
   raceFinished = false;
   closeGalaBoard(false);
   if (typeof exitPostGalaLineup === "function") exitPostGalaLineup();
-  localResetNonce = Date.now();
+  // Dùng mốc cố định 08:00:00 (eightAmMs) thay vì Date.now() để máy mở trễ không bao giờ tạo nonce lớn hơn ghi đè Cloud!
+  localResetNonce = Math.max(localResetNonce, eightAmMs);
+  localResetByAdmin = false;
   headClickBoosted = {};
   slowedBy = {};
   freezeUsedBy = {};
@@ -2761,6 +2785,7 @@ function resetArenaScores(forceInternal = false) {
   closeGalaBoard(false);
   exitPostGalaLineup();
   localResetNonce = Date.now();
+  localResetByAdmin = true;
   pgdState.forEach(p => { p.arenaScore = 0; });
   arenaSnakes.forEach(s => { s.targetLen = computeTargetSnakeLen(s.pgd); s.lastEvoStage = -1; });
   saveDailyProgress(true);
@@ -6378,10 +6403,17 @@ function applyCloudLiveState(remote) {
     cloudHostIsAdmin = !!remote.hostIsAdmin;
   }
   const amHost = isCloudHost();
+  const eightAmMs = getToday8amMs(new Date());
+  // Chỉ chấp nhận lệnh reset giữa ngày nếu đến từ Admin (QLKV) hoặc đúng mốc 08:00 sáng!
+  // Chặn tuyệt đối trường hợp tab cũ chưa F5 của máy PGD gửi resetNonce giữa ngày làm mất điểm!
+  const isLegitReset = !!remote.resetByAdmin || rNonce <= (eightAmMs + 60000);
+  const remoteTotalScore = remote.scores ? Object.values(remote.scores).reduce((s, v) => s + (Number(v) || 0), 0) : 0;
+  const localTotalScore = pgdState.reduce((s, p) => s + (Number(p.arenaScore) || 0), 0);
 
-  if (rNonce > localResetNonce) {
-    // QLKV vừa bấm Reset điểm từ thiết bị khác -> đồng bộ reset sạch về theo Cloud!
+  if (rNonce > localResetNonce && (isLegitReset || localTotalScore === 0)) {
+    // QLKV vừa bấm Reset điểm từ thiết bị khác hoặc đúng reset 08:00 sáng -> đồng bộ theo Cloud!
     localResetNonce = rNonce;
+    localResetByAdmin = !!remote.resetByAdmin;
     raceFinished = false;
     pgdState.forEach(p => {
       p.arenaScore = (remote.scores && typeof remote.scores[p.code] === "number") ? remote.scores[p.code] : 0;
@@ -6392,6 +6424,16 @@ function applyCloudLiveState(remote) {
       s.lastEvoStage = getEvolutionInfo(s.pgd).stage;
     });
     saveDailyProgress(true);
+  } else if (rNonce > localResetNonce && !isLegitReset && localTotalScore > 0) {
+    // Bỏ qua lệnh reset không phải Admin giữa ngày nếu máy này đang giữ điểm thực (Host sẽ tự đẩy lại điểm đúng lên Cloud!)
+    if (remoteTotalScore > localTotalScore) {
+      pgdState.forEach(p => {
+        if (remote.scores && typeof remote.scores[p.code] === "number") {
+          p.arenaScore = Math.max(p.arenaScore, remote.scores[p.code]);
+        }
+      });
+      saveDailyProgress(false);
+    }
   } else if (rNonce === localResetNonce || localResetNonce === 0) {
     if (rNonce > 0 && localResetNonce === 0) localResetNonce = rNonce;
     pgdState.forEach(p => {
@@ -6451,7 +6493,13 @@ async function pullCloudRewards() {
         applyCloudLiveState(live);
       }
     }
-  } catch (e) {}
+  } catch (e) {
+  } finally {
+    if (!cloudInitialPullDone) {
+      cloudInitialPullDone = true;
+      check8hMorningReset(true);
+    }
+  }
 }
 
 async function pushCloudLiveState(force = false, actionOnly = false) {
@@ -6482,6 +6530,7 @@ async function pushCloudLiveState(force = false, actionOnly = false) {
       date: _todayDateStr,
       hourKey: getHourSlotKey(new Date()),
       resetNonce: localResetNonce,
+      resetByAdmin: localResetByAdmin,
       hostId: cloudHostId || MY_TAB_ID,
       hostHeartbeat: amHost || force ? nowMs : cloudHostHeartbeat,
       hostIsAdmin: amHost || force ? isAdminUnlocked : cloudHostIsAdmin,
@@ -7186,8 +7235,8 @@ canvas.addEventListener("touchmove", e => {
 }, { passive: false });
 
 // Boot & auto-scan Google Sheet + pull Cloud Reward Archive immediately on load
+// Lưu ý: check8hMorningReset(true) chỉ chạy SAU khi pullCloudRewards() kéo xong Cloud lần đầu!
 initArena();
-check8hMorningReset(true);
 updateTopHud();
 updateClickWindowHud();
 renderSimList();
