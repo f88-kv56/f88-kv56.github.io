@@ -3888,103 +3888,307 @@ function drawTetSnake(segments, angle, pgd, isSpotlight, boostActive, timeSec, r
   ctx.shadowColor = isSlowed ? "#38bdf8" : (evoStage === 3 ? "#ffd13b" : (boostActive ? "#ffd13b" : pgd.primary));
   ctx.shadowBlur = isSpotlight || evoStage >= 2 ? 22 : 11;
 
-  // --- EVOLUTION WINGS, HALO & CELESTIAL HORNS (drawn majestically behind head!) ---
-  if (evoStage >= 2) {
-    // Cấp 2 (70%): Đôi Cánh Long Dực Cyber · Cấp 3 (90%): Đôi Cánh Thần Quang 2 Tầng!
-    const flap = Math.sin(timeSec * (evoStage === 3 ? 10 : 8.5) + pgd.short.length) * 0.24;
-    const wingSpan = evoStage === 3 ? r * 3.35 : r * 2.55;
-    [-1, 1].forEach(side => {
-      ctx.save();
-      ctx.translate(-r * 0.35, side * r * 0.55);
-      ctx.rotate(side * (0.35 + flap));
-
-      // Outer majestic wing
-      const wg = ctx.createLinearGradient(0, 0, -wingSpan * 0.7, side * wingSpan);
-      if (evoStage === 3) {
-        wg.addColorStop(0, "#fff7c2");
-        wg.addColorStop(0.4, "#ffd13b");
-        wg.addColorStop(0.75, "#ff2a85");
-        wg.addColorStop(1, "#00f5ff");
-      } else {
-        wg.addColorStop(0, "#fef08a");
-        wg.addColorStop(0.5, "#fb923c");
-        wg.addColorStop(1, pgd.primary);
-      }
-      ctx.fillStyle = wg;
-      ctx.strokeStyle = evoStage === 3 ? "#fff7c2" : "#fde047";
-      ctx.lineWidth = evoStage === 3 ? 1.8 : 1.3;
-      ctx.shadowColor = evoStage === 3 ? "#ffd13b" : "#fb923c";
-      ctx.shadowBlur = evoStage === 3 ? 18 : 12;
-
-      ctx.beginPath();
-      ctx.moveTo(r * 0.2, 0);
-      ctx.quadraticCurveTo(-wingSpan * 0.15, side * wingSpan * 0.85, -wingSpan * 0.55, side * wingSpan);
-      ctx.lineTo(-wingSpan * 0.5, side * wingSpan * 0.68);
-      ctx.lineTo(-wingSpan * 0.85, side * wingSpan * 0.72);
-      ctx.lineTo(-wingSpan * 0.62, side * wingSpan * 0.42);
-      ctx.lineTo(-wingSpan * 0.92, side * wingSpan * 0.36);
-      ctx.quadraticCurveTo(-wingSpan * 0.45, side * wingSpan * 0.12, -r * 0.35, 0);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-
-      // Inner glowing feather tier (Stage 3 exclusive!)
-      if (evoStage === 3) {
-        ctx.fillStyle = "rgba(255, 255, 255, 0.65)";
-        ctx.beginPath();
-        ctx.moveTo(0, side * r * 0.1);
-        ctx.quadraticCurveTo(-wingSpan * 0.18, side * wingSpan * 0.45, -wingSpan * 0.48, side * wingSpan * 0.52);
-        ctx.quadraticCurveTo(-wingSpan * 0.28, side * wingSpan * 0.18, -r * 0.2, 0);
-        ctx.closePath();
-        ctx.fill();
-      }
-      ctx.restore();
-    });
-  }
+  // --- 5 DISTINCT CHIBI TẾT EVOLUTION ARCHETYPES (drawn majestically behind head!) ---
+  const _evoSkin = pgd.pattern || "";
+  const _evoStyle =
+    (_evoSkin === "cyber_dragon" || _evoSkin === "ice_crystal" || _evoSkin === "prism_orbs") ? "mecha_cyber" :
+    (_evoSkin === "gold_coins" || _evoSkin === "red_envelope" || _evoSkin === "banh_chung") ? "imperial_cloud" :
+    (_evoSkin === "mai_branch" || _evoSkin === "dao_petal" || _evoSkin === "jade_ribbon") ? "blossom_spirit" :
+    (_evoSkin === "firework_star" || _evoSkin === "melon_slice") ? "star_comet" :
+    "flame_phoenix";
 
   if (evoStage >= 1) {
-    // Cấp 1+: Sừng Chiến Giáp / Cấp 3: Sừng Rồng Hoàng Kim Chẻ Nhánh + Râu Rồng Phát Sáng!
     ctx.save();
-    ctx.lineCap = "round";
-    if (evoStage === 3) {
-      // Twin Branching Celestial Golden Antlers
-      ctx.strokeStyle = "#ffd13b";
-      ctx.lineWidth = 3.2;
-      ctx.shadowColor = "#ffd13b"; ctx.shadowBlur = 14;
-      [-1, 1].forEach(side => {
-        ctx.beginPath();
-        ctx.moveTo(-r * 0.15, side * r * 0.72);
-        ctx.quadraticCurveTo(-r * 0.85, side * r * 1.55, -r * 1.65, side * r * 1.45);
-        ctx.stroke();
-        // Nhánh sừng phụ tỏa sáng
+    const tPulse = Math.sin(timeSec * 6 + pgd.short.length);
+
+    if (_evoStyle === "mecha_cyber") {
+      // 1. MECHA CYBER: Khiên lục giác nổi (Cấp 1) -> 3 Lưỡi Kiếm Plasma Rời 2 bên (Cấp 2) -> Vòng Thiên Cơ Xoay + 2 Drone (Cấp 3)
+      const cMain = evoStage === 3 ? "#ffd13b" : (evoStage === 2 ? "#00f5ff" : "#38bdf8");
+      if (evoStage === 3) {
+        // Rotating Mecha-God Geometric Halo Ring
+        ctx.save();
+        ctx.translate(-r * 0.25, 0);
+        ctx.rotate(timeSec * 1.4);
+        ctx.strokeStyle = "rgba(0, 245, 255, 0.85)";
         ctx.lineWidth = 2.0;
         ctx.beginPath();
-        ctx.moveTo(-r * 0.85, side * r * 1.28);
-        ctx.lineTo(-r * 1.25, side * r * 1.85);
-        ctx.moveTo(-r * 1.2, side * r * 1.42);
-        ctx.lineTo(-r * 1.75, side * r * 1.05);
+        for (let k = 0; k < 6; k++) {
+          const a = (k * Math.PI) / 3;
+          const hx = Math.cos(a) * r * 2.15, hy = Math.sin(a) * r * 2.15;
+          if (k === 0) ctx.moveTo(hx, hy); else ctx.lineTo(hx, hy);
+        }
+        ctx.closePath();
         ctx.stroke();
-        ctx.lineWidth = 3.2;
-      });
-      // Flowing Golden Dragon Whiskers
-      const wWave = Math.sin(timeSec * 8) * r * 0.22;
-      ctx.strokeStyle = "#fff7c2";
-      ctx.lineWidth = 1.8;
+        // Twin orbiting diamond drones
+        for (let d = 0; d < 2; d++) {
+          const da = d * Math.PI;
+          ctx.fillStyle = d === 0 ? "#ffd13b" : "#f472b6";
+          ctx.beginPath();
+          ctx.arc(Math.cos(da) * r * 2.15, Math.sin(da) * r * 2.15, r * 0.28, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+      if (evoStage >= 2) {
+        // 3 Floating Holographic Plasma Blades per side (NO bat/bird wings!)
+        const bladeCount = evoStage === 3 ? 4 : 3;
+        [-1, 1].forEach(side => {
+          for (let b = 0; b < bladeCount; b++) {
+            ctx.save();
+            const ang = side * (0.42 + b * 0.36 + tPulse * 0.06);
+            ctx.rotate(ang);
+            const dist = r * (1.35 + b * 0.14);
+            const bLen = r * (evoStage === 3 ? 1.55 : 1.18);
+            ctx.fillStyle = b % 2 === 0 ? cMain : "#a855f7";
+            ctx.strokeStyle = "#ffffff";
+            ctx.lineWidth = 1.1;
+            ctx.beginPath();
+            ctx.moveTo(-r * 0.1, side * dist);
+            ctx.lineTo(-bLen, side * (dist + r * 0.45));
+            ctx.lineTo(-bLen * 0.72, side * (dist - r * 0.08));
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+          }
+        });
+      } else {
+        // Stage 1: Floating Twin Hex Shoulder Shields
+        [-1, 1].forEach(side => {
+          ctx.save();
+          ctx.translate(-r * 0.25, side * r * 1.48);
+          ctx.rotate(side * 0.35 + tPulse * 0.1);
+          ctx.fillStyle = "rgba(56, 189, 248, 0.35)";
+          ctx.strokeStyle = "#38bdf8";
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          for (let k = 0; k < 6; k++) {
+            const a = (k * Math.PI) / 3;
+            const px = Math.cos(a) * r * 0.48, py = Math.sin(a) * r * 0.32;
+            if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.fill(); ctx.stroke();
+          ctx.restore();
+        });
+      }
+    } else if (_evoStyle === "imperial_cloud") {
+      // 2. ĐẾ VƯƠNG TƯỜNG VÂN: Dải Lụa Tiên bay 2 bên (Cấp 1) -> Cưỡi Mây Tường Vân Ngũ Sắc (Cấp 2) -> Nhật Nguyệt Luân Hoàng Kim (Cấp 3)
+      if (evoStage === 3) {
+        // Blazing Golden Imperial Sun-Disc Halo behind head
+        ctx.save();
+        ctx.translate(-r * 0.22, 0);
+        ctx.rotate(timeSec * 0.9);
+        ctx.strokeStyle = "#ffd13b";
+        ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.arc(0, 0, r * 1.85, 0, Math.PI * 2); ctx.stroke();
+        for (let k = 0; k < 12; k++) {
+          const a = (k * Math.PI * 2) / 12;
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(a) * r * 1.85, Math.sin(a) * r * 1.85);
+          ctx.lineTo(Math.cos(a) * r * (k % 2 === 0 ? 2.42 : 2.15), Math.sin(a) * r * (k % 2 === 0 ? 2.42 : 2.15));
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+      // Flowing Celestial Silk Ribbons (Stage 1+)
+      const ribWave = Math.sin(timeSec * 6.5 + pgd.short.length) * r * 0.35;
       [-1, 1].forEach(side => {
+        ctx.strokeStyle = evoStage === 3 ? "#ffd13b" : (evoStage === 2 ? "#fb923c" : "#fde047");
+        ctx.lineWidth = evoStage === 3 ? 3.2 : 2.4;
+        ctx.lineCap = "round";
         ctx.beginPath();
-        ctx.moveTo(r * 0.65, side * r * 0.52);
-        ctx.bezierCurveTo(r * 1.25, side * r * 1.05 + wWave, r * 0.6, side * r * 1.65 - wWave, -r * 0.35, side * r * 1.9 + wWave);
+        ctx.moveTo(-r * 0.15, side * r * 0.95);
+        ctx.bezierCurveTo(r * 0.45, side * r * 1.75 + ribWave, -r * 0.95, side * r * 2.15 - ribWave, -r * 1.85, side * r * 1.45 + ribWave);
         ctx.stroke();
       });
+      if (evoStage >= 2) {
+        // Auspicious Swirling Golden-Crimson Clouds flanking both sides!
+        [-1, 1].forEach(side => {
+          ctx.save();
+          ctx.translate(-r * 0.45, side * r * (1.42 + tPulse * 0.08));
+          ctx.fillStyle = evoStage === 3 ? "#fff7c2" : "#fde68a";
+          ctx.strokeStyle = "#dc2626";
+          ctx.lineWidth = 1.4;
+          const puffs = [[-r * 0.38, 0, r * 0.44], [0, side * r * 0.18, r * 0.52], [r * 0.38, 0, r * 0.38]];
+          puffs.forEach(([px, py, pr]) => {
+            ctx.beginPath(); ctx.arc(px, py, pr, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          });
+          ctx.restore();
+        });
+      }
+    } else if (_evoStyle === "blossom_spirit") {
+      // 3. TIÊN HOA RỰC RỠ: Vòng Hoa Chibi (Cấp 1) -> Cánh Bướm Tiên Phấn Hoa Mềm Mại (Cấp 2) -> Hoa Sen Thần Quang 8 Cánh (Cấp 3)
+      if (evoStage === 3) {
+        // Rotating 8-Petal Luminous Lotus Mandala behind head
+        ctx.save();
+        ctx.translate(-r * 0.2, 0);
+        ctx.rotate(timeSec * 0.85);
+        for (let k = 0; k < 8; k++) {
+          ctx.save();
+          ctx.rotate((k * Math.PI) / 4);
+          ctx.fillStyle = k % 2 === 0 ? "rgba(251, 207, 232, 0.72)" : "rgba(254, 240, 138, 0.72)";
+          ctx.strokeStyle = "#f472b6";
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.ellipse(r * 1.65, 0, r * 0.65, r * 0.28, 0, 0, Math.PI * 2);
+          ctx.fill(); ctx.stroke();
+          ctx.restore();
+        }
+        ctx.restore();
+      }
+      if (evoStage >= 2) {
+        // Soft Translucent Fairy / Butterfly Wings (rounded 2-lobe silhouette!)
+        const flap = Math.sin(timeSec * 9.5 + pgd.short.length) * 0.22;
+        const wSc = evoStage === 3 ? 1.28 : 1.0;
+        [-1, 1].forEach(side => {
+          ctx.save();
+          ctx.translate(-r * 0.25, side * r * 0.62);
+          ctx.rotate(side * (0.28 + flap));
+          const fg = ctx.createRadialGradient(-r * 0.4, side * r * 1.1, r * 0.15, -r * 0.4, side * r * 1.1, r * 1.7 * wSc);
+          fg.addColorStop(0, "rgba(255, 255, 255, 0.9)");
+          fg.addColorStop(0.55, pgd.primary === "#ffd60a" ? "rgba(254, 240, 138, 0.82)" : "rgba(249, 168, 212, 0.82)");
+          fg.addColorStop(1, "rgba(192, 132, 252, 0.55)");
+          ctx.fillStyle = fg;
+          ctx.strokeStyle = "#fff7ed";
+          ctx.lineWidth = 1.5;
+          // Upper rounded butterfly lobe
+          ctx.beginPath();
+          ctx.ellipse(-r * 0.2 * wSc, side * r * 1.18 * wSc, r * 0.82 * wSc, r * 0.96 * wSc, side * -0.35, 0, Math.PI * 2);
+          ctx.fill(); ctx.stroke();
+          // Lower smaller teardrop lobe
+          ctx.beginPath();
+          ctx.ellipse(-r * 0.82 * wSc, side * r * 0.72 * wSc, r * 0.52 * wSc, r * 0.62 * wSc, side * 0.25, 0, Math.PI * 2);
+          ctx.fill(); ctx.stroke();
+          ctx.restore();
+        });
+      } else {
+        // Stage 1: Blooming Tết Flower Garland around back of head
+        for (let k = -1; k <= 1; k++) {
+          ctx.save();
+          ctx.translate(-r * 0.65, k * r * 0.78);
+          drawFlower5(r * 0.44, k === 0 ? "#fde047" : "#fbcfe8", "#db2777");
+          ctx.restore();
+        }
+      }
+    } else if (_evoStyle === "star_comet") {
+      // 4. SAO CHỔI PHÁO HOA: Vòng Sao Thổ nghiêng (Cấp 1) -> Chùm Pháo Hoa Sao Chổi 2 bên (Cấp 2) -> Thiên Hà + 4 Ngôi Sao Hộ Vệ (Cấp 3)
+      // Tilted Saturn Star Ring (Stage 1+)
+      ctx.save();
+      ctx.strokeStyle = evoStage === 3 ? "#fde047" : "#f0abfc";
+      ctx.lineWidth = evoStage === 3 ? 2.2 : 1.7;
+      ctx.beginPath();
+      ctx.ellipse(-r * 0.15, 0, r * 0.68, r * (1.75 + evoStage * 0.2), 0.22, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+      if (evoStage >= 2) {
+        // Twin Explosive Starburst Comet Plumes shooting backward
+        [-1, 1].forEach(side => {
+          for (let ray = 0; ray < (evoStage === 3 ? 4 : 3); ray++) {
+            const rAng = side * (0.45 + ray * 0.26) + Math.sin(timeSec * 8 + ray) * 0.08;
+            const rLen = r * (evoStage === 3 ? 2.45 : 1.85) * (ray % 2 === 0 ? 1.0 : 0.78);
+            ctx.strokeStyle = ray % 2 === 0 ? "#fde047" : "#e879f9";
+            ctx.lineWidth = 2.0;
+            ctx.lineCap = "round";
+            ctx.beginPath();
+            ctx.moveTo(-r * 0.2, side * r * 0.5);
+            ctx.lineTo(-Math.cos(rAng) * rLen, side * Math.abs(Math.sin(rAng)) * rLen + side * r * 0.4);
+            ctx.stroke();
+            // Star tip
+            ctx.save();
+            ctx.translate(-Math.cos(rAng) * rLen, side * Math.abs(Math.sin(rAng)) * rLen + side * r * 0.4);
+            ctx.rotate(timeSec * 3 + ray);
+            drawStarShape(r * 0.34, r * 0.15);
+            ctx.fillStyle = ray % 2 === 0 ? "#fff7c2" : "#f0abfc";
+            ctx.fill();
+            ctx.restore();
+          }
+        });
+      }
+      if (evoStage === 3) {
+        // 4 Big Orbiting Guardian Stars
+        for (let k = 0; k < 4; k++) {
+          const sa = timeSec * 2.2 + (k * Math.PI) / 2;
+          ctx.save();
+          ctx.translate(-r * 0.15 + Math.cos(sa) * r * 2.15, Math.sin(sa) * r * 2.15);
+          ctx.rotate(timeSec * 4);
+          drawStarShape(r * 0.44, r * 0.2);
+          ctx.fillStyle = k % 2 === 0 ? "#ffd13b" : "#38bdf8";
+          ctx.fill();
+          ctx.restore();
+        }
+      }
     } else {
-      // Cấp 1 & 2: Sừng Lôi Điện / Sừng Phượng rực sáng
-      ctx.strokeStyle = evoStage === 2 ? "#fde047" : "#38bdf8";
-      ctx.lineWidth = evoStage === 2 ? 2.8 : 2.3;
-      ctx.shadowColor = evo.color; ctx.shadowBlur = 10;
+      // 5. PHƯỢNG HOÀNG & LÂN LỬA: Bờm Lửa Cháy (Cấp 1) -> Cánh Phượng Hoàng Lông Vũ Rực Lửa (Cấp 2) -> Vòng Lửa Thái Dương + 6 Cầu Lửa (Cấp 3)
+      if (evoStage === 3) {
+        ctx.save();
+        ctx.translate(-r * 0.25, 0);
+        ctx.rotate(-timeSec * 1.6);
+        ctx.strokeStyle = "rgba(251, 146, 60, 0.85)";
+        ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.arc(0, 0, r * 2.05, 0, Math.PI * 2); ctx.stroke();
+        for (let k = 0; k < 6; k++) {
+          const fa = (k * Math.PI * 2) / 6;
+          ctx.fillStyle = k % 2 === 0 ? "#ffd13b" : "#ff2a55";
+          ctx.beginPath();
+          ctx.arc(Math.cos(fa) * r * 2.05, Math.sin(fa) * r * 2.05, r * 0.26, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+      if (evoStage >= 2) {
+        // Sweeping Multi-Feathered Flame Phoenix Wings
+        const flap = Math.sin(timeSec * (evoStage === 3 ? 10 : 8.5) + pgd.short.length) * 0.24;
+        const wingSpan = evoStage === 3 ? r * 3.1 : r * 2.45;
+        [-1, 1].forEach(side => {
+          ctx.save();
+          ctx.translate(-r * 0.35, side * r * 0.55);
+          ctx.rotate(side * (0.35 + flap));
+          const wg = ctx.createLinearGradient(0, 0, -wingSpan * 0.7, side * wingSpan);
+          wg.addColorStop(0, "#fff7c2");
+          wg.addColorStop(0.45, "#fb923c");
+          wg.addColorStop(1, evoStage === 3 ? "#ff2a55" : pgd.primary);
+          ctx.fillStyle = wg;
+          ctx.strokeStyle = "#fde047";
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(r * 0.2, 0);
+          ctx.quadraticCurveTo(-wingSpan * 0.15, side * wingSpan * 0.85, -wingSpan * 0.55, side * wingSpan);
+          ctx.lineTo(-wingSpan * 0.5, side * wingSpan * 0.68);
+          ctx.lineTo(-wingSpan * 0.85, side * wingSpan * 0.72);
+          ctx.lineTo(-wingSpan * 0.62, side * wingSpan * 0.42);
+          ctx.lineTo(-wingSpan * 0.92, side * wingSpan * 0.36);
+          ctx.quadraticCurveTo(-wingSpan * 0.45, side * wingSpan * 0.12, -r * 0.35, 0);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        });
+      } else {
+        // Stage 1: Flickering Flame Collar Mane
+        for (let k = -2; k <= 2; k++) {
+          const flick = Math.sin(timeSec * 12 + k * 1.4) * r * 0.18;
+          ctx.fillStyle = k % 2 === 0 ? "#fb923c" : "#fde047";
+          ctx.beginPath();
+          ctx.moveTo(-r * 0.45, k * r * 0.45 - r * 0.2);
+          ctx.lineTo(-r * 1.38 + flick, k * r * 0.56);
+          ctx.lineTo(-r * 0.45, k * r * 0.45 + r * 0.2);
+          ctx.closePath();
+          ctx.fill();
+        }
+      }
+    }
+
+    // Stage 3 exclusive: Twin Flowing Golden Whiskers (subtle regal touch)
+    if (evoStage === 3) {
+      const wWave = Math.sin(timeSec * 8) * r * 0.2;
+      ctx.strokeStyle = "#fff7c2";
+      ctx.lineWidth = 1.7;
+      ctx.lineCap = "round";
       [-1, 1].forEach(side => {
         ctx.beginPath();
-        ctx.moveTo(-r * 0.1, side * r * 0.72);
-        ctx.quadraticCurveTo(-r * 0.75, side * r * (1.28 + evoStage * 0.12), -r * (1.25 + evoStage * 0.15), side * r * 1.08);
+        ctx.moveTo(r * 0.62, side * r * 0.52);
+        ctx.bezierCurveTo(r * 1.2, side * r * 1.0 + wWave, r * 0.55, side * r * 1.58 - wWave, -r * 0.3, side * r * 1.82 + wWave);
         ctx.stroke();
       });
     }
