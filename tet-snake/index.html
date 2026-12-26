@@ -1040,12 +1040,12 @@
 
         <div style="font-size:11px;font-weight:800;color:var(--gold);margin-bottom:5px">🎨 Chọn nhanh dạng tiến hóa cho cả 14 rắn:</div>
         <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:10px" id="evoGlobalBtns">
-          <button class="btn sm cyan" data-qlkv-only="1" style="justify-content:center" onclick="setGlobalEvoStyle('auto')">🎲 Theo Skin</button>
-          <button class="btn sm" data-qlkv-only="1" style="justify-content:center" onclick="setGlobalEvoStyle('mecha_cyber')">⚡ Cyber</button>
-          <button class="btn sm" data-qlkv-only="1" style="justify-content:center" onclick="setGlobalEvoStyle('imperial_cloud')">☁️ Tường Vân</button>
-          <button class="btn sm" data-qlkv-only="1" style="justify-content:center" onclick="setGlobalEvoStyle('blossom_spirit')">🌸 Tiên Hoa</button>
-          <button class="btn sm" data-qlkv-only="1" style="justify-content:center" onclick="setGlobalEvoStyle('star_comet')">☄️ Sao Chổi</button>
-          <button class="btn sm" data-qlkv-only="1" style="justify-content:center" onclick="setGlobalEvoStyle('flame_phoenix')">🔥 Phượng Lửa</button>
+          <button class="btn sm cyan" data-qlkv-only="1" data-evo-style="" style="justify-content:center" onclick="setGlobalEvoStyle('auto')">🎲 Theo Skin</button>
+          <button class="btn sm" data-qlkv-only="1" data-evo-style="mecha_cyber" style="justify-content:center" onclick="setGlobalEvoStyle('mecha_cyber')">⚡ Cyber</button>
+          <button class="btn sm" data-qlkv-only="1" data-evo-style="imperial_cloud" style="justify-content:center" onclick="setGlobalEvoStyle('imperial_cloud')">☁️ Tường Vân</button>
+          <button class="btn sm" data-qlkv-only="1" data-evo-style="blossom_spirit" style="justify-content:center" onclick="setGlobalEvoStyle('blossom_spirit')">🌸 Tiên Hoa</button>
+          <button class="btn sm" data-qlkv-only="1" data-evo-style="star_comet" style="justify-content:center" onclick="setGlobalEvoStyle('star_comet')">☄️ Sao Chổi</button>
+          <button class="btn sm" data-qlkv-only="1" data-evo-style="flame_phoenix" style="justify-content:center" onclick="setGlobalEvoStyle('flame_phoenix')">🔥 Phượng Lửa</button>
         </div>
 
         <div style="font-size:11px;font-weight:800;color:var(--cyan);margin-bottom:5px">✨ Xem trước cấp tiến hóa (đổi ngay trên sân):</div>
@@ -1345,8 +1345,8 @@ function applyAdminLockUI() {
       : "🔒 <b>Chỉ QLKV</b> (bấm <b>🔑 QLKV</b> nhập PIN) mới được chọn dạng &amp; cấp tiến hóa cho 14 rắn!";
   }
   document.querySelectorAll("#panelSim [data-qlkv-only]").forEach(el => {
-    el.disabled = !isAdminUnlocked;
-    el.style.opacity = isAdminUnlocked ? "1" : "0.48";
+    el.disabled = false;
+    el.style.opacity = isAdminUnlocked ? "1" : "0.65";
   });
   const pilotQlkvBtn = document.getElementById("btnPilotQlkv");
   if (pilotQlkvBtn) {
@@ -1774,8 +1774,9 @@ function previewEvolutions() {
       triggerEvolutionBurst(s, evo);
     }
   });
-  saveDailyProgress();
+  saveDailyProgress(true);
   renderSidebar();
+  renderSimList();
   showToast("✨ Xem trước đủ 5 dạng: 92% 👑 Thần Long · 72% 🔥 Long Dực · 52% ⚔️ Chiến Giáp · 35% 🐣 Đã Nở · <30% 🥚 Kén Non!");
 }
 const ARENA_FOOD_COUNT = 18;
@@ -7492,14 +7493,26 @@ function getEvoStyleLabel(key) {
   return map[key] || "🎲 Theo Skin";
 }
 
+function updateEvoGlobalBtnHighlights() {
+  document.querySelectorAll("#evoGlobalBtns [data-evo-style]").forEach(btn => {
+    const isAct = btn.getAttribute("data-evo-style") === (globalEvoStyle || "");
+    btn.style.boxShadow = isAct ? "0 0 0 2px #ffd13b, 0 0 12px rgba(255,209,59,0.55)" : "";
+    btn.style.borderColor = isAct ? "#ffd13b" : "";
+  });
+}
+
 function setGlobalEvoStyle(styleKey) {
   if (!requireAdmin(() => setGlobalEvoStyle(styleKey))) return;
   globalEvoStyle = styleKey === "auto" ? "" : styleKey;
   if (styleKey === "auto") evoStyleOverrides = {};
   else pgdState.forEach(p => { delete evoStyleOverrides[p.code]; });
   saveEvoStylePrefs();
+  updateEvoGlobalBtnHighlights();
   renderSimList();
-  triggerSurgeVisual(`✨ ĐÃ ĐỔI DẠNG TIẾN HÓA TOÀN BỘ 14 RẮN → ${getEvoStyleLabel(globalEvoStyle).toUpperCase()}!`);
+  const hasEvolved = pgdState.some(p => getEvolutionInfo(p).stage >= 1);
+  triggerSurgeVisual(hasEvolved
+    ? `✨ ĐÃ ĐỔI DẠNG TIẾN HÓA TOÀN BỘ 14 RẮN → ${getEvoStyleLabel(globalEvoStyle).toUpperCase()}!`
+    : `✨ ĐÃ CHỌN DẠNG ${getEvoStyleLabel(globalEvoStyle).toUpperCase()}! Bấm ⚔️ Cấp 1 / 🔥 Cấp 2 / 👑 Cấp 3 để xem ngay!`);
 }
 
 function setPgdEvoStyle(code, styleKey) {
@@ -7528,13 +7541,14 @@ function setAllEvoStage(stageNum) {
       s.lastEvoStage = stageNum;
     }
   });
-  saveDailyProgress();
+  saveDailyProgress(true);
   renderSidebar();
   renderSimList();
   triggerSurgeVisual(`✨ ĐÃ BẬT CẤP ${stageNum} CHO CẢ 14 RẮN ĐỂ XEM MẪU TIẾN HÓA!`);
 }
 
 function renderSimList() {
+  updateEvoGlobalBtnHighlights();
   const el = document.getElementById("simList");
   if (!el) return;
   const dis = isAdminUnlocked ? "" : "disabled";
