@@ -5251,40 +5251,157 @@ function drawTetSnake(segments, angle, pgd, isSpotlight, boostActive, timeSec, r
     ctx.restore();
   }
 
-  // Floating Animated Chess King Crown ♔ (#1) & Chess Queen Crown ♕ (#2)!
+  // Floating Animated Royal Imperial Crown 👑 (#1) & Chess Queen Crown ♕ (#2)!
   if (rankCrown === 1 && currentMode === "arena") {
-    // TOP 1: Vương Miện Quân Vua Cờ Vua (Vàng ròng + Chữ thập đỉnh + Ngọc Ruby)
-    const cScale = clamp(mScale, 0.55, 1);
-    const crownOff = (lineupMode ? 14 : 34) * cScale;
-    const crownY = head.y - baseR - crownOff + Math.sin(timeSec * 5) * 2.2 * cScale;
+    // TOP 1: Vương Miện Hoàng Gia Hoàng Kim 3D (Đệm nhung đỏ + 5 chóp vòm vàng ròng + Ruby/Sapphire/Ngọc trai + Hào quang lấp lánh!)
+    const cScale = clamp(mScale, 0.58, 1.05);
+    const crownOff = (lineupMode ? 15 : 36) * cScale;
+    const crownY = head.y - baseR - crownOff + Math.sin(timeSec * 4.5) * 2.4 * cScale;
+    const tilt = Math.sin(timeSec * 2.6) * 0.06;
     ctx.save();
     ctx.translate(head.x, crownY);
-    ctx.scale(cScale, cScale);
-    ctx.shadowColor = "#ffd13b";
-    ctx.shadowBlur = 18;
-    ctx.fillStyle = "#ffd13b";
-    ctx.strokeStyle = "#fff7c2";
-    ctx.lineWidth = 1.4;
+    ctx.rotate(tilt);
+    ctx.scale(cScale * 1.12, cScale * 1.12);
+
+    // 1. Hào quang hoàng kim xoay nhẹ phía sau vương miện
+    ctx.save();
+    ctx.rotate(timeSec * 0.65);
+    for (let ray = 0; ray < 8; ray++) {
+      ctx.rotate(Math.PI / 4);
+      ctx.fillStyle = "rgba(255, 224, 102, 0.22)";
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(-2.2, -19);
+      ctx.lineTo(2.2, -19);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // 2. Đệm nhung đỏ Hoàng Gia (Royal Velvet Dome) phía sau tạo chiều sâu 3D
+    const velvetGrad = ctx.createRadialGradient(-2, -6, 1, 0, -2, 14);
+    velvetGrad.addColorStop(0, "#fb7185");
+    velvetGrad.addColorStop(0.45, "#dc2626");
+    velvetGrad.addColorStop(1, "#7f1d1d");
+    ctx.fillStyle = velvetGrad;
     ctx.beginPath();
-    ctx.moveTo(-12, 7);
-    ctx.lineTo(-14, -4);
-    ctx.lineTo(-6, 1);
-    ctx.lineTo(0, -8);
-    ctx.lineTo(6, 1);
-    ctx.lineTo(14, -4);
-    ctx.lineTo(12, 7);
+    ctx.ellipse(0, -3.5, 11.5, 8.2, 0, Math.PI, 0);
+    ctx.lineTo(11.5, 5);
+    ctx.lineTo(-11.5, 5);
+    ctx.closePath();
+    ctx.fill();
+
+    // 3. Cung vòm Hoàng Gia vàng ánh kim uốn cong hội tụ lên đỉnh
+    ctx.strokeStyle = "#fde047";
+    ctx.lineWidth = 2.0;
+    ctx.beginPath();
+    ctx.moveTo(-10, -2); ctx.quadraticCurveTo(-7, -14.5, 0, -14.5);
+    ctx.moveTo(10, -2); ctx.quadraticCurveTo(7, -14.5, 0, -14.5);
+    ctx.moveTo(0, -14.5); ctx.lineTo(0, -4);
+    ctx.stroke();
+
+    // 4. Thân Vương Miện Vàng Ròng 5 Chóp chuyển sắc 3D ánh kim
+    const goldGrad = ctx.createLinearGradient(-15, -10, 15, 8);
+    goldGrad.addColorStop(0, "#b45309");
+    goldGrad.addColorStop(0.22, "#fde047");
+    goldGrad.addColorStop(0.48, "#fffbeb");
+    goldGrad.addColorStop(0.72, "#f59e0b");
+    goldGrad.addColorStop(1, "#92400e");
+    ctx.shadowColor = "#ffd13b";
+    ctx.shadowBlur = 16;
+    ctx.fillStyle = goldGrad;
+    ctx.strokeStyle = "#fff7c2";
+    ctx.lineWidth = 1.25;
+    ctx.beginPath();
+    ctx.moveTo(-12.5, 6.5);
+    ctx.lineTo(-15.5, -5.5);
+    ctx.lineTo(-9.0, 0.2);
+    ctx.lineTo(-6.2, -9.2);
+    ctx.lineTo(-2.5, -1.0);
+    ctx.lineTo(0, -12.0);
+    ctx.lineTo(2.5, -1.0);
+    ctx.lineTo(6.2, -9.2);
+    ctx.lineTo(9.0, 0.2);
+    ctx.lineTo(15.5, -5.5);
+    ctx.lineTo(12.5, 6.5);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
-    // Chữ thập đỉnh Vương Miện Vua (Chess King cross)
-    ctx.strokeStyle = "#fff7c2"; ctx.lineWidth = 2;
+    ctx.shadowBlur = 0;
+
+    // 5. Đai Vương Miện 2 tầng + viền ngọc trai chạy quanh chân
+    const bandGrad = ctx.createLinearGradient(-13, 4, 13, 8);
+    bandGrad.addColorStop(0, "#92400e");
+    bandGrad.addColorStop(0.5, "#fde047");
+    bandGrad.addColorStop(1, "#92400e");
+    ctx.fillStyle = bandGrad;
+    ctx.strokeStyle = "#fffbeb";
+    ctx.lineWidth = 1.0;
     ctx.beginPath();
-    ctx.moveTo(0, -8); ctx.lineTo(0, -15);
-    ctx.moveTo(-3.5, -12); ctx.lineTo(3.5, -12);
+    ctx.roundRect(-13.2, 3.8, 26.4, 4.4, 2.2);
+    ctx.fill(); ctx.stroke();
+
+    // Hạt ngọc trai trắng sáng trên đỉnh 4 chóp phụ
+    ctx.fillStyle = "#ffffff";
+    [[-15.5, -6.2], [-6.2, -9.9], [6.2, -9.9], [15.5, -6.2]].forEach(([px, py]) => {
+      ctx.beginPath(); ctx.arc(px, py, 1.7, 0, Math.PI * 2); ctx.fill();
+    });
+
+    // 6. Quả cầu Hoàng Kim + Đỉnh Chữ Thập / Kim Cương Vương Giả ở chính giữa
+    ctx.fillStyle = "#fde047";
+    ctx.strokeStyle = "#b45309"; ctx.lineWidth = 0.9;
+    ctx.beginPath(); ctx.arc(0, -14.2, 2.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = "#fffbeb"; ctx.lineWidth = 2.0; ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(0, -16.4); ctx.lineTo(0, -21.5);
+    ctx.moveTo(-3.2, -19.2); ctx.lineTo(3.2, -19.2);
     ctx.stroke();
-    // Ngọc ruby đỏ ở giữa
-    ctx.fillStyle = "#ff2a55";
-    ctx.beginPath(); ctx.arc(0, 2, 2.3, 0, Math.PI * 2); ctx.fill();
+    // Viên kim cương sáng chói ở giao điểm đỉnh
+    ctx.fillStyle = "#38bdf8";
+    ctx.beginPath(); ctx.arc(0, -19.2, 1.3, 0, Math.PI * 2); ctx.fill();
+
+    // 7. Bộ Đá Quý Khảm Đai (Ruby hình thoi ở giữa + 2 Sapphire xanh + 2 Ngọc lục bảo)
+    // Ruby lớn hình thoi trung tâm
+    ctx.fillStyle = "#ff1e56";
+    ctx.strokeStyle = "#ffe4e6"; ctx.lineWidth = 0.8;
+    ctx.beginPath();
+    ctx.moveTo(0, -1.6); ctx.lineTo(2.7, 2.2); ctx.lineTo(0, 6.0); ctx.lineTo(-2.7, 2.2); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "rgba(255,255,255,0.85)";
+    ctx.beginPath(); ctx.arc(-0.7, 1.0, 0.85, 0, Math.PI * 2); ctx.fill();
+    // 2 viên Sapphire lam hai bên
+    [-6.5, 6.5].forEach(gx => {
+      ctx.fillStyle = "#0ea5e9";
+      ctx.beginPath(); ctx.arc(gx, 5.9, 1.55, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#e0f2fe";
+      ctx.beginPath(); ctx.arc(gx - 0.4, 5.4, 0.55, 0, Math.PI * 2); ctx.fill();
+    });
+    // 2 viên Ngọc lục bảo ở mép ngoài
+    [-10.6, 10.6].forEach(gx => {
+      ctx.fillStyle = "#10b981";
+      ctx.beginPath(); ctx.arc(gx, 5.9, 1.25, 0, Math.PI * 2); ctx.fill();
+    });
+
+    // 8. Tia sao 4 cánh lấp lánh luân phiên trên vương miện!
+    const spark1 = 0.45 + 0.55 * Math.abs(Math.sin(timeSec * 5.2));
+    const spark2 = 0.45 + 0.55 * Math.abs(Math.cos(timeSec * 4.3));
+    const drawMiniSparkle = (sx, sy, sz, alpha) => {
+      ctx.save();
+      ctx.translate(sx, sy);
+      ctx.fillStyle = `rgba(255, 255, 255, ${alpha.toFixed(2)})`;
+      ctx.beginPath();
+      ctx.moveTo(0, -sz); ctx.lineTo(sz * 0.28, -sz * 0.28);
+      ctx.lineTo(sz, 0); ctx.lineTo(sz * 0.28, sz * 0.28);
+      ctx.lineTo(0, sz); ctx.lineTo(-sz * 0.28, sz * 0.28);
+      ctx.lineTo(-sz, 0); ctx.lineTo(-sz * 0.28, -sz * 0.28);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    };
+    drawMiniSparkle(-11.5, -10.5, 4.2 * spark1, spark1);
+    drawMiniSparkle(12.2, -8.5, 3.8 * spark2, spark2);
+    drawMiniSparkle(0, -21.5, 3.6 * spark2, spark2);
+
     ctx.restore();
   } else if (rankCrown === 2 && currentMode === "arena") {
     // TOP 2: Nón / Vương Miện Hoàng Hậu Cờ Vua (Bạch kim + 5 chóp nhọn đính hạt ngọc tròn ♕)
