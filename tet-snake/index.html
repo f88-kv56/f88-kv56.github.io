@@ -3377,8 +3377,6 @@ function drawQlkvDevilTail(segments, baseR, mScale, isEgg, timeSec) {
         ctx.fill();
       }
     }
-    // Luồng năng lượng tiểu quỷ tím-hồng-vàng chảy dọc bên trong thân Rắn QLKV!
-    drawInnerBodyFlow(segments.slice(0, count), baseR * 0.9, mScale, "#f472b6", "#ffd13b", timeSec, 0.72, 3, true);
   }
 
   // Đầu mũi tên trái tim nhỏ xinh ở chóp đuôi quỷ 😈
@@ -4930,14 +4928,16 @@ function drawTetSnake(segments, angle, pgd, isSpotlight, boostActive, timeSec, r
     ctx.restore();
   }
 
-  // Hiệu ứng luồng năng lượng & ngọc sáng chạy dọc bên trong sống lưng thân rắn!
-  const innerFlowColor = isSlowed
-    ? "#38bdf8"
-    : (evoStage === 3 ? "#fde047" : (evoStage === 2 ? "#fb923c" : (boostActive ? "#fef08a" : (pgd.secondary || "#fde047"))));
-  const innerAccentColor = isSlowed ? "#e0f2fe" : (evoStage >= 2 || boostActive ? "#ffffff" : (pgd.primary || "#fff7c2"));
-  const innerFlowSpeed = isSlowed ? 0.28 : (boostActive ? 1.05 : (0.48 + Math.max(0, evoStage) * 0.14));
-  const innerPulseCount = (evoStage >= 2 || boostActive) ? 3 : 2;
-  drawInnerBodyFlow(segments, baseR, mScale, innerFlowColor, innerAccentColor, timeSec + pgd.short.length * 0.17, innerFlowSpeed, innerPulseCount, evoStage >= 1 || boostActive);
+  // Hiệu ứng luồng năng lượng & ngọc sáng chạy dọc toàn thân — ĐỘC QUYỀN CHỈ DÀNH CHO TOP 1 & TOP 2!
+  if (rankCrown === 1 || rankCrown === 2) {
+    const innerFlowColor = isSlowed
+      ? "#38bdf8"
+      : (rankCrown === 1 ? "#fde047" : "#f472b6");
+    const innerAccentColor = isSlowed ? "#e0f2fe" : (rankCrown === 1 ? "#fffbeb" : "#fbcfe8");
+    const innerFlowSpeed = isSlowed ? 0.30 : (boostActive ? 1.05 : (rankCrown === 1 ? 0.72 : 0.62));
+    const innerPulseCount = rankCrown === 1 ? 3 : 2;
+    drawInnerBodyFlow(segments, baseR, mScale, innerFlowColor, innerAccentColor, timeSec + pgd.short.length * 0.17, innerFlowSpeed, innerPulseCount, true);
+  }
 
   // ADORABLE KAWAII CHIBI TẾT HEADS (9 distinct cute styles: big sparkling eyes, rosy cheeks, cute hats/ears/flowers!)
   ctx.save();
