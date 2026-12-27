@@ -5840,6 +5840,31 @@ function drawMiniRaceTrack(sortedPgds, timeSec) {
  * ============================================================================ */
 let rankRefreshTimer = 0;
 
+function getDailyScorePaceMult() {
+  // Chuẩn hóa tốc độ cộng điểm theo đúng khung đua 08:00 -> 19:50 (11.83h = 32.700đ, ~46đ/phút cho Top 1)
+  // Chống chạy quá nhanh về đích sớm, đồng thời tự điều tiết mượt mà để 14 rắn luôn đua công bằng tới sát 20:00!
+  const now = new Date();
+  const h = now.getHours() + now.getMinutes() / 60;
+  const elapsedH = clamp(h - 8.0, 0.25, 11.83);
+  const expectedTop1 = RACE_TARGET_PTS * (elapsedH / 11.83);
+  let curTop1 = 0;
+  for (let i = 0; i < pgdState.length; i++) {
+    const sc = Number(pgdState[i].arenaScore) || 0;
+    if (sc > curTop1) curTop1 = sc;
+  }
+  const baseMult = 0.06;
+  if (raceFinished) return baseMult;
+  if (curTop1 > expectedTop1 * 1.02) {
+    const aheadRatio = (curTop1 - expectedTop1) / Math.max(1000, expectedTop1);
+    return clamp(baseMult / (1 + aheadRatio * 6.0), 0.018, baseMult);
+  }
+  if (curTop1 < expectedTop1 * 0.92) {
+    const behindRatio = (expectedTop1 - curTop1) / Math.max(1000, expectedTop1);
+    return clamp(baseMult * (1 + behindRatio * 2.5), baseMult, 0.16);
+  }
+  return baseMult;
+}
+
 function updateArena(dt) {
   if (lineupMode) {
     updateLineupSnakes(dt);
@@ -5990,10 +6015,11 @@ function updateArena(dt) {
           spawnFloatText(f.x, f.y - 10, `🍶 ${s.pgd.short.split(" ")[0]} SAY RƯỢU (-35% 5s)!`, "#c4b5fd");
           playTone(320, 0.16, "sawtooth", 0.05, 130);
         } else {
-          // Cơ chế Bù Tốc: nếu rắn có tổng giá trị đóng góp cao hơn rắn dẫn điểm phía trước -> cộng thêm điểm bứt phá khi ăn quà!
+          // Cơ chế Bù Tốc + Điều tiết nhịp điểm theo khung giờ 08:00–20:00 (~46đ/phút cho Top 1, chống về đích sớm!)
           const catchupBonus = getCatchupBoost(s.pgd);
           const catchupScoreMult = catchupBonus > 0 ? (1 + catchupBonus * 0.75) : 1;
-          const gainedPts = Math.round(f.pts * catchupScoreMult);
+          const rawPts = f.pts * catchupScoreMult * getDailyScorePaceMult();
+          const gainedPts = Math.floor(rawPts) + (Math.random() < (rawPts - Math.floor(rawPts)) ? 1 : 0);
           let nextScore = s.pgd.arenaScore + gainedPts;
           if (!hasBusinessActivity(s.pgd)) {
             // Luật "0 phát sinh không nở": kén dừng chờ ở 29,9% cho đến khi có số phát sinh!
@@ -6001,9 +6027,9 @@ function updateArena(dt) {
           } else if (!raceFinished && finishOrder.length < 2 && _isOutsideTop5Metric(s.pgd)) {
             nextScore = Math.min(nextScore, RACE_TARGET_PTS - 1);
           }
-          // Nếu máy này là Viewer (đang xem theo Host trên Cloud): chỉ cho nhích tối đa +80đ giữa các nhịp đồng bộ để tránh vọt quá xa rồi bị giật lùi!
+          // Nếu máy này là Viewer (đang xem theo Host trên Cloud): chỉ cho nhích tối đa +40đ giữa các nhịp đồng bộ để tránh vọt quá xa!
           if (!isCloudHost() && lastCloudLiveScores && typeof lastCloudLiveScores[s.pgd.code] === "number") {
-            const viewerCap = Math.max(s.pgd.arenaScore, lastCloudLiveScores[s.pgd.code] + 80);
+            const viewerCap = Math.max(s.pgd.arenaScore, lastCloudLiveScores[s.pgd.code] + 40);
             nextScore = Math.min(nextScore, viewerCap);
           }
           s.pgd.arenaScore = nextScore;
@@ -6015,7 +6041,7 @@ function updateArena(dt) {
           if (f.boost > 0) s.boostTimer = f.boost;
           s.eatPopTimer = 0.24; // hiệu ứng "măm!" phồng nhẹ đầu cực cute
           spawnParticles(f.x, f.y, catchupBonus >= 0.25 ? "#fb923c" : f.color, f.pts >= 25 ? 12 : 6);
-          if (s.pgd.code === selectedPgdCode || f.pts >= 30) {
+          if (gainedPts > 0 && (s.pgd.code === selectedPgdCode || f.pts >= 30)) {
             spawnFloatText(f.x, f.y - 6, `${s.pgd.icon} +${gainedPts}${catchupBonus >= 0.25 ? "🔥" : ""}`, f.color);
           }
         }
