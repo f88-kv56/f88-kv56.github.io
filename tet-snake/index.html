@@ -1657,44 +1657,39 @@ function toggleQlkvPilot() {
 }
 
 function spawnQlkvLuckyRain(cx, cy, label) {
-  // 12 món Mưa Lì Xì Đại Phát (gấp 2–2.5x điểm vật phẩm thường + kèm 4 món tăng tốc, 0% bẫy rượu!)
-  const rainPool = [
-    { id: "banh", pts: 40, boost: 3.5, color: "#00ff9d" },
-    { id: "banh", pts: 40, boost: 3.5, color: "#00ff9d" },
-    { id: "phao", pts: 20, boost: 5.0, color: "#ff7b00" },
-    { id: "phao", pts: 20, boost: 5.0, color: "#ff7b00" },
-    { id: "vang", pts: 24, boost: 0,   color: "#ffd13b" },
-    { id: "vang", pts: 24, boost: 0,   color: "#ffd13b" },
-    { id: "vang", pts: 24, boost: 0,   color: "#ffd13b" },
-    { id: "vang", pts: 24, boost: 0,   color: "#ffd13b" },
-    { id: "lixi", pts: 10, boost: 0,   color: "#ff2a55" },
-    { id: "lixi", pts: 10, boost: 0,   color: "#ff2a55" },
-    { id: "lixi", pts: 10, boost: 0,   color: "#ff2a55" },
-    { id: "lixi", pts: 10, boost: 0,   color: "#ff2a55" }
+  // 30 món Mưa Lì Xì Đại Phát (gấp 2–2.5x điểm vật phẩm thường + 10 món tăng tốc, tung random toàn sân, 0% bẫy rượu!)
+  const rainSpecs = [
+    { count: 5,  id: "banh", pts: 40, boost: 3.5, color: "#00ff9d" },
+    { count: 5,  id: "phao", pts: 20, boost: 5.0, color: "#ff7b00" },
+    { count: 10, id: "vang", pts: 24, boost: 0,   color: "#ffd13b" },
+    { count: 10, id: "lixi", pts: 10, boost: 0,   color: "#ff2a55" }
   ];
-  const dropCount = rainPool.length;
-  for (let i = 0; i < dropCount; i++) {
-    const a = (i / dropCount) * Math.PI * 2 + Math.random() * 0.4;
-    const dist = 36 + Math.random() * 115;
-    const fx = clamp(cx + Math.cos(a) * dist, 38, W - 38);
-    const fy = clamp(cy + Math.sin(a) * dist, 52, H - 56);
-    const item = rainPool[i];
-    arenaFoods.push({
-      x: fx, y: fy,
-      id: item.id,
-      pts: item.pts,
-      boost: item.boost,
-      trapSlow: 0,
-      color: item.color,
-      pulse: Math.random() * Math.PI * 2
-    });
+  const b = getArenaSafeBounds();
+  const padL = b.left + 18, padR = b.right - 18;
+  const padT = b.top + 16, padB = b.bot - 16;
+  const spanX = Math.max(40, padR - padL);
+  const spanY = Math.max(40, padB - padT);
+  for (const spec of rainSpecs) {
+    for (let i = 0; i < spec.count; i++) {
+      const fx = padL + Math.random() * spanX;
+      const fy = padT + Math.random() * spanY;
+      arenaFoods.push({
+        x: fx, y: fy,
+        id: spec.id,
+        pts: spec.pts,
+        boost: spec.boost,
+        trapSlow: 0,
+        color: spec.color,
+        pulse: Math.random() * Math.PI * 2
+      });
+    }
   }
-  spawnShockwave(cx, cy, "#ffd13b", 96);
-  spawnParticles(cx, cy, "#ffd13b", 22, "spark");
-  spawnFloatText(cx, cy - 28, `🧧 QLKV TUNG MƯA LÌ XÌ X2 (${label})!`, "#ffd13b");
+  spawnShockwave(cx, cy, "#ffd13b", 110);
+  spawnParticles(cx, cy, "#ffd13b", 24, "spark");
+  spawnFloatText(cx, cy - 28, `🧧 QLKV TUNG 30 MÓN LÌ XÌ (${label})!`, "#ffd13b");
   playTone(523, 0.10, "triangle", 0.06, 784);
   setTimeout(() => playTone(784, 0.14, "sine", 0.06, 1046), 100);
-  showToast(`🧧 Rắn QLKV chạm mốc ${label} — Tung Mưa Lì Xì X2 (12 món siêu xịn) cho 14 PGD!`);
+  showToast(`🧧 Rắn QLKV chạm mốc ${label} — Tung 30 món Mưa Lì Xì X2 random toàn sân cho 14 PGD!`);
 }
 
 function computeQlkvProgress() {
