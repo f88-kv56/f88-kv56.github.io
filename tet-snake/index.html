@@ -3377,6 +3377,8 @@ function drawQlkvDevilTail(segments, baseR, mScale, isEgg, timeSec) {
         ctx.fill();
       }
     }
+    // Luồng năng lượng tiểu quỷ tím-hồng-vàng chảy dọc bên trong thân Rắn QLKV!
+    drawInnerBodyFlow(segments.slice(0, count), baseR * 0.9, mScale, "#f472b6", "#ffd13b", timeSec, 0.72, 3, true);
   }
 
   // Đầu mũi tên trái tim nhỏ xinh ở chóp đuôi quỷ 😈
@@ -3401,6 +3403,80 @@ function drawQlkvDevilTail(segments, baseR, mScale, isEgg, timeSec) {
   ctx.stroke();
   ctx.restore();
 
+  ctx.restore();
+}
+
+// Helper vẽ hiệu ứng luồng năng lượng & hạt sáng chạy dọc bên trong thân rắn (60fps, không shadowBlur!)
+function drawInnerBodyFlow(segments, baseR, mScale, flowColor, accentColor, timeSec, speedFactor = 0.55, pulseCount = 2, withSparkle = false) {
+  if (!segments || segments.length < 5) return;
+  const maxIdx = segments.length - 1;
+  ctx.save();
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+
+  // 1. Mạch sáng đứt nét chảy liên tục dọc chính giữa sống lưng từ đầu -> đuôi
+  ctx.beginPath();
+  ctx.moveTo(segments[1].x, segments[1].y);
+  for (let i = 2; i <= maxIdx; i++) ctx.lineTo(segments[i].x, segments[i].y);
+  const dashLen = Math.max(5, baseR * 0.85);
+  const gapLen = Math.max(8, baseR * 1.45);
+  ctx.setLineDash([dashLen, gapLen]);
+  ctx.lineDashOffset = timeSec * speedFactor * 65;
+  ctx.strokeStyle = flowColor;
+  ctx.globalAlpha = 0.58;
+  ctx.lineWidth = Math.max(1.3, baseR * 0.22);
+  ctx.stroke();
+
+  // Lớp lõi trắng mảnh chạy lệch pha tạo cảm giác ánh sáng lỏng bên trong thân
+  ctx.setLineDash([dashLen * 0.45, gapLen * 1.28]);
+  ctx.lineDashOffset = timeSec * speedFactor * 65 - dashLen * 0.3;
+  ctx.strokeStyle = "#ffffff";
+  ctx.globalAlpha = 0.65;
+  ctx.lineWidth = Math.max(0.85, baseR * 0.11);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // 2. Các viên ngọc sáng chạy xuyên dọc bên trong thân rắn từ cổ -> đuôi
+  for (let k = 0; k < pulseCount; k++) {
+    const progress = (timeSec * speedFactor + k / pulseCount) % 1;
+    const fIdx = 1 + progress * (maxIdx - 1);
+    const i0 = Math.floor(fIdx);
+    const i1 = Math.min(maxIdx, i0 + 1);
+    const frac = fIdx - i0;
+    const px = segments[i0].x + (segments[i1].x - segments[i0].x) * frac;
+    const py = segments[i0].y + (segments[i1].y - segments[i0].y) * frac;
+    const t = 1 - fIdx / segments.length;
+    const segR = Math.max(2.6 * mScale, baseR * (0.45 + 0.50 * t));
+    const fadeEdge = Math.min(progress * 6, (1 - progress) * 6, 1);
+
+    // Quầng sáng mềm nằm gọn bên trong đốt thân
+    ctx.globalAlpha = 0.42 * fadeEdge;
+    ctx.fillStyle = k % 2 === 0 ? accentColor : flowColor;
+    ctx.beginPath();
+    ctx.arc(px, py, segR * 0.62, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Lõi hạt sáng trắng tinh khiết
+    ctx.globalAlpha = 0.95 * fadeEdge;
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    ctx.arc(px, py, Math.max(1.3, segR * 0.28), 0, Math.PI * 2);
+    ctx.fill();
+
+    // Tia sao 4 cánh nhỏ khi rắn đã tiến hóa hoặc tăng tốc
+    if (withSparkle) {
+      const sz = segR * 0.66;
+      ctx.globalAlpha = 0.85 * fadeEdge;
+      ctx.fillStyle = "#fffbeb";
+      ctx.beginPath();
+      ctx.moveTo(px, py - sz); ctx.lineTo(px + sz * 0.22, py - sz * 0.22);
+      ctx.lineTo(px + sz, py); ctx.lineTo(px + sz * 0.22, py + sz * 0.22);
+      ctx.lineTo(px, py + sz); ctx.lineTo(px - sz * 0.22, py + sz * 0.22);
+      ctx.lineTo(px - sz, py); ctx.lineTo(px - sz * 0.22, py - sz * 0.22);
+      ctx.closePath();
+      ctx.fill();
+    }
+  }
   ctx.restore();
 }
 
@@ -4610,6 +4686,15 @@ function drawTetSnake(segments, angle, pgd, isSpotlight, boostActive, timeSec, r
     }
     ctx.restore();
   }
+
+  // Hiệu ứng luồng năng lượng & ngọc sáng chạy dọc bên trong sống lưng thân rắn!
+  const innerFlowColor = isSlowed
+    ? "#38bdf8"
+    : (evoStage === 3 ? "#fde047" : (evoStage === 2 ? "#fb923c" : (boostActive ? "#fef08a" : (pgd.secondary || "#fde047"))));
+  const innerAccentColor = isSlowed ? "#e0f2fe" : (evoStage >= 2 || boostActive ? "#ffffff" : (pgd.primary || "#fff7c2"));
+  const innerFlowSpeed = isSlowed ? 0.28 : (boostActive ? 1.05 : (0.48 + Math.max(0, evoStage) * 0.14));
+  const innerPulseCount = (evoStage >= 2 || boostActive) ? 3 : 2;
+  drawInnerBodyFlow(segments, baseR, mScale, innerFlowColor, innerAccentColor, timeSec + pgd.short.length * 0.17, innerFlowSpeed, innerPulseCount, evoStage >= 1 || boostActive);
 
   // ADORABLE KAWAII CHIBI TẾT HEADS (9 distinct cute styles: big sparkling eyes, rosy cheeks, cute hats/ears/flowers!)
   ctx.save();
