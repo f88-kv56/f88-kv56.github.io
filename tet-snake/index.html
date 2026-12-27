@@ -6961,16 +6961,10 @@ function applyCloudLiveState(remote) {
       }
       if (finishOrder.length >= 2) raceFinished = true;
     }
-    const remoteHostIsFrozen = !raceFinished && (Date.now() - lastRemoteScoreChangeMs > 30000);
     pgdState.forEach(p => {
       if (remote.scores && typeof remote.scores[p.code] === "number") {
-        const rScore = remote.scores[p.code];
-        // Không bao giờ giật tụt điểm khi chênh lệch nhỏ (<= 150đ) hoặc khi Host cũ đang bị treo/chạy ngầm!
-        if (amHost || remoteHostIsFrozen || rScore >= p.arenaScore || (p.arenaScore - rScore) <= 150) {
-          p.arenaScore = Math.max(p.arenaScore, rScore);
-        } else {
-          p.arenaScore = rScore;
-        }
+        // Luật "chỉ giữ số cao nhất": tuyệt đối không bao giờ kéo tụt điểm trên bất kỳ máy nào (trừ khi Reset 08:00 hoặc QLKV bấm Reset)!
+        p.arenaScore = Math.max(p.arenaScore, remote.scores[p.code]);
       }
       if (remote.wins && typeof remote.wins[p.code] === "number") {
         p.wins = Math.max(p.wins || 0, remote.wins[p.code]);
@@ -6981,7 +6975,7 @@ function applyCloudLiveState(remote) {
       const stg = getEvolutionInfo(s.pgd).stage;
       if (stg > (s.lastEvoStage ?? -1)) s.lastEvoStage = stg;
     });
-    saveDailyProgress(!amHost);
+    saveDailyProgress(false);
   }
 
   // Đồng bộ trạng thái Đóng băng / Nạp đầu rắn / Lái 120s trong cùng khung giờ giữa mọi thiết bị!
