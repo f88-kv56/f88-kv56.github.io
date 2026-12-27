@@ -946,7 +946,7 @@
       <div class="side-tabs">
         <button class="side-tab active" id="stRank" onclick="setSideTab('rank')">🏆 14 Rắn</button>
         <button class="side-tab" id="stHistory" onclick="setSideTab('history')">📅 Thưởng</button>
-        <button class="side-tab" id="stSync" onclick="setSideTab('sync')">🔗 Link</button>
+        <button class="side-tab" id="stSync" onclick="setSideTab('sync')">📖 Hướng Dẫn</button>
         <button class="side-tab" id="stSim" onclick="setSideTab('sim')">✨ Tiến Hóa</button>
       </div>
 
@@ -1007,28 +1007,75 @@
           • <b>Trước 14h00</b> quét khung <code>K–R</code> · <b>Từ 14h00</b> quét khung <code>T–AA</code> · <b>🧊 Đóng băng Top 1</b>: <code>-0.40x</code>/tiếng.
         </div>
 
-        <div class="form-group">
-          <label>🔗 Link Google Sheet Báo Cáo (tự quét mỗi 60 phút)</label>
-          <input class="input" id="reportUrlInput" placeholder="Dán link Google Sheet (/edit?gid=...), JSON hoặc Apps Script..." />
-          <div style="font-size:10.5px;color:var(--muted);margin-top:4px">
-            Đọc trực tiếp qua Google Visualization JSONP (chạy mượt cả khi mở file <code>index.html</code> offline trên máy, không lỗi CORS).
+        <div class="info-box" style="margin-bottom:10px;border-color:rgba(0,245,255,0.35);background:rgba(0,245,255,0.06);font-size:11.5px;line-height:1.55">
+          <div style="font-weight:900;color:var(--gold);font-size:12.5px;margin-bottom:6px">📖 CÁC NÚT CHỨC NĂNG &amp; CÁCH DÙNG</div>
+
+          <div style="margin-bottom:7px;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,0.04);border-left:3px solid #ffd13b">
+            <b>⚡ Nạp Đầu Rắn (<code>+0.10x</code> tốc độ):</b><br/>
+            Mỗi <b>đầu giờ tròn</b> (08h00, 09h00, ...) mở <b>5 phút</b> → chạm/click trực tiếp vào <b>đầu con rắn của PGD mình</b> trên sân để nạp tốc độ cho cả tiếng đó.
+          </div>
+
+          <div style="margin-bottom:7px;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,0.04);border-left:3px solid #00f5ff">
+            <b>🎮 Lái 120s (<code>1 lượt/tiếng</code>):</b><br/>
+            Bấm nút <b>🎮 Lái 120s</b> ở thẻ PGD → chạm/click bất kỳ đâu trên sân để <b>tự lái rắn</b> ăn quà &amp; né bẫy 🍶 Rượu trong 2 phút (<code>+0.20x</code> tốc độ &amp; hút quà rộng <code>+45%</code>).
+          </div>
+
+          <div style="margin-bottom:7px;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,0.04);border-left:3px solid #f97316">
+            <b>🚀 Bức Tốc (<code>+30%</code> tốc độ / <code>1 phút</code> · trước 19h00):</b><br/>
+            Cứ mỗi <b>100tr GNN</b> hoặc mỗi <b>2 KHM</b> được <b>+1 lượt</b> (không giới hạn). Bấm <b>🚀 Bức tốc</b> trên thẻ PGD (chỉ dùng <b>trước 19h00</b>) để vọt tốc ngay 60 giây!
+          </div>
+
+          <div style="margin-bottom:7px;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,0.04);border-left:3px solid #38bdf8">
+            <b>🧊 Đóng Băng Đối Thủ (Đặc quyền Top 1 · <code>1 lượt/tiếng</code>):</b><br/>
+            PGD đang dẫn <b>Top 1</b> bấm <b>🧊 Đóng băng</b> rồi chọn 1 đối thủ (hoặc chạm thẳng vào rắn đối thủ) để làm chậm <code>-0.40x</code> trong giờ đó.
+          </div>
+
+          <div style="margin-bottom:7px;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,0.04);border-left:3px solid #a855f7">
+            <b>😈 Rắn QLKV 5.6 (Boss Khu Vực):</b><br/>
+            • Tiến hóa theo <b>% MT ngày toàn KV</b> (40% KHM + 40% GNN + 20% Net), không ăn quà &amp; không tranh giải.<br/>
+            • <b>Tông trúng PGD:</b> Nhắc đúng số KPI còn thiếu + buff <b><code>+10%</code> tốc độ 10 giây</b>.<br/>
+            • <b>Lướt qua gần:</b> Giải say rượu ngay lập tức &amp; tiếp lửa nhóm dưới; khi tiến hóa tung <b>12 món Mưa Lì Xì</b> toàn sân.
+          </div>
+
+          <div style="margin-bottom:7px;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,0.04);border-left:3px solid #34d399">
+            <b>✨ Tiến Hóa &amp; Luật Chốt Giải (từ 28/12):</b><br/>
+            • <b>0 phát sinh</b> giữ nguyên dạng 🥚 Kén Non (<code>&lt; 10.000đ</code>).<br/>
+            • Có phát sinh: mỗi <b>10.000đ</b> tiến hóa 1 bậc (<b>10k 🐣 Nở</b> → <b>20k ⚔️ Cấp 1</b> → <b>30k 🔥 Cấp 2</b> → <b>40k 👑 Cấp 3</b>).<br/>
+            • <b>Không giới hạn điểm cuối</b> — kết thúc đúng <b>20h00</b>, <b>2 Top cao nhất</b> thắng (🥇 100k · 🥈 50k).
+          </div>
+
+          <div style="padding:6px 8px;border-radius:8px;background:rgba(255,209,59,0.08);border:1px solid rgba(255,209,59,0.28);font-size:11px">
+            <b>🔑 Mật khẩu &amp; Quyền QLKV:</b> Mọi nút của PGD đều dùng được <b>mật khẩu riêng PGD</b> hoặc <b>mật khẩu QLKV</b>. Bấm <b>🔑 QLKV</b> để mở thêm: <b>⚜️ Lái QLKV</b>, <b>✨ Test Tiến Hóa</b>, <b>🧪 Test 5p</b>, <b>↺ Reset điểm</b>, <b>💾 Chốt hôm nay</b>.
           </div>
         </div>
 
-        <div class="form-group">
-          <label>⏱️ Chu kỳ quét ngầm Google Sheet (phút · mặc định 2p, tách biệt rule 60p)</label>
-          <input class="input" id="syncIntervalInput" type="number" min="1" max="240" value="2" />
-        </div>
+        <details style="border:1px solid rgba(255,255,255,0.12);border-radius:10px;padding:8px 10px;background:rgba(255,255,255,0.03)">
+          <summary style="cursor:pointer;font-size:11.5px;font-weight:800;color:var(--cyan);user-select:none">🔗 Cài đặt Link Google Sheet &amp; Quét dữ liệu (QLKV)</summary>
+          <div style="margin-top:10px">
+            <div class="form-group">
+              <label>🔗 Link Google Sheet Báo Cáo</label>
+              <input class="input" id="reportUrlInput" placeholder="Dán link Google Sheet (/edit?gid=...), JSON hoặc Apps Script..." />
+              <div style="font-size:10.5px;color:var(--muted);margin-top:4px">
+                Đọc trực tiếp qua Google Visualization JSONP (chạy mượt cả khi mở offline, không lỗi CORS).
+              </div>
+            </div>
 
-        <div style="display:flex;gap:8px;margin-bottom:12px">
-          <button class="btn" style="flex:1;justify-content:center" onclick="saveSyncConfig()">💾 Lưu & Quét Ngay</button>
-          <button class="btn cyan" onclick="restoreDefaultUrl()">↺ Link chuẩn</button>
-        </div>
+            <div class="form-group">
+              <label>⏱️ Chu kỳ quét ngầm Google Sheet (phút · mặc định 2p)</label>
+              <input class="input" id="syncIntervalInput" type="number" min="1" max="240" value="2" />
+            </div>
 
-        <div class="info-box" id="syncLogBox" style="font-size:11px;border-color:rgba(255,209,59,0.28);background:rgba(255,209,59,0.05)">
-          <b>📡 Trạng thái quét gần nhất:</b><br/>
-          <span id="syncStatusText">Đang khởi động quét trực tiếp từ Google Sheet báo cáo ngày...</span>
-        </div>
+            <div style="display:flex;gap:8px;margin-bottom:10px">
+              <button class="btn" style="flex:1;justify-content:center" onclick="saveSyncConfig()">💾 Lưu &amp; Quét Ngay</button>
+              <button class="btn cyan" onclick="restoreDefaultUrl()">↺ Link chuẩn</button>
+            </div>
+
+            <div class="info-box" id="syncLogBox" style="font-size:11px;border-color:rgba(255,209,59,0.28);background:rgba(255,209,59,0.05);margin-bottom:0">
+              <b>📡 Trạng thái quét gần nhất:</b><br/>
+              <span id="syncStatusText">Đang khởi động quét trực tiếp từ Google Sheet báo cáo ngày...</span>
+            </div>
+          </div>
+        </details>
       </div>
 
       <!-- TAB 3: EVOLUTION DESIGN SELECTOR (QLKV ONLY) -->
