@@ -4288,46 +4288,126 @@ function drawTetSnake(segments, angle, pgd, isSpotlight, boostActive, timeSec, r
   }
   ctx.restore();
 
-  // EVOLUTION BODY ARMOR FINS & SPINE CRESTS (drawn behind/along body segments)
+  // Xác định 1 trong 5 hệ tiến hóa (đồng bộ 100% từ thân lên đầu!)
+  const _evoSkin = pgd.skinId || pgd.pattern || "";
+  const _defaultEvoStyle =
+    (_evoSkin === "cyber_dragon" || _evoSkin === "ice_crystal" || _evoSkin === "prism_orbs") ? "mecha_cyber" :
+    (_evoSkin === "gold_coins" || _evoSkin === "red_envelope" || _evoSkin === "banh_chung") ? "imperial_cloud" :
+    (_evoSkin === "mai_branch" || _evoSkin === "dao_petal" || _evoSkin === "jade_ribbon") ? "blossom_spirit" :
+    (_evoSkin === "firework_star" || _evoSkin === "melon_slice") ? "star_comet" :
+    "flame_phoenix";
+  const _evoStyle = (typeof evoStyleOverrides === "object" && evoStyleOverrides[pgd.code]) || (typeof globalEvoStyle === "string" && globalEvoStyle) || _defaultEvoStyle;
+
+  // 5 THIẾT KẾ TRANG TRÍ THÂN TIẾN HÓA RIÊNG BIỆT (Cấp 1–3, KHÔNG còn con nào cũng gắn gai giống nhau!)
   if (evoStage >= 1 && segments.length >= 6) {
     ctx.save();
-    for (let i = 2; i < segments.length - 1; i += 3) {
+    const step = _evoStyle === "imperial_cloud" ? 4 : 3;
+    for (let i = 2; i < segments.length - 1; i += step) {
       const seg = segments[i];
       const prev = segments[i - 1];
       const segAng = Math.atan2(prev.y - seg.y, prev.x - seg.x);
       const t = 1 - i / segments.length;
       const rr = Math.max(2.6 * mScale, baseR * (0.48 + 0.52 * t));
-      const pulse = 1 + Math.sin(timeSec * 8 - i * 0.5) * 0.12;
+      const wave = Math.sin(timeSec * 6.5 - i * 0.55);
+      const reach = 1.0 + evoStage * 0.16;
+
       ctx.save();
       ctx.translate(seg.x, seg.y);
       ctx.rotate(segAng);
 
-      // Cấp 1+: Vây Giáp Năng Lượng 2 bên thân (Energy Armor Fins)
-      [-1, 1].forEach(side => {
-        ctx.fillStyle = evoStage === 3 ? "#ffd13b" : (evoStage === 2 ? "#fb923c" : "#38bdf8");
-        ctx.strokeStyle = "#ffffff";
-        ctx.lineWidth = evoStage === 3 ? 1.2 : 0.9;
-        ctx.shadowColor = evo.color;
-        ctx.shadowBlur = evoStage === 3 ? 5 : 3;
-        ctx.beginPath();
-        ctx.moveTo(rr * 0.35, side * rr * 0.75);
-        ctx.lineTo(-rr * (0.75 + evoStage * 0.22) * pulse, side * rr * (1.45 + evoStage * 0.28) * pulse);
-        ctx.lineTo(-rr * 0.45, side * rr * 0.55);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-      });
-
-      // Cấp 2+: Gai Kim Cương dọc sống lưng (Diamond Spine Crest)
-      if (evoStage >= 2) {
-        ctx.fillStyle = evoStage === 3 ? "#fff7c2" : "#fde047";
-        ctx.beginPath();
-        ctx.moveTo(rr * 0.55, 0);
-        ctx.lineTo(0, -rr * 0.32);
-        ctx.lineTo(-rr * 0.65, 0);
-        ctx.lineTo(0, rr * 0.32);
-        ctx.closePath();
-        ctx.fill();
+      if (_evoStyle === "mecha_cyber") {
+        // 1. ⚡ MECHA CYBER: Tấm khiên lục giác năng lượng lơ lửng song song 2 bên sườn!
+        [-1, 1].forEach(side => {
+          const fy = side * rr * (1.28 + evoStage * 0.16) + side * wave * rr * 0.12;
+          ctx.fillStyle = evoStage === 3 ? "rgba(56, 189, 248, 0.85)" : "rgba(14, 165, 233, 0.72)";
+          ctx.strokeStyle = evoStage === 3 ? "#fef08a" : "#e0f2fe";
+          ctx.lineWidth = 1.0;
+          ctx.beginPath();
+          ctx.moveTo(rr * 0.42 * reach, fy);
+          ctx.lineTo(rr * 0.18 * reach, fy - side * rr * 0.28);
+          ctx.lineTo(-rr * 0.48 * reach, fy - side * rr * 0.18);
+          ctx.lineTo(-rr * 0.62 * reach, fy + side * rr * 0.12);
+          ctx.lineTo(rr * 0.12 * reach, fy + side * rr * 0.24);
+          ctx.closePath();
+          ctx.fill(); ctx.stroke();
+        });
+      } else if (_evoStyle === "imperial_cloud") {
+        // 2. ☁️ ĐẾ VƯƠNG TƯỜNG VÂN: Cụm mây tường vân cuộn vàng-đỏ bồng bềnh 2 bên thân!
+        [-1, 1].forEach(side => {
+          const cy = side * rr * (1.18 + evoStage * 0.14) + wave * rr * 0.14;
+          ctx.fillStyle = evoStage === 3 ? "#fde047" : (evoStage === 2 ? "#fb923c" : "#fef08a");
+          ctx.strokeStyle = evoStage === 3 ? "#dc2626" : "#b45309";
+          ctx.lineWidth = 0.95;
+          ctx.beginPath();
+          ctx.arc(rr * 0.20, cy, rr * 0.36 * reach, 0, Math.PI * 2);
+          ctx.arc(-rr * 0.22, cy + side * rr * 0.12, rr * 0.44 * reach, 0, Math.PI * 2);
+          ctx.arc(-rr * 0.62, cy - side * rr * 0.04, rr * 0.30 * reach, 0, Math.PI * 2);
+          ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "#fffbeb";
+          ctx.beginPath();
+          ctx.arc(-rr * 0.18, cy + side * rr * 0.08, rr * 0.16, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      } else if (_evoStyle === "blossom_spirit") {
+        // 3. 🌸 TIÊN HOA RỰC RỠ: Cánh hoa & cánh tiên mềm bo tròn nở xen kẽ dọc 2 bên sườn!
+        [-1, 1].forEach(side => {
+          const py = side * rr * (1.15 + evoStage * 0.14);
+          const flap = side * (0.42 + wave * 0.18);
+          ctx.save();
+          ctx.translate(-rr * 0.10, py);
+          ctx.rotate(flap);
+          ctx.fillStyle = evoStage === 3 ? "rgba(251, 207, 232, 0.92)" : "rgba(244, 114, 182, 0.80)";
+          ctx.strokeStyle = evoStage === 3 ? "#fde047" : "#ffffff";
+          ctx.lineWidth = 0.9;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, rr * 0.56 * reach, rr * 0.30 * reach, 0, 0, Math.PI * 2);
+          ctx.fill(); ctx.stroke();
+          // Lá xanh non nhỏ kèm cạnh cánh hoa ở Cấp 2+
+          if (evoStage >= 2) {
+            ctx.fillStyle = "#4ade80";
+            ctx.beginPath();
+            ctx.ellipse(-rr * 0.34, side * rr * 0.22, rr * 0.28, rr * 0.13, -side * 0.5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        });
+      } else if (_evoStyle === "star_comet") {
+        // 4. ☄️ SAO CHỔI PHÁO HOA: Chuỗi ngôi sao hộ vệ nhỏ bay lơ lửng dọc 2 bên sườn!
+        [-1, 1].forEach(side => {
+          const sy = side * rr * (1.30 + evoStage * 0.18) + side * wave * rr * 0.20;
+          ctx.save();
+          ctx.translate(-rr * 0.12, sy);
+          ctx.rotate(timeSec * 3.2 * side + i);
+          const sR = rr * (0.34 + evoStage * 0.08);
+          drawStarShape(sR, sR * 0.44);
+          ctx.fillStyle = (i + (side > 0 ? 1 : 0)) % 2 === 0 ? "#fde047" : "#f472b6";
+          ctx.fill();
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = 0.8;
+          ctx.stroke();
+          ctx.restore();
+        });
+      } else {
+        // 5. 🔥 PHƯỢNG HOÀNG & LÂN LỬA: Lông vũ Phượng Hoàng uốn cong mềm mại 2 tông cam-vàng rủ dọc sườn!
+        [-1, 1].forEach(side => {
+          const fy = side * rr * 0.78;
+          const sway = wave * rr * 0.18;
+          ctx.fillStyle = evoStage === 3 ? "#fde047" : "#fb923c";
+          ctx.strokeStyle = "#dc2626";
+          ctx.lineWidth = 0.9;
+          ctx.beginPath();
+          ctx.moveTo(rr * 0.32, fy);
+          ctx.quadraticCurveTo(-rr * 0.35 * reach, fy + side * rr * 0.98 * reach + sway, -rr * 1.08 * reach, fy + side * rr * 0.62 * reach + sway);
+          ctx.quadraticCurveTo(-rr * 0.55 * reach, fy + side * rr * 0.24, rr * 0.32, fy);
+          ctx.closePath();
+          ctx.fill(); ctx.stroke();
+          if (evoStage >= 2) {
+            ctx.fillStyle = "#fffbeb";
+            ctx.beginPath();
+            ctx.arc(-rr * 0.52 * reach, fy + side * rr * 0.56 * reach + sway * 0.7, Math.max(1.2, rr * 0.14), 0, Math.PI * 2);
+            ctx.fill();
+          }
+        });
       }
       ctx.restore();
     }
@@ -4867,16 +4947,7 @@ function drawTetSnake(segments, angle, pgd, isSpotlight, boostActive, timeSec, r
   ctx.shadowColor = isSlowed ? "#38bdf8" : (evoStage === 3 ? "#ffd13b" : (boostActive ? "#ffd13b" : pgd.primary));
   ctx.shadowBlur = isSpotlight || evoStage >= 2 ? 8 : 4;
 
-  // --- 5 DISTINCT CHIBI TẾT EVOLUTION ARCHETYPES (drawn majestically behind head!) ---
-  const _evoSkin = pgd.pattern || "";
-  const _defaultEvoStyle =
-    (_evoSkin === "cyber_dragon" || _evoSkin === "ice_crystal" || _evoSkin === "prism_orbs") ? "mecha_cyber" :
-    (_evoSkin === "gold_coins" || _evoSkin === "red_envelope" || _evoSkin === "banh_chung") ? "imperial_cloud" :
-    (_evoSkin === "mai_branch" || _evoSkin === "dao_petal" || _evoSkin === "jade_ribbon") ? "blossom_spirit" :
-    (_evoSkin === "firework_star" || _evoSkin === "melon_slice") ? "star_comet" :
-    "flame_phoenix";
-  const _evoStyle = (typeof evoStyleOverrides === "object" && evoStyleOverrides[pgd.code]) || (typeof globalEvoStyle === "string" && globalEvoStyle) || _defaultEvoStyle;
-
+  // --- 5 DISTINCT CHIBI TẾT EVOLUTION ARCHETYPES (drawn majestically behind head, dùng chung _evoStyle với thân!) ---
   if (evoStage >= 1) {
     ctx.save();
     const tPulse = Math.sin(timeSec * 6 + pgd.short.length);
