@@ -5869,20 +5869,44 @@ function drawTetItem(x, y, f, timeSec) {
   ctx.scale(itemScale, itemScale);
 
   if (f.id === "banh") {
-    // ★ BÁNH CHƯNG HOÀNG GIA — 2 VÒNG HÀO QUANG LỤC BẢO & VÀNG
+    // ★ BÁNH CHƯNG HOÀNG GIA (+30 · HUYỀN THOẠI) — HÀO QUANG 3 TẦNG: TỎA NẮNG + 2 VÒNG NGƯỢC CHIỀU + 4 SAO XOAY!
+    const gMyth = ctx.createRadialGradient(0, 0, 4, 0, 0, 26);
+    gMyth.addColorStop(0, "rgba(253, 224, 71, 0.42)");
+    gMyth.addColorStop(0.55, "rgba(0, 255, 157, 0.22)");
+    gMyth.addColorStop(1, "rgba(0, 255, 157, 0)");
+    ctx.fillStyle = gMyth;
+    ctx.beginPath(); ctx.arc(0, 0, 26, 0, Math.PI * 2); ctx.fill();
+
+    // 8 tia hào quang hoàng kim xoay chậm
     ctx.save();
-    ctx.rotate(timeSec * 1.6);
-    ctx.strokeStyle = "rgba(0, 255, 157, 0.65)";
-    ctx.lineWidth = 1.6;
-    ctx.setLineDash([6, 4]);
-    ctx.beginPath(); ctx.arc(0, 0, 20, 0, Math.PI * 2); ctx.stroke();
-    ctx.rotate(-timeSec * 3.2);
-    ctx.strokeStyle = "rgba(255, 209, 59, 0.8)";
-    ctx.lineWidth = 1.3;
-    ctx.beginPath(); ctx.arc(0, 0, 15.5, 0, Math.PI * 2); ctx.stroke();
+    ctx.rotate(timeSec * 0.85);
+    ctx.fillStyle = "rgba(254, 240, 138, 0.24)";
+    for (let r = 0; r < 8; r++) {
+      ctx.rotate(Math.PI / 4);
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-2.2, -25); ctx.lineTo(2.2, -25); ctx.closePath(); ctx.fill();
+    }
     ctx.restore();
 
-    ctx.shadowColor = "#00ff9d"; ctx.shadowBlur = 8;
+    // 2 vòng hào quang ngược chiều + 4 hạt sao sáng xoay quanh
+    ctx.save();
+    ctx.rotate(timeSec * 1.8);
+    ctx.strokeStyle = "rgba(0, 255, 157, 0.85)";
+    ctx.lineWidth = 1.7;
+    ctx.setLineDash([6, 4]);
+    ctx.beginPath(); ctx.arc(0, 0, 21.5, 0, Math.PI * 2); ctx.stroke();
+    ctx.setLineDash([]);
+    for (let k = 0; k < 4; k++) {
+      const a = (k * Math.PI) / 2;
+      ctx.fillStyle = k % 2 === 0 ? "#fef08a" : "#ffffff";
+      ctx.beginPath(); ctx.arc(Math.cos(a) * 21.5, Math.sin(a) * 21.5, 2.3, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.rotate(-timeSec * 3.4);
+    ctx.strokeStyle = "rgba(255, 209, 59, 0.9)";
+    ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.arc(0, 0, 16, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+
+    ctx.shadowColor = "#00ff9d"; ctx.shadowBlur = 9;
     ctx.fillStyle = "#15803d";
     ctx.strokeStyle = "#4ade80"; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.roundRect(-11.5, -11.5, 23, 23, 4); ctx.fill(); ctx.stroke();
@@ -5896,13 +5920,30 @@ function drawTetItem(x, y, f, timeSec) {
     ctx.fillStyle = "#fef08a";
     ctx.beginPath(); ctx.arc(0, 0, 3.0, 0, Math.PI * 2); ctx.fill();
   } else if (f.id === "vang") {
-    // 🪙 KIM NGUYÊN BẢO — THỎI VÀNG 24K SÁNG CHÓI
+    // 🪙 KIM NGUYÊN BẢO (+18 · CỰC PHẨM) — HÀO QUANG 2 TẦNG HOÀNG KIM + 3 HẠT ÁNH KIM XOAY!
+    const gGold = ctx.createRadialGradient(0, 0, 3, 0, 0, 22);
+    gGold.addColorStop(0, "rgba(255, 209, 59, 0.36)");
+    gGold.addColorStop(0.6, "rgba(245, 158, 11, 0.14)");
+    gGold.addColorStop(1, "rgba(245, 158, 11, 0)");
+    ctx.fillStyle = gGold;
+    ctx.beginPath(); ctx.arc(0, 0, 22, 0, Math.PI * 2); ctx.fill();
+
     ctx.save();
-    ctx.rotate(-timeSec * 1.4);
-    ctx.strokeStyle = "rgba(255, 209, 59, 0.6)";
+    ctx.rotate(-timeSec * 1.6);
+    ctx.strokeStyle = "rgba(255, 209, 59, 0.78)";
     ctx.lineWidth = 1.5;
     ctx.setLineDash([5, 4]);
-    ctx.beginPath(); ctx.arc(0, 0, 16.5, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, 0, 18, 0, Math.PI * 2); ctx.stroke();
+    ctx.setLineDash([]);
+    for (let k = 0; k < 3; k++) {
+      const a = (k * Math.PI * 2) / 3;
+      ctx.fillStyle = "#fffbeb";
+      ctx.beginPath(); ctx.arc(Math.cos(a) * 18, Math.sin(a) * 18, 1.9, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.rotate(timeSec * 2.8);
+    ctx.strokeStyle = "rgba(254, 240, 138, 0.52)";
+    ctx.lineWidth = 1.0;
+    ctx.beginPath(); ctx.arc(0, 0, 14, 0, Math.PI * 2); ctx.stroke();
     ctx.restore();
 
     ctx.shadowColor = "#ffd13b"; ctx.shadowBlur = 7;
@@ -5924,7 +5965,20 @@ function drawTetItem(x, y, f, timeSec) {
     ctx.fillStyle = "#ffffff";
     ctx.beginPath(); ctx.arc(-3, -4, 1.9, 0, Math.PI * 2); ctx.fill();
   } else if (f.id === "phao") {
-    // 🧨 PHÁO HOA HYPER — ỐNG PHÁO ĐỎ + NGÒI CHÁY TIA LỬA
+    // 🧨 PHÁO HOA HYPER (+15 · HIẾM TĂNG TỐC) — VÒNG SÓNG LỬA CAM + 3 TIA LỬA XOÁY!
+    const pulseR = 14.5 + Math.sin(timeSec * 6 + f.pulse) * 2.2;
+    ctx.save();
+    ctx.strokeStyle = "rgba(255, 123, 0, 0.65)";
+    ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.arc(0, 0, pulseR, 0, Math.PI * 2); ctx.stroke();
+    ctx.rotate(timeSec * 3.0);
+    for (let k = 0; k < 3; k++) {
+      const a = (k * Math.PI * 2) / 3;
+      ctx.fillStyle = k === 0 ? "#fef08a" : "#fb923c";
+      ctx.beginPath(); ctx.arc(Math.cos(a) * 16.5, Math.sin(a) * 16.5, 1.7, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+
     ctx.save();
     ctx.rotate(-0.35);
     ctx.shadowColor = "#ff7b00"; ctx.shadowBlur = 7;
@@ -5945,10 +5999,15 @@ function drawTetItem(x, y, f, timeSec) {
     ctx.beginPath(); ctx.arc(8.5, -13.5, spR, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
   } else if (f.id === "hoa") {
-    // 🌸 HOA ĐÀO / MAI — BÔNG HOA 5 CÁNH SẮC NÉT XOAY NHẸ
+    // 🌸 HOA ĐÀO / MAI (+9 · KHÁ) — 1 VÒNG PASTEL HỒNG MẢNH XOAY ÊM!
     ctx.save();
     ctx.rotate(timeSec * 1.2);
-    ctx.shadowColor = "#ff66c4"; ctx.shadowBlur = 6;
+    ctx.strokeStyle = "rgba(255, 112, 200, 0.48)";
+    ctx.lineWidth = 1.1;
+    ctx.setLineDash([4, 5]);
+    ctx.beginPath(); ctx.arc(0, 0, 14, 0, Math.PI * 2); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.shadowColor = "#ff66c4"; ctx.shadowBlur = 5;
     ctx.fillStyle = "#ff70c8";
     for (let k = 0; k < 5; k++) {
       const a = (k * Math.PI * 2) / 5;
@@ -5985,8 +6044,8 @@ function drawTetItem(x, y, f, timeSec) {
     ctx.moveTo(3.4, 0); ctx.lineTo(-3.4, 6.2);
     ctx.stroke();
   } else {
-    // 🧧 BAO LÌ XÌ — PHONG BAO ĐỎ TƯƠI VIỀN VÀNG GỌN NÉT
-    ctx.shadowColor = "#ff2a55"; ctx.shadowBlur = 5;
+    // 🧧 BAO LÌ XÌ (+6 · PHỔ THÔNG) — HÀO QUANG NHẸ TỐI GIẢN ÔM SÁT PHONG BAO
+    ctx.shadowColor = "#ff2a55"; ctx.shadowBlur = 4;
     ctx.fillStyle = "#e11d48";
     ctx.strokeStyle = "#ffd13b"; ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.roundRect(-7.2, -9.2, 14.4, 18.4, 3); ctx.fill(); ctx.stroke();
