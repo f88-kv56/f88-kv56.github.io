@@ -919,8 +919,8 @@
       <div class="center-modal" id="pgdPinModal">
         <div class="modal-box" style="max-width:360px">
           <h2>🔑 XÁC THỰC MẬT KHẨU PGD</h2>
-          <p id="pgdPinSubtitle" style="margin-bottom:10px">Nhập mã PIN 6 số riêng của PGD để thao tác.</p>
-          <input class="input" type="password" inputmode="numeric" autocomplete="one-time-code" id="pgdPinInput" placeholder="Nhập PIN 6 số của PGD..." style="text-align:center;font-size:16px;letter-spacing:4px;margin-bottom:10px" onkeydown="if(event.key==='Enter')submitPgdPin()" />
+          <p id="pgdPinSubtitle" style="margin-bottom:10px">Nhập mật khẩu riêng của PGD (hoặc mật khẩu QLKV) để điều khiển.</p>
+          <input class="input" type="password" inputmode="numeric" autocomplete="one-time-code" id="pgdPinInput" placeholder="Mật khẩu PGD hoặc QLKV..." style="text-align:center;font-size:16px;letter-spacing:4px;margin-bottom:10px" onkeydown="if(event.key==='Enter')submitPgdPin()" />
           <div id="pgdPinErr" style="color:#ff627f;font-size:11.5px;min-height:16px;margin-bottom:8px"></div>
           <div style="display:flex;gap:8px;justify-content:center">
             <button class="btn" onclick="submitPgdPin()">🔓 Xác Nhận</button>
@@ -1212,7 +1212,7 @@ function openPgdPinModal(code, actionLabel) {
   const pgd = pgdState.find(p => p.code === code);
   const sub = document.getElementById("pgdPinSubtitle");
   if (sub) {
-    sub.innerHTML = `Nhập mã PIN 6 số của <b style="color:var(--gold)">${pgd ? pgd.icon + " " + pgd.short : code}</b> để <b>${actionLabel || "thao tác"}</b>.`;
+    sub.innerHTML = `Nhập mật khẩu của <b style="color:var(--gold)">${pgd ? pgd.icon + " " + pgd.short : code}</b> (hoặc mật khẩu <b>QLKV</b>) để <b>${actionLabel || "thao tác"}</b>.`;
   }
   document.getElementById("pgdPinInput").value = "";
   document.getElementById("pgdPinErr").textContent = "";
@@ -1248,7 +1248,7 @@ function submitPgdPin() {
       : `🔓 Đã xác thực ${pgd ? pgd.icon + " " + pgd.short : code}!`);
     if (typeof onSuccess === "function") onSuccess();
   } else {
-    document.getElementById("pgdPinErr").textContent = "❌ Sai mã PIN PGD! Vui lòng nhập đúng mật khẩu được QLKV cấp.";
+    document.getElementById("pgdPinErr").textContent = "❌ Sai mật khẩu! Nhập đúng mật khẩu PGD hoặc mật khẩu QLKV.";
     playTone(190, 0.14, "sawtooth", 0.05, 110);
   }
 }
