@@ -1821,8 +1821,8 @@ function previewEvolutions() {
   showToast("✨ Đã biến hình đủ 5 cấp trên sân (không ảnh hưởng điểm thật): 👑 Cấp 3 · 🔥 Cấp 2 · ⚔️ Cấp 1 · 🐣 Nở · 🥚 Kén!");
 }
 const ARENA_FOOD_COUNT = 18;
-const DAILY_PROGRESS_KEY = "kv56_tet_snake_progress_v1";
-const CLOUD_LIVE_KEY = "kv56-snake-live-v1";
+const DAILY_PROGRESS_KEY = "kv56_tet_snake_progress_v2";
+const CLOUD_LIVE_KEY = "kv56-snake-live-v2";
 let raceFinished = false;
 let finishOrder = []; // Danh sách mã PGD đã chạm đích 32.700đ theo thứ tự (đủ 2 con về đích mới chốt game!)
 let raceRound = 1;
@@ -7014,10 +7014,22 @@ async function pullCloudRewards() {
     if (!resp.ok) return;
     const data = await resp.json();
     if (data && data.entries) {
+      if (data.entries[CLOUD_LIVE_KEY]) {
+        const live = JSON.parse(data.entries[CLOUD_LIVE_KEY]);
+        applyCloudLiveState(live);
+      }
       if (data.entries[CLOUD_ARCHIVE_KEY]) {
         const remote = JSON.parse(data.entries[CLOUD_ARCHIVE_KEY]);
         if (remote && typeof remote === "object") {
-          const merged = { ...loadDailyArchive(), ...remote };
+          // Chặn tab phiên bản cũ (v1) ghi nhầm bản chốt sổ hôm nay khi trên kênh v2 chưa chốt!
+          if (!raceFinished && remote[_todayDateStr]) {
+            delete remote[_todayDateStr];
+          }
+          const curArch = loadDailyArchive();
+          if (!raceFinished && curArch[_todayDateStr]) {
+            delete curArch[_todayDateStr];
+          }
+          const merged = { ...curArch, ...remote };
           saveDailyArchive(merged);
           // Tính lại tốc độ đầu ngày nếu vừa tải về bảng xếp hạng hôm trước từ Cloud
           pgdState.forEach(p => Object.assign(p, computeSnakeEnergy(p)));
@@ -7026,10 +7038,6 @@ async function pullCloudRewards() {
           renderSidebar();
           updateTopHud();
         }
-      }
-      if (data.entries[CLOUD_LIVE_KEY]) {
-        const live = JSON.parse(data.entries[CLOUD_LIVE_KEY]);
-        applyCloudLiveState(live);
       }
     }
   } catch (e) {
