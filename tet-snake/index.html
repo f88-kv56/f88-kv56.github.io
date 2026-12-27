@@ -6020,7 +6020,7 @@ function updateArena(dt) {
           }
         }
         arenaFoods.splice(fi, 1);
-        spawnArenaFood();
+        if (arenaFoods.length < ARENA_FOOD_COUNT) spawnArenaFood();
         if (!raceFinished && !finishOrder.includes(s.pgd.code) && s.pgd.arenaScore >= RACE_TARGET_PTS && (isCloudHost() || (lastCloudLiveScores && lastCloudLiveScores[s.pgd.code] >= RACE_TARGET_PTS))) {
           handleSnakeFinish(s);
           if (raceFinished) return;
