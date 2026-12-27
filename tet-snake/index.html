@@ -5572,17 +5572,22 @@ function drawTetSnake(segments, angle, pgd, isSpotlight, boostActive, timeSec, r
     ctx.restore();
   }
 
-  // Crisp HD PGD label pill above head in Arena mode (hidden during Lineup mode to avoid overlap with rank pedestals)
+  // Crisp HD PGD label pill above head in Arena mode (chỉ hiển thị icon + tên PGD + hiệu ứng đang áp dụng!)
   if (currentMode === "arena" && !lineupMode) {
     const isLeader = rankCrown === 1;
     const isQueen = rankCrown === 2;
     const isPiloted = activePilotCode === pgd.code;
-    const effSpd = getEffectiveSpeedMult(pgd);
     const isCompactMob = mScale < 0.78;
     const hasQlkvBuff = !pgd.isQlkv && typeof qlkvSpeedBuffEndMs === "object" && qlkvSpeedBuffEndMs[pgd.code] > Date.now();
     const hasSprintBuff = !pgd.isQlkv && typeof isSprintActive === "function" && isSprintActive(pgd.code);
-    const marks = (isCocoon ? " 🥚" : (evoStage >= 1 ? ` ${evo.icon}` : "")) + (headClickBoosted[pgd.code] ? " ⚡" : "") + (hasSprintBuff ? (isCompactMob ? " 🚀" : " 🚀+30%") : "") + (hasQlkvBuff ? (isCompactMob ? " 😈" : " 😈+10%") : "") + (isSlowed ? " ❄️" : "") + (isPiloted ? " 🎮" : "");
-    const crownPrefix = isLeader ? "♔ " : (isQueen ? "♕ " : "");
+    const activeEffects =
+      (boostActive && !pgd.isQlkv ? " 🔥" : "") +
+      (!pgd.isQlkv && headClickBoosted[pgd.code] ? " ⚡" : "") +
+      (hasSprintBuff ? (isCompactMob ? " 🚀" : " 🚀+30%") : "") +
+      (hasQlkvBuff ? (isCompactMob ? " 😈" : " 😈+10%") : "") +
+      (isSlowed ? " ❄️" : "") +
+      (isDizzy ? " 🍶" : "") +
+      ((pgd.isQlkv ? qlkvManualPilot : isPiloted) ? " 🎮" : "");
     ctx.save();
     const fontSz = isCompactMob
       ? (isSpotlight || isLeader || isQueen || isPiloted || evoStage >= 2 ? 9.5 : 8.5)
@@ -5591,10 +5596,8 @@ function drawTetSnake(segments, angle, pgd, isSpotlight, boostActive, timeSec, r
     ctx.font = `${fontWt} ${fontSz}px Segoe UI`;
     ctx.textAlign = "center";
     const lbl = pgd.isQlkv
-      ? `😈 QLKV ${Math.round(pgd.qlkvWeightedPct || 0)}%`
-      : (isCompactMob
-        ? `${crownPrefix}${pgd.short.split(" ")[0]} ${effSpd.toFixed(1)}x${marks}`
-        : `${crownPrefix}${pgd.icon} ${pgd.short.split(" ")[0]} · ${effSpd.toFixed(2)}x${marks}`);
+      ? `😈 QLKV${activeEffects}`
+      : `${pgd.icon} ${pgd.short.split(" ")[0]}${activeEffects}`;
     const pillPadX = isCompactMob ? 8 : 14;
     const pillH = isCompactMob ? 13.5 : 18;
     const pillOffY = isCompactMob ? 16 : 23;
