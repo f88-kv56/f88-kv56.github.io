@@ -1655,7 +1655,7 @@ const qlkvFireCd = {};
 const qlkvBumpCd = {};
 const qlkvSpeedBuffEndMs = {}; // Map pgd.code -> timestamp hết hạn buff +10% tốc độ trong 10s khi bị Rắn QLKV tông trúng
 let sprintUsedCount = {};      // Map pgd.code -> số lượt 🚀 Bức tốc đã dùng trong ngày (mỗi 100tr GNN hoặc 2 KHM = +1 lượt, không giới hạn)
-let sprintEndMs = {};          // Map pgd.code -> timestamp hết hạn buff 🚀 Bức tốc (+30% tốc độ hiện tại trong 1 tiếng, dùng trước 19h00)
+let sprintEndMs = {};          // Map pgd.code -> timestamp hết hạn buff 🚀 Bức tốc (+30% tốc độ hiện tại trong 1 phút, dùng trước 19h00)
 
 function getSprintEarnedCount(pgd) {
   if (!pgd || pgd.isQlkv) return 0;
@@ -1677,7 +1677,7 @@ function isSprintActive(code) {
 function activateSprintBoost(code) {
   const pgd = pgdState.find(p => p.code === code);
   if (!pgd) return;
-  if (!requirePgdAuth(code, "🚀 Bức tốc (+30% trong 1 tiếng)", () => activateSprintBoost(code))) return;
+  if (!requirePgdAuth(code, "🚀 Bức tốc (+30% trong 1 phút)", () => activateSprintBoost(code))) return;
   if (new Date().getHours() >= 19) {
     showToast("⏰ Đã quá 19h00 — Bức tốc chỉ được dùng trước 19h00!");
     return;
@@ -1690,12 +1690,12 @@ function activateSprintBoost(code) {
   sprintUsedCount[code] = (Number(sprintUsedCount[code]) || 0) + 1;
   const nowMs = Date.now();
   const baseEnd = (sprintEndMs[code] && sprintEndMs[code] > nowMs) ? sprintEndMs[code] : nowMs;
-  sprintEndMs[code] = baseEnd + 3600 * 1000; // +1 tiếng
+  sprintEndMs[code] = baseEnd + 60 * 1000; // +1 phút (60 giây)
   const sn = arenaSnakes.find(s => s.pgd.code === code);
   if (sn && sn.segments[0]) {
     spawnShockwave(sn.segments[0].x, sn.segments[0].y, "#ff7b00", 72);
     spawnParticles(sn.segments[0].x, sn.segments[0].y, "#ffd13b", 18, "spark");
-    spawnFloatText(sn.segments[0].x, sn.segments[0].y - 26, `🚀 ${pgd.short.split(" ")[0]} BỨC TỐC +30% (1H)!`, "#ff7b00");
+    spawnFloatText(sn.segments[0].x, sn.segments[0].y - 26, `🚀 ${pgd.short.split(" ")[0]} BỨC TỐC +30% (60s)!`, "#ff7b00");
   }
   playTone(580, 0.12, "triangle", 0.06, 1080);
   setTimeout(() => playTone(880, 0.14, "sine", 0.06, 1320), 100);
@@ -1704,7 +1704,7 @@ function activateSprintBoost(code) {
   renderSidebar();
   updateTopHud();
   const leftAfter = getSprintRemainingCount(pgd);
-  showToast(`🚀 ${pgd.icon} ${pgd.short} kích hoạt BỨC TỐC +30% trong 1 tiếng! (Còn ${leftAfter} lượt)`);
+  showToast(`🚀 ${pgd.icon} ${pgd.short} kích hoạt BỨC TỐC +30% trong 1 phút! (Còn ${leftAfter} lượt)`);
 }
 const QLKV_COACH_QUIPS = [
   "⚜️ Chốt thêm KHM đi em!",
@@ -7672,14 +7672,14 @@ function renderSidebar() {
         : "";
       const sprintRem = getSprintRemainingCount(p);
       const sprintOn = isSprintActive(p.code);
-      const sprintMinLeft = sprintOn ? Math.max(1, Math.ceil((sprintEndMs[p.code] - Date.now()) / 60000)) : 0;
+      const sprintSecLeft = sprintOn ? Math.max(1, Math.ceil((sprintEndMs[p.code] - Date.now()) / 1000)) : 0;
       const before19h = new Date().getHours() < 19;
       let sprintBtn = "";
       if (sprintRem > 0 && before19h) {
-        const sLbl = sprintOn ? `🚀 +30% (${sprintMinLeft}p·+${sprintRem})` : `🚀 Bức tốc (${sprintRem})`;
-        sprintBtn = `<button class="btn-freeze-target" style="background:linear-gradient(135deg,#f97316,#eab308);color:#1a0900;border-color:#fef08a;font-weight:800" onclick="event.stopPropagation();activateSprintBoost('${p.code}')" title="Mỗi 100tr GNN hoặc 2 KHM được +1 lượt Bức tốc (+30% tốc độ hiện tại trong 1 tiếng, dùng trước 19h00)">${sLbl}</button>`;
+        const sLbl = sprintOn ? `🚀 +30% (${sprintSecLeft}s·+${sprintRem})` : `🚀 Bức tốc (${sprintRem})`;
+        sprintBtn = `<button class="btn-freeze-target" style="background:linear-gradient(135deg,#f97316,#eab308);color:#1a0900;border-color:#fef08a;font-weight:800" onclick="event.stopPropagation();activateSprintBoost('${p.code}')" title="Mỗi 100tr GNN hoặc 2 KHM được +1 lượt Bức tốc (+30% tốc độ hiện tại trong 1 phút, dùng trước 19h00)">${sLbl}</button>`;
       } else if (sprintOn) {
-        sprintBtn = `<button class="btn-freeze-target" style="background:rgba(249,115,22,0.25);color:#fdba74;border-color:#fb923c" disabled title="Đang Bức tốc +30% tốc độ hiện tại">🚀 +30% (${sprintMinLeft}p)</button>`;
+        sprintBtn = `<button class="btn-freeze-target" style="background:rgba(249,115,22,0.25);color:#fdba74;border-color:#fb923c" disabled title="Đang Bức tốc +30% tốc độ hiện tại">🚀 +30% (${sprintSecLeft}s)</button>`;
       } else if (sprintRem > 0 && !before19h) {
         sprintBtn = `<button class="btn-freeze-target" style="opacity:0.4;cursor:not-allowed" disabled title="Bức tốc chỉ dùng được trước 19h00">🔒 Hết 19h (${sprintRem})</button>`;
       }
