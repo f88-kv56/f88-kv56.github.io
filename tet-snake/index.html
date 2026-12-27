@@ -805,7 +805,7 @@
         <span id="clickWindowText">🔒 Nạp đầu rắn: --:--</span>
       </div>
       <button class="btn sm cyan" id="btnTestWindow" style="display:none" onclick="startTestClickWindow()" title="Chỉ QLKV: Mở thử cửa sổ 5 phút ngay để test click đầu rắn">🧪 Test 5p</button>
-      <button class="btn sm" id="btnTestEvo" style="display:none" onclick="previewEvolutions()" title="Chỉ QLKV: Bật nhanh 3 cấp Tiến Hóa (50% / 70% / 90%) cho Top 3 để xem trước">✨ Test Tiến Hóa</button>
+      <button class="btn sm" id="btnTestEvo" style="display:none" onclick="setAllEvoStage(3)" title="Chỉ QLKV: Biến hình đồng loạt cả 14 rắn PGD + Rắn QLKV lên Cấp 3 (Thần Long) để xem trước">✨ Test Tiến Hóa</button>
       <button class="btn sm" id="btnPilotQlkv" style="display:none;background:linear-gradient(135deg,#eab308,#f59e0b);color:#1a0900;border-color:#fef08a" onclick="toggleQlkvPilot()" title="Chỉ QLKV: Tự lái Rắn QLKV không giới hạn thời gian để tranh quà hoặc tiếp lửa 14 PGD">⚜️ Lái QLKV</button>
       <div class="pill" title="Tự động quét ngầm Google Sheet mỗi 2 phút (không cần F5)">
         <span class="dot-live"></span>
@@ -1494,9 +1494,9 @@ function getEvolutionInfo(pgd) {
     ? (pgd.qlkvWeightedPct || 0)
     : (((pgd && pgd.arenaScore) || 0) / RACE_TARGET_PTS) * 100;
 
-  // Quyền QLKV chọn biến hình trực tiếp (không phụ thuộc tiến độ điểm hay 0 phát sinh!)
-  if (pgd && !pgd.isQlkv) {
-    const forced = (typeof evoStageByPgd === "object" && evoStageByPgd && typeof evoStageByPgd[pgd.code] === "number")
+  // Quyền QLKV chọn biến hình trực tiếp (áp dụng đồng loạt cả 14 PGD + Rắn QLKV, không phụ thuộc tiến độ điểm hay 0 phát sinh!)
+  if (pgd) {
+    const forced = (!pgd.isQlkv && typeof evoStageByPgd === "object" && evoStageByPgd && typeof evoStageByPgd[pgd.code] === "number")
       ? evoStageByPgd[pgd.code]
       : (typeof evoStageOverride === "number" ? evoStageOverride : null);
     if (forced !== null) {
@@ -1713,15 +1713,19 @@ function computeQlkvProgress() {
     qlkvSnake.targetLen = clamp(26 + Math.round((Math.min(weightedPct, 120) / 100) * 32), 26, 58);
     const newEvo = getEvolutionInfo(qlkvPgd);
     const qh = qlkvSnake.segments[0];
-    if (typeof qlkvSnake.lastEvoStage === "number" && newEvo.stage > qlkvSnake.lastEvoStage) {
-      triggerEvolutionBurst(qlkvSnake, newEvo);
-      if (qh && newEvo.stage > qlkvLastLuckyRainStage) {
-        qlkvLastLuckyRainStage = newEvo.stage;
-        spawnQlkvLuckyRain(qh.x, qh.y, `${newEvo.pct}% ${newEvo.name}`);
+    if (evoStageOverride === null) {
+      if (typeof qlkvSnake.lastEvoStage === "number" && newEvo.stage > qlkvSnake.lastEvoStage) {
+        triggerEvolutionBurst(qlkvSnake, newEvo);
+        if (qh && newEvo.stage > qlkvLastLuckyRainStage) {
+          qlkvLastLuckyRainStage = newEvo.stage;
+          spawnQlkvLuckyRain(qh.x, qh.y, `${newEvo.pct}% ${newEvo.name}`);
+        }
+      } else {
+        qlkvSnake.lastEvoStage = newEvo.stage;
+        if (qlkvLastLuckyRainStage < newEvo.stage) qlkvLastLuckyRainStage = newEvo.stage;
       }
     } else {
       qlkvSnake.lastEvoStage = newEvo.stage;
-      if (qlkvLastLuckyRainStage < newEvo.stage) qlkvLastLuckyRainStage = newEvo.stage;
     }
     if (weightedPct >= 100 && !qlkvReached100Rain && qh) {
       qlkvReached100Rain = true;
@@ -7535,11 +7539,12 @@ function setGlobalEvoStyle(styleKey) {
     evoStageOverride = 3;
   }
   arenaSnakes.forEach(s => { s.lastEvoStage = evoStageOverride; });
+  if (qlkvSnake) qlkvSnake.lastEvoStage = evoStageOverride;
   saveEvoStylePrefs();
   updateEvoGlobalBtnHighlights();
   renderSidebar();
   renderSimList();
-  triggerSurgeVisual(`✨ ĐÃ BIẾN HÌNH 14 RẮN SANG DẠNG ${getEvoStyleLabel(globalEvoStyle).toUpperCase()} (CẤP ${evoStageOverride})!`);
+  triggerSurgeVisual(`✨ ĐÃ BIẾN HÌNH 14 RẮN + QLKV SANG DẠNG ${getEvoStyleLabel(globalEvoStyle).toUpperCase()} (CẤP ${evoStageOverride})!`);
 }
 
 function setPgdEvoStyle(code, styleKey) {
@@ -7552,11 +7557,8 @@ function setPgdEvoStyle(code, styleKey) {
     delete evoStageByPgd[code];
   } else {
     evoStyleOverrides[code] = styleKey;
-    // Biến hình ngay con rắn PGD này lên Cấp 3 nếu đang < Cấp 1!
-    const pgdObj = pgdState.find(p => p.code === code);
-    if (pgdObj && getEvolutionInfo(pgdObj).stage < 1) {
-      evoStageByPgd[code] = 3;
-    }
+    // Đồng nhất cấp biến hình: giữ theo cấp đang chọn (1–3) hoặc lên ngay Cấp 3!
+    evoStageByPgd[code] = (typeof evoStageOverride === "number" && evoStageOverride >= 1) ? evoStageOverride : 3;
   }
   saveEvoStylePrefs();
   const pgd = pgdState.find(p => p.code === code);
@@ -7575,10 +7577,11 @@ function setAllEvoStage(stageNum) {
   evoStageOverride = stageNum;
   evoStageByPgd = {};
   arenaSnakes.forEach(s => { s.lastEvoStage = stageNum; });
+  if (qlkvSnake) qlkvSnake.lastEvoStage = stageNum;
   saveEvoStylePrefs();
   renderSidebar();
   renderSimList();
-  triggerSurgeVisual(`✨ ĐÃ BIẾN HÌNH CẢ 14 RẮN LÊN CẤP ${stageNum} NGAY LẬP TỨC (KHÔNG ĐỔI ĐIỂM)!`);
+  triggerSurgeVisual(`✨ ĐÃ BIẾN HÌNH ĐỒNG LOẠT 14 RẮN + QLKV LÊN CẤP ${stageNum} (KHÔNG ĐỔI ĐIỂM)!`);
 }
 
 function clearEvoStageOverride() {
@@ -7586,10 +7589,11 @@ function clearEvoStageOverride() {
   evoStageOverride = null;
   evoStageByPgd = {};
   arenaSnakes.forEach(s => { s.lastEvoStage = getEvolutionInfo(s.pgd).stage; });
+  if (qlkvSnake) qlkvSnake.lastEvoStage = getEvolutionInfo(qlkvPgd).stage;
   saveEvoStylePrefs();
   renderSidebar();
   renderSimList();
-  triggerSurgeVisual("↺ ĐÃ TRẢ TIẾN HÓA 14 RẮN VỀ THEO ĐIỂM THẬT!");
+  triggerSurgeVisual("↺ ĐÃ TRẢ TIẾN HÓA 14 RẮN + QLKV VỀ THEO ĐIỂM THẬT!");
 }
 
 function renderSimList() {
