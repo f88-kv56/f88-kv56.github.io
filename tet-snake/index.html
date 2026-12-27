@@ -4713,7 +4713,7 @@ function drawTetSnake(segments, angle, pgd, isSpotlight, boostActive, timeSec, r
     ctx.font = `${fontWt} ${fontSz}px Segoe UI`;
     ctx.textAlign = "center";
     const lbl = pgd.isQlkv
-      ? `😈 QLKV 🔥`
+      ? `😈 QLKV ${Math.round(pgd.qlkvWeightedPct || 0)}%`
       : (isCompactMob
         ? `${crownPrefix}${pgd.short.split(" ")[0]} ${effSpd.toFixed(1)}x${marks}`
         : `${crownPrefix}${pgd.icon} ${pgd.short.split(" ")[0]} · ${effSpd.toFixed(2)}x${marks}`);
