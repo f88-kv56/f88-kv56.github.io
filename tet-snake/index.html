@@ -3480,7 +3480,7 @@ function drawInnerBodyFlow(segments, baseR, mScale, flowColor, accentColor, time
   ctx.restore();
 }
 
-// Helper vẽ tia sét THẬT (lúc ẩn lúc hiện bất ngờ, chớp giật 2 nhịp cực nhanh, mỏng & dài, xen kẽ 3 màu xanh dương / trắng / vàng) cho bậc tiến hóa cuối (Cấp 3)!
+// Helper vẽ tia sét THẬT HOÀNH TRÁNG (xuất hiện thưa chậm mỗi 3.2–4.4s, diễn ra chậm & dài ~1.15s, phóng dọc toàn thân + rẽ nhánh + 3 màu xanh dương / trắng / vàng) cho bậc tiến hóa cuối (Cấp 3)!
 function drawStage3LightningArcs(segments, baseR, mScale, timeSec, phaseSeed = 0) {
   if (!segments || segments.length < 6) return;
   const maxIdx = segments.length - 1;
@@ -3491,101 +3491,143 @@ function drawStage3LightningArcs(segments, baseR, mScale, timeSec, phaseSeed = 0
     return x - Math.floor(x);
   };
 
+  // Chu kỳ xuất hiện chậm & thoáng (3.2s – 4.4s/lần), nhưng mỗi lần xuất hiện kéo dài trọn 1.15s cực kỳ mãn nhãn!
+  const period = 3.2 + (phaseSeed % 1.2);
+  const rawT = timeSec / period + phaseSeed * 0.37;
+  const strikeIdx = Math.floor(rawT);
+  const localSec = (rawT - strikeIdx) * period;
+  const dur = 1.15;
+  if (localSec > dur) return;
+
+  // Nhịp diễn biến chậm & có lực:
+  // 0.00–0.28s: tia sét phóng dần từ đầu xuống đuôi (reveal)
+  // 0.28–0.78s: bùng sáng rực rỡ & rung giật điện 4 nhịp (subFrame)
+  // 0.78–1.15s: tắt dần chậm rãi
+  const reveal = clamp(localSec / 0.26, 0.12, 1);
+  let alpha = 1.0;
+  if (localSec < 0.08) {
+    alpha = 0.55 + (localSec / 0.08) * 0.45;
+  } else if (localSec < 0.78) {
+    // Nhịp chớp giật điện sống động (lúc chói 100%, lúc dịu 55%)
+    const flick = Math.sin(localSec * 42 + strikeIdx);
+    alpha = flick > -0.35 ? 1.0 : 0.48;
+  } else {
+    alpha = Math.max(0, 1 - (localSec - 0.78) / (dur - 0.78));
+  }
+  if (alpha <= 0.03) return;
+
+  // Mỗi 0.11s tia sét nhích gãy khúc nhẹ như dòng điện cao thế đang phóng thật!
+  const jitterStep = Math.floor(localSec / 0.11);
+  const col = colors[strikeIdx % 3];
+  const subCol = colors[(strikeIdx + 1) % 3];
+  const sideSign = hash(strikeIdx * 7 + 3) > 0.5 ? 1 : -1;
+
+  // Trải dài gần như toàn thân rắn (từ đầu/cổ xuống tận chóp đuôi!)
+  const iStart = 0;
+  const iEnd = Math.max(5, Math.floor(maxIdx * (0.82 + hash(strikeIdx * 5 + 2) * 0.18)));
+  const steps = 11;
+  const drawSteps = Math.max(2, Math.floor(steps * reveal));
+
+  const buildBoltPoints = (seedOff, ampScale, sideDir) => {
+    const pts = [];
+    for (let st = 0; st <= drawSteps; st++) {
+      const f = st / steps;
+      const fIdx = iStart + f * (iEnd - iStart);
+      const i0 = Math.floor(fIdx);
+      const i1 = Math.min(maxIdx, i0 + 1);
+      const fr = fIdx - i0;
+      const bx = segments[i0].x + (segments[i1].x - segments[i0].x) * fr;
+      const by = segments[i0].y + (segments[i1].y - segments[i0].y) * fr;
+
+      const pPrev = segments[Math.max(0, i0 - 1)];
+      const pNext = segments[Math.min(maxIdx, i0 + 1)];
+      const dx = pNext.x - pPrev.x;
+      const dy = pNext.y - pPrev.y;
+      const len = Math.hypot(dx, dy) || 1;
+      const nx = -dy / len;
+      const ny = dx / len;
+      const env = Math.sin(clamp(f, 0, 1) * Math.PI * 0.92 + 0.08);
+      const zig = (st === 0)
+        ? 0
+        : ((st % 2 === 0 ? 1 : -1) * (0.55 + hash(strikeIdx * 23 + jitterStep * 7 + seedOff + st * 13) * 1.15) * baseR * ampScale * env)
+          + sideDir * baseR * 0.72 * env;
+      pts.push({ x: bx + nx * zig, y: by + ny * zig });
+    }
+    return pts;
+  };
+
+  const mainPts = buildBoltPoints(0, 1.35, sideSign);
+  const twinPts = buildBoltPoints(97, 1.05, -sideSign);
+
   ctx.save();
   ctx.lineCap = "round";
   ctx.lineJoin = "miter";
 
-  // Chu kỳ dài (~1.9s) -> 84% thời gian ẩn hoàn toàn, rồi bất ngờ chớp giật 2 nhịp như sét thật!
-  const period = 1.65 + (phaseSeed % 0.75);
-  const rawT = timeSec / period + phaseSeed * 0.41;
-  const strikeIdx = Math.floor(rawT);
-  const localSec = (rawT - strikeIdx) * period;
-
-  // Nhịp chớp sét thật: nháy 1 (0..0.065s) -> tắt chớp (0.065..0.105s) -> nháy 2 (0.105..0.21s) -> tắt hẳn!
-  let alpha = 0;
-  if (localSec < 0.065) {
-    alpha = 1.0;
-  } else if (localSec < 0.105) {
-    alpha = 0.0;
-  } else if (localSec < 0.21) {
-    alpha = Math.max(0, 1 - (localSec - 0.105) / 0.105) * 0.92;
-  } else {
-    ctx.restore();
-    return;
-  }
-
-  // Mỗi lần chớp chỉ vẽ 1 tia sét chính thật dài & siêu mỏng (đôi khi có thêm 1 nhánh phụ ngắn — không dày đặc!)
-  const startFrac = hash(strikeIdx * 5 + 1) * 0.22;
-  const spanFrac = 0.55 + hash(strikeIdx * 5 + 2) * 0.32;
-  const iStart = Math.max(0, Math.floor(startFrac * maxIdx));
-  const iEnd = Math.min(maxIdx, Math.max(iStart + 5, Math.floor((startFrac + spanFrac) * maxIdx)));
-
-  const col = colors[strikeIdx % 3];
-  const sideSign = hash(strikeIdx * 7 + 3) > 0.5 ? 1 : -1;
-  const steps = 9;
-  const pts = [];
-
-  for (let st = 0; st <= steps; st++) {
-    const f = st / steps;
-    const fIdx = iStart + f * (iEnd - iStart);
-    const i0 = Math.floor(fIdx);
-    const i1 = Math.min(maxIdx, i0 + 1);
-    const fr = fIdx - i0;
-    const bx = segments[i0].x + (segments[i1].x - segments[i0].x) * fr;
-    const by = segments[i0].y + (segments[i1].y - segments[i0].y) * fr;
-
-    const pPrev = segments[Math.max(0, i0 - 1)];
-    const pNext = segments[Math.min(maxIdx, i0 + 1)];
-    const dx = pNext.x - pPrev.x;
-    const dy = pNext.y - pPrev.y;
-    const len = Math.hypot(dx, dy) || 1;
-    const nx = -dy / len;
-    const ny = dx / len;
-    const env = Math.sin(f * Math.PI);
-    // Gãy khúc sắc cạnh kiểu sét thật, vươn nhẹ ra ngoài thân
-    const zig = (st === 0 || st === steps)
-      ? 0
-      : ((st % 2 === 0 ? 1 : -1) * (0.45 + hash(strikeIdx * 19 + st * 11) * 0.95) * baseR * 1.18 * env) + sideSign * baseR * 0.55 * env;
-    pts.push({ x: bx + nx * zig, y: by + ny * zig });
-  }
-
-  // Tia sét chính siêu mỏng (0.85–1.05px)
-  ctx.globalAlpha = 0.95 * alpha;
-  ctx.strokeStyle = col;
-  ctx.lineWidth = Math.max(0.75, 1.05 * mScale);
-  ctx.beginPath();
-  ctx.moveTo(pts[0].x, pts[0].y);
-  for (let p = 1; p < pts.length; p++) ctx.lineTo(pts[p].x, pts[p].y);
-  ctx.stroke();
-
-  // Lõi trắng siêu mảnh (0.48px) tạo độ chói điện thật sắc
-  if (col !== "#ffffff") {
-    ctx.globalAlpha = 0.85 * alpha;
-    ctx.strokeStyle = "#ffffff";
-    ctx.lineWidth = Math.max(0.45, 0.52 * mScale);
-    ctx.stroke();
-  }
-
-  // 1 nhánh sét tẽ gãy khúc mảnh (ngẫu nhiên ~65% số lần giật)
-  if (pts.length >= 6 && hash(strikeIdx * 13 + 7) > 0.35) {
-    const forkIdx = 3 + Math.floor(hash(strikeIdx * 17) * 3);
-    const f0 = pts[forkIdx];
-    const f1 = pts[Math.min(pts.length - 1, forkIdx + 1)];
-    const baseAng = Math.atan2(f1.y - f0.y, f1.x - f0.x) + sideSign * (0.55 + hash(strikeIdx * 23) * 0.45);
-    const bLen = baseR * (1.35 + hash(strikeIdx * 29) * 1.15);
-    const m1x = f0.x + Math.cos(baseAng) * bLen * 0.52;
-    const m1y = f0.y + Math.sin(baseAng) * bLen * 0.52;
-    const e1x = m1x + Math.cos(baseAng - sideSign * 0.48) * bLen * 0.55;
-    const e1y = m1y + Math.sin(baseAng - sideSign * 0.48) * bLen * 0.55;
-    ctx.globalAlpha = 0.72 * alpha;
-    ctx.strokeStyle = col;
-    ctx.lineWidth = Math.max(0.55, 0.68 * mScale);
+  const strokeThinBolt = (pts, color, mainW, haloW, aMult) => {
+    if (pts.length < 2) return;
     ctx.beginPath();
-    ctx.moveTo(f0.x, f0.y);
-    ctx.lineTo(m1x, m1y);
-    ctx.lineTo(e1x, e1y);
+    ctx.moveTo(pts[0].x, pts[0].y);
+    for (let p = 1; p < pts.length; p++) ctx.lineTo(pts[p].x, pts[p].y);
+
+    // Lớp ánh điện mỏng bên ngoài (giúp nổi bật rõ rệt trên nền tối mà vẫn thanh mảnh!)
+    ctx.globalAlpha = 0.28 * alpha * aMult;
+    ctx.strokeStyle = color;
+    ctx.lineWidth = Math.max(2.2, haloW * mScale);
     ctx.stroke();
+
+    // Tia sét chính mỏng sắc nét
+    ctx.globalAlpha = 0.96 * alpha * aMult;
+    ctx.strokeStyle = color;
+    ctx.lineWidth = Math.max(0.95, mainW * mScale);
+    ctx.stroke();
+
+    // Lõi trắng siêu mảnh chói lòa bên trong
+    ctx.globalAlpha = 0.90 * alpha * aMult;
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = Math.max(0.5, mainW * 0.48 * mScale);
+    ctx.stroke();
+  };
+
+  // 1. Tia sét chính dài dọc toàn thân
+  strokeThinBolt(mainPts, col, 1.35, 3.4, 1.0);
+  // 2. Tia sét phụ mỏng hơn chạy đối xứng phía bên kia thân (xen kẽ màu kế tiếp!)
+  if (localSec > 0.14 && localSec < 0.96) {
+    strokeThinBolt(twinPts, subCol, 0.95, 2.4, 0.72);
   }
+
+  // 3. 2–3 nhánh sét rẽ dài vươn ra ngoài không trung tạo độ hoành tráng!
+  const forkIndices = [2, 5, 8];
+  forkIndices.forEach((fi, idx) => {
+    if (fi >= mainPts.length - 1) return;
+    const f0 = mainPts[fi];
+    const f1 = mainPts[fi + 1];
+    const dirSign = idx % 2 === 0 ? sideSign : -sideSign;
+    const baseAng = Math.atan2(f1.y - f0.y, f1.x - f0.x) + dirSign * (0.65 + hash(strikeIdx * 17 + idx * 5) * 0.55);
+    const bLen = baseR * (1.8 + hash(strikeIdx * 29 + idx * 11) * 1.6);
+    const m1x = f0.x + Math.cos(baseAng) * bLen * 0.45;
+    const m1y = f0.y + Math.sin(baseAng) * bLen * 0.45;
+    const m2x = m1x + Math.cos(baseAng - dirSign * 0.45) * bLen * 0.42;
+    const m2y = m1y + Math.sin(baseAng - dirSign * 0.45) * bLen * 0.42;
+    const e1x = m2x + Math.cos(baseAng + dirSign * 0.30) * bLen * 0.38;
+    const e1y = m2y + Math.sin(baseAng + dirSign * 0.30) * bLen * 0.38;
+    strokeThinBolt([f0, { x: m1x, y: m1y }, { x: m2x, y: m2y }, { x: e1x, y: e1y }], idx === 1 ? subCol : col, 0.80, 2.0, 0.82);
+  });
+
+  // 4. Tia chớp sao 4 cánh sắc nét ở đầu phóng & điểm chớp hiện tại!
+  const tipPt = mainPts[mainPts.length - 1];
+  const drawZapStar = (sx, sy, sz, starCol) => {
+    ctx.globalAlpha = 0.92 * alpha;
+    ctx.fillStyle = starCol;
+    ctx.beginPath();
+    ctx.moveTo(sx, sy - sz); ctx.lineTo(sx + sz * 0.18, sy - sz * 0.18);
+    ctx.lineTo(sx + sz, sy); ctx.lineTo(sx + sz * 0.18, sy + sz * 0.18);
+    ctx.lineTo(sx, sy + sz); ctx.lineTo(sx - sz * 0.18, sy + sz * 0.18);
+    ctx.lineTo(sx - sz, sy); ctx.lineTo(sx - sz * 0.18, sy - sz * 0.18);
+    ctx.closePath();
+    ctx.fill();
+  };
+  drawZapStar(mainPts[0].x, mainPts[0].y, baseR * 0.95, "#ffffff");
+  if (tipPt) drawZapStar(tipPt.x, tipPt.y, baseR * 0.85, col);
 
   ctx.restore();
 }
