@@ -862,11 +862,11 @@
       <!-- Bottom Legend -->
       <div class="hud-bottom">
         <div class="legend" id="arenaLegend">
-          <span>🧧 Lì Xì (+4)</span>
-          <span>🪙 Kim Nguyên Bảo (+12)</span>
-          <span>🌸 Hoa Mai/Đào (+6)</span>
-          <span>🧨 Pháo Hoa (+10 · Hyper)</span>
-          <span>🍡 Bánh Chưng (+20)</span>
+          <span>🧧 Lì Xì (+6)</span>
+          <span>🪙 Kim Nguyên Bảo (+18)</span>
+          <span>🌸 Hoa Mai/Đào (+9)</span>
+          <span>🧨 Pháo Hoa (+15 · Hyper)</span>
+          <span>🍡 Bánh Chưng (+30)</span>
           <span style="color:#a78bfa">🍶 Say Rượu (Bẫy -35% 5s)</span>
           <span style="color:var(--gold)">· ⚡ Đầu giờ mở 5p: Click đầu rắn +0.10x</span>
         </div>
@@ -1792,12 +1792,12 @@ function toggleQlkvPilot() {
 }
 
 function spawnQlkvLuckyRain(cx, cy, label) {
-  // 12 món Mưa Lì Xì nhẹ nhàng (tổng 132đ gốc, tung random toàn sân, 0% bẫy rượu — giữ nhịp điểm cân bằng!)
+  // 12 món Mưa Lì Xì nhẹ nhàng (tổng 198đ gốc, +50% bù giảm tốc 33%, tung random toàn sân, 0% bẫy rượu — giữ nhịp điểm cân bằng!)
   const rainSpecs = [
-    { count: 2, id: "banh", pts: 20, boost: 2.5, color: "#00ff9d" },
-    { count: 2, id: "phao", pts: 10, boost: 4.5, color: "#ff7b00" },
-    { count: 4, id: "vang", pts: 12, boost: 0,   color: "#ffd13b" },
-    { count: 4, id: "lixi", pts: 6,  boost: 0,   color: "#ff2a55" }
+    { count: 2, id: "banh", pts: 30, boost: 2.5, color: "#00ff9d" },
+    { count: 2, id: "phao", pts: 15, boost: 4.5, color: "#ff7b00" },
+    { count: 4, id: "vang", pts: 18, boost: 0,   color: "#ffd13b" },
+    { count: 4, id: "lixi", pts: 9,  boost: 0,   color: "#ff2a55" }
   ];
   const b = getArenaSafeBounds();
   const padL = b.left + 18, padR = b.right - 18;
@@ -3013,13 +3013,13 @@ function spawnFloatText(x, y, text, color = "#ffd13b") {
   floatTexts.push({ x: safeX, y: safeY, text, color, life: 1.0 });
 }
 
-// Tết Food Types (+ rare self-slow trap ~6% spawn chance)
+// Tết Food Types (+ rare self-slow trap ~6% spawn chance; điểm x1.5 bù tốc độ giảm 33% để giữ nguyên tiến độ ngày!)
 const FOOD_TYPES = [
-  { id: "lixi", emoji: "🧧", pts: 4,  color: "#ff2a55", weight: 42, boost: 0, trapSlow: 0 },
-  { id: "hoa",  emoji: "🌸", pts: 6,  color: "#ff66c4", weight: 23, boost: 0, trapSlow: 0 },
-  { id: "vang", emoji: "🪙", pts: 12, color: "#ffd13b", weight: 15, boost: 0, trapSlow: 0 },
-  { id: "phao", emoji: "🧨", pts: 10, color: "#ff7b00", weight: 9,  boost: 4.5, trapSlow: 0 },
-  { id: "banh", emoji: "🍡", pts: 20, color: "#00ff9d", weight: 5,  boost: 2.5, trapSlow: 0 },
+  { id: "lixi", emoji: "🧧", pts: 6,  color: "#ff2a55", weight: 42, boost: 0, trapSlow: 0 },
+  { id: "hoa",  emoji: "🌸", pts: 9,  color: "#ff66c4", weight: 23, boost: 0, trapSlow: 0 },
+  { id: "vang", emoji: "🪙", pts: 18, color: "#ffd13b", weight: 15, boost: 0, trapSlow: 0 },
+  { id: "phao", emoji: "🧨", pts: 15, color: "#ff7b00", weight: 9,  boost: 4.5, trapSlow: 0 },
+  { id: "banh", emoji: "🍡", pts: 30, color: "#00ff9d", weight: 5,  boost: 2.5, trapSlow: 0 },
   { id: "ruou", emoji: "🍶", pts: 0,  color: "#a78bfa", weight: 6,  boost: 0, trapSlow: 5.0 }
 ];
 
@@ -3037,8 +3037,8 @@ function pickFoodType() {
 let arenaSnakes = [];
 let arenaFoods = [];
 
-// Vòng Quà Vàng Di Động (tự dịch chuyển khắp sân mỗi 18 giây để 14 rắn rượt đuổi thoáng bản đồ!)
-let hotZone = { x: 0.5, y: 0.5, targetX: 0.5, targetY: 0.5, timer: 18 };
+// Vòng Quà Vàng Di Động (tự dịch chuyển khắp sân mỗi 24 giây để 14 rắn rượt đuổi thoáng bản đồ!)
+let hotZone = { x: 0.5, y: 0.5, targetX: 0.5, targetY: 0.5, timer: 24 };
 
 function pickNextHotZone() {
   // Chọn vị trí mới cách vị trí hiện tại ít nhất 35% chiều rộng/cao để cả đàn rắn phải đua nước rút!
@@ -3050,7 +3050,7 @@ function pickNextHotZone() {
   }
   hotZone.targetX = nx;
   hotZone.targetY = ny;
-  hotZone.timer = 18;
+  hotZone.timer = 24;
   spawnShockwave(nx * W, ny * H, "#ffd13b", 95);
   spawnFloatText(nx * W, ny * H - 14, "🎯 VÙNG QUÀ VÀNG MỚI!", "#ffd13b");
 }
@@ -6145,8 +6145,8 @@ function updateArena(dt) {
       for (const f of arenaFoods) {
         if (f.trapSlow > 0) continue;
         const d = Math.hypot(f.x - head.x, f.y - head.y);
-        const priorityBias = f.pts * (10 + effMult * 6);
-        const crowdPenalty = claimedFoods.has(f) ? 130 : 0;
+        const priorityBias = f.pts * (6.7 + effMult * 4.0);
+        const crowdPenalty = claimedFoods.has(f) ? 150 : 0;
         const val = priorityBias - d - crowdPenalty;
         if (val > bestScore) { bestScore = val; bestFood = f; }
       }
@@ -6174,7 +6174,7 @@ function updateArena(dt) {
       let diff = desired - s.angle;
       while (diff > Math.PI) diff -= Math.PI * 2;
       while (diff < -Math.PI) diff += Math.PI * 2;
-      const turnRate = isManualSteer ? (7.5 + effMult * 2.0) : (4.2 + effMult * 1.6);
+      const turnRate = isManualSteer ? (7.0 + effMult * 1.8) : (3.2 + effMult * 1.15);
       s.angle += clamp(diff, -turnRate * dt, turnRate * dt);
     }
 
@@ -6187,7 +6187,7 @@ function updateArena(dt) {
       const _pct = (s.pgd.arenaScore || 0) / RACE_TARGET_PTS;
       if (_pct >= 0.85) _paceFactor = clamp(1.0 - (_pct - 0.85) * 3.2, 0.52, 0.92);
     }
-    const speedPx = 88 * (0.68 + 0.32 * mScale) * effMult * _paceFactor * (s.boostTimer > 0 ? 1.42 : 1.0) * trapFactor;
+    const speedPx = 59 * (0.68 + 0.32 * mScale) * effMult * _paceFactor * (s.boostTimer > 0 ? 1.42 : 1.0) * trapFactor;
     const nx = clamp(head.x + (Math.cos(s.angle) * speedPx + s.bounceVx) * dt, 18, W - 18);
     const ny = clamp(head.y + (Math.sin(s.angle) * speedPx + s.bounceVy) * dt, 18, H - 18);
     // Smooth exponential damping of knockback bounce velocity
@@ -6340,11 +6340,11 @@ function updateArena(dt) {
     let qDiff = qDesired - qs.angle;
     while (qDiff > Math.PI) qDiff -= Math.PI * 2;
     while (qDiff < -Math.PI) qDiff += Math.PI * 2;
-    const qTurn = isQlkvSteer ? (8.2 + qMult * 2.0) : (4.8 + qMult * 1.6);
+    const qTurn = isQlkvSteer ? (7.6 + qMult * 1.8) : (3.6 + qMult * 1.15);
     qs.angle += clamp(qDiff, -qTurn * dt, qTurn * dt);
 
     const mScale = getArenaMobileScale();
-    const qSpeedPx = 88 * (0.68 + 0.32 * mScale) * qMult * (isQlkvSteer ? 1.25 : 1.0) * (qs.selfSlowTimer > 0 ? 0.72 : 1.0);
+    const qSpeedPx = 59 * (0.68 + 0.32 * mScale) * qMult * (isQlkvSteer ? 1.25 : 1.0) * (qs.selfSlowTimer > 0 ? 0.72 : 1.0);
     const qnx = clamp(qh.x + Math.cos(qs.angle) * qSpeedPx * dt, 18, W - 18);
     const qny = clamp(qh.y + Math.sin(qs.angle) * qSpeedPx * dt, 18, H - 18);
     const qSpacing = 5.2 * mScale;
