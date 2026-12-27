@@ -1634,6 +1634,7 @@ let qlkvLastLuckyRainStage = -1;
 let qlkvReached100Rain = false;
 const qlkvFireCd = {};
 const qlkvBumpCd = {};
+const qlkvSpeedBuffEndMs = {}; // Map pgd.code -> timestamp hết hạn buff +10% tốc độ trong 10s khi bị Rắn QLKV tông trúng
 const QLKV_COACH_QUIPS = [
   "⚜️ Chốt thêm KHM đi em!",
   "⚜️ Đẩy GNN lên nào!",
@@ -2515,7 +2516,11 @@ function getEffectiveSpeedMult(pgd) {
   const bonus = headClickBoosted[pgd.code] ? HEAD_CLICK_BONUS : 0;
   const penalty = slowedBy[pgd.code] ? FREEZE_PENALTY : 0;
   const pilotBoost = (activePilotCode === pgd.code && Date.now() < pilotEndMs) ? 0.20 : 0;
-  return Math.round(clamp(decayedBase + catchup + bonus + pilotBoost - penalty, 0.40, 4.50) * 100) / 100;
+  let mult = clamp(decayedBase + catchup + bonus + pilotBoost - penalty, 0.40, 4.50);
+  if (typeof qlkvSpeedBuffEndMs === "object" && qlkvSpeedBuffEndMs[pgd.code] > Date.now()) {
+    mult = clamp(mult * 1.10, 0.40, 4.95);
+  }
+  return Math.round(mult * 100) / 100;
 }
 
 function startTestClickWindow() {
@@ -4687,7 +4692,8 @@ function drawTetSnake(segments, angle, pgd, isSpotlight, boostActive, timeSec, r
     const isPiloted = activePilotCode === pgd.code;
     const effSpd = getEffectiveSpeedMult(pgd);
     const isCompactMob = mScale < 0.78;
-    const marks = (isCocoon ? " 🥚" : (evoStage >= 1 ? ` ${evo.icon}` : "")) + (headClickBoosted[pgd.code] ? " ⚡" : "") + (isSlowed ? " ❄️" : "") + (isPiloted ? " 🎮" : "");
+    const hasQlkvBuff = !pgd.isQlkv && typeof qlkvSpeedBuffEndMs === "object" && qlkvSpeedBuffEndMs[pgd.code] > Date.now();
+    const marks = (isCocoon ? " 🥚" : (evoStage >= 1 ? ` ${evo.icon}` : "")) + (headClickBoosted[pgd.code] ? " ⚡" : "") + (hasQlkvBuff ? (isCompactMob ? " 😈" : " 😈+10%") : "") + (isSlowed ? " ❄️" : "") + (isPiloted ? " 🎮" : "");
     const crownPrefix = isLeader ? "♔ " : (isQueen ? "♕ " : "");
     ctx.save();
     const fontSz = isCompactMob
@@ -6097,15 +6103,29 @@ function updateArena(dt) {
         playTone(540, 0.08, "triangle", 0.05, 760);
       }
 
-      // (3) Đụng trực diện -> nảy nhẹ + câu nhắc chốt số F88 vui nhộn!
-      if (!qlkvBumpCd[pCode] && distQ < 26 * mScale) {
+      // (3) Rắn QLKV tông trúng (đầu hoặc thân) -> nảy nhẹ + tăng +10% tốc độ hiện tại trong 10 giây + câu nhắc chốt số F88!
+      let hitByQlkv = distQ < 30 * mScale;
+      if (!hitByQlkv && ps.segments.length > 1) {
+        const segStep = Math.max(1, Math.floor(ps.segments.length / 8));
+        for (let si = 1; si < ps.segments.length; si += segStep) {
+          if (Math.hypot(ps.segments[si].x - qnx, ps.segments[si].y - qny) < 22 * mScale) {
+            hitByQlkv = true;
+            break;
+          }
+        }
+      }
+      if (!qlkvBumpCd[pCode] && hitByQlkv) {
         qlkvBumpCd[pCode] = 7;
+        qlkvSpeedBuffEndMs[pCode] = Date.now() + 10000;
         const ux = (ph.x - qnx) / (distQ || 1);
         const uy = (ph.y - qny) / (distQ || 1);
         ps.bounceVx += ux * 150 * mScale;
         ps.bounceVy += uy * 150 * mScale;
+        spawnShockwave(ph.x, ph.y, "#f472b6", 44);
+        spawnParticles(ph.x, ph.y, "#ffd13b", 8, "spark");
         const quip = QLKV_COACH_QUIPS[Math.floor(Math.random() * QLKV_COACH_QUIPS.length)];
-        spawnFloatText(ph.x, ph.y - 24, quip, "#ffe57f");
+        spawnFloatText(ph.x, ph.y - 24, `😈⚡ +10% tốc 10s · ${quip.replace(/^⚜️\s*/, "")}`, "#ffd13b");
+        playTone(660, 0.08, "triangle", 0.05, 920);
       }
     }
   }
