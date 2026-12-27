@@ -4130,129 +4130,255 @@ function drawTetSnake(segments, angle, pgd, isSpotlight, boostActive, timeSec, r
     false
   );
 
-  // Draw Matching Cute Chibi Tết Tail at segments[last] (khớp 100% với 9 kiểu đầu cute — nâng cấp chi tiết 2 tầng!)
+  // Draw Matching Luxury Long Chibi Tết Tail at segments[last] (dài hơn, uốn lượn mềm mại & xịn xò gấp bội!)
   if (segments.length >= 2) {
     const tail = segments[segments.length - 1];
     const prevT = segments[segments.length - 2];
     const tailAng = Math.atan2(tail.y - prevT.y, tail.x - prevT.x);
-    const tr = Math.max(3.2 * mScale, baseR * 0.60);
-    const wag = Math.sin(timeSec * 8 + pgd.short.length) * 0.22;
+    const tr = Math.max(3.6 * mScale, baseR * 0.66);
+    const phase = timeSec * 6.8 + pgd.short.length * 0.7;
+    const wag = Math.sin(phase) * 0.24;
+    const wag2 = Math.sin(phase - 1.1) * tr * 0.52;
+    const wag3 = Math.sin(phase - 2.1) * tr * 0.78;
 
     ctx.save();
     ctx.translate(tail.x, tail.y);
     ctx.rotate(tailAng + wag);
 
     if (pgd.headType === "lion") {
-      // 🦁 Cục bông đuôi Lân 2 lớp vàng-kem tròn xù + nút đỏ viền vàng
-      ctx.fillStyle = "#ffd13b";
-      ctx.strokeStyle = "#b45309"; ctx.lineWidth = 1.0;
-      for (let k = -1; k <= 1; k++) {
-        ctx.beginPath(); ctx.arc(tr * 0.72, k * tr * 0.48, tr * 0.60, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      }
-      ctx.fillStyle = "#fff7c2";
-      ctx.beginPath(); ctx.arc(tr * 0.55, -tr * 0.36, tr * 0.26, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#ff2a55";
-      ctx.beginPath(); ctx.arc(tr * 1.02, 0, tr * 0.46, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = "#fde047"; ctx.lineWidth = 1.1; ctx.stroke();
-    } else if (pgd.headType === "flower") {
-      // 🌸🌼 2 lá xanh non + bông hoa 5 cánh nở rộ ở chóp đuôi
-      ctx.fillStyle = "#4ade80";
-      [-1, 1].forEach(s => {
-        ctx.beginPath(); ctx.ellipse(tr * 0.28, s * tr * 0.42, tr * 0.45, tr * 0.20, s * 0.5, 0, Math.PI * 2); ctx.fill();
+      // 🦁 ĐUÔI LÂN HOÀNG GIA DÀI: Cuống đỏ-vàng uốn lượn + khuyên vàng + chùm bông 5 tầng + 3 dải ruy-băng dài!
+      ctx.strokeStyle = "#e11d48"; ctx.lineWidth = tr * 0.78; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(tr * 1.1, wag2 * 0.5, tr * 2.1, wag2 * 0.75); ctx.stroke();
+      ctx.strokeStyle = "#fde047"; ctx.lineWidth = tr * 0.28;
+      ctx.beginPath(); ctx.moveTo(tr * 0.2, 0); ctx.quadraticCurveTo(tr * 1.1, wag2 * 0.5, tr * 2.0, wag2 * 0.75); ctx.stroke();
+      // Khuyên vàng giữa cuống
+      ctx.fillStyle = "#fde047"; ctx.strokeStyle = "#b45309"; ctx.lineWidth = 1.0;
+      ctx.beginPath(); ctx.arc(tr * 1.05, wag2 * 0.36, tr * 0.42, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      // 3 dải ruy-băng đỏ-vàng phất phơ phía sau chùm bông
+      [-0.45, 0, 0.45].forEach((sp, idx) => {
+        ctx.strokeStyle = idx === 1 ? "#fde047" : "#ff2a55";
+        ctx.lineWidth = idx === 1 ? 2.2 : 1.9;
+        ctx.beginPath();
+        ctx.moveTo(tr * 2.35, wag2 * 0.75 + sp * tr * 0.5);
+        ctx.quadraticCurveTo(tr * 3.35, wag3 + sp * tr * 1.35, tr * 4.35, wag3 * 1.25 + sp * tr * 1.6);
+        ctx.stroke();
       });
-      ctx.translate(tr * 0.72, 0);
-      ctx.rotate(timeSec * 2);
-      drawFlower5(tr * 1.02, pgd.primary === "#ffd60a" ? "#ffd60a" : "#fbcfe8", "#f59e0b");
+      // Chùm bông Lân 5 tầng vàng-kem bồng bềnh
+      const bx = tr * 2.25, by = wag2 * 0.75;
+      ctx.fillStyle = "#ffd13b"; ctx.strokeStyle = "#b45309"; ctx.lineWidth = 1.0;
+      [[-0.35, -0.58], [-0.35, 0.58], [0.22, -0.45], [0.22, 0.45], [0.55, 0]].forEach(([ox, oy]) => {
+        ctx.beginPath(); ctx.arc(bx + ox * tr, by + oy * tr, tr * 0.54, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      });
+      ctx.fillStyle = "#fff7c2";
+      ctx.beginPath(); ctx.arc(bx + tr * 0.05, by - tr * 0.28, tr * 0.26, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#ff2a55"; ctx.strokeStyle = "#fde047"; ctx.lineWidth = 1.1;
+      ctx.beginPath(); ctx.arc(bx + tr * 0.45, by, tr * 0.40, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    } else if (pgd.headType === "flower") {
+      // 🌸🌼 DÂY LEO HOA MAI/ĐÀO DÀI: Thân uốn chữ S + 4 lá xanh non + 2 nụ hoa + bông hoa 2 lớp rực rỡ ở chóp!
+      const isMai = pgd.primary === "#ffd60a";
+      const petalCol = isMai ? "#ffd60a" : "#fbcfe8";
+      const coreCol = isMai ? "#ea580c" : "#db2777";
+      ctx.strokeStyle = isMai ? "#92400e" : "#be185d"; ctx.lineWidth = Math.max(1.8, tr * 0.34); ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.bezierCurveTo(tr * 1.2, wag2, tr * 2.4, -wag2 * 0.7, tr * 3.45, wag3 * 0.7); ctx.stroke();
+      // 4 lá xanh non mọc dọc dây leo
+      [[0.9, -0.48, -0.55], [1.65, 0.52, 0.55], [2.45, -0.44, -0.45], [2.85, 0.46, 0.45]].forEach(([lx, ly, rot]) => {
+        ctx.fillStyle = "#4ade80"; ctx.strokeStyle = "#166534"; ctx.lineWidth = 0.9;
+        ctx.beginPath(); ctx.ellipse(tr * lx, tr * ly + wag2 * 0.25, tr * 0.56, tr * 0.23, rot, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      });
+      // 2 nụ hoa nhỏ dọc cuống
+      ctx.fillStyle = petalCol;
+      ctx.beginPath(); ctx.arc(tr * 1.35, -tr * 0.32 + wag2 * 0.3, tr * 0.28, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(tr * 2.25, tr * 0.36 + wag2 * 0.2, tr * 0.32, 0, Math.PI * 2); ctx.fill();
+      // Bông hoa 5 cánh 2 lớp nở rộ ở chóp đuôi
+      ctx.save();
+      ctx.translate(tr * 3.55, wag3 * 0.7);
+      ctx.rotate(timeSec * 1.8);
+      drawFlower5(tr * 1.22, petalCol, coreCol);
+      drawFlower5(tr * 0.62, "#ffffff", coreCol);
+      ctx.restore();
     } else if (pgd.headType === "dragon") {
-      // 🐉 Vây quạt đuôi Rồng chibi 2 lớp có nan quạt lấp lánh
-      ctx.fillStyle = "#fde047";
-      ctx.strokeStyle = "#00f5ff"; ctx.lineWidth = 1.4;
+      // 🐉 VÂY ĐUÔI THẦN LONG 3 TẦNG DÀI: Sống đuôi ánh kim + vây phụ + quạt đuôi 5 nan + ngọc rồng phát sáng!
+      ctx.strokeStyle = "#0ea5e9"; ctx.lineWidth = tr * 0.62; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(tr * 1.3, wag2 * 0.5, tr * 2.4, wag2 * 0.7); ctx.stroke();
+      // Cặp vây phụ nhỏ giữa cuống
+      ctx.fillStyle = "#38bdf8"; ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 0.9;
+      [-1, 1].forEach(side => {
+        ctx.beginPath();
+        ctx.moveTo(tr * 0.6, 0);
+        ctx.quadraticCurveTo(tr * 1.2, side * tr * 1.15, tr * 1.8, side * tr * 0.72);
+        ctx.lineTo(tr * 1.35, 0);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+      });
+      // Quạt đuôi Thần Long dài xòe rộng
+      ctx.save();
+      ctx.translate(tr * 1.65, wag2 * 0.55);
+      ctx.rotate(wag * 0.55);
+      ctx.fillStyle = "#fde047"; ctx.strokeStyle = "#00f5ff"; ctx.lineWidth = 1.4;
       ctx.beginPath();
       ctx.moveTo(0, 0);
-      ctx.quadraticCurveTo(tr * 0.9, -tr * 1.25, tr * 1.55, -tr * 1.10);
-      ctx.lineTo(tr * 2.0, 0);
-      ctx.lineTo(tr * 1.55, tr * 1.10);
-      ctx.quadraticCurveTo(tr * 0.9, tr * 1.25, 0, 0);
-      ctx.closePath();
-      ctx.fill(); ctx.stroke();
+      ctx.quadraticCurveTo(tr * 1.25, -tr * 1.65, tr * 2.45, -tr * 1.35);
+      ctx.quadraticCurveTo(tr * 2.15, -tr * 0.55, tr * 2.95, 0);
+      ctx.quadraticCurveTo(tr * 2.15, tr * 0.55, tr * 2.45, tr * 1.35);
+      ctx.quadraticCurveTo(tr * 1.25, tr * 1.65, 0, 0);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      // 5 nan quạt ánh sáng
       ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.0;
-      [-0.55, 0, 0.55].forEach(sp => {
-        ctx.beginPath(); ctx.moveTo(tr * 0.2, 0); ctx.lineTo(tr * 1.55, sp * tr * 1.25); ctx.stroke();
+      [-0.82, -0.42, 0, 0.42, 0.82].forEach(sp => {
+        ctx.beginPath(); ctx.moveTo(tr * 0.2, 0); ctx.lineTo(tr * 2.35, sp * tr * 1.35); ctx.stroke();
       });
+      // Ngọc rồng cyan ở tâm quạt
+      ctx.fillStyle = "#00f5ff"; ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.0;
+      ctx.beginPath(); ctx.arc(tr * 0.85, 0, tr * 0.36, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.restore();
     } else if (pgd.headType === "ears") {
-      // 🐯 Đuôi mèo/hổ bo tròn mềm có 2 khoanh vằn băng + chóp bông hồng phấn
+      // 🐯 ĐUÔI BẠCH HỔ / MÈO THẦN DÀI CHỮ S: 4 khoanh vằn sắc nét + chóp bông xù 3 cánh hồng phấn!
       ctx.strokeStyle = pgd.primary; ctx.lineWidth = tr * 1.15; ctx.lineCap = "round";
-      ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(tr * 1.0, tr * 0.52, tr * 1.75, 0); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.bezierCurveTo(tr * 1.2, tr * 0.95 + wag2 * 0.4, tr * 2.5, -tr * 0.85 + wag3 * 0.5, tr * 3.85, wag3 * 0.65); ctx.stroke();
+      ctx.strokeStyle = "rgba(255,255,255,0.45)"; ctx.lineWidth = tr * 0.32;
+      ctx.beginPath(); ctx.moveTo(tr * 0.2, -tr * 0.15); ctx.bezierCurveTo(tr * 1.2, tr * 0.78 + wag2 * 0.4, tr * 2.5, -tr * 1.0 + wag3 * 0.5, tr * 3.65, wag3 * 0.65); ctx.stroke();
+      // 4 khoanh vằn băng
       ctx.strokeStyle = pgd.secondary; ctx.lineWidth = 2.0;
-      ctx.beginPath();
-      ctx.moveTo(tr * 0.62, -tr * 0.34); ctx.lineTo(tr * 0.62, tr * 0.52);
-      ctx.moveTo(tr * 1.14, -tr * 0.22); ctx.lineTo(tr * 1.14, tr * 0.58);
-      ctx.stroke();
-      ctx.fillStyle = "#fda4af";
-      ctx.beginPath(); ctx.arc(tr * 1.78, 0, tr * 0.46, 0, Math.PI * 2); ctx.fill();
+      [0.75, 1.45, 2.2, 2.95].forEach((sx, idx) => {
+        const sy = (idx % 2 === 0 ? 0.32 : -0.25) * tr + wag2 * 0.28;
+        ctx.beginPath(); ctx.moveTo(tr * sx, sy - tr * 0.44); ctx.lineTo(tr * sx, sy + tr * 0.44); ctx.stroke();
+      });
+      // Chóp bông xù 3 cánh hồng phấn + chấm sáng
+      const tx = tr * 3.92, ty = wag3 * 0.65;
+      ctx.fillStyle = "#fda4af"; ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.0;
+      [[-0.25, -0.34], [-0.25, 0.34], [0.22, 0]].forEach(([ox, oy]) => {
+        ctx.beginPath(); ctx.arc(tx + ox * tr, ty + oy * tr, tr * 0.46, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      });
       ctx.fillStyle = "#ffffff";
-      ctx.beginPath(); ctx.arc(tr * 1.66, -tr * 0.14, tr * 0.16, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(tx + tr * 0.10, ty - tr * 0.14, tr * 0.16, 0, Math.PI * 2); ctx.fill();
     } else if (pgd.headType === "crown") {
-      // 🪙🧧🍡 Nút thắt đồng tâm Tết + hạt ngọc vàng + 4 sợi tua đỏ viền vàng
-      ctx.fillStyle = "#dc2626";
-      ctx.strokeStyle = "#fde047"; ctx.lineWidth = 1.2;
-      ctx.beginPath(); ctx.arc(tr * 0.38, 0, tr * 0.48, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = "#fde047";
-      ctx.beginPath(); ctx.arc(tr * 0.38, 0, tr * 0.20, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = "#ef4444"; ctx.lineWidth = 2.0; ctx.lineCap = "round";
-      [-0.52, -0.18, 0.18, 0.52].forEach(sp => {
-        ctx.beginPath(); ctx.moveTo(tr * 0.72, 0); ctx.lineTo(tr * 1.95, sp * tr * 1.35); ctx.stroke();
+      // 🪙🧧🍡 DÂY NÚT THẮT ĐỒNG TÂM & TUA RUA HOÀNG GIA DÀI: 2 nút thắt Tết + hạt ngọc + 5 sợi tua lụa uốn sóng!
+      ctx.strokeStyle = "#fde047"; ctx.lineWidth = 2.0;
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(tr * 0.9, wag2 * 0.3, tr * 1.85, wag2 * 0.55); ctx.stroke();
+      // Nút thắt đồng tâm hình thoi 1 & 2
+      [[0.65, wag2 * 0.22, 0.52], [1.65, wag2 * 0.52, 0.62]].forEach(([kx, ky, ks]) => {
+        ctx.fillStyle = "#dc2626"; ctx.strokeStyle = "#fde047"; ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(tr * (kx - ks), ky); ctx.lineTo(tr * kx, ky - tr * ks);
+        ctx.lineTo(tr * (kx + ks), ky); ctx.lineTo(tr * kx, ky + tr * ks);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#fde047";
+        ctx.beginPath(); ctx.arc(tr * kx, ky, tr * 0.20, 0, Math.PI * 2); ctx.fill();
+      });
+      // 5 sợi tua rua lụa đỏ-vàng dài phất phơ
+      [-0.62, -0.30, 0, 0.30, 0.62].forEach((sp, idx) => {
+        ctx.strokeStyle = idx % 2 === 0 ? "#ef4444" : "#fde047";
+        ctx.lineWidth = idx === 2 ? 2.2 : 1.7;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(tr * 2.15, wag2 * 0.52 + sp * tr * 0.35);
+        ctx.quadraticCurveTo(tr * 3.25, wag3 + sp * tr * 1.15, tr * 4.35, wag3 * 1.2 + sp * tr * 1.55);
+        ctx.stroke();
       });
     } else if (pgd.headType === "phoenix") {
-      // 🔥 3 chiếc lông đuôi Phượng Hoàng xòe quạt có mắt công vàng-đỏ rực rỡ!
-      [-0.50, 0, 0.50].forEach((a, idx) => {
+      // 🔥 BỘ 5 LÔNG ĐUÔI PHƯỢNG HOÀNG DÀI XÒE QUẠT: Có sống lông ánh kim + mắt công 3 vòng cực xịn!
+      const feathers = [
+        { ang: -0.68, len: 2.55, w: 0.36, col: "#f97316" },
+        { ang: -0.34, len: 3.45, w: 0.42, col: "#fb923c" },
+        { ang:  0.00, len: 4.35, w: 0.48, col: "#fde047" },
+        { ang:  0.34, len: 3.45, w: 0.42, col: "#fb923c" },
+        { ang:  0.68, len: 2.55, w: 0.36, col: "#f97316" }
+      ];
+      feathers.forEach((ft, idx) => {
         ctx.save();
-        ctx.rotate(a);
-        ctx.fillStyle = idx === 1 ? "#fde047" : "#fb923c";
-        ctx.strokeStyle = "#dc2626"; ctx.lineWidth = 1.0;
-        ctx.beginPath();
-        ctx.ellipse(tr * 1.22, 0, tr * 1.18, tr * 0.40, 0, 0, Math.PI * 2);
-        ctx.fill(); ctx.stroke();
-        ctx.fillStyle = "#ef4444";
-        ctx.beginPath(); ctx.arc(tr * 1.72, 0, tr * 0.22, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "#fff7c2";
-        ctx.beginPath(); ctx.arc(tr * 1.76, 0, tr * 0.10, 0, Math.PI * 2); ctx.fill();
+        ctx.rotate(ft.ang + Math.sin(phase - idx * 0.4) * 0.08);
+        const cx = tr * ft.len * 0.54;
+        ctx.fillStyle = ft.col; ctx.strokeStyle = "#dc2626"; ctx.lineWidth = 1.0;
+        ctx.beginPath(); ctx.ellipse(cx, 0, tr * ft.len * 0.52, tr * ft.w, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        // Sống lông vàng sáng
+        ctx.strokeStyle = "#fffbeb"; ctx.lineWidth = 0.95;
+        ctx.beginPath(); ctx.moveTo(tr * 0.15, 0); ctx.lineTo(tr * ft.len * 0.84, 0); ctx.stroke();
+        // Mắt công 3 vòng ở chóp lông
+        const ex = tr * ft.len * 0.82;
+        ctx.fillStyle = "#dc2626"; ctx.beginPath(); ctx.arc(ex, 0, tr * 0.28, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#38bdf8"; ctx.beginPath(); ctx.arc(ex + tr * 0.04, 0, tr * 0.17, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#fff7c2"; ctx.beginPath(); ctx.arc(ex + tr * 0.07, 0, tr * 0.08, 0, Math.PI * 2); ctx.fill();
         ctx.restore();
       });
     } else if (pgd.headType === "leaf") {
-      // 🍉🍵 2 chiếc lá xanh non có gân lá & nụ hoa nhỏ cuối đuôi
-      ctx.fillStyle = "#4ade80";
-      ctx.strokeStyle = "#166534"; ctx.lineWidth = 1.1;
-      [-1, 1].forEach(side => {
+      // 🍉🍵 DÂY LÁ NGỌC & CHỒI XUÂN DÀI: Cuống uốn lượn + 5 chiếc lá gân sáng + 2 hoa nhỏ & giọt sương!
+      ctx.strokeStyle = "#15803d"; ctx.lineWidth = Math.max(2.0, tr * 0.38); ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.bezierCurveTo(tr * 1.3, wag2 * 0.8, tr * 2.6, -wag2 * 0.6, tr * 3.7, wag3 * 0.65); ctx.stroke();
+      const leafSpecs = [
+        { x: 1.0, y: -0.58, rx: 0.76, ry: 0.34, rot: -0.55 },
+        { x: 1.3, y:  0.58, rx: 0.76, ry: 0.34, rot:  0.55 },
+        { x: 2.35, y: -0.56, rx: 0.84, ry: 0.36, rot: -0.42 },
+        { x: 2.55, y:  0.56, rx: 0.84, ry: 0.36, rot:  0.42 },
+        { x: 3.85, y:  0.00, rx: 0.98, ry: 0.42, rot:  0.00 }
+      ];
+      leafSpecs.forEach((lf, idx) => {
+        const ly = tr * lf.y + (idx === 4 ? wag3 * 0.65 : wag2 * 0.25);
+        ctx.fillStyle = idx === 4 ? "#86efac" : "#4ade80";
+        ctx.strokeStyle = "#166534"; ctx.lineWidth = 1.05;
+        ctx.beginPath(); ctx.ellipse(tr * lf.x, ly, tr * lf.rx, tr * lf.ry, lf.rot, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = "#dcfce7"; ctx.lineWidth = 0.85;
         ctx.beginPath();
-        ctx.ellipse(tr * 0.95, side * tr * 0.50, tr * 0.86, tr * 0.38, side * 0.45, 0, Math.PI * 2);
-        ctx.fill(); ctx.stroke();
-        ctx.strokeStyle = "#bbf7d0"; ctx.lineWidth = 0.9;
-        ctx.beginPath(); ctx.moveTo(tr * 0.35, side * tr * 0.16); ctx.lineTo(tr * 1.45, side * tr * 0.72); ctx.stroke();
-        ctx.strokeStyle = "#166534"; ctx.lineWidth = 1.1;
+        ctx.moveTo(tr * (lf.x - lf.rx * 0.55), ly);
+        ctx.lineTo(tr * (lf.x + lf.rx * 0.55), ly);
+        ctx.stroke();
       });
       ctx.fillStyle = "#fde047";
-      ctx.beginPath(); ctx.arc(tr * 0.42, 0, tr * 0.24, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(tr * 1.85, wag2 * 0.25, tr * 0.26, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(tr * 3.10, wag3 * 0.45, tr * 0.24, 0, Math.PI * 2); ctx.fill();
     } else if (pgd.headType === "star") {
-      // 🎆🌈 Ngôi sao vàng 2 lớp xoay lấp lánh ở chóp đuôi
-      ctx.translate(tr * 0.85, 0);
+      // 🎆🌈 ĐUÔI SAO CHỔI DẢI NGÂN HÀ DÀI: 3 luồng ánh sáng uốn lượn + 3 sao nhỏ + sao 2 lớp xoay rực rỡ ở chóp!
+      [
+        { col: "#fde047", dy: 0, w: 2.4 },
+        { col: "#f472b6", dy: -0.45, w: 1.7 },
+        { col: "#38bdf8", dy: 0.45, w: 1.7 }
+      ].forEach(st => {
+        ctx.strokeStyle = st.col; ctx.lineWidth = st.w; ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(0, st.dy * tr * 0.4);
+        ctx.bezierCurveTo(tr * 1.2, st.dy * tr + wag2 * 0.7, tr * 2.5, st.dy * tr * 0.6 - wag2 * 0.5, tr * 3.65, wag3 * 0.7);
+        ctx.stroke();
+      });
+      // 3 ngôi sao nhỏ rải dọc đuôi sao băng
+      [[1.1, -0.58, 0.36, "#fef08a"], [2.05, 0.62, 0.34, "#f9a8d4"], [2.85, -0.48, 0.38, "#7dd3fc"]].forEach(([sx, sy, sr, col]) => {
+        ctx.save();
+        ctx.translate(tr * sx, tr * sy + wag2 * 0.3);
+        ctx.rotate(timeSec * 4 + sx);
+        drawStarShape(tr * sr, tr * sr * 0.45);
+        ctx.fillStyle = col; ctx.fill();
+        ctx.restore();
+      });
+      // Ngôi sao 5 cánh 2 lớp lớn ở chóp đuôi
+      ctx.save();
+      ctx.translate(tr * 3.85, wag3 * 0.7);
       ctx.rotate(timeSec * 3.5);
-      drawStarShape(tr * 1.15, tr * 0.48);
+      drawStarShape(tr * 1.32, tr * 0.54);
       ctx.fillStyle = "#fde047"; ctx.fill();
-      ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.1; ctx.stroke();
-      drawStarShape(tr * 0.58, tr * 0.25);
+      ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.2; ctx.stroke();
+      drawStarShape(tr * 0.66, tr * 0.28);
       ctx.fillStyle = "#f472b6"; ctx.fill();
+      ctx.restore();
     } else if (pgd.headType === "lantern") {
-      // 🏮 Nắp đèn lồng chạm vàng + hạt ngọc đỏ + chùm tua rua mềm mại
-      ctx.fillStyle = "#ff5400";
-      ctx.strokeStyle = "#ffd13b"; ctx.lineWidth = 1.2;
-      ctx.fillRect(0, -tr * 0.48, tr * 0.52, tr * 0.96);
-      ctx.strokeRect(0, -tr * 0.48, tr * 0.52, tr * 0.96);
+      // 🏮 ĐÈN LỒNG HỘI AN MINI + TUA RUA LỤA DÀI: Dây treo vàng -> đèn lồng nhỏ sáng rực -> ngọc đỏ -> 5 sợi tua dài!
+      ctx.strokeStyle = "#ffd13b"; ctx.lineWidth = 2.0;
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(tr * 0.75, wag2 * 0.25); ctx.stroke();
+      // Đèn lồng mini giữa đuôi
+      const lx = tr * 1.45, ly = wag2 * 0.42;
+      ctx.fillStyle = "#ff5400"; ctx.strokeStyle = "#ffd13b"; ctx.lineWidth = 1.3;
+      ctx.beginPath(); ctx.ellipse(lx, ly, tr * 0.78, tr * 0.62, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "rgba(255, 240, 138, 0.55)";
+      ctx.beginPath(); ctx.ellipse(lx, ly, tr * 0.38, tr * 0.44, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#ffd13b";
+      ctx.fillRect(lx - tr * 0.88, ly - tr * 0.28, tr * 0.20, tr * 0.56);
+      ctx.fillRect(lx + tr * 0.68, ly - tr * 0.28, tr * 0.20, tr * 0.56);
+      // Hạt ngọc đỏ + 5 sợi tua rua vàng-cam dài uốn lượn
       ctx.fillStyle = "#dc2626";
-      ctx.beginPath(); ctx.arc(tr * 0.65, 0, tr * 0.28, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = "#ffd13b"; ctx.lineWidth = 1.8; ctx.lineCap = "round";
-      [-0.5, -0.16, 0.16, 0.5].forEach(sp => {
-        ctx.beginPath(); ctx.moveTo(tr * 0.80, sp * tr * 0.45); ctx.lineTo(tr * 1.98, sp * tr * 1.25); ctx.stroke();
+      ctx.beginPath(); ctx.arc(lx + tr * 1.02, ly, tr * 0.28, 0, Math.PI * 2); ctx.fill();
+      [-0.60, -0.30, 0, 0.30, 0.60].forEach((sp, idx) => {
+        ctx.strokeStyle = idx % 2 === 0 ? "#ffd13b" : "#ff6b35";
+        ctx.lineWidth = 1.8; ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(lx + tr * 1.22, ly + sp * tr * 0.32);
+        ctx.quadraticCurveTo(lx + tr * 2.15, wag3 + sp * tr * 1.10, lx + tr * 3.15, wag3 * 1.25 + sp * tr * 1.48);
+        ctx.stroke();
       });
     }
     ctx.restore();
@@ -7274,10 +7400,10 @@ function renderBackground(timeSec) {
 }
 
 /* ============================================================================
- * 8B. AMBIENT SNAKE CHATTER (NÓI ĐẠO LÝ & CẢM THÁN 1 MÌNH THEO THỨ HẠNG!)
+ * 8B. AMBIENT SNAKE CHATTER (205+ CÂU NÓI ĐẠO LÝ & CẢM THÁN THEO THỨ HẠNG!)
  * ============================================================================ */
 const SNAKE_CHATTER_LINES = {
-  // Top 1–3: Ra vẻ tiền bối, đạo lý bề trên, tự tin sang chảnh
+  // Top 1–3 (45 câu): Ra vẻ tiền bối, đạo lý bề trên, tự tin sang chảnh
   high: [
     "Đứng trên đỉnh cao mới thấy... gió hơi lạnh 😎",
     "Thành công là thói quen thôi, có gì đâu mà bất ngờ 👑",
@@ -7287,18 +7413,83 @@ const SNAKE_CHATTER_LINES = {
     "Tầm nhìn từ trên này rộng hẳn ra các bạn ạ 🧐",
     "Không cần chạy nhanh, chỉ cần tụi kia chạy chậm hơn 😌",
     "Đẳng cấp là mãi mãi, phong độ chỉ là chuyện nhỏ 👑",
-    "Ai rồi cũng phải ngước nhìn thôi, quen dần đi nha 😎"
+    "Ai rồi cũng phải ngước nhìn thôi, quen dần đi nha 😎",
+    "Muốn ngồi ở vị trí không ai ngồi được, phải chịu được cảm giác cô đơn này 😌",
+    "Đừng hỏi bí quyết, vì nói ra các bạn cũng không làm kịp đâu 😏",
+    "Lúc các bạn còn đang khởi động thì mình đã tới vạch đích tinh thần rồi ✨",
+    "Sóng gió chỉ làm mình đẹp trai thêm thôi 😎",
+    "Trời sinh ra mình để dẫn đường, không phải để đi theo 👑",
+    "Ở trên này không khí trong lành hơn hẳn dưới kia nha 🧐",
+    "Cứ cố gắng đi các em, biết đâu mai mốt thấy được cái đuôi của anh 😏",
+    "Kẻ mạnh không bao giờ phàn nàn, chỉ lặng lẽ ăn hết quà 😌",
+    "Người ta gọi là may mắn, mình gọi đó là thực lực đỉnh cao ✨",
+    "Đi trước thời đại một bước nên đôi khi hơi trống trải 😎",
+    "Vương miện hơi nặng, nhưng cổ mình khỏe lắm 👑",
+    "Khi bạn đủ giỏi, mọi thứ tự nhiên sẽ xoay quanh bạn 🧐",
+    "Đừng chạy theo hào quang của người khác, hãy như mình — tự phát sáng ✨",
+    "Mình không cạnh tranh với ai, mình chỉ đang vượt qua chính mình thôi 😌",
+    "Thấy mấy bạn phía sau cố gắng cũng thương, nhưng nhường thì không nha 😏",
+    "Trên đỉnh vinh quang ít bạn lắm, toàn gió với mây thôi 😎",
+    "Đôi khi muốn đi chậm lại cho vui, mà bản năng chiến thắng không cho phép 👑",
+    "Hào quang rực rỡ quá, các bạn nhớ đeo kính râm nha ✨",
+    "Người dẫn đầu luôn nhìn thấy cơ hội trước khi người khác kịp mở mắt 🧐",
+    "Bình tĩnh, tự tin, không cay cú — bí kíp của bậc đế vương đó 😌",
+    "Núi cao còn có núi cao hơn, và ngọn núi đó chính là mình 😎",
+    "Đứng đây hóng mát một xíu, mấy bạn phía dưới cứ từ từ bò lên 😏",
+    "Lịch sử chỉ nhớ tên người đứng đầu thôi các bạn trẻ ạ 👑",
+    "Thấy mình chạy nhẹ nhàng vậy thôi chứ nội công thâm hậu lắm ✨",
+    "Không cần nói nhiều, cứ nhìn bảng xếp hạng là hiểu 😌",
+    "Mình đi qua đâu là tỏa sáng tới đó, khổ tâm ghê 😎",
+    "Học cách làm quen với vị trí số 1 cũng cần bản lĩnh lắm đó 🧐",
+    "Có những người sinh ra để làm nền, có người sinh ra để làm tâm điểm 👑",
+    "Gió tầng nào gặp mây tầng đó, mình đang ở tầng khí quyển rồi 😏",
+    "Đừng ghen tị với ánh hào quang, hãy hỏi mình đã luyện bao lâu ✨",
+    "Cảm giác nhìn xuống toàn sân nó cứ gọi là thư thái làm sao 😌",
+    "Ai muốn vượt mình thì nhớ xin phép trước một tiếng nha 😎",
+    "Bản lĩnh thực sự là dẫn đầu mà mặt vẫn tỉnh bơ 🧐",
+    "Làm vua không dễ, nhưng làm quen rồi thì thấy cũng nhàn 👑",
+    "Tốc độ của mình là giới hạn mơ ước của bao nhiêu con rắn 😏",
+    "Hôm nay thời tiết đẹp, rất hợp để tiếp tục thống trị ✨"
   ],
-  // Top 4–6: Tự tin, hơi ra vẻ nhưng vẫn đạo lý điềm đạm
+  // Top 4–6 (35 câu): Tự tin, hơi ra vẻ nhưng vẫn đạo lý điềm đạm
   upper: [
     "Đứng gần đỉnh rồi, hít thở sâu giữ phong thái 😌",
     "Người giỏi không cần ồn ào, cứ lặng lẽ mà đi tới ✨",
     "Hơn nhau ở cái bản lĩnh chứ không phải may mắn 🧐",
     "Thấy lưng Top 1 rồi đó, để xem trụ được bao lâu 😏",
     "Cứ đi đúng hướng, vinh quang sẽ tự tìm tới mình 😎",
-    "Bình tĩnh là vũ khí tối thượng của kẻ mạnh 🧘"
+    "Bình tĩnh là vũ khí tối thượng của kẻ mạnh 🧘",
+    "Không vội, quân tử báo thù... à nhầm, quân tử lên Top không vội 😌",
+    "Đang giấu bài thôi, tung hết sức là tụi trên hết hồn liền 😏",
+    "Nhịp độ ổn định mới là chân ái của đường dài ✨",
+    "Mình chỉ đang giữ sức cho cú bứt phá cuối ngày thôi 😎",
+    "Cao thủ thực sự luôn ẩn mình ở nhóm dẫn đầu 🧐",
+    "Top trên coi chừng nha, mình đang áp sát rất êm đó 😏",
+    "Điềm đạm, chắc chắn, không để sơ hở một giây nào 😌",
+    "Người thành công luôn biết chọn đúng thời điểm để tỏa sáng ✨",
+    "Phong độ này mà giữ tới tối thì kiểu gì cũng có chuyện hay 😎",
+    "Đừng đánh giá thấp kẻ đang đi ngay sau lưng bạn 🧐",
+    "Hôm nay cảm giác tay lái mượt mà lạ thường 😌",
+    "Muốn đi xa phải biết giữ nhịp, đừng chạy loạn lên như mấy con kia 😏",
+    "Tầm này chỉ cần thêm chút gió là bay thẳng lên ngai vàng ✨",
+    "Chiến lược đúng quan trọng hơn chạy hùng hục 😎",
+    "Mình thích cái cảm giác săn đuổi thế này, rất kích thích 🧐",
+    "Cứ để tụi Top 1 tự mãn đi, lát nữa bất ngờ mới vui 😏",
+    "Sự kiên trì kết hợp với đẳng cấp là công thức bất bại 😌",
+    "Mọi bước đi hôm nay đều nằm trong tính toán hết rồi ✨",
+    "Đứng đây quan sát thế cục rõ mồn một 😎",
+    "Hơi thở đều, mắt sắc, mục tiêu rõ ràng — chuẩn bài cao thủ 🧘",
+    "Không cần phô trương, kết quả cuối ngày sẽ nói thay tất cả 🧐",
+    "Cơ hội luôn dành cho người biết kiên nhẫn rình mồi 😏",
+    "Vừa đủ nhanh để dẫn trước, vừa đủ chậm để không mất sức 😌",
+    "Thế trận này mình nắm trong lòng bàn tay rồi ✨",
+    "Đường đua còn dài, ai cười cuối mới là người thắng lớn 😎",
+    "Cứ nhẹ nhàng mà tiến, áp lực để tụi phía trên lo 🧐",
+    "Một bước nữa thôi là chạm ngưỡng huyền thoại rồi 😏",
+    "Kỷ luật tạo nên sức mạnh, hôm nay mình rất kỷ luật 😌",
+    "Ngắm vương miện từ khoảng cách này thấy cũng vừa đầu mình phết ✨"
   ],
-  // Top 7–10: Đạo lý cuộc đời chung chung, cảm thán chill nhẹ
+  // Top 7–10 (45 câu): Đạo lý cuộc đời chung chung, cảm thán chill nhẹ
   mid: [
     "Đời là những chuyến đi, chậm xíu để ngắm hoa 🌸",
     "Hạnh phúc là biết đủ... nhưng nhiều hơn xíu càng tốt 🤔",
@@ -7308,9 +7499,45 @@ const SNAKE_CHATTER_LINES = {
     "Mỗi ngày là một bài học... mà học hoài chưa thuộc 😅",
     "Đứng giữa bảng cho an toàn, gió không thổi tới 🍃",
     "Nhân sinh như mộng, ăn được miếng nào hay miếng đó 🍡",
-    "Chậm mà chắc... chắc là hơi chậm thiệt 😂"
+    "Chậm mà chắc... chắc là hơi chậm thiệt 😂",
+    "Sống ở đời quan trọng nhất là tinh thần thoải mái 🌿",
+    "Trời xanh mây trắng, lòng mình cũng thanh thản lạ kỳ ☁️",
+    "Đôi khi dừng lại một nhịp để xem mình đang trườn đi đâu 🤔",
+    "Tiền bạc điểm số như phù du, niềm vui mới là vĩnh cửu 🌸",
+    "Người khôn ngoan là người biết giữ cân bằng giữa sân 🍃",
+    "Chạy nhanh quá dễ chóng mặt, cứ vừa vừa thôi cho khỏe 😌",
+    "Cuộc đời giống như nồi bánh chưng, phải nấu từ từ mới chín 🍡",
+    "Đừng so sánh mình với ai, mỗi con rắn có một vẻ đẹp riêng ✨",
+    "Hôm nay trời đẹp quá, tự dưng muốn làm thơ ghê 🌸",
+    "Ở giữa bảng vừa nhìn được người trên, vừa ngó được người dưới 👀",
+    "Thắng không kiêu, bại không nản, hòa thì... càng khỏe 😅",
+    "Đời người có mấy lần vui, cứ ăn ngon ngủ kỹ trước đã 🍃",
+    "Nhiều khi muốn bứt phá lắm, mà thấy ở đây cũng ấm êm 😌",
+    "Vạn vật tùy duyên, quà tới miệng thì mình ăn thôi 🧧",
+    "Nước chảy bèo trôi, mình trôi tới đâu hay tới đó 🌊",
+    "Đứng lưng chừng dốc ngắm cảnh cũng nên thơ phết 🌸",
+    "Kẻ thức thời mới là trang tuấn kiệt, mình đang thức thời đây 🤔",
+    "Sống chậm lại, yêu thương nhiều hơn, ăn quà đều hơn 🍃",
+    "Trên có trời cao, dưới có đất dày, ở giữa có mình 😌",
+    "Đôi khi bình yên là không bị ai chú ý quá mức ☁️",
+    "Có thực mới vực được đạo, đi kiếm thêm miếng bánh đã 🍡",
+    "Mọi chuyện rồi sẽ ổn thôi, nếu chưa ổn thì... chưa tới cuối ngày 😅",
+    "Cuộc sống không cần quá hoàn hảo, chỉ cần vui vẻ là đủ 🌸",
+    "Ngẫm lại thấy tụi kia bon chen quá, mình chill vậy lại sướng 🍃",
+    "Cây cao thì gió lớn, cây vừa vừa như mình đỡ bị bật gốc 😌",
+    "Hôm nay không vội, ngày mai cũng không vội, cứ tà tà 🌊",
+    "Triết lý sống của mình: thấy quà thì ăn, thấy rượu thì né 🤔",
+    "Đường đời quanh co, uốn lượn cho dẻo cái lưng đã 😅",
+    "Thế gian rộng lớn, được gặp nhau trên sân này đã là duyên 🌸",
+    "Bình tĩnh sống, rồi mọi thứ tốt đẹp sẽ tự tìm tới 🍃",
+    "Tâm bất biến giữa dòng đời vạn biến... à khoan, có bao lì xì kìa! 🧧",
+    "Đôi khi hạnh phúc chỉ đơn giản là không bị ai ủi văng 😌",
+    "Sông có khúc, người có lúc, rắn có... lúc nhanh lúc chậm 🌊",
+    "Nghĩ nhiều làm gì cho nhức đầu, cứ vui đi đã 🌸",
+    "An nhiên tự tại giữa vòng xoáy điểm số 🍃",
+    "Giữa muôn trùng sóng gió, ta vẫn giữ nụ cười trên môi 😌"
   ],
-  // Top 11–14 (Nhánh tiêu cực hài hước / thở dài 1 mình)
+  // Top 11–14 (40 câu): Tiêu cực hài hước / thở dài cảm thán 1 mình
   lowNeg: [
     "Ủa mấy con kia ăn cái gì mà chạy dữ vậy trời 😩",
     "Thôi xong, kiếp này chắc làm nền cho tụi nó rồi 🥲",
@@ -7318,9 +7545,42 @@ const SNAKE_CHATTER_LINES = {
     "Đời bất công quá, sao quà toàn rơi chỗ tụi Top trên 😭",
     "Hôm nay hệ tâm linh không độ mình rồi... 🫠",
     "Đứng dưới nhìn lên mỏi cổ quá mấy bạn ơi 😩",
-    "Thôi trườn từ từ cho đỡ tốn sức, mệt mỏi ghê 😮‍💨"
+    "Thôi trườn từ từ cho đỡ tốn sức, mệt mỏi ghê 😮‍💨",
+    "Sao mình ăn bao nhiêu mà điểm vẫn đứng im vậy ta 🥲",
+    "Hình như hôm nay mình ra đường bước nhầm chân trái 😭",
+    "Nhìn tụi nó bay vèo vèo mà thấy tủi thân ngang 🫠",
+    "Có ai bán vé máy bay lên Top 1 không cho mình mua với 😩",
+    "Cố lắm rồi mà cái thân nó cứ nặng trịch 😮‍💨",
+    "Đời mình sao toàn gặp chuyện éo le vậy trời 🥲",
+    "Vừa định ăn miếng bánh thì con khác hốt mất tiêu 😭",
+    "Thôi chắc hôm nay đi dạo cho khỏe người chứ đua gì nổi 🫠",
+    "Cảm giác làm người đến sau nó buồn man mác làm sao 😩",
+    "Sao mấy con kia có cánh bay còn mình lạch bạch thế này 😮‍💨",
+    "Nản nhẹ một chút... à không, nản hơi nhiều 🥲",
+    "Kiếp nạn thứ 82 của mình là bị tụi nó bỏ xa quá 😭",
+    "Ai đó kéo mình lên với, ở dưới này tối quá 🫠",
+    "Chạy hết ga rồi mà nhìn lại vẫn thấy mình chậm nhất 😩",
+    "Thở dài một cái cho vơi bớt nỗi sầu nhân thế 😮‍💨",
+    "Chắc trời định hôm nay cho mình đi cổ vũ tụi nó rồi 🥲",
+    "Ủa sao cứ hễ mình tới gần là quà biến mất vậy trời 😭",
+    "Tâm trạng hôm nay giống như cái lá rụng mùa thu 🫠",
+    "Đôi lúc chỉ muốn cuộn tròn lại ngủ một giấc cho quên đời 😩",
+    "Mình đã làm gì nên tội mà hạng cứ tụt hoài vậy 😮‍💨",
+    "Nhìn khoảng cách điểm mà nước mắt rưng rưng 🥲",
+    "Thôi không mơ mộng nữa, chấp nhận số phận vậy 😭",
+    "Hôm nay năng lượng về âm vô cực rồi mấy bạn ơi 🫠",
+    "Bò nãy giờ rã rời cả 4 cái chân mà vẫn ở cuối bảng 😩",
+    "Ước gì bảng xếp hạng lộn ngược lại cho mình vui một giây 😮‍💨",
+    "Trời ơi là trời, sao số mình nó hẩm hiu thế này 🥲",
+    "Cứ tưởng sắp vượt lên được, ai dè lại bị ủi văng ra 😭",
+    "Hết cứu rồi, ca này bác sĩ cũng lắc đầu 🫠",
+    "Đứng đây hít bụi của tụi Top trên từ sáng tới giờ 😩",
+    "Càng cố càng thấy xa bờ, buồn ghê gớm 😮‍💨",
+    "Sao người ta tỏa sáng còn mình cứ mờ nhạt thế này 🥲",
+    "Thôi kệ đi, buồn thêm chút nữa rồi... buồn tiếp 😭",
+    "Chẳng hiểu sao hôm nay cảm thấy cô đơn dưới đáy xã hội 🫠"
   ],
-  // Top 11–14 (Nhánh tự khuyên nhủ, động viên bản thân)
+  // Top 11–14 (40 câu): Tự khuyên nhủ, động viên bản thân
   lowPos: [
     "Không sao đâu, vạn sự khởi đầu nan mà cố lên! 💪",
     "Chậm xíu không có nghĩa là thua, giữ bình tĩnh nào 🌱",
@@ -7328,12 +7588,55 @@ const SNAKE_CHATTER_LINES = {
     "Mình chỉ đang lấy đà thôi, lát nữa bứt phá cho xem 😤",
     "Đừng nhìn người khác, hôm nay tốt hơn hôm qua là được ✨",
     "Ngã ở đâu đứng dậy ở đó, nhỏ nhưng có võ nha! 🐣",
-    "Hít sâu nào, rồi cũng đến lượt mình tỏa sáng thôi 🌟"
+    "Hít sâu nào, rồi cũng đến lượt mình tỏa sáng thôi 🌟",
+    "Thất bại là mẹ thành công, cố thêm chút nữa nào mình ơi! 💪",
+    "Chỉ cần không bỏ cuộc thì mọi chuyện đều còn cơ hội 🌱",
+    "Mưa nào rồi cũng tạnh, hạng nào rồi cũng sẽ lên! 🌈",
+    "Tự tin lên nào, mình dễ thương nhất sân này rồi còn gì ✨",
+    "Chậm mà bền bỉ, biết đâu cuối ngày lại lội ngược dòng 🔥",
+    "Đừng buồn nha, mỗi bước đi nhỏ đều có ý nghĩa của nó 🐣",
+    "Giữ vững niềm tin, phép màu luôn đến vào phút chót 🌟",
+    "Hôm nay khó khăn là để rèn ý chí thép cho mình đó! 💪",
+    "Không ai ở dưới đáy mãi đâu, chuẩn bị bật lên nào 🌱",
+    "Cười lên một cái cho đời tươi rồi mình chạy tiếp! 😊",
+    "Tập trung vào đường của mình, đừng để áp lực làm lung lay ✨",
+    "Nhỏ bé nhưng ý chí không hề nhỏ bé chút nào! 🔥",
+    "Chậm một bước để tiến ba bước, cố lên tôi ơi! 😤",
+    "Còn thở là còn gỡ, chưa tới 20h là chưa biết ai thắng đâu! 💪",
+    "Đừng tự ti, bông hoa nở muộn thường là bông hoa đẹp nhất 🌸",
+    "Mỗi lần bị ủi văng là một lần mình mạnh mẽ hơn 🌱",
+    "Tin vào bản thân đi, bên trong mình có sức mạnh tiềm ẩn đó! ⚡",
+    "Cứ tích tiểu thành đại, từng điểm một rồi sẽ hóa rồng 🐉",
+    "Thở đều nào, giữ cái đầu lạnh và trái tim nóng! 🔥",
+    "Hôm nay là bài tập luyện, lát nữa mới là lúc trình diễn thật 🌟",
+    "Không sao hết, miễn mình cố gắng hết sức là đáng tự hào rồi 💪",
+    "Ánh sáng ở cuối đường hầm đang chờ mình phía trước ✨",
+    "Đừng bỏ lỡ một miếng quà nào nữa, tập trung cao độ lên! 😤",
+    "Lửa thử vàng, gian nan thử sức — mình là vàng thật mà! 🪙",
+    "Dù ai nói ngả nói nghiêng, lòng ta vẫn vững như kiềng ba chân 🌱",
+    "Tự ôm bản thân một cái rồi chiến tiếp nào! 🤗",
+    "Chỉ cần tiến lên 1% mỗi phút là cuối ngày khác hẳn liền 🔥",
+    "Đừng sợ chậm, chỉ sợ đứng yên — mình vẫn đang đi tới mà! 💪",
+    "Vận may đang trên đường tới rồi, ráng chờ thêm chút nữa 🌟",
+    "Hôm nay gieo hạt kiên trì, lát nữa gặt quả ngọt nha 🌱",
+    "Bình minh luôn đến sau đêm tối nhất, cố lên nào! ☀️",
+    "Mình làm được, chắc chắn mình sẽ lội ngược dòng ngoạn mục! 🔥",
+    "Mạnh mẽ lên bé rắn ơi, cả thế giới đang cổ vũ mình đó! ✨"
   ]
 };
 
-let snakeChatterNextCd = 2.2;
+let snakeChatterNextCd = 2.0;
 let lastChatterCode = "";
+const recentChatterLines = [];
+
+function pickNonRepeatingLine(pool) {
+  const fresh = pool.filter(line => !recentChatterLines.includes(line));
+  const src = fresh.length ? fresh : pool;
+  const chosen = src[Math.floor(Math.random() * src.length)];
+  recentChatterLines.push(chosen);
+  if (recentChatterLines.length > 45) recentChatterLines.shift();
+  return chosen;
+}
 
 function updateSnakeChatter(dt, rankMap) {
   if (!arenaSnakes.length || lineupMode) return;
@@ -7379,7 +7682,7 @@ function updateSnakeChatter(dt, rankMap) {
       tone = "low_pos";
     }
   }
-  pick.chatText = pool[Math.floor(Math.random() * pool.length)];
+  pick.chatText = pickNonRepeatingLine(pool);
   pick.chatTone = tone;
   pick.chatDur = 4.8;
   pick.chatTimer = 4.8;
