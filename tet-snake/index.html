@@ -3595,22 +3595,46 @@ function drawStage3LightningArcs(segments, baseR, mScale, timeSec, phaseSeed = 0
     strokeThinBolt(twinPts, subCol, 0.95, 2.4, 0.72);
   }
 
-  // 3. 2–3 nhánh sét rẽ dài vươn ra ngoài không trung tạo độ hoành tráng!
-  const forkIndices = [2, 5, 8];
+  // 3. Hệ thống nhiều nhánh sét rẽ 2 tầng (nhánh cấp 1 vươn dài + nhánh con cấp 2 tẽ ra như sét trời thật!)
+  const forkIndices = [1, 3, 4, 6, 7, 9];
   forkIndices.forEach((fi, idx) => {
     if (fi >= mainPts.length - 1) return;
     const f0 = mainPts[fi];
     const f1 = mainPts[fi + 1];
     const dirSign = idx % 2 === 0 ? sideSign : -sideSign;
-    const baseAng = Math.atan2(f1.y - f0.y, f1.x - f0.x) + dirSign * (0.65 + hash(strikeIdx * 17 + idx * 5) * 0.55);
-    const bLen = baseR * (1.8 + hash(strikeIdx * 29 + idx * 11) * 1.6);
-    const m1x = f0.x + Math.cos(baseAng) * bLen * 0.45;
-    const m1y = f0.y + Math.sin(baseAng) * bLen * 0.45;
-    const m2x = m1x + Math.cos(baseAng - dirSign * 0.45) * bLen * 0.42;
-    const m2y = m1y + Math.sin(baseAng - dirSign * 0.45) * bLen * 0.42;
-    const e1x = m2x + Math.cos(baseAng + dirSign * 0.30) * bLen * 0.38;
-    const e1y = m2y + Math.sin(baseAng + dirSign * 0.30) * bLen * 0.38;
-    strokeThinBolt([f0, { x: m1x, y: m1y }, { x: m2x, y: m2y }, { x: e1x, y: e1y }], idx === 1 ? subCol : col, 0.80, 2.0, 0.82);
+    const forkCol = colors[(strikeIdx + idx) % 3];
+    const baseAng = Math.atan2(f1.y - f0.y, f1.x - f0.x) + dirSign * (0.62 + hash(strikeIdx * 17 + idx * 5) * 0.62);
+    const bLen = baseR * (2.3 + hash(strikeIdx * 29 + idx * 11) * 2.1);
+
+    const m1x = f0.x + Math.cos(baseAng) * bLen * 0.38;
+    const m1y = f0.y + Math.sin(baseAng) * bLen * 0.38;
+    const ang2 = baseAng - dirSign * (0.35 + hash(strikeIdx * 31 + idx) * 0.28);
+    const m2x = m1x + Math.cos(ang2) * bLen * 0.36;
+    const m2y = m1y + Math.sin(ang2) * bLen * 0.36;
+    const ang3 = ang2 + dirSign * (0.28 + hash(strikeIdx * 37 + idx) * 0.25);
+    const e1x = m2x + Math.cos(ang3) * bLen * 0.34;
+    const e1y = m2y + Math.sin(ang3) * bLen * 0.34;
+
+    // Nhánh chính cấp 1 (mỏng, dài, gãy khúc 3 đoạn)
+    strokeThinBolt([f0, { x: m1x, y: m1y }, { x: m2x, y: m2y }, { x: e1x, y: e1y }], forkCol, 0.90, 2.2, 0.88);
+
+    // Nhánh con cấp 2 tẽ ra từ giữa nhánh cấp 1 (siêu mảnh tạo hình cây sét!)
+    const subAng1 = ang2 + dirSign * (0.48 + hash(strikeIdx * 41 + idx) * 0.32);
+    const subLen1 = bLen * 0.48;
+    const s1x = m1x + Math.cos(subAng1) * subLen1 * 0.55;
+    const s1y = m1y + Math.sin(subAng1) * subLen1 * 0.55;
+    const s2x = s1x + Math.cos(subAng1 - dirSign * 0.32) * subLen1 * 0.52;
+    const s2y = s1y + Math.sin(subAng1 - dirSign * 0.32) * subLen1 * 0.52;
+    strokeThinBolt([{ x: m1x, y: m1y }, { x: s1x, y: s1y }, { x: s2x, y: s2y }], colors[(strikeIdx + idx + 1) % 3], 0.62, 1.5, 0.72);
+
+    // Nhánh con cấp 2 thứ hai ở gần ngọn (cho các nhánh chẵn thêm độ tỏa!)
+    if (idx % 2 === 0) {
+      const subAng2 = ang3 - dirSign * (0.52 + hash(strikeIdx * 43 + idx) * 0.25);
+      const subLen2 = bLen * 0.36;
+      const t1x = m2x + Math.cos(subAng2) * subLen2;
+      const t1y = m2y + Math.sin(subAng2) * subLen2;
+      strokeThinBolt([{ x: m2x, y: m2y }, { x: t1x, y: t1y }], "#ffffff", 0.55, 1.3, 0.68);
+    }
   });
 
   // 4. Tia chớp sao 4 cánh sắc nét ở đầu phóng & điểm chớp hiện tại!
