@@ -1848,13 +1848,24 @@ const MY_TAB_ID = "tab-" + Math.random().toString(36).slice(2, 10) + "-" + Date.
 let cloudHostId = "";
 let cloudHostHeartbeat = 0;
 let cloudHostIsAdmin = false;
-const HOST_LEASE_TIMEOUT_MS = 45000;
+let lastRenderLoopMs = Date.now();
+let lastRemoteTotalScore = -1;
+let lastRemoteScoreChangeMs = Date.now();
+const HOST_LEASE_TIMEOUT_MS = 25000;
+
+function isTabActivelyRendering() {
+  return !document.hidden && (Date.now() - lastRenderLoopMs < 5000);
+}
 
 function isCloudHost() {
   // Tuyệt đối không nhận làm Host trước khi kéo xong trạng thái Cloud lần đầu (chống tab mới mở ghi đè 0 lên Cloud!)
   if (!cloudInitialPullDone) return false;
-  const leaseExpired = !cloudHostId || (Date.now() - cloudHostHeartbeat > HOST_LEASE_TIMEOUT_MS);
-  if (leaseExpired || cloudHostId === MY_TAB_ID) return true;
+  // Tab đang chạy ngầm / bị trình duyệt tạm dừng khung hình KHÔNG được giữ quyền Host (tránh đẩy điểm đứng im làm tụt điểm máy khác!)
+  if (!isTabActivelyRendering()) return false;
+  const nowMs = Date.now();
+  const leaseExpired = !cloudHostId || (nowMs - cloudHostHeartbeat > HOST_LEASE_TIMEOUT_MS);
+  const remoteHostFrozen = !raceFinished && !!cloudHostId && cloudHostId !== MY_TAB_ID && lastRemoteTotalScore >= 0 && (nowMs - lastRemoteScoreChangeMs > 30000);
+  if (leaseExpired || remoteHostFrozen || cloudHostId === MY_TAB_ID) return true;
   // Nếu máy QLKV mở và Host hiện tại chỉ là máy PGD thường -> QLKV tiếp quản làm Host chính (2 tab QLKV ko tranh nhau!)
   if (isAdminUnlocked && !cloudHostIsAdmin) return true;
   return false;
@@ -5983,14 +5994,19 @@ function updateArena(dt) {
           const catchupBonus = getCatchupBoost(s.pgd);
           const catchupScoreMult = catchupBonus > 0 ? (1 + catchupBonus * 0.75) : 1;
           const gainedPts = Math.round(f.pts * catchupScoreMult);
+          let nextScore = s.pgd.arenaScore + gainedPts;
           if (!hasBusinessActivity(s.pgd)) {
             // Luật "0 phát sinh không nở": kén dừng chờ ở 29,9% cho đến khi có số phát sinh!
-            s.pgd.arenaScore = Math.min(s.pgd.arenaScore + gainedPts, COCOON_SCORE_CAP);
+            nextScore = Math.min(nextScore, COCOON_SCORE_CAP);
           } else if (!raceFinished && finishOrder.length < 2 && _isOutsideTop5Metric(s.pgd)) {
-            s.pgd.arenaScore = Math.min(s.pgd.arenaScore + gainedPts, RACE_TARGET_PTS - 1);
-          } else {
-            s.pgd.arenaScore += gainedPts;
+            nextScore = Math.min(nextScore, RACE_TARGET_PTS - 1);
           }
+          // Nếu máy này là Viewer (đang xem theo Host trên Cloud): chỉ cho nhích tối đa +80đ giữa các nhịp đồng bộ để tránh vọt quá xa rồi bị giật lùi!
+          if (!isCloudHost() && lastCloudLiveScores && typeof lastCloudLiveScores[s.pgd.code] === "number") {
+            const viewerCap = Math.max(s.pgd.arenaScore, lastCloudLiveScores[s.pgd.code] + 80);
+            nextScore = Math.min(nextScore, viewerCap);
+          }
+          s.pgd.arenaScore = nextScore;
           s.targetLen = computeTargetSnakeLen(s.pgd);
           const newEvo = getEvolutionInfo(s.pgd);
           if (newEvo.stage > (s.lastEvoStage ?? -1)) {
@@ -6477,6 +6493,7 @@ function renderBackground(timeSec) {
 }
 
 function renderLoop(ts) {
+  lastRenderLoopMs = Date.now();
   // Tự kiểm tra kích thước khung thực tế mỗi khung hình -> chống tuyệt đối lỗi kéo giãn dọc/ngang trên điện thoại!
   if (canvas.parentElement) {
     const cw = Math.round(canvas.parentElement.clientWidth);
@@ -6899,6 +6916,10 @@ function applyCloudLiveState(remote) {
   // Chặn tuyệt đối trường hợp tab cũ chưa F5 của máy PGD gửi resetNonce giữa ngày làm mất điểm!
   const isLegitReset = !!remote.resetByAdmin || rNonce <= (eightAmMs + 60000);
   const remoteTotalScore = remote.scores ? Object.values(remote.scores).reduce((s, v) => s + (Number(v) || 0), 0) : 0;
+  if (remoteTotalScore !== lastRemoteTotalScore) {
+    lastRemoteTotalScore = remoteTotalScore;
+    lastRemoteScoreChangeMs = Date.now();
+  }
   const localTotalScore = pgdState.reduce((s, p) => s + (Number(p.arenaScore) || 0), 0);
 
   if (rNonce > localResetNonce && (isLegitReset || localTotalScore === 0)) {
@@ -6940,11 +6961,16 @@ function applyCloudLiveState(remote) {
       }
       if (finishOrder.length >= 2) raceFinished = true;
     }
+    const remoteHostIsFrozen = !raceFinished && (Date.now() - lastRemoteScoreChangeMs > 30000);
     pgdState.forEach(p => {
       if (remote.scores && typeof remote.scores[p.code] === "number") {
-        // Nếu là máy Viewer (ko phải Host): bám ĐÚNG điểm chuẩn của Host trên Cloud (chống 10 máy cộng dồn nhân tốc độ!)
-        // Nếu là Host: lấy max để ko bao giờ tụt điểm
-        p.arenaScore = amHost ? Math.max(p.arenaScore, remote.scores[p.code]) : remote.scores[p.code];
+        const rScore = remote.scores[p.code];
+        // Không bao giờ giật tụt điểm khi chênh lệch nhỏ (<= 150đ) hoặc khi Host cũ đang bị treo/chạy ngầm!
+        if (amHost || remoteHostIsFrozen || rScore >= p.arenaScore || (p.arenaScore - rScore) <= 150) {
+          p.arenaScore = Math.max(p.arenaScore, rScore);
+        } else {
+          p.arenaScore = rScore;
+        }
       }
       if (remote.wins && typeof remote.wins[p.code] === "number") {
         p.wins = Math.max(p.wins || 0, remote.wins[p.code]);
@@ -7023,6 +7049,8 @@ async function pullCloudRewards() {
 
 async function pushCloudLiveState(force = false, actionOnly = false) {
   if (cloudPushInFlight && !force) return;
+  // Tab chạy ngầm (requestAnimationFrame bị trình duyệt tạm dừng) tuyệt đối không đẩy điểm đứng im lên Cloud!
+  if (!force && !actionOnly && !isTabActivelyRendering()) return;
   const amHost = isCloudHost();
   // Chỉ duy nhất 1 Trọng Tài Chính (Host) được đẩy điểm đua lên Cloud!
   // Máy Viewer chỉ đẩy lên khi vừa thao tác Đóng băng / Nạp đầu rắn / Lái 120s (và giữ nguyên điểm chuẩn của Host!).
@@ -7078,9 +7106,9 @@ async function pushCloudLiveState(force = false, actionOnly = false) {
   }
 }
 
-// Tự đồng bộ 2 chiều qua Cloud Google Sheet (chỉ 1 Host đẩy điểm mỗi 15s, mọi máy kéo về mỗi 12s -> tốc độ chuẩn 100%!)
-setInterval(() => { pullCloudRewards(); }, 12000);
-setInterval(() => { pushCloudLiveState(false, false); }, 15000);
+// Tự đồng bộ 2 chiều qua Cloud Google Sheet (chỉ 1 Host đang mở màn hình đẩy điểm mỗi 8s, mọi máy kéo về mỗi 8s -> mượt, không giật lùi!)
+setInterval(() => { pullCloudRewards(); }, 8000);
+setInterval(() => { pushCloudLiveState(false, false); }, 8000);
 
 async function pushCloudRewards(archiveObj) {
   try {
