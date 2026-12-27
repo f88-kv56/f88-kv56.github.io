@@ -3480,6 +3480,102 @@ function drawInnerBodyFlow(segments, baseR, mScale, flowColor, accentColor, time
   ctx.restore();
 }
 
+// Helper vẽ tia sét MỎNG, DÀI, thưa gọn xen kẽ 3 màu (xanh dương, trắng, vàng) dành riêng cho bậc tiến hóa cuối (Cấp 3)!
+function drawStage3LightningArcs(segments, baseR, mScale, timeSec, phaseSeed = 0) {
+  if (!segments || segments.length < 6) return;
+  const maxIdx = segments.length - 1;
+  const colors = ["#38bdf8", "#ffffff", "#fde047"]; // Xanh dương, Trắng, Vàng
+
+  ctx.save();
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+
+  // Chỉ 2 khe sét lệch pha nhau (mỗi khe chớp nhẹ ~45% thời gian -> thưa thoáng, không dày đặc!)
+  for (let slot = 0; slot < 2; slot++) {
+    const cycleRate = slot === 0 ? 2.6 : 2.1;
+    const rawT = timeSec * cycleRate + phaseSeed * 1.37 + slot * 0.53;
+    const cycleIdx = Math.floor(rawT);
+    const localT = rawT - cycleIdx; // 0..1
+    // Chỉ hiện trong 42% đầu chu kỳ rồi nghỉ cho thoáng mắt
+    if (localT > 0.42) continue;
+    const alpha = localT < 0.08
+      ? (localT / 0.08)
+      : Math.max(0, 1 - (localT - 0.08) / 0.34);
+    if (alpha <= 0.04) continue;
+
+    // Chọn đoạn dài 45%–78% chiều dài thân rắn
+    const hash = (n) => {
+      const x = Math.sin(n * 127.1 + phaseSeed * 31.7 + slot * 17.3) * 43758.5453;
+      return x - Math.floor(x);
+    };
+    const startFrac = hash(cycleIdx * 3 + 1) * 0.28; // từ gần đầu/cổ
+    const spanFrac = 0.46 + hash(cycleIdx * 3 + 2) * 0.32; // tia dài dọc thân
+    const iStart = Math.max(1, Math.floor(startFrac * maxIdx));
+    const iEnd = Math.min(maxIdx, Math.max(iStart + 4, Math.floor((startFrac + spanFrac) * maxIdx)));
+
+    const col = colors[(cycleIdx + slot) % 3];
+    const sideSign = hash(cycleIdx * 5 + 3) > 0.5 ? 1 : -1;
+    const steps = 7;
+    const pts = [];
+    for (let st = 0; st <= steps; st++) {
+      const f = st / steps;
+      const fIdx = iStart + f * (iEnd - iStart);
+      const i0 = Math.floor(fIdx);
+      const i1 = Math.min(maxIdx, i0 + 1);
+      const fr = fIdx - i0;
+      const bx = segments[i0].x + (segments[i1].x - segments[i0].x) * fr;
+      const by = segments[i0].y + (segments[i1].y - segments[i0].y) * fr;
+      // Pháp tuyến dọc thân để tia sét lượn sát bên hông / xuyên dọc thân thật mảnh
+      const pPrev = segments[Math.max(0, i0 - 1)];
+      const pNext = segments[Math.min(maxIdx, i0 + 1)];
+      const dx = pNext.x - pPrev.x;
+      const dy = pNext.y - pPrev.y;
+      const len = Math.hypot(dx, dy) || 1;
+      const nx = -dy / len;
+      const ny = dx / len;
+      const env = Math.sin(f * Math.PI); // thu gọn 2 đầu tia về sát thân
+      const jitter = (st === 0 || st === steps)
+        ? 0
+        : (hash(cycleIdx * 13 + st * 7) * 2 - 1) * baseR * 1.15 * env + sideSign * baseR * 0.48 * env;
+      pts.push({ x: bx + nx * jitter, y: by + ny * jitter });
+    }
+
+    // Vẽ tia sét chính thật MỎNG (0.85–1.1px)
+    ctx.globalAlpha = 0.88 * alpha;
+    ctx.strokeStyle = col;
+    ctx.lineWidth = Math.max(0.75, 1.05 * mScale);
+    ctx.beginPath();
+    ctx.moveTo(pts[0].x, pts[0].y);
+    for (let p = 1; p < pts.length; p++) ctx.lineTo(pts[p].x, pts[p].y);
+    ctx.stroke();
+
+    // Lõi trắng siêu mảnh (0.5px) nếu tia đang là xanh dương hoặc vàng
+    if (col !== "#ffffff") {
+      ctx.globalAlpha = 0.72 * alpha;
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = Math.max(0.45, 0.55 * mScale);
+      ctx.stroke();
+    }
+
+    // 1 nhánh tẽ siêu mảnh nhỏ ở giữa tia (thưa gọn, tinh tế)
+    if (pts.length >= 5 && hash(cycleIdx * 11 + 4) > 0.35) {
+      const midPt = pts[3];
+      const nextPt = pts[4];
+      const bAng = Math.atan2(nextPt.y - midPt.y, nextPt.x - midPt.x) + sideSign * 0.65;
+      const bLen = baseR * (1.2 + hash(cycleIdx * 19) * 0.9);
+      ctx.globalAlpha = 0.65 * alpha;
+      ctx.strokeStyle = col;
+      ctx.lineWidth = Math.max(0.55, 0.7 * mScale);
+      ctx.beginPath();
+      ctx.moveTo(midPt.x, midPt.y);
+      ctx.lineTo(midPt.x + Math.cos(bAng) * bLen * 0.55, midPt.y + Math.sin(bAng) * bLen * 0.55);
+      ctx.lineTo(midPt.x + Math.cos(bAng - sideSign * 0.35) * bLen, midPt.y + Math.sin(bAng - sideSign * 0.35) * bLen);
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+
 // Helper vẽ 2 cặp chân chibi ngắn mũm mĩm (chân trước + chân sau) cử động nhịp nhàng theo bước chạy!
 function drawChibiPaws(segments, baseR, mScale, primaryColor, cuffColor, padColor, timeSec, phaseSeed, isDevil = false) {
   if (!segments || segments.length < 7) return;
@@ -3560,6 +3656,9 @@ function drawQlkvBossBodyAndHead(segments, angle, pgd, evo, evoStage, baseR, mSc
 
   // Vẽ đuôi mỏng thanh thoát (luôn hiện cả khi là Trứng <30% lẫn khi đã nở!)
   drawQlkvDevilTail(segments, baseR, mScale, isEgg, timeSec);
+  if (!isEgg && evoStage === 3) {
+    drawStage3LightningArcs(segments, baseR, mScale, timeSec, 5.6);
+  }
 
   if (isEgg) {
     // 😈 TRỨNG TIỂU QUỶ CUTE (<30%): tròn bóng tím-hồng, 2 sừng quỷ bo tròn nhỏ, cánh dơi mini & mặt lém lỉnh!
@@ -4695,6 +4794,9 @@ function drawTetSnake(segments, angle, pgd, isSpotlight, boostActive, timeSec, r
   const innerFlowSpeed = isSlowed ? 0.28 : (boostActive ? 1.05 : (0.48 + Math.max(0, evoStage) * 0.14));
   const innerPulseCount = (evoStage >= 2 || boostActive) ? 3 : 2;
   drawInnerBodyFlow(segments, baseR, mScale, innerFlowColor, innerAccentColor, timeSec + pgd.short.length * 0.17, innerFlowSpeed, innerPulseCount, evoStage >= 1 || boostActive);
+  if (evoStage === 3) {
+    drawStage3LightningArcs(segments, baseR, mScale, timeSec, pgd.short.length * 0.73);
+  }
 
   // ADORABLE KAWAII CHIBI TẾT HEADS (9 distinct cute styles: big sparkling eyes, rosy cheeks, cute hats/ears/flowers!)
   ctx.save();
