@@ -961,6 +961,20 @@
           <button class="btn sm" id="btnSortScore" style="flex:1;justify-content:center" onclick="setSidebarSortMode('score')">🏆 Xếp theo điểm</button>
           <button class="btn sm cyan" id="btnSortSpeed" style="flex:1;justify-content:center" onclick="setSidebarSortMode('speed')">⚡ Xếp theo tốc độ</button>
         </div>
+        <div id="qlkvNetTargetCard" style="margin-bottom:8px;padding:7px 9px;border-radius:10px;border:1px solid rgba(255,209,59,0.34);background:linear-gradient(135deg,rgba(220,38,38,0.14),rgba(255,209,59,0.08))">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap">
+            <label for="qlkvNetTargetInput" style="font-size:11px;font-weight:800;color:#ffd13b;white-space:nowrap">😈 Mục tiêu Net QLKV:</label>
+            <div style="display:flex;align-items:center;gap:4px">
+              <input class="input" id="qlkvNetTargetInput" type="number" min="1" step="50" value="1000" inputmode="numeric" onkeydown="if(event.key==='Enter'){saveQlkvNetTarget();}" style="width:78px;padding:3px 6px;font-size:12px;font-weight:800;text-align:right" title="Nhập mục tiêu tổng Net (triệu) để Rắn QLKV tiến hóa (mặc định 1000)" />
+              <span style="font-size:10.5px;color:var(--muted)">tr</span>
+              <button class="btn sm" style="padding:3px 8px;font-size:11px" onclick="saveQlkvNetTarget()" title="Lưu mục tiêu Net QLKV & đồng bộ">Lưu</button>
+            </div>
+          </div>
+          <div id="qlkvNetProgressTxt" style="margin-top:4px;font-size:10.5px;color:var(--muted);display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap">
+            <span>Tổng Net: <b style="color:#fff">0</b> / <b style="color:#ffd13b">1.000</b> tr</span>
+            <span><b style="color:#ffd13b">0%</b> · 🥚 Kén</span>
+          </div>
+        </div>
         <div id="pgdList"></div>
       </div>
 
@@ -1670,8 +1684,23 @@ function _getOfficialRankedPgds() {
 }
 
 // ============================================================================
-// 2C. RẮN QLKV 5.6 (KHÔNG XẾP HẠNG — TIẾN HÓA THEO % HOÀN THÀNH MT NGÀY: 40% KHM + 40% GNN + 20% NET)
+// 2C. RẮN QLKV 5.6 (KHÔNG XẾP HẠNG — TIẾN HÓA THEO TỔNG NET / MỤC TIÊU NET QLKV, MẶC ĐỊNH 1000)
 // ============================================================================
+const DEFAULT_QLKV_NET_TARGET = 1000;
+const QLKV_NET_TARGET_KEY = "kv56_qlkv_net_target_v1";
+const QLKV_NET_TARGET_TS_KEY = "kv56_qlkv_net_target_ts_v1";
+
+function loadQlkvNetTarget() {
+  try {
+    const v = Number(localStorage.getItem(QLKV_NET_TARGET_KEY));
+    if (Number.isFinite(v) && v > 0) return Math.round(v * 10) / 10;
+  } catch (e) {}
+  return DEFAULT_QLKV_NET_TARGET;
+}
+
+let qlkvNetTarget = loadQlkvNetTarget();
+let qlkvNetTargetUpdatedAt = Number(localStorage.getItem(QLKV_NET_TARGET_TS_KEY) || 0);
+
 const qlkvPgd = {
   code: "QLKV_56",
   short: "QLKV",
@@ -1690,7 +1719,7 @@ const qlkvPgd = {
   netPct: 0,
   totKhm: 0, totKhmMt: 14,
   totGnn: 0, totGnnMt: 738,
-  totNet: 0, totNetMt: 420
+  totNet: 0, totNetMt: qlkvNetTarget
 };
 let qlkvSnake = null;
 let qlkvManualPilot = false;
@@ -1827,30 +1856,66 @@ function spawnQlkvLuckyRain(cx, cy, label) {
   showToast(`🧧 Rắn QLKV chạm mốc ${label} — Tung 12 món Mưa Lì Xì toàn sân cho 14 PGD!`);
 }
 
+function updateQlkvTargetCardUi() {
+  const inp = document.getElementById("qlkvNetTargetInput");
+  if (inp && document.activeElement !== inp) {
+    inp.value = String(qlkvNetTarget);
+  }
+  const txt = document.getElementById("qlkvNetProgressTxt");
+  if (txt) {
+    const evo = getEvolutionInfo(qlkvPgd);
+    const totNetDisp = (Math.round((Number(qlkvPgd.totNet) || 0) * 10) / 10).toLocaleString("vi-VN");
+    const mtDisp = (Math.round((Number(qlkvNetTarget) || DEFAULT_QLKV_NET_TARGET) * 10) / 10).toLocaleString("vi-VN");
+    const pctDisp = (Math.round((Number(qlkvPgd.qlkvWeightedPct) || 0) * 10) / 10).toLocaleString("vi-VN");
+    txt.innerHTML = `<span>Tổng Net: <b style="color:#fff">${totNetDisp}</b> / <b style="color:#ffd13b">${mtDisp}</b> tr</span><span><b style="color:#ffd13b">${pctDisp}%</b> · ${evo.icon} ${evo.name}</span>`;
+  }
+}
+
+function saveQlkvNetTarget(forceInternal = false) {
+  if (!forceInternal && !requireAdmin(() => saveQlkvNetTarget(true))) return;
+  const inp = document.getElementById("qlkvNetTargetInput");
+  const rawVal = inp ? Number(inp.value) : DEFAULT_QLKV_NET_TARGET;
+  if (!Number.isFinite(rawVal) || rawVal <= 0) {
+    showToast("⚠️ Mục tiêu Net QLKV phải lớn hơn 0!");
+    if (inp) inp.value = String(qlkvNetTarget);
+    return;
+  }
+  qlkvNetTarget = Math.round(rawVal * 10) / 10;
+  qlkvNetTargetUpdatedAt = Date.now();
+  try {
+    localStorage.setItem(QLKV_NET_TARGET_KEY, String(qlkvNetTarget));
+    localStorage.setItem(QLKV_NET_TARGET_TS_KEY, String(qlkvNetTargetUpdatedAt));
+  } catch (e) {}
+  computeQlkvProgress();
+  if (typeof pushCloudLiveState === "function") pushCloudLiveState(false, true);
+  showToast(`😈 Đã đặt mục tiêu Net QLKV = ${qlkvNetTarget.toLocaleString("vi-VN")} tr (${qlkvPgd.qlkvWeightedPct}% hoàn thành)!`);
+}
+
 function computeQlkvProgress() {
   let totKhm = 0, totKhmMt = 0;
   let totGnn = 0, totGnnMt = 0;
-  let totNet = 0, totNetMt = 0;
+  let totNet = 0;
   pgdState.forEach(p => {
     totKhm += Math.max(0, Number(p.khm) || 0);
     totKhmMt += (typeof p.khmMt === "number" && p.khmMt > 0) ? p.khmMt : 1;
     totGnn += Math.max(0, Number(p.gnn) || 0);
     totGnnMt += (typeof p.gnnMt === "number" && p.gnnMt > 0) ? p.gnnMt : Math.max(10, Math.round((p.gnnMtMonth || 1371) / 26));
     totNet += Number(p.net) || 0;
-    totNetMt += (typeof p.netMt === "number" && p.netMt > 0) ? p.netMt : 30;
   });
 
+  const totNetMt = (Number.isFinite(qlkvNetTarget) && qlkvNetTarget > 0) ? qlkvNetTarget : DEFAULT_QLKV_NET_TARGET;
   const khmPct = totKhmMt > 0 ? Math.max(0, (totKhm / totKhmMt) * 100) : 0;
   const gnnPct = totGnnMt > 0 ? Math.max(0, (totGnn / totGnnMt) * 100) : 0;
   const netPct = totNetMt > 0 ? Math.max(0, (totNet / totNetMt) * 100) : 0;
-  const weightedPct = Math.round((khmPct * 0.40 + gnnPct * 0.40 + netPct * 0.20) * 10) / 10;
+  // Rắn QLKV tiến hóa 100% dựa trên Tổng Net / Mục tiêu Net QLKV (mặc định 1000)
+  const weightedPct = Math.round(netPct * 10) / 10;
 
   qlkvPgd.totKhm = totKhm; qlkvPgd.totKhmMt = totKhmMt;
   qlkvPgd.totGnn = totGnn; qlkvPgd.totGnnMt = totGnnMt;
-  qlkvPgd.totNet = totNet; qlkvPgd.totNetMt = totNetMt;
+  qlkvPgd.totNet = Math.round(totNet * 10) / 10; qlkvPgd.totNetMt = totNetMt;
   qlkvPgd.khmPct = Math.round(khmPct * 10) / 10;
   qlkvPgd.gnnPct = Math.round(gnnPct * 10) / 10;
-  qlkvPgd.netPct = Math.round(netPct * 10) / 10;
+  qlkvPgd.netPct = weightedPct;
   qlkvPgd.qlkvWeightedPct = weightedPct;
   qlkvPgd.speedMult = Math.round(clamp(0.95 + (weightedPct / 100) * 0.78, 0.92, 1.85) * 100) / 100;
   qlkvPgd.tier = weightedPct >= 90 ? "overdrive" : (weightedPct >= 50 ? "turbo" : "cruise");
@@ -1875,9 +1940,10 @@ function computeQlkvProgress() {
     }
     if (weightedPct >= 100 && !qlkvReached100Rain && qh) {
       qlkvReached100Rain = true;
-      spawnQlkvLuckyRain(qh.x, qh.y, "100% MT NGÀY");
+      spawnQlkvLuckyRain(qh.x, qh.y, "100% MT NET");
     }
   }
+  updateQlkvTargetCardUi();
 }
 
 function triggerEvolutionBurst(snake, evo) {
@@ -7327,6 +7393,19 @@ function applyCloudLiveState(remote) {
       sprintEndMs[k] = Math.max(Number(sprintEndMs[k]) || 0, Number(remote.sprintEndMs[k]) || 0);
     });
   }
+  // Đồng bộ Mục tiêu Net QLKV giữa các thiết bị (lấy bản cập nhật mới nhất)
+  if (typeof remote.qlkvNetTarget === "number" && remote.qlkvNetTarget > 0) {
+    const rTs = Number(remote.qlkvNetTargetUpdatedAt || 0);
+    if (rTs > qlkvNetTargetUpdatedAt) {
+      qlkvNetTarget = Math.round(remote.qlkvNetTarget * 10) / 10;
+      qlkvNetTargetUpdatedAt = rTs;
+      try {
+        localStorage.setItem(QLKV_NET_TARGET_KEY, String(qlkvNetTarget));
+        localStorage.setItem(QLKV_NET_TARGET_TS_KEY, String(qlkvNetTargetUpdatedAt));
+      } catch (e) {}
+      computeQlkvProgress();
+    }
+  }
 
   lastCloudLiveScores = {};
   pgdState.forEach(p => { lastCloudLiveScores[p.code] = p.arenaScore; });
@@ -7434,6 +7513,8 @@ async function pushCloudLiveState(force = false, actionOnly = false) {
       pilotUsedThisHour,
       sprintUsedCount,
       sprintEndMs,
+      qlkvNetTarget,
+      qlkvNetTargetUpdatedAt,
       updatedAt: nowMs
     };
     await fetch(CLOUD_SYNC_URL, {
