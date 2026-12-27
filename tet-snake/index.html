@@ -1654,6 +1654,58 @@ let qlkvReached100Rain = false;
 const qlkvFireCd = {};
 const qlkvBumpCd = {};
 const qlkvSpeedBuffEndMs = {}; // Map pgd.code -> timestamp hết hạn buff +10% tốc độ trong 10s khi bị Rắn QLKV tông trúng
+let sprintUsedCount = {};      // Map pgd.code -> số lượt 🚀 Bức tốc đã dùng trong ngày (mỗi 100tr GNN hoặc 2 KHM = +1 lượt, không giới hạn)
+let sprintEndMs = {};          // Map pgd.code -> timestamp hết hạn buff 🚀 Bức tốc (+30% tốc độ hiện tại trong 1 tiếng, dùng trước 19h00)
+
+function getSprintEarnedCount(pgd) {
+  if (!pgd || pgd.isQlkv) return 0;
+  const gnnCnt = Math.floor(Math.max(0, Number(pgd.gnn) || 0) / 100);
+  const khmCnt = Math.floor(Math.max(0, Number(pgd.khm) || 0) / 2);
+  return gnnCnt + khmCnt;
+}
+
+function getSprintRemainingCount(pgd) {
+  if (!pgd || pgd.isQlkv) return 0;
+  const used = Number(sprintUsedCount[pgd.code]) || 0;
+  return Math.max(0, getSprintEarnedCount(pgd) - used);
+}
+
+function isSprintActive(code) {
+  return !!(code && sprintEndMs[code] && sprintEndMs[code] > Date.now());
+}
+
+function activateSprintBoost(code) {
+  const pgd = pgdState.find(p => p.code === code);
+  if (!pgd) return;
+  if (!requirePgdAuth(code, "🚀 Bức tốc (+30% trong 1 tiếng)", () => activateSprintBoost(code))) return;
+  if (new Date().getHours() >= 19) {
+    showToast("⏰ Đã quá 19h00 — Bức tốc chỉ được dùng trước 19h00!");
+    return;
+  }
+  const rem = getSprintRemainingCount(pgd);
+  if (rem <= 0) {
+    showToast(`⚠️ ${pgd.short} chưa có lượt Bức tốc (cứ mỗi 100tr GNN hoặc 2 KHM được +1 lượt)!`);
+    return;
+  }
+  sprintUsedCount[code] = (Number(sprintUsedCount[code]) || 0) + 1;
+  const nowMs = Date.now();
+  const baseEnd = (sprintEndMs[code] && sprintEndMs[code] > nowMs) ? sprintEndMs[code] : nowMs;
+  sprintEndMs[code] = baseEnd + 3600 * 1000; // +1 tiếng
+  const sn = arenaSnakes.find(s => s.pgd.code === code);
+  if (sn && sn.segments[0]) {
+    spawnShockwave(sn.segments[0].x, sn.segments[0].y, "#ff7b00", 72);
+    spawnParticles(sn.segments[0].x, sn.segments[0].y, "#ffd13b", 18, "spark");
+    spawnFloatText(sn.segments[0].x, sn.segments[0].y - 26, `🚀 ${pgd.short.split(" ")[0]} BỨC TỐC +30% (1H)!`, "#ff7b00");
+  }
+  playTone(580, 0.12, "triangle", 0.06, 1080);
+  setTimeout(() => playTone(880, 0.14, "sine", 0.06, 1320), 100);
+  saveDailyProgress(false);
+  pushCloudLiveState(false, true);
+  renderSidebar();
+  updateTopHud();
+  const leftAfter = getSprintRemainingCount(pgd);
+  showToast(`🚀 ${pgd.icon} ${pgd.short} kích hoạt BỨC TỐC +30% trong 1 tiếng! (Còn ${leftAfter} lượt)`);
+}
 const QLKV_COACH_QUIPS = [
   "⚜️ Chốt thêm KHM đi em!",
   "⚜️ Đẩy GNN lên nào!",
@@ -1694,12 +1746,12 @@ function toggleQlkvPilot() {
 }
 
 function spawnQlkvLuckyRain(cx, cy, label) {
-  // 30 món Mưa Lì Xì Đại Phát (gấp 2–2.5x điểm vật phẩm thường + 10 món tăng tốc, tung random toàn sân, 0% bẫy rượu!)
+  // 12 món Mưa Lì Xì nhẹ nhàng (tổng 132đ gốc, tung random toàn sân, 0% bẫy rượu — giữ nhịp điểm cân bằng!)
   const rainSpecs = [
-    { count: 5,  id: "banh", pts: 40, boost: 3.5, color: "#00ff9d" },
-    { count: 5,  id: "phao", pts: 20, boost: 5.0, color: "#ff7b00" },
-    { count: 10, id: "vang", pts: 24, boost: 0,   color: "#ffd13b" },
-    { count: 10, id: "lixi", pts: 10, boost: 0,   color: "#ff2a55" }
+    { count: 2, id: "banh", pts: 20, boost: 2.5, color: "#00ff9d" },
+    { count: 2, id: "phao", pts: 10, boost: 4.5, color: "#ff7b00" },
+    { count: 4, id: "vang", pts: 12, boost: 0,   color: "#ffd13b" },
+    { count: 4, id: "lixi", pts: 6,  boost: 0,   color: "#ff2a55" }
   ];
   const b = getArenaSafeBounds();
   const padL = b.left + 18, padR = b.right - 18;
@@ -1721,12 +1773,12 @@ function spawnQlkvLuckyRain(cx, cy, label) {
       });
     }
   }
-  spawnShockwave(cx, cy, "#ffd13b", 110);
-  spawnParticles(cx, cy, "#ffd13b", 24, "spark");
-  spawnFloatText(cx, cy - 28, `🧧 QLKV TUNG 30 MÓN LÌ XÌ (${label})!`, "#ffd13b");
+  spawnShockwave(cx, cy, "#ffd13b", 96);
+  spawnParticles(cx, cy, "#ffd13b", 20, "spark");
+  spawnFloatText(cx, cy - 28, `🧧 QLKV TUNG 12 MÓN LÌ XÌ (${label})!`, "#ffd13b");
   playTone(523, 0.10, "triangle", 0.06, 784);
   setTimeout(() => playTone(784, 0.14, "sine", 0.06, 1046), 100);
-  showToast(`🧧 Rắn QLKV chạm mốc ${label} — Tung 30 món Mưa Lì Xì X2 random toàn sân cho 14 PGD!`);
+  showToast(`🧧 Rắn QLKV chạm mốc ${label} — Tung 12 món Mưa Lì Xì toàn sân cho 14 PGD!`);
 }
 
 function computeQlkvProgress() {
@@ -1900,6 +1952,8 @@ function loadDailyProgress() {
         if (typeof raw.scores[p.code] === "number") p.arenaScore = raw.scores[p.code];
         if (raw.wins && typeof raw.wins[p.code] === "number") p.wins = raw.wins[p.code];
       });
+      if (raw.sprintUsedCount && typeof raw.sprintUsedCount === "object") sprintUsedCount = { ...raw.sprintUsedCount };
+      if (raw.sprintEndMs && typeof raw.sprintEndMs === "object") sprintEndMs = { ...raw.sprintEndMs };
       if (raw.round) raceRound = raw.round;
       if (finishOrder.length >= 2) raceFinished = true;
     }
@@ -1913,6 +1967,18 @@ function saveDailyProgress(forceOverwrite = false) {
     const scores = {}, wins = {};
     if (sameSession && existing && Array.isArray(existing.finishOrder) && existing.finishOrder.length > finishOrder.length) {
       existing.finishOrder.forEach(c => { if (!finishOrder.includes(c)) finishOrder.push(c); });
+    }
+    if (sameSession && existing) {
+      if (existing.sprintUsedCount && typeof existing.sprintUsedCount === "object") {
+        Object.keys(existing.sprintUsedCount).forEach(k => {
+          sprintUsedCount[k] = Math.max(Number(sprintUsedCount[k]) || 0, Number(existing.sprintUsedCount[k]) || 0);
+        });
+      }
+      if (existing.sprintEndMs && typeof existing.sprintEndMs === "object") {
+        Object.keys(existing.sprintEndMs).forEach(k => {
+          sprintEndMs[k] = Math.max(Number(sprintEndMs[k]) || 0, Number(existing.sprintEndMs[k]) || 0);
+        });
+      }
     }
     pgdState.forEach(p => {
       if (sameSession && existing.scores && typeof existing.scores[p.code] === "number") {
@@ -1932,7 +1998,9 @@ function saveDailyProgress(forceOverwrite = false) {
       savedAtMs: Date.now(),
       finishOrder,
       scores,
-      wins
+      wins,
+      sprintUsedCount,
+      sprintEndMs
     }));
   } catch (e) {}
 }
@@ -2154,6 +2222,8 @@ function applyExternalPatch(patchMap, sourceLabel) {
     hadNonZeroSheetData = false;
     raceFinished = false;
     finishOrder = [];
+    sprintUsedCount = {};
+    sprintEndMs = {};
     pgdState.forEach(p => { p.arenaScore = 0; p._previewUnlocked = false; });
     arenaSnakes.forEach(s => { s.targetLen = computeTargetSnakeLen(s.pgd); s.lastEvoStage = -1; });
     saveDailyProgress(true);
@@ -2575,8 +2645,11 @@ function getEffectiveSpeedMult(pgd) {
   const penalty = slowedBy[pgd.code] ? FREEZE_PENALTY : 0;
   const pilotBoost = (activePilotCode === pgd.code && Date.now() < pilotEndMs) ? 0.20 : 0;
   let mult = clamp(decayedBase + catchup + bonus + pilotBoost - penalty, 0.40, 4.50);
+  if (typeof isSprintActive === "function" && isSprintActive(pgd.code)) {
+    mult = clamp(mult * 1.30, 0.40, 6.00);
+  }
   if (typeof qlkvSpeedBuffEndMs === "object" && qlkvSpeedBuffEndMs[pgd.code] > Date.now()) {
-    mult = clamp(mult * 1.10, 0.40, 4.95);
+    mult = clamp(mult * 1.10, 0.40, 6.50);
   }
   return Math.round(mult * 100) / 100;
 }
@@ -2695,6 +2768,8 @@ function check8hMorningReset(isBoot = false) {
   localResetByAdmin = false;
   headClickBoosted = {};
   slowedBy = {};
+  sprintUsedCount = {};
+  sprintEndMs = {};
   freezeUsedBy = {};
   pilotUsedThisHour = {};
   qlkvLastLuckyRainStage = -1;
@@ -3039,6 +3114,8 @@ function resetArenaScores(forceInternal = false) {
   exitPostGalaLineup();
   localResetNonce = Date.now();
   localResetByAdmin = true;
+  sprintUsedCount = {};
+  sprintEndMs = {};
   pgdState.forEach(p => { p.arenaScore = 0; p._previewUnlocked = false; });
   arenaSnakes.forEach(s => { s.targetLen = computeTargetSnakeLen(s.pgd); s.lastEvoStage = -1; });
   saveDailyProgress(true);
@@ -4751,7 +4828,8 @@ function drawTetSnake(segments, angle, pgd, isSpotlight, boostActive, timeSec, r
     const effSpd = getEffectiveSpeedMult(pgd);
     const isCompactMob = mScale < 0.78;
     const hasQlkvBuff = !pgd.isQlkv && typeof qlkvSpeedBuffEndMs === "object" && qlkvSpeedBuffEndMs[pgd.code] > Date.now();
-    const marks = (isCocoon ? " 🥚" : (evoStage >= 1 ? ` ${evo.icon}` : "")) + (headClickBoosted[pgd.code] ? " ⚡" : "") + (hasQlkvBuff ? (isCompactMob ? " 😈" : " 😈+10%") : "") + (isSlowed ? " ❄️" : "") + (isPiloted ? " 🎮" : "");
+    const hasSprintBuff = !pgd.isQlkv && typeof isSprintActive === "function" && isSprintActive(pgd.code);
+    const marks = (isCocoon ? " 🥚" : (evoStage >= 1 ? ` ${evo.icon}` : "")) + (headClickBoosted[pgd.code] ? " ⚡" : "") + (hasSprintBuff ? (isCompactMob ? " 🚀" : " 🚀+30%") : "") + (hasQlkvBuff ? (isCompactMob ? " 😈" : " 😈+10%") : "") + (isSlowed ? " ❄️" : "") + (isPiloted ? " 🎮" : "");
     const crownPrefix = isLeader ? "♔ " : (isQueen ? "♕ " : "");
     ctx.save();
     const fontSz = isCompactMob
@@ -7049,6 +7127,17 @@ function applyCloudLiveState(remote) {
     if (remote.headClickBoosted && typeof remote.headClickBoosted === "object") headClickBoosted = { ...headClickBoosted, ...remote.headClickBoosted };
     if (remote.pilotUsedThisHour && typeof remote.pilotUsedThisHour === "object") pilotUsedThisHour = { ...pilotUsedThisHour, ...remote.pilotUsedThisHour };
   }
+  // Đồng bộ trạng thái 🚀 Bức tốc (+30% / 1h) theo ngày giữa mọi thiết bị (luôn giữ số lượt dùng & hạn buff cao nhất)!
+  if (remote.sprintUsedCount && typeof remote.sprintUsedCount === "object") {
+    Object.keys(remote.sprintUsedCount).forEach(k => {
+      sprintUsedCount[k] = Math.max(Number(sprintUsedCount[k]) || 0, Number(remote.sprintUsedCount[k]) || 0);
+    });
+  }
+  if (remote.sprintEndMs && typeof remote.sprintEndMs === "object") {
+    Object.keys(remote.sprintEndMs).forEach(k => {
+      sprintEndMs[k] = Math.max(Number(sprintEndMs[k]) || 0, Number(remote.sprintEndMs[k]) || 0);
+    });
+  }
 
   lastCloudLiveScores = {};
   pgdState.forEach(p => { lastCloudLiveScores[p.code] = p.arenaScore; });
@@ -7154,6 +7243,8 @@ async function pushCloudLiveState(force = false, actionOnly = false) {
       freezeUsedBy,
       headClickBoosted,
       pilotUsedThisHour,
+      sprintUsedCount,
+      sprintEndMs,
       updatedAt: nowMs
     };
     await fetch(CLOUD_SYNC_URL, {
@@ -7579,7 +7670,20 @@ function renderSidebar() {
       const castBtn = canCastFreeze
         ? `<button class="btn-freeze-target" style="background:rgba(56,189,248,0.25);color:#7dd3fc;border-color:#38bdf8" onclick="event.stopPropagation();toggleFreezeCaster('${p.code}')" title="Top 1: Bấm để chọn rắn đối thủ muốn làm chậm (-0.40x)">🧊 Đóng băng</button>`
         : "";
-      actionBtns = `${castBtn}${pilotBtn}`;
+      const sprintRem = getSprintRemainingCount(p);
+      const sprintOn = isSprintActive(p.code);
+      const sprintMinLeft = sprintOn ? Math.max(1, Math.ceil((sprintEndMs[p.code] - Date.now()) / 60000)) : 0;
+      const before19h = new Date().getHours() < 19;
+      let sprintBtn = "";
+      if (sprintRem > 0 && before19h) {
+        const sLbl = sprintOn ? `🚀 +30% (${sprintMinLeft}p·+${sprintRem})` : `🚀 Bức tốc (${sprintRem})`;
+        sprintBtn = `<button class="btn-freeze-target" style="background:linear-gradient(135deg,#f97316,#eab308);color:#1a0900;border-color:#fef08a;font-weight:800" onclick="event.stopPropagation();activateSprintBoost('${p.code}')" title="Mỗi 100tr GNN hoặc 2 KHM được +1 lượt Bức tốc (+30% tốc độ hiện tại trong 1 tiếng, dùng trước 19h00)">${sLbl}</button>`;
+      } else if (sprintOn) {
+        sprintBtn = `<button class="btn-freeze-target" style="background:rgba(249,115,22,0.25);color:#fdba74;border-color:#fb923c" disabled title="Đang Bức tốc +30% tốc độ hiện tại">🚀 +30% (${sprintMinLeft}p)</button>`;
+      } else if (sprintRem > 0 && !before19h) {
+        sprintBtn = `<button class="btn-freeze-target" style="opacity:0.4;cursor:not-allowed" disabled title="Bức tốc chỉ dùng được trước 19h00">🔒 Hết 19h (${sprintRem})</button>`;
+      }
+      actionBtns = `${castBtn}${sprintBtn}${pilotBtn}`;
     }
     return `
       <div class="pgd-card ${p.code === selectedPgdCode ? "selected" : ""}" onclick="selectPgd('${p.code}')">
