@@ -806,7 +806,7 @@
       </div>
       <button class="btn sm cyan" id="btnTestWindow" style="display:none" onclick="startTestClickWindow()" title="Chỉ QLKV: Mở thử cửa sổ 5 phút ngay để test click đầu rắn">🧪 Test 5p</button>
       <button class="btn sm" id="btnTestEvo" style="display:none" onclick="setAllEvoStage(3)" title="Chỉ QLKV: Biến hình đồng loạt cả 14 rắn PGD + Rắn QLKV lên Cấp 3 (Thần Long) để xem trước">✨ Test Tiến Hóa</button>
-      <button class="btn sm" id="btnPilotQlkv" style="display:none;background:linear-gradient(135deg,#eab308,#f59e0b);color:#1a0900;border-color:#fef08a" onclick="toggleQlkvPilot()" title="Chỉ QLKV: Tự lái Rắn QLKV không giới hạn thời gian để tranh quà hoặc tiếp lửa 14 PGD">⚜️ Lái QLKV</button>
+      <button class="btn sm" id="btnPilotQlkv" style="display:none;background:linear-gradient(135deg,#eab308,#f59e0b);color:#1a0900;border-color:#fef08a" onclick="toggleQlkvPilot()" title="Chỉ QLKV: Tự lái Rắn QLKV không giới hạn thời gian để tông nhắc KPI (+10% tốc) & tiếp lửa 14 PGD">⚜️ Lái QLKV</button>
       <div class="pill" title="Tự động quét ngầm Google Sheet mỗi 2 phút (không cần F5)">
         <span class="dot-live"></span>
         <span>Quét kế: <b id="syncCountdown">02:00</b></span>
@@ -1642,6 +1642,24 @@ const QLKV_COACH_QUIPS = [
   "⚜️ Tăng tốc vào Top 2!",
   "⚜️ Chiến mạnh lên anh em!"
 ];
+
+function buildQlkvKpiReminder(pgd) {
+  const name = (pgd.short || pgd.code || "PGD").split(" ")[0];
+  const khmMt = (typeof pgd.khmMt === "number" && pgd.khmMt > 0) ? pgd.khmMt : 1;
+  const gnnMt = (typeof pgd.gnnMt === "number" && pgd.gnnMt > 0) ? pgd.gnnMt : Math.max(10, Math.round((pgd.gnnMtMonth || 1371) / 26));
+  const netMt = (typeof pgd.netMt === "number" && pgd.netMt > 0) ? pgd.netMt : 30;
+  const missKhm = Math.max(0, Math.ceil(khmMt - (Number(pgd.khm) || 0)));
+  const missGnn = Math.max(0, Math.round(gnnMt - (Number(pgd.gnn) || 0)));
+  const missNet = Math.max(0, Math.round(netMt - (Number(pgd.net) || 0)));
+  const parts = [];
+  if (missKhm > 0) parts.push(`${missKhm} KHM`);
+  if (missGnn > 0) parts.push(`${missGnn}tr GNN`);
+  if (missNet > 0) parts.push(`${missNet}tr Net`);
+  if (parts.length === 0) {
+    return `😈 ${name} ĐẠT KPI! (+10% tốc 10s)`;
+  }
+  return `😈 ${name} thiếu: ${parts.join(" · ")} (+10% tốc)`;
+}
 
 function toggleQlkvPilot() {
   if (!requireAdmin(toggleQlkvPilot)) return;
@@ -5995,7 +6013,7 @@ function updateArena(dt) {
     }
   });
 
-  // Cập nhật Rắn QLKV 5.6: vẫn tranh giành ăn quà Tết như thường, nhưng KHÔNG tăng trưởng nhờ ăn
+  // Cập nhật Rắn QLKV 5.6: KHÔNG ăn vật phẩm — chỉ đi tuần tra tông nhắc KPI theo số còn thiếu, giải say & tiếp lửa 14 PGD
   // (độ dài & cấp tiến hóa chỉ phụ thuộc 40% KHM + 40% GNN + 20% Net so với MT ngày!)
   if (qlkvSnake && qlkvSnake.segments.length) {
     const qs = qlkvSnake;
@@ -6011,14 +6029,24 @@ function updateArena(dt) {
         qlkvPilotTarget = null;
       }
     } else {
-      let qBest = null, qBestScore = -1e9;
-      for (const f of arenaFoods) {
-        if (f.trapSlow > 0) continue;
-        const d = Math.hypot(f.x - qh.x, f.y - qh.y);
-        const val = f.pts * 14 - d;
-        if (val > qBestScore) { qBestScore = val; qBest = f; }
+      // Tuần tra săn tìm PGD để nhắc KPI (ưu tiên PGD chưa vừa bị tông & còn thiếu KPI!)
+      let qTargetSnake = null, qBestScore = -1e9;
+      for (const ps of arenaSnakes) {
+        const ph = ps.segments[0];
+        if (!ph) continue;
+        const d = Math.hypot(ph.x - qh.x, ph.y - qh.y);
+        const cdPenalty = qlkvBumpCd[ps.pgd.code] ? 520 : 0;
+        const khmMt = (typeof ps.pgd.khmMt === "number" && ps.pgd.khmMt > 0) ? ps.pgd.khmMt : 1;
+        const gnnMt = (typeof ps.pgd.gnnMt === "number" && ps.pgd.gnnMt > 0) ? ps.pgd.gnnMt : 50;
+        const netMt = (typeof ps.pgd.netMt === "number" && ps.pgd.netMt > 0) ? ps.pgd.netMt : 30;
+        const hasMissingKpi = ((Number(ps.pgd.khm) || 0) < khmMt) || ((Number(ps.pgd.gnn) || 0) < gnnMt) || ((Number(ps.pgd.net) || 0) < netMt);
+        const needBonus = (hasMissingKpi ? 140 : 0) + (ps.selfSlowTimer > 0 ? 180 : 0);
+        const val = needBonus - d - cdPenalty;
+        if (val > qBestScore) { qBestScore = val; qTargetSnake = ps; }
       }
-      if (qBest) qDesired = Math.atan2(qBest.y - qh.y, qBest.x - qh.x);
+      if (qTargetSnake && qTargetSnake.segments[0]) {
+        qDesired = Math.atan2(qTargetSnake.segments[0].y - qh.y, qTargetSnake.segments[0].x - qh.x);
+      }
       const m = 48;
       if (qh.x < m) qDesired = 0;
       else if (qh.x > W - m) qDesired = Math.PI;
@@ -6048,37 +6076,18 @@ function updateArena(dt) {
         cur.y = prev.y - (dy / dist) * qSpacing;
       }
     }
-    // Điều chỉnh độ dài CHỈ theo targetLen từ % hoàn thành MT ngày (không tăng do ăn!)
+    // Điều chỉnh độ dài CHỈ theo targetLen từ % hoàn thành MT ngày (KHÔNG ăn vật phẩm!)
     if (qs.segments.length < qs.targetLen) {
       const tail = qs.segments[qs.segments.length - 1];
       qs.segments.push({ x: tail.x, y: tail.y });
     } else if (qs.segments.length > qs.targetLen && qs.segments.length > 26) {
       qs.segments.pop();
     }
-    // Giành ăn quà Tết với 14 PGD nhưng không tăng trưởng nhờ ăn!
-    const qPickupR = (16 + qMult * 7);
-    for (let fi = arenaFoods.length - 1; fi >= 0; fi--) {
-      const f = arenaFoods[fi];
-      const hitD = f.trapSlow > 0 ? 15 : qPickupR;
-      if (Math.hypot(f.x - qnx, f.y - qny) < hitD) {
-        if (f.trapSlow > 0) {
-          qs.selfSlowTimer = 3.0;
-          spawnParticles(f.x, f.y, "#a78bfa", 8);
-          spawnFloatText(f.x, f.y - 10, `🍶 QLKV say nhẹ!`, "#c4b5fd");
-        } else {
-          qs.eatPopTimer = 0.24;
-          spawnParticles(f.x, f.y, "#ffd13b", 6, "spark");
-          if (f.pts >= 25) spawnFloatText(f.x, f.y - 8, `⚜️ QLKV giành quà!`, "#ffd13b");
-        }
-        arenaFoods.splice(fi, 1);
-        spawnArenaFood();
-      }
-    }
 
     // 3 VAI TRÒ TƯƠNG TÁC CỦA RẮN QLKV VỚI 14 PGD:
     // (1) Giải cứu rắn dính 🍶 Say Rượu (-35%) ngay lập tức
     // (2) Tiếp lửa cho nhóm dưới (#10-#14 hoặc Kén <30%) -> buff nhẹ tốc độ 2.5s
-    // (3) Đụng rắn PGD -> nảy nhẹ kèm câu nhắc chốt số F88 vui nhộn!
+    // (3) Tông trúng rắn PGD -> nảy nhẹ + tăng +10% tốc độ hiện tại trong 10s + nhắc chạy KPI đúng số còn thiếu!
     for (const k in qlkvFireCd) { qlkvFireCd[k] -= dt; if (qlkvFireCd[k] <= 0) delete qlkvFireCd[k]; }
     for (const k in qlkvBumpCd) { qlkvBumpCd[k] -= dt; if (qlkvBumpCd[k] <= 0) delete qlkvBumpCd[k]; }
 
@@ -6113,7 +6122,7 @@ function updateArena(dt) {
         playTone(540, 0.08, "triangle", 0.05, 760);
       }
 
-      // (3) Rắn QLKV tông trúng (đầu hoặc thân) -> nảy nhẹ + tăng +10% tốc độ hiện tại trong 10 giây + câu nhắc chốt số F88!
+      // (3) Rắn QLKV tông trúng (đầu hoặc thân) -> nảy nhẹ + tăng +10% tốc độ hiện tại trong 10 giây + nhắc chạy KPI theo số còn thiếu!
       let hitByQlkv = distQ < 30 * mScale;
       if (!hitByQlkv && ps.segments.length > 1) {
         const segStep = Math.max(1, Math.floor(ps.segments.length / 8));
@@ -6133,8 +6142,7 @@ function updateArena(dt) {
         ps.bounceVy += uy * 150 * mScale;
         spawnShockwave(ph.x, ph.y, "#f472b6", 44);
         spawnParticles(ph.x, ph.y, "#ffd13b", 8, "spark");
-        const quip = QLKV_COACH_QUIPS[Math.floor(Math.random() * QLKV_COACH_QUIPS.length)];
-        spawnFloatText(ph.x, ph.y - 24, `😈⚡ +10% tốc 10s · ${quip.replace(/^⚜️\s*/, "")}`, "#ffd13b");
+        spawnFloatText(ph.x, ph.y - 24, buildQlkvKpiReminder(ps.pgd), "#ffd13b");
         playTone(660, 0.08, "triangle", 0.05, 920);
       }
     }
