@@ -4531,21 +4531,23 @@ function drawTetSnake(segments, angle, pgd, isSpotlight, boostActive, timeSec, r
     ctx.restore();
   }
 
-  // Tiny Cute Pink Forked Snake Tongue flicking out periodically!
-  const tongueCycle = (timeSec * 1.1 + pgd.short.length * 0.6) % 3.6;
-  if (!isDizzy && mood !== "panic" && mood !== "sad" && tongueCycle > 3.22) {
-    const tExt = Math.sin(((tongueCycle - 3.22) / 0.38) * Math.PI) * r * 0.68;
+  // Cute Long Pink Forked Snake Tongue flicking out periodically!
+  const tongueCycle = (timeSec * 1.15 + pgd.short.length * 0.6) % 3.4;
+  if (!isDizzy && mood !== "panic" && mood !== "sad" && tongueCycle > 2.95) {
+    const tExt = Math.sin(((tongueCycle - 2.95) / 0.45) * Math.PI) * r * 1.25;
+    const tipX = r * 0.96 + tExt;
+    const wiggleY = Math.sin(timeSec * 28) * r * 0.08;
     ctx.save();
-    ctx.strokeStyle = "#ff5c8a";
-    ctx.lineWidth = Math.max(1.3, r * 0.14);
+    ctx.strokeStyle = "#ff4d88";
+    ctx.lineWidth = Math.max(1.5, r * 0.16);
     ctx.lineCap = "round";
     ctx.beginPath();
-    ctx.moveTo(r * 0.96, 0);
-    ctx.lineTo(r * 0.96 + tExt, 0);
-    ctx.moveTo(r * 0.96 + tExt, 0);
-    ctx.lineTo(r * 0.96 + tExt + r * 0.22, -r * 0.16);
-    ctx.moveTo(r * 0.96 + tExt, 0);
-    ctx.lineTo(r * 0.96 + tExt + r * 0.22, r * 0.16);
+    ctx.moveTo(r * 0.92, 0);
+    ctx.quadraticCurveTo(r * 0.92 + tExt * 0.55, wiggleY, tipX, 0);
+    ctx.moveTo(tipX, 0);
+    ctx.lineTo(tipX + r * 0.34, -r * 0.22);
+    ctx.moveTo(tipX, 0);
+    ctx.lineTo(tipX + r * 0.34, r * 0.22);
     ctx.stroke();
     ctx.restore();
   }
@@ -6180,12 +6182,14 @@ function updateArena(dt) {
       spawnParticles(tail.x, tail.y, curEvo.stage >= 2 ? curEvo.color : s.pgd.secondary, curEvo.stage === 3 ? 2 : 1, curEvo.stage === 3 ? "spark" : "dot");
     }
 
-    // Magnet pickup radius scales with speedMult; when manually piloted, +45% wider magnet!
+    // Magnet pickup radius scales with speedMult; hatched PGD snakes dart their tongue out slightly further to lick food in!
     const isManualNow = activePilotCode === s.pgd.code && Date.now() < pilotEndMs;
     const pickupR = (14 + effMult * 7) * (isManualNow ? 1.45 : 1.0);
+    const canTongueLick = curEvo.stage >= 0;
+    const lickReachR = canTongueLick ? (pickupR + 18 * mScale) : pickupR;
     for (let fi = arenaFoods.length - 1; fi >= 0; fi--) {
       const f = arenaFoods[fi];
-      const hitDist = f.trapSlow > 0 ? 16 : pickupR;
+      const hitDist = f.trapSlow > 0 ? 16 : lickReachR;
       if (Math.hypot(f.x - nx, f.y - ny) < hitDist) {
         if (f.trapSlow > 0) {
           // Ăn phải bẫy 🍶 Say Rượu Tết -> tự làm chậm bản thân -35% trong 5 giây!
@@ -6195,6 +6199,16 @@ function updateArena(dt) {
           spawnFloatText(f.x, f.y - 10, `🍶 ${s.pgd.short.split(" ")[0]} SAY RƯỢU (-35% 5s)!`, "#c4b5fd");
           playTone(320, 0.16, "sawtooth", 0.05, 130);
         } else {
+          // Le lưỡi dài phóng ra liếm & cuốn vật phẩm vào miệng!
+          if (canTongueLick) {
+            s.tongueLick = {
+              x: f.x,
+              y: f.y,
+              item: { id: f.id, color: f.color, pts: f.pts, pulse: f.pulse || 0 },
+              t: 0,
+              dur: 0.26
+            };
+          }
           // Cơ chế Bù Tốc + Điều tiết nhịp điểm theo khung giờ 08:00–20:00 (~46đ/phút cho Top 1, chống về đích sớm!)
           const catchupBonus = getCatchupBoost(s.pgd);
           const catchupScoreMult = catchupBonus > 0 ? (1 + catchupBonus * 0.75) : 1;
@@ -6867,8 +6881,67 @@ function renderLoop(ts) {
       ? (Object.keys(drawRankMap).find(c => drawRankMap[c] === 2) || null)
       : (sortedForDraw[1] ? sortedForDraw[1].code : null);
 
-    // Decrement cute "măm!" chomp-pop timer
-    arenaSnakes.forEach(s => { if (s.eatPopTimer > 0) s.eatPopTimer = Math.max(0, s.eatPopTimer - dt); });
+    // Decrement cute "măm!" chomp-pop timer & render tongue-lick snatch animations (le lưỡi liếm cuốn quà vào miệng!)
+    const lickScale = getArenaMobileScale();
+    arenaSnakes.forEach(s => {
+      if (s.eatPopTimer > 0) s.eatPopTimer = Math.max(0, s.eatPopTimer - dt);
+      if (s.tongueLick && !lineupMode) {
+        s.tongueLick.t += dt;
+        if (s.tongueLick.t >= s.tongueLick.dur || !s.segments[0]) {
+          s.tongueLick = null;
+        } else {
+          const lk = s.tongueLick;
+          const p = lk.t / lk.dur;
+          const hd = s.segments[0];
+          const mx = hd.x + Math.cos(s.angle) * 9 * lickScale;
+          const my = hd.y + Math.sin(s.angle) * 9 * lickScale;
+          // 0 -> 0.34: phóng lưỡi ra chạm món quà | 0.34 -> 1.0: rụt lưỡi kéo món quà vào miệng!
+          const reach = p < 0.34 ? (p / 0.34) : (1 - (p - 0.34) / 0.66);
+          const tipX = mx + (lk.x - mx) * reach;
+          const tipY = my + (lk.y - my) * reach;
+          const dx = tipX - mx, dy = tipY - my;
+          const dLen = Math.hypot(dx, dy) || 1;
+          const ux = dx / dLen, uy = dy / dLen;
+          const px = -uy, py = ux;
+
+          ctx.save();
+          ctx.lineCap = "round";
+          // Lưỡi hồng dài bóng mịn
+          ctx.strokeStyle = "#ff4d88";
+          ctx.lineWidth = Math.max(2.2, 3.2 * lickScale);
+          ctx.beginPath();
+          ctx.moveTo(mx, my);
+          ctx.lineTo(tipX, tipY);
+          ctx.stroke();
+          // Nét sáng mảnh giữa lưỡi
+          ctx.strokeStyle = "rgba(255, 220, 235, 0.72)";
+          ctx.lineWidth = Math.max(1.0, 1.2 * lickScale);
+          ctx.beginPath();
+          ctx.moveTo(mx, my);
+          ctx.lineTo(tipX, tipY);
+          ctx.stroke();
+          // Chẽ đầu lưỡi rắn ôm gọn món quà
+          const fk = 5.5 * lickScale;
+          ctx.strokeStyle = "#ff2a6d";
+          ctx.lineWidth = Math.max(1.6, 2.1 * lickScale);
+          ctx.beginPath();
+          ctx.moveTo(tipX, tipY);
+          ctx.lineTo(tipX + ux * fk + px * fk * 0.65, tipY + uy * fk + py * fk * 0.65);
+          ctx.moveTo(tipX, tipY);
+          ctx.lineTo(tipX + ux * fk - px * fk * 0.65, tipY + uy * fk - py * fk * 0.65);
+          ctx.stroke();
+
+          // Món quà bị lưỡi cuốn giật về miệng rắn (thu nhỏ dần khi chui vào miệng)
+          const itemScale = p < 0.34 ? 1.0 : clamp(0.35 + reach * 0.65, 0.35, 1.0);
+          const ix = p < 0.34 ? lk.x : tipX;
+          const iy = p < 0.34 ? lk.y : tipY;
+          ctx.translate(ix, iy);
+          ctx.scale(itemScale, itemScale);
+          drawTetItem(0, 0, lk.item, timeSec);
+          ctx.restore();
+        }
+      }
+    });
 
     const getSnakeMood = (s, rk) => {
       if (s.lineupHappyTimer > 0) return "happy";
