@@ -3897,9 +3897,9 @@ function drawTetSnake(segments, angle, pgd, isSpotlight, boostActive, timeSec, r
     ctx.ellipse(0, cr * 1.05 - hopY * 0.6, cr * 0.92, cr * 0.32, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Hào quang pastel mềm quanh bé kén
+    // Hào quang pastel gọn gàng quanh bé kén
     ctx.shadowColor = isSlowed ? "#38bdf8" : (nearHatch ? "#ffd13b" : pgd.primary);
-    ctx.shadowBlur = nearHatch ? 18 : 11;
+    ctx.shadowBlur = nearHatch ? 8 : 4;
 
     ctx.rotate(wiggle);
     ctx.scale(stretchX, stretchY);
@@ -4029,7 +4029,7 @@ function drawTetSnake(segments, angle, pgd, isSpotlight, boostActive, timeSec, r
     ctx.restore();
   }
 
-  // Soft outer neon ribbon glow pass for silky smoothness (+ Evolution Aura!) — chỉ vẽ thân khi đã nở kén (>= 30%)
+  // Tight subtle outer neon ribbon glow pass (+ compact Evolution Aura!) — thu hẹp gọn nét để lộ rõ chi tiết rắn!
   if (!isCocoon) {
   ctx.save();
   ctx.beginPath();
@@ -4037,14 +4037,14 @@ function drawTetSnake(segments, angle, pgd, isSpotlight, boostActive, timeSec, r
   for (let i = 1; i < segments.length; i++) ctx.lineTo(segments[i].x, segments[i].y);
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
-  ctx.lineWidth = baseR * (1.9 + evoStage * 0.35);
+  ctx.lineWidth = baseR * (1.16 + Math.max(0, evoStage) * 0.14);
   ctx.strokeStyle = isSlowed
-    ? "rgba(56, 189, 248, 0.25)"
-    : (evoStage === 3 ? "rgba(255, 209, 59, 0.34)" : evoStage === 2 ? "rgba(251, 146, 60, 0.28)" : evoStage === 1 ? "rgba(56, 189, 248, 0.26)" : pgd.primary + "33");
+    ? "rgba(56, 189, 248, 0.16)"
+    : (evoStage === 3 ? "rgba(255, 209, 59, 0.22)" : evoStage === 2 ? "rgba(251, 146, 60, 0.17)" : evoStage === 1 ? "rgba(56, 189, 248, 0.15)" : pgd.primary + "1f");
   ctx.stroke();
   if (evoStage >= 2) {
-    ctx.lineWidth = baseR * (evoStage === 3 ? 3.2 : 2.55);
-    ctx.strokeStyle = evoStage === 3 ? "rgba(244, 114, 182, 0.16)" : "rgba(255, 209, 59, 0.14)";
+    ctx.lineWidth = baseR * (evoStage === 3 ? 1.62 : 1.40);
+    ctx.strokeStyle = evoStage === 3 ? "rgba(244, 114, 182, 0.09)" : "rgba(255, 209, 59, 0.08)";
     ctx.stroke();
   }
   ctx.restore();
@@ -4069,7 +4069,7 @@ function drawTetSnake(segments, angle, pgd, isSpotlight, boostActive, timeSec, r
         ctx.strokeStyle = "#ffffff";
         ctx.lineWidth = evoStage === 3 ? 1.2 : 0.9;
         ctx.shadowColor = evo.color;
-        ctx.shadowBlur = evoStage === 3 ? 12 : 7;
+        ctx.shadowBlur = evoStage === 3 ? 5 : 3;
         ctx.beginPath();
         ctx.moveTo(rr * 0.35, side * rr * 0.75);
         ctx.lineTo(-rr * (0.75 + evoStage * 0.22) * pulse, side * rr * (1.45 + evoStage * 0.28) * pulse);
@@ -4491,7 +4491,7 @@ function drawTetSnake(segments, angle, pgd, isSpotlight, boostActive, timeSec, r
   ctx.rotate(angle);
 
   ctx.shadowColor = isSlowed ? "#38bdf8" : (evoStage === 3 ? "#ffd13b" : (boostActive ? "#ffd13b" : pgd.primary));
-  ctx.shadowBlur = isSpotlight || evoStage >= 2 ? 22 : 11;
+  ctx.shadowBlur = isSpotlight || evoStage >= 2 ? 8 : 4;
 
   // --- 5 DISTINCT CHIBI TẾT EVOLUTION ARCHETYPES (drawn majestically behind head!) ---
   const _evoSkin = pgd.pattern || "";
@@ -5308,7 +5308,7 @@ function drawTetSnake(segments, angle, pgd, isSpotlight, boostActive, timeSec, r
     goldGrad.addColorStop(0.72, "#f59e0b");
     goldGrad.addColorStop(1, "#92400e");
     ctx.shadowColor = "#ffd13b";
-    ctx.shadowBlur = 16;
+    ctx.shadowBlur = 8;
     ctx.fillStyle = goldGrad;
     ctx.strokeStyle = "#fff7c2";
     ctx.lineWidth = 1.25;
@@ -5412,7 +5412,7 @@ function drawTetSnake(segments, angle, pgd, isSpotlight, boostActive, timeSec, r
     ctx.translate(head.x, crownY);
     ctx.scale(cScale, cScale);
     ctx.shadowColor = "#f472b6";
-    ctx.shadowBlur = 16;
+    ctx.shadowBlur = 8;
     ctx.fillStyle = "#e2e8f0";
     ctx.strokeStyle = "#f9a8d4";
     ctx.lineWidth = 1.3;
@@ -6944,6 +6944,7 @@ function updateArena(dt) {
   [...pgdState]
     .sort((x, y) => (y.arenaScore - x.arenaScore) || (getEffectiveSpeedMult(y) - getEffectiveSpeedMult(x)))
     .forEach((p, idx) => { rankMap[p.code] = idx + 1; });
+  updateSnakeChatter(dt, rankMap);
 
   const getSnakePower = (s) => {
     const spd = getEffectiveSpeedMult(s.pgd);
@@ -7272,6 +7273,196 @@ function renderBackground(timeSec) {
   }
 }
 
+/* ============================================================================
+ * 8B. AMBIENT SNAKE CHATTER (NÓI ĐẠO LÝ & CẢM THÁN 1 MÌNH THEO THỨ HẠNG!)
+ * ============================================================================ */
+const SNAKE_CHATTER_LINES = {
+  // Top 1–3: Ra vẻ tiền bối, đạo lý bề trên, tự tin sang chảnh
+  high: [
+    "Đứng trên đỉnh cao mới thấy... gió hơi lạnh 😎",
+    "Thành công là thói quen thôi, có gì đâu mà bất ngờ 👑",
+    "Các em cứ từ từ, đường còn dài mà 😌",
+    "Áp lực tạo kim cương, còn mình thì vốn sáng sẵn ✨",
+    "Làm người dẫn đầu mệt lắm, nhưng biết sao giờ 😏",
+    "Tầm nhìn từ trên này rộng hẳn ra các bạn ạ 🧐",
+    "Không cần chạy nhanh, chỉ cần tụi kia chạy chậm hơn 😌",
+    "Đẳng cấp là mãi mãi, phong độ chỉ là chuyện nhỏ 👑",
+    "Ai rồi cũng phải ngước nhìn thôi, quen dần đi nha 😎"
+  ],
+  // Top 4–6: Tự tin, hơi ra vẻ nhưng vẫn đạo lý điềm đạm
+  upper: [
+    "Đứng gần đỉnh rồi, hít thở sâu giữ phong thái 😌",
+    "Người giỏi không cần ồn ào, cứ lặng lẽ mà đi tới ✨",
+    "Hơn nhau ở cái bản lĩnh chứ không phải may mắn 🧐",
+    "Thấy lưng Top 1 rồi đó, để xem trụ được bao lâu 😏",
+    "Cứ đi đúng hướng, vinh quang sẽ tự tìm tới mình 😎",
+    "Bình tĩnh là vũ khí tối thượng của kẻ mạnh 🧘"
+  ],
+  // Top 7–10: Đạo lý cuộc đời chung chung, cảm thán chill nhẹ
+  mid: [
+    "Đời là những chuyến đi, chậm xíu để ngắm hoa 🌸",
+    "Hạnh phúc là biết đủ... nhưng nhiều hơn xíu càng tốt 🤔",
+    "Cuộc sống mà, lên voi xuống chó là chuyện thường 🍃",
+    "Không nhất thiết phải nhất, miễn là không bét 😌",
+    "Biển rộng trời cao, ta cứ thong dong mà trườn thôi 🌊",
+    "Mỗi ngày là một bài học... mà học hoài chưa thuộc 😅",
+    "Đứng giữa bảng cho an toàn, gió không thổi tới 🍃",
+    "Nhân sinh như mộng, ăn được miếng nào hay miếng đó 🍡",
+    "Chậm mà chắc... chắc là hơi chậm thiệt 😂"
+  ],
+  // Top 11–14 (Nhánh tiêu cực hài hước / thở dài 1 mình)
+  lowNeg: [
+    "Ủa mấy con kia ăn cái gì mà chạy dữ vậy trời 😩",
+    "Thôi xong, kiếp này chắc làm nền cho tụi nó rồi 🥲",
+    "Chân ngắn quá, bò hoài vẫn thấy ở dưới đáy 😮‍💨",
+    "Đời bất công quá, sao quà toàn rơi chỗ tụi Top trên 😭",
+    "Hôm nay hệ tâm linh không độ mình rồi... 🫠",
+    "Đứng dưới nhìn lên mỏi cổ quá mấy bạn ơi 😩",
+    "Thôi trườn từ từ cho đỡ tốn sức, mệt mỏi ghê 😮‍💨"
+  ],
+  // Top 11–14 (Nhánh tự khuyên nhủ, động viên bản thân)
+  lowPos: [
+    "Không sao đâu, vạn sự khởi đầu nan mà cố lên! 💪",
+    "Chậm xíu không có nghĩa là thua, giữ bình tĩnh nào 🌱",
+    "Đường dài mới biết ngựa hay, cứ kiên trì rồi sẽ tới! 🔥",
+    "Mình chỉ đang lấy đà thôi, lát nữa bứt phá cho xem 😤",
+    "Đừng nhìn người khác, hôm nay tốt hơn hôm qua là được ✨",
+    "Ngã ở đâu đứng dậy ở đó, nhỏ nhưng có võ nha! 🐣",
+    "Hít sâu nào, rồi cũng đến lượt mình tỏa sáng thôi 🌟"
+  ]
+};
+
+let snakeChatterNextCd = 2.2;
+let lastChatterCode = "";
+
+function updateSnakeChatter(dt, rankMap) {
+  if (!arenaSnakes.length || lineupMode) return;
+  let activeCount = 0;
+  for (const s of arenaSnakes) {
+    if (s.chatTimer > 0) {
+      s.chatTimer = Math.max(0, s.chatTimer - dt);
+      if (s.chatTimer > 0) activeCount++;
+    }
+  }
+  snakeChatterNextCd -= dt;
+  const maxActive = W < 620 ? 1 : 2;
+  if (snakeChatterNextCd > 0 || activeCount >= maxActive) return;
+
+  const candidates = arenaSnakes.filter(s =>
+    !(s.chatTimer > 0) &&
+    s.selfSlowTimer <= 0 &&
+    s.pgd.code !== lastChatterCode &&
+    s.segments && s.segments.length > 0
+  );
+  if (!candidates.length) {
+    snakeChatterNextCd = 2.0;
+    return;
+  }
+  const pick = candidates[Math.floor(Math.random() * candidates.length)];
+  const rk = (rankMap && rankMap[pick.pgd.code]) || 7;
+  let pool, tone;
+  if (rk <= 3) {
+    pool = SNAKE_CHATTER_LINES.high;
+    tone = "high";
+  } else if (rk <= 6) {
+    pool = SNAKE_CHATTER_LINES.upper;
+    tone = "upper";
+  } else if (rk <= 10) {
+    pool = SNAKE_CHATTER_LINES.mid;
+    tone = "mid";
+  } else {
+    if (Math.random() < 0.5) {
+      pool = SNAKE_CHATTER_LINES.lowNeg;
+      tone = "low_neg";
+    } else {
+      pool = SNAKE_CHATTER_LINES.lowPos;
+      tone = "low_pos";
+    }
+  }
+  pick.chatText = pool[Math.floor(Math.random() * pool.length)];
+  pick.chatTone = tone;
+  pick.chatDur = 4.8;
+  pick.chatTimer = 4.8;
+  lastChatterCode = pick.pgd.code;
+  snakeChatterNextCd = W < 620 ? (4.0 + Math.random() * 2.2) : (2.8 + Math.random() * 2.0);
+}
+
+function drawSnakeChatterBubbles(rankMap) {
+  if (lineupMode || !arenaSnakes.length) return;
+  const mScale = getArenaMobileScale();
+  const isMob = W < 620;
+  const fontSz = isMob ? 10 : 11.5;
+
+  for (const s of arenaSnakes) {
+    if (!(s.chatTimer > 0) || !s.chatText || !s.segments || !s.segments[0]) continue;
+    const head = s.segments[0];
+    const rk = (rankMap && rankMap[s.pgd.code]) || 7;
+    const elapsed = (s.chatDur || 4.8) - s.chatTimer;
+    const fadeIn = clamp(elapsed / 0.25, 0, 1);
+    const fadeOut = clamp(s.chatTimer / 0.65, 0, 1);
+    const alpha = Math.min(fadeIn, fadeOut);
+    if (alpha <= 0.02) continue;
+
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.font = `700 ${fontSz}px Segoe UI, sans-serif`;
+    const msg = s.chatText;
+    const tw = ctx.measureText(msg).width;
+    const padX = isMob ? 8 : 10;
+    const bw = tw + padX * 2;
+    const bh = isMob ? 21 : 24;
+
+    const topExtra = (rk === 1 || rk === 2) ? 58 : 38;
+    const rawX = head.x;
+    const rawY = head.y - topExtra * mScale - 8;
+    const bx = clamp(rawX - bw / 2, 10, Math.max(10, W - bw - 10));
+    const by = clamp(rawY - bh, isMob ? 78 : 54, Math.max(82, H - bh - 44));
+    const ptrX = clamp(head.x, bx + 12, bx + bw - 12);
+
+    const tone = s.chatTone || "mid";
+    const borderColor =
+      tone === "high" ? "#ffd13b" :
+      tone === "upper" ? "#38bdf8" :
+      tone === "low_neg" ? "#c084fc" :
+      tone === "low_pos" ? "#4ade80" :
+      "rgba(226, 232, 240, 0.78)";
+    const bgColor =
+      tone === "high" ? "rgba(32, 22, 4, 0.88)" :
+      tone === "low_neg" ? "rgba(26, 14, 42, 0.88)" :
+      tone === "low_pos" ? "rgba(8, 30, 22, 0.88)" :
+      "rgba(12, 10, 26, 0.86)";
+
+    ctx.fillStyle = bgColor;
+    ctx.strokeStyle = borderColor;
+    ctx.lineWidth = tone === "high" ? 1.5 : 1.2;
+    ctx.beginPath();
+    ctx.roundRect(bx, by, bw, bh, 9);
+    ctx.fill();
+    ctx.stroke();
+
+    // Đuôi bóng thoại nhỏ trỏ xuống đầu rắn
+    ctx.fillStyle = bgColor;
+    ctx.beginPath();
+    ctx.moveTo(ptrX - 5, by + bh - 1);
+    ctx.lineTo(ptrX, by + bh + 6);
+    ctx.lineTo(ptrX + 5, by + bh - 1);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = borderColor;
+    ctx.beginPath();
+    ctx.moveTo(ptrX - 5, by + bh);
+    ctx.lineTo(ptrX, by + bh + 6);
+    ctx.lineTo(ptrX + 5, by + bh);
+    ctx.stroke();
+
+    ctx.fillStyle = tone === "high" ? "#fef08a" : (tone === "low_neg" ? "#e9d5ff" : (tone === "low_pos" ? "#bbf7d0" : "#f8fafc"));
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(msg, bx + bw / 2, by + bh / 2 + 0.5);
+    ctx.restore();
+  }
+}
+
 function renderLoop(ts) {
   lastRenderLoopMs = Date.now();
   // Tự kiểm tra kích thước khung thực tế mỗi khung hình -> chống tuyệt đối lỗi kéo giãn dọc/ngang trên điện thoại!
@@ -7550,6 +7741,8 @@ function renderLoop(ts) {
         }
         drawTetSnake(qlkvSnake.segments, qlkvSnake.angle, qlkvPgd, true, qlkvPgd.qlkvWeightedPct >= 90 || qlkvManualPilot, timeSec, 0, 1, qlkvSnake.selfSlowTimer > 0, false, "", (qlkvSnake.eatPopTimer || 0) / 0.24);
       }
+      // Vẽ bóng thoại đạo lý / cảm thán của 14 rắn nổi lên trên cùng!
+      drawSnakeChatterBubbles(drawRankMap);
       // Draw sleek Mini Race Track at bottom of Arena
       drawMiniRaceTrack(sortedForDraw, timeSec);
     }
