@@ -953,9 +953,9 @@
       <!-- TAB 1: LEADERBOARD -->
       <div class="side-content" id="panelRank">
         <div class="freeze-bar" id="freezeBar"></div>
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:11px;color:var(--muted)">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:11px;color:var(--muted);gap:6px">
           <span id="sidebarRaceRuleTxt">Đích: <b style="color:var(--gold)">32.700đ · Chốt 20h00</b> · ♔ #1 · ♕ #2</span>
-          <button class="btn sm cyan" onclick="resetArenaScores()">↺ Reset điểm</button>
+          <span style="font-size:10px;color:#34d399;white-space:nowrap;font-weight:700" title="Điểm được bảo vệ chống tụt cả ngày, hệ thống tự động reset đúng 08:00 sáng hàng ngày">🛡️ Tự reset 08:00</span>
         </div>
         <div style="display:flex;gap:6px;margin-bottom:8px">
           <button class="btn sm" id="btnSortScore" style="flex:1;justify-content:center" onclick="setSidebarSortMode('score')">🏆 Xếp theo điểm</button>
@@ -1000,6 +1000,12 @@
         <div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap">
           <button class="btn sm" style="flex:1;justify-content:center" onclick="openGalaBoardForSelectedDate()">✨ Xem Bảng Vinh Danh</button>
         </div>
+
+        <div style="font-size:11.5px;font-weight:800;color:var(--cyan);margin-bottom:6px;display:flex;justify-content:space-between;align-items:center">
+          <span>📜 Lịch sử mốc điểm hôm nay</span>
+          <span style="font-size:10px;color:#34d399;font-weight:700">🛡️ Chống mất điểm · Auto 10p</span>
+        </div>
+        <div id="intradayScoreHistoryList" style="margin-bottom:12px"></div>
 
         <div style="font-size:11.5px;font-weight:800;color:var(--gold);margin-bottom:6px">
           📊 Tổng hợp tiền thưởng lũy kế (<span id="totalPoolTxt">0k</span>)
@@ -1059,7 +1065,7 @@
           </div>
 
           <div style="padding:6px 8px;border-radius:8px;background:rgba(255,209,59,0.08);border:1px solid rgba(255,209,59,0.28);font-size:11px">
-            <b>🔑 Mật khẩu &amp; Quyền QLKV:</b> Mọi nút của PGD đều dùng được <b>mật khẩu riêng PGD</b> hoặc <b>mật khẩu QLKV</b>. Bấm <b>🔑 QLKV</b> để mở thêm: <b>⚜️ Lái QLKV</b>, <b>✨ Test Tiến Hóa</b>, <b>🧪 Test 5p</b>, <b>↺ Reset điểm</b>, <b>💾 Chốt hôm nay</b>.
+            <b>🔑 Mật khẩu &amp; Quyền QLKV:</b> Mọi nút của PGD đều dùng được <b>mật khẩu riêng PGD</b> hoặc <b>mật khẩu QLKV</b>. Bấm <b>🔑 QLKV</b> để mở thêm: <b>⚜️ Lái QLKV</b>, <b>✨ Tiến Hóa cố định</b>, <b>🧪 Test 5p</b>, <b>💾 Chốt hôm nay</b>. Hệ thống tự động reset điểm lúc <b>08:00 sáng</b> hàng ngày &amp; tự bảo vệ điểm không bao giờ bị tụt trong ngày.
           </div>
         </div>
 
@@ -2034,6 +2040,122 @@ let cloudInitialPullDone = false;
 let cloudLiveHasTodayData = false;
 let hadNonZeroSheetData = false;
 let sheetZeroResetDone = false;
+
+// ============================================================================
+// CƠ CHẾ CHỐNG MẤT ĐIỂM TUYỆT ĐỐI (HIGH-WATERMARK) & LỊCH SỬ MỐC ĐIỂM TRONG NGÀY
+// - Trong cùng 1 ngày (_todayDateStr), điểm mỗi PGD CHỈ CÓ THỂ TĂNG HOẶC GIỮ NGUYÊN (Math.max),
+//   tuyệt đối không bao giờ tụt/reset giữa ngày! Chỉ tự động reset đúng 08:00 sáng ngày mới.
+// ============================================================================
+const HIGHWATER_STORAGE_KEY = "kv56_tet_snake_highwater_v1";
+const INTRADAY_HIST_STORAGE_KEY = "kv56_tet_snake_intraday_hist_v1";
+const INTRADAY_SNAP_INTERVAL_MS = 10 * 60 * 1000; // Tự chụp mốc lịch sử mỗi 10 phút
+let highWaterScores = {};
+let intradayScoreHistory = [];
+
+function loadHighWaterAndHistory() {
+  try {
+    const hw = JSON.parse(localStorage.getItem(HIGHWATER_STORAGE_KEY) || "null");
+    if (hw && hw.date === _todayDateStr && hw.scores && typeof hw.scores === "object") {
+      highWaterScores = { ...hw.scores };
+    } else {
+      highWaterScores = {};
+    }
+  } catch (e) { highWaterScores = {}; }
+  try {
+    const ih = JSON.parse(localStorage.getItem(INTRADAY_HIST_STORAGE_KEY) || "null");
+    if (ih && ih.date === _todayDateStr && Array.isArray(ih.items)) {
+      intradayScoreHistory = ih.items.slice(-48);
+    } else {
+      intradayScoreHistory = [];
+    }
+  } catch (e) { intradayScoreHistory = []; }
+}
+
+function saveHighWaterScores() {
+  try {
+    localStorage.setItem(HIGHWATER_STORAGE_KEY, JSON.stringify({
+      date: _todayDateStr,
+      savedAtMs: Date.now(),
+      scores: highWaterScores
+    }));
+  } catch (e) {}
+}
+
+function saveIntradayHistory() {
+  try {
+    localStorage.setItem(INTRADAY_HIST_STORAGE_KEY, JSON.stringify({
+      date: _todayDateStr,
+      items: intradayScoreHistory.slice(-48)
+    }));
+  } catch (e) {}
+}
+
+function enforceHighWatermark(extraScores = null) {
+  let changed = false;
+  pgdState.forEach(p => {
+    const cur = Math.max(0, Number(p.arenaScore) || 0);
+    const hw = Math.max(0, Number(highWaterScores[p.code]) || 0);
+    const ext = (extraScores && typeof extraScores[p.code] === "number") ? Math.max(0, extraScores[p.code]) : 0;
+    const best = Math.max(cur, hw, ext);
+    if (best !== cur) {
+      p.arenaScore = best;
+      changed = true;
+    }
+    if (best !== hw) {
+      highWaterScores[p.code] = best;
+      changed = true;
+    }
+  });
+  if (changed) saveHighWaterScores();
+  return changed;
+}
+
+function recordIntradayCheckpoint(force = false) {
+  const now = new Date();
+  const nowMs = now.getTime();
+  const top1Score = pgdState.reduce((m, p) => Math.max(m, Number(p.arenaScore) || 0), 0);
+  if (top1Score <= 0) return false;
+  const last = intradayScoreHistory.length ? intradayScoreHistory[intradayScoreHistory.length - 1] : null;
+  const timeLabel = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+  if (!force && last) {
+    const elapsed = nowMs - (Number(last.ts) || 0);
+    const delta = top1Score - (Number(last.top1Score) || 0);
+    if (elapsed < INTRADAY_SNAP_INTERVAL_MS && delta < 500) return false;
+  }
+  const scores = {};
+  pgdState.forEach(p => { scores[p.code] = Number(p.arenaScore) || 0; });
+  const snap = { ts: nowMs, time: timeLabel, top1Score, scores };
+  if (last && last.time === timeLabel) {
+    if (top1Score >= (Number(last.top1Score) || 0)) {
+      intradayScoreHistory[intradayScoreHistory.length - 1] = snap;
+    }
+  } else {
+    intradayScoreHistory.push(snap);
+    if (intradayScoreHistory.length > 48) intradayScoreHistory = intradayScoreHistory.slice(-48);
+  }
+  saveIntradayHistory();
+  return true;
+}
+
+function mergeIntradayHistory(remoteItems) {
+  if (!Array.isArray(remoteItems) || !remoteItems.length) return;
+  const byTime = new Map();
+  const ingest = (item) => {
+    if (!item || typeof item !== "object" || !item.time || !item.scores) return;
+    const prev = byTime.get(item.time);
+    if (!prev || (Number(item.top1Score) || 0) > (Number(prev.top1Score) || 0)) {
+      byTime.set(item.time, item);
+    }
+  };
+  intradayScoreHistory.forEach(ingest);
+  remoteItems.forEach(ingest);
+  intradayScoreHistory = [...byTime.values()]
+    .sort((a, b) => (Number(a.ts) || 0) - (Number(b.ts) || 0))
+    .slice(-48);
+  saveIntradayHistory();
+}
+
+loadHighWaterAndHistory();
 let lastCloudLiveScores = null;
 let cloudPushInFlight = false;
 const MY_TAB_ID = "tab-" + Math.random().toString(36).slice(2, 10) + "-" + Date.now().toString(36);
@@ -2079,6 +2201,7 @@ function loadDailyProgress() {
       if (finishOrder.length >= 2) raceFinished = true;
     }
   } catch (e) {}
+  if (typeof enforceHighWatermark === "function") enforceHighWatermark();
 }
 
 function saveDailyProgress(forceOverwrite = false) {
@@ -2106,12 +2229,20 @@ function saveDailyProgress(forceOverwrite = false) {
         // Chống tab cũ ghi đè tụt điểm tab mới: luôn giữ điểm cao hơn!
         p.arenaScore = Math.max(p.arenaScore, existing.scores[p.code]);
       }
+      if (!forceOverwrite && typeof highWaterScores === "object" && typeof highWaterScores[p.code] === "number") {
+        p.arenaScore = Math.max(p.arenaScore, highWaterScores[p.code]);
+      }
       if (sameSession && existing.wins && typeof existing.wins[p.code] === "number") {
         p.wins = Math.max(p.wins || 0, existing.wins[p.code]);
+      }
+      if (!forceOverwrite && typeof highWaterScores === "object") {
+        highWaterScores[p.code] = Math.max(Number(highWaterScores[p.code]) || 0, Number(p.arenaScore) || 0);
       }
       scores[p.code] = p.arenaScore;
       wins[p.code] = p.wins || 0;
     });
+    if (!forceOverwrite && typeof saveHighWaterScores === "function") saveHighWaterScores();
+    if (!forceOverwrite && typeof recordIntradayCheckpoint === "function") recordIntradayCheckpoint(false);
     localStorage.setItem(DAILY_PROGRESS_KEY, JSON.stringify({
       date: _todayDateStr,
       round: raceRound,
@@ -2330,26 +2461,12 @@ function applyExternalPatch(patchMap, sourceLabel) {
   pgdState.forEach(p => { Object.assign(p, computeSnakeEnergy(p, pgdState)); });
   lastSyncSource = sourceLabel;
 
-  // Nếu dữ liệu Google Sheet vừa CHUYỂN TỪ CÓ SỐ -> VỀ 0 TOÀN BỘ 14 PGD (sang ngày làm việc mới)
-  // -> chỉ reset 1 lần duy nhất khi có chuyển trạng thái (tránh sáng sớm sheet đang 0 mà cứ 2 phút lại reset!)
+  // Bảo vệ chống mất điểm: KHÔNG tự động reset điểm giữa ngày khi Google Sheet tạm về 0/lỗi đọc.
+  // Hệ thống chỉ tự động reset điểm đúng 08:00 sáng mỗi ngày mới (check8hMorningReset)!
   const allSheetZero = updatedCount >= 10 && pgdState.every(p => (p.net || 0) === 0 && (p.gnn || 0) === 0 && (p.khm || 0) === 0);
   if (!allSheetZero && updatedCount >= 10) {
     hadNonZeroSheetData = true;
     sheetZeroResetDone = false;
-  }
-  const hasExistingProgress = raceFinished || finishOrder.length > 0 || pgdState.some(p => (p.arenaScore || 0) > 0);
-  if (allSheetZero && hadNonZeroSheetData && !sheetZeroResetDone && hasExistingProgress && cloudInitialPullDone && isCloudHost()) {
-    sheetZeroResetDone = true;
-    hadNonZeroSheetData = false;
-    raceFinished = false;
-    finishOrder = [];
-    sprintUsedCount = {};
-    sprintEndMs = {};
-    pgdState.forEach(p => { p.arenaScore = 0; p._previewUnlocked = false; });
-    arenaSnakes.forEach(s => { s.targetLen = computeTargetSnakeLen(s.pgd); s.lastEvoStage = -1; });
-    saveDailyProgress(true);
-    pushCloudLiveState(true);
-    showToast("🌅 Dữ liệu báo cáo đã về 0 toàn bộ — Reset 14 rắn về vạch xuất phát ngày mới!");
   }
 
   syncArenaPgdRefs();
@@ -2896,6 +3013,10 @@ function check8hMorningReset(isBoot = false) {
   qlkvLastLuckyRainStage = -1;
   qlkvReached100Rain = false;
   pgdState.forEach(p => { p.arenaScore = 0; p._previewUnlocked = false; });
+  highWaterScores = {};
+  intradayScoreHistory = [];
+  saveHighWaterScores();
+  saveIntradayHistory();
   arenaSnakes.forEach(s => { s.targetLen = computeTargetSnakeLen(s.pgd); s.lastEvoStage = -1; });
   saveDailyProgress(true);
   if (isCloudHost()) pushCloudLiveState(true);
@@ -3238,6 +3359,10 @@ function resetArenaScores(forceInternal = false) {
   sprintUsedCount = {};
   sprintEndMs = {};
   pgdState.forEach(p => { p.arenaScore = 0; p._previewUnlocked = false; });
+  highWaterScores = {};
+  intradayScoreHistory = [];
+  saveHighWaterScores();
+  saveIntradayHistory();
   arenaSnakes.forEach(s => { s.targetLen = computeTargetSnakeLen(s.pgd); s.lastEvoStage = -1; });
   saveDailyProgress(true);
   pushCloudLiveState(true);
@@ -8815,60 +8940,48 @@ function applyCloudLiveState(remote) {
   }
   const localTotalScore = pgdState.reduce((s, p) => s + (Number(p.arenaScore) || 0), 0);
 
-  if (rNonce > localResetNonce && (isLegitReset || localTotalScore === 0)) {
-    // QLKV vừa bấm Reset điểm từ thiết bị khác hoặc đúng reset 08:00 sáng -> đồng bộ theo Cloud!
-    localResetNonce = rNonce;
-    localResetByAdmin = !!remote.resetByAdmin;
-    finishOrder = Array.isArray(remote.finishOrder) ? [...new Set(remote.finishOrder)] : [];
-    raceFinished = finishOrder.length >= 2;
-    pgdState.forEach(p => {
-      p.arenaScore = (remote.scores && typeof remote.scores[p.code] === "number") ? remote.scores[p.code] : 0;
-      if (remote.wins && typeof remote.wins[p.code] === "number") p.wins = remote.wins[p.code];
-    });
-    arenaSnakes.forEach(s => {
-      s.targetLen = computeTargetSnakeLen(s.pgd);
-      s.lastEvoStage = getEvolutionInfo(s.pgd).stage;
-    });
-    saveDailyProgress(true);
-  } else if (rNonce > localResetNonce && !isLegitReset && localTotalScore > 0) {
-    // Bỏ qua lệnh reset không phải Admin giữa ngày nếu máy này đang giữ điểm thực (Host sẽ tự đẩy lại điểm đúng lên Cloud!)
-    if (remoteTotalScore > localTotalScore) {
-      if (Array.isArray(remote.finishOrder)) {
-        remote.finishOrder.forEach(c => { if (!finishOrder.includes(c)) finishOrder.push(c); });
-        if (finishOrder.length >= 2) raceFinished = true;
-      }
-      pgdState.forEach(p => {
-        if (remote.scores && typeof remote.scores[p.code] === "number") {
-          p.arenaScore = Math.max(p.arenaScore, remote.scores[p.code]);
-        }
-      });
-      saveDailyProgress(false);
+  // Đồng bộ lịch sử mốc điểm trong ngày từ Cloud
+  if (Array.isArray(remote.scoreHistory)) {
+    mergeIntradayHistory(remote.scoreHistory);
+  }
+  if (remote.highWaterScores && typeof remote.highWaterScores === "object") {
+    enforceHighWatermark(remote.highWaterScores);
+  }
+
+  // CƠ CHẾ CHỐNG MẤT ĐIỂM TUYỆT ĐỐI TRONG NGÀY:
+  // Trong cùng 1 ngày (remote.date === _todayDateStr), điểm mỗi PGD CHỈ CÓ THỂ TĂNG HOẶC GIỮ NGUYÊN (Math.max),
+  // tuyệt đối không bao giờ bị kéo tụt bởi bất kỳ tab cũ / rớt mạng nào! Hệ thống chỉ tự reset đúng 08:00 sáng ngày mới.
+  if (rNonce > localResetNonce) localResetNonce = rNonce;
+  if (Array.isArray(remote.finishOrder)) {
+    if (amHost) {
+      remote.finishOrder.forEach(c => { if (!finishOrder.includes(c)) finishOrder.push(c); });
+    } else {
+      finishOrder = [...new Set([...finishOrder, ...remote.finishOrder])];
     }
-  } else if (rNonce === localResetNonce || localResetNonce === 0) {
-    if (rNonce > 0 && localResetNonce === 0) localResetNonce = rNonce;
-    if (Array.isArray(remote.finishOrder)) {
-      if (amHost) {
-        remote.finishOrder.forEach(c => { if (!finishOrder.includes(c)) finishOrder.push(c); });
-      } else {
-        finishOrder = [...new Set(remote.finishOrder)];
-      }
-      if (finishOrder.length >= 2) raceFinished = true;
+    if (finishOrder.length >= 2) raceFinished = true;
+  }
+  pgdState.forEach(p => {
+    const rScore = (remote.scores && typeof remote.scores[p.code] === "number") ? remote.scores[p.code] : 0;
+    const hwScore = (typeof highWaterScores[p.code] === "number") ? highWaterScores[p.code] : 0;
+    p.arenaScore = Math.max(Number(p.arenaScore) || 0, rScore, hwScore);
+    highWaterScores[p.code] = p.arenaScore;
+    if (remote.wins && typeof remote.wins[p.code] === "number") {
+      p.wins = Math.max(p.wins || 0, remote.wins[p.code]);
     }
-    pgdState.forEach(p => {
-      if (remote.scores && typeof remote.scores[p.code] === "number") {
-        // Luật "chỉ giữ số cao nhất": tuyệt đối không bao giờ kéo tụt điểm trên bất kỳ máy nào (trừ khi Reset 08:00 hoặc QLKV bấm Reset)!
-        p.arenaScore = Math.max(p.arenaScore, remote.scores[p.code]);
-      }
-      if (remote.wins && typeof remote.wins[p.code] === "number") {
-        p.wins = Math.max(p.wins || 0, remote.wins[p.code]);
-      }
-    });
-    arenaSnakes.forEach(s => {
-      s.targetLen = computeTargetSnakeLen(s.pgd);
-      const stg = getEvolutionInfo(s.pgd).stage;
-      if (stg > (s.lastEvoStage ?? -1)) s.lastEvoStage = stg;
-    });
-    saveDailyProgress(false);
+  });
+  saveHighWaterScores();
+  recordIntradayCheckpoint(false);
+  arenaSnakes.forEach(s => {
+    s.targetLen = computeTargetSnakeLen(s.pgd);
+    const stg = getEvolutionInfo(s.pgd).stage;
+    if (stg > (s.lastEvoStage ?? -1)) s.lastEvoStage = stg;
+  });
+  saveDailyProgress(false);
+
+  // Tự chữa lành (Auto-Heal): nếu Cloud vừa bị 1 tab cũ chưa F5 ghi đè điểm thấp hơn điểm thật của máy này -> đẩy trả điểm đỉnh lên Cloud ngay!
+  const healedLocalTotal = pgdState.reduce((s, p) => s + (Number(p.arenaScore) || 0), 0);
+  if (healedLocalTotal > remoteTotalScore + 50 && cloudInitialPullDone && isTabActivelyRendering()) {
+    setTimeout(() => { pushCloudLiveState(false, false); }, 1200);
   }
 
   // Đồng bộ trạng thái Đóng băng / Nạp đầu rắn / Lái 120s trong cùng khung giờ giữa mọi thiết bị!
@@ -8986,15 +9099,20 @@ async function pushCloudLiveState(force = false, actionOnly = false) {
   // Máy Viewer chỉ đẩy lên khi vừa thao tác Đóng băng / Nạp đầu rắn / Lái 120s (và giữ nguyên điểm chuẩn của Host!).
   if (!amHost && !force && !actionOnly) return;
 
+  if (!force) enforceHighWatermark();
+  recordIntradayCheckpoint(false);
+
   const scores = {}, wins = {};
   pgdState.forEach(p => {
     const prev = (lastCloudLiveScores && typeof lastCloudLiveScores[p.code] === "number") ? lastCloudLiveScores[p.code] : 0;
-    if (isExplicitAdminReset) scores[p.code] = p.arenaScore;
-    else if (force && !cloudLiveHasTodayData) scores[p.code] = p.arenaScore;
-    else if (amHost) scores[p.code] = Math.max(p.arenaScore, prev);
-    else scores[p.code] = prev > 0 ? Math.max(prev, 0) : p.arenaScore; // Viewer ko đẩy điểm cục bộ lên làm tăng tốc ảo, cũng ko bao giờ kéo tụt điểm!
+    const hw = (typeof highWaterScores[p.code] === "number") ? highWaterScores[p.code] : 0;
+    if (force && !cloudLiveHasTodayData) scores[p.code] = p.arenaScore;
+    else if (amHost) scores[p.code] = Math.max(p.arenaScore, prev, hw);
+    else scores[p.code] = Math.max(prev, hw, prev > 0 ? 0 : p.arenaScore);
+    highWaterScores[p.code] = Math.max(hw, scores[p.code]);
     wins[p.code] = p.wins || 0;
   });
+  saveHighWaterScores();
 
   cloudPushInFlight = true;
   try {
@@ -9008,11 +9126,13 @@ async function pushCloudLiveState(force = false, actionOnly = false) {
       date: _todayDateStr,
       hourKey: getHourSlotKey(new Date()),
       resetNonce: localResetNonce,
-      resetByAdmin: localResetByAdmin,
+      resetByAdmin: false,
       hostId: cloudHostId || MY_TAB_ID,
       hostHeartbeat: amHost || force ? nowMs : cloudHostHeartbeat,
       hostIsAdmin: amHost || force ? isAdminUnlocked : cloudHostIsAdmin,
       scores,
+      highWaterScores,
+      scoreHistory: intradayScoreHistory.slice(-48),
       wins,
       finishOrder,
       slowedBy,
@@ -9272,6 +9392,7 @@ function renderHistoryPanel() {
   });
 
   document.getElementById("totalPoolTxt").textContent = `${grandTotal.toLocaleString("vi-VN")}k`;
+  renderIntradayScoreHistory();
   const sumList = Object.values(totals).sort((a, b) => b.money - a.money);
   const sumEl = document.getElementById("rewardSummaryList");
   if (!sumList.length) {
@@ -9284,6 +9405,41 @@ function renderHistoryPanel() {
       </div>
     `).join("");
   }
+}
+
+function renderIntradayScoreHistory() {
+  const el = document.getElementById("intradayScoreHistoryList");
+  if (!el) return;
+  if (!intradayScoreHistory.length) {
+    el.innerHTML = `<div style="font-size:11px;color:#9b8ec4;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07)">Chưa có mốc chụp nào hôm nay — hệ thống tự động ghi mốc mỗi 10 phút (hoặc mỗi +500đ) và bảo vệ chống tụt điểm!</div>`;
+    return;
+  }
+  const pgdMap = {};
+  pgdState.forEach(p => { pgdMap[p.code] = p; });
+  const recent = [...intradayScoreHistory].reverse().slice(0, 18);
+  el.innerHTML = recent.map(snap => {
+    const entries = Object.entries(snap.scores || {})
+      .map(([code, sc]) => ({ code, sc: Number(sc) || 0, p: pgdMap[code] }))
+      .sort((a, b) => b.sc - a.sc);
+    const top3Txt = entries.slice(0, 3).map((e, i) => {
+      const med = i === 0 ? "🥇" : (i === 1 ? "🥈" : "🥉");
+      const name = e.p ? e.p.short.split(" ")[0] : e.code;
+      return `${med} <b>${name}</b> ${e.sc.toLocaleString("vi-VN")}`;
+    }).join(" · ");
+    const fullRows = entries.map((e, i) => {
+      const label = e.p ? `${e.p.icon} ${e.p.short}` : e.code;
+      return `<div style="display:flex;justify-content:space-between;padding:2px 0;border-bottom:1px dashed rgba(255,255,255,0.06);font-size:10.5px"><span>#${i + 1} ${label}</span><b style="color:${i === 0 ? "#ffd13b" : (i === 1 ? "#00f5ff" : "#cbd5e1")}">${e.sc.toLocaleString("vi-VN")}đ</b></div>`;
+    }).join("");
+    return `
+      <details style="margin-bottom:5px;border-radius:8px;background:rgba(255,255,255,0.035);border:1px solid rgba(0,245,255,0.18);padding:5px 8px">
+        <summary style="cursor:pointer;font-size:11px;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:6px">
+          <span style="color:#00f5ff;font-weight:800;white-space:nowrap">🕒 ${snap.time}</span>
+          <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;text-align:right;font-size:10.5px">${top3Txt}</span>
+        </summary>
+        <div style="margin-top:6px;padding-top:5px;border-top:1px solid rgba(255,255,255,0.08)">${fullRows}</div>
+      </details>
+    `;
+  }).join("");
 }
 
 function copyZaloDailyReport() {
