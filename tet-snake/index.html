@@ -1092,10 +1092,10 @@
         </details>
       </div>
 
-      <!-- TAB 3: EVOLUTION DESIGN SELECTOR (QLKV ONLY) -->
+      <!-- TAB 3: EVOLUTION DESIGN SELECTOR (QLKV PERMANENT / PGD 10s PREVIEW) -->
       <div class="side-content" id="panelSim" style="display:none">
         <div class="info-box" id="evoLockNotice" style="margin-bottom:8px;font-size:11px;border-color:rgba(255,209,59,0.35);background:rgba(255,209,59,0.07)">
-          🔒 <b>Chỉ QLKV</b> (bấm <b>🔑 QLKV</b> nhập PIN) mới được chọn dạng &amp; cấp tiến hóa cho 14 rắn!
+          🔒 <b>Chỉ QLKV</b> (bấm <b>🔑 QLKV</b> nhập PIN) mới lưu tiến hóa cố định — <b>PGD chỉnh chỉ hiệu lực trong 10 giây</b>!
         </div>
 
         <div style="font-size:11px;font-weight:800;color:var(--gold);margin-bottom:5px">🎨 Chọn nhanh dạng tiến hóa cho cả 14 rắn:</div>
@@ -1295,6 +1295,7 @@ function submitPgdPin() {
     if (isAdminBypass) {
       isAdminUnlocked = true;
       sessionStorage.setItem("kv56_snake_admin_ok", "1");
+      if (typeof clearPgdEvoPreview === "function") clearPgdEvoPreview(true, false);
     } else {
       authedPgdCode = code;
       localStorage.setItem("kv56_snake_pgd_auth_v1", code);
@@ -1345,6 +1346,7 @@ function submitAdminPin() {
   if (val === ADMIN_PIN_CODE) {
     isAdminUnlocked = true;
     sessionStorage.setItem("kv56_snake_admin_ok", "1");
+    if (typeof clearPgdEvoPreview === "function") clearPgdEvoPreview(true, false);
     document.getElementById("adminPinModal").classList.remove("show");
     applyAdminLockUI();
     showToast("🔓 Đã mở khóa quyền điều chỉnh QLKV!");
@@ -1396,15 +1398,19 @@ function applyAdminLockUI() {
   if (testBtn) testBtn.style.display = isAdminUnlocked ? "inline-flex" : "none";
   const testEvoBtn = document.getElementById("btnTestEvo");
   if (testEvoBtn) testEvoBtn.style.display = isAdminUnlocked ? "inline-flex" : "none";
-  const evoLockNotice = document.getElementById("evoLockNotice");
-  if (evoLockNotice) {
-    evoLockNotice.innerHTML = isAdminUnlocked
-      ? "✅ <b>Đã mở khóa QLKV:</b> Chọn dạng &amp; cấp tiến hóa bên dưới để áp dụng ngay lên đấu trường!"
-      : "🔒 <b>Chỉ QLKV</b> (bấm <b>🔑 QLKV</b> nhập PIN) mới được chọn dạng &amp; cấp tiến hóa cho 14 rắn!";
+  if (typeof updateEvoLockNotice === "function") {
+    updateEvoLockNotice();
+  } else {
+    const evoLockNotice = document.getElementById("evoLockNotice");
+    if (evoLockNotice) {
+      evoLockNotice.innerHTML = isAdminUnlocked
+        ? "✅ <b>Đã mở khóa QLKV:</b> Điều chỉnh dạng &amp; cấp tiến hóa có hiệu lực <b>cố định</b> trên đấu trường!"
+        : "🔒 <b>Chỉ QLKV</b> (bấm <b>🔑 QLKV</b> nhập PIN) mới lưu tiến hóa cố định — <b>PGD chỉnh chỉ hiệu lực trong 10 giây</b>!";
+    }
   }
   document.querySelectorAll("#panelSim [data-qlkv-only]").forEach(el => {
     el.disabled = false;
-    el.style.opacity = isAdminUnlocked ? "1" : "0.65";
+    el.style.opacity = isAdminUnlocked ? "1" : "0.92";
   });
   const pilotQlkvBtn = document.getElementById("btnPilotQlkv");
   if (pilotQlkvBtn) {
@@ -1984,7 +1990,7 @@ function triggerEvolutionBurst(snake, evo) {
 }
 
 function previewEvolutions() {
-  if (!requireAdmin(previewEvolutions)) return;
+  const isPgdTemp = beginPgdEvoPreviewIfNeeded();
   const sorted = [...pgdState].sort(comparePgdRank);
   evoStageOverride = null;
   evoStageByPgd = {};
@@ -1998,10 +2004,12 @@ function previewEvolutions() {
       if (stg >= 0) triggerEvolutionBurst(s, getEvolutionInfo(p));
     }
   });
-  saveEvoStylePrefs();
+  if (!isPgdTemp) saveEvoStylePrefs();
   renderSidebar();
   renderSimList();
-  showToast("✨ Đã biến hình đủ 5 cấp trên sân (không ảnh hưởng điểm thật): 👑 Cấp 3 · 🔥 Cấp 2 · ⚔️ Cấp 1 · 🐣 Nở · 🥚 Kén!");
+  showToast(isPgdTemp
+    ? "⏳ PGD xem thử (10 giây): Đủ 5 cấp trên sân — chỉ QLKV mới lưu cố định!"
+    : "✨ Đã biến hình đủ 5 cấp trên sân (không ảnh hưởng điểm thật): 👑 Cấp 3 · 🔥 Cấp 2 · ⚔️ Cấp 1 · 🐣 Nở · 🥚 Kén!");
 }
 const ARENA_FOOD_COUNT = 18;
 const DAILY_PROGRESS_KEY = "kv56_tet_snake_progress_v2";
@@ -9528,8 +9536,105 @@ function updateEvoGlobalBtnHighlights() {
   });
 }
 
+const PGD_EVO_PREVIEW_MS = 10000; // PGD chỉnh tiến hóa chỉ hiệu lực trong 10 giây
+let pgdEvoPreviewTimer = null;
+let pgdEvoCountdownInterval = null;
+let pgdEvoPreviewExpiresAt = 0;
+let pgdEvoBaseSnapshot = null;
+
+function cloneEvoState() {
+  return {
+    global: globalEvoStyle,
+    overrides: { ...evoStyleOverrides },
+    stageOverride: evoStageOverride,
+    stageByPgd: { ...evoStageByPgd }
+  };
+}
+
+function restoreEvoStateFromSnapshot(snap) {
+  if (!snap) return;
+  globalEvoStyle = typeof snap.global === "string" ? snap.global : "";
+  evoStyleOverrides = (snap.overrides && typeof snap.overrides === "object") ? { ...snap.overrides } : {};
+  evoStageOverride = typeof snap.stageOverride === "number" ? snap.stageOverride : null;
+  evoStageByPgd = (snap.stageByPgd && typeof snap.stageByPgd === "object") ? { ...snap.stageByPgd } : {};
+  arenaSnakes.forEach(s => { s.lastEvoStage = getEvolutionInfo(s.pgd).stage; });
+  if (qlkvSnake) qlkvSnake.lastEvoStage = getEvolutionInfo(qlkvPgd).stage;
+}
+
+function updateEvoLockNotice() {
+  const evoLockNotice = document.getElementById("evoLockNotice");
+  if (!evoLockNotice) return;
+  if (isAdminUnlocked) {
+    evoLockNotice.style.borderColor = "rgba(0,255,157,0.38)";
+    evoLockNotice.style.background = "rgba(0,255,157,0.08)";
+    evoLockNotice.innerHTML = "✅ <b>Đã mở khóa QLKV:</b> Điều chỉnh dạng &amp; cấp tiến hóa có hiệu lực <b>cố định</b> trên đấu trường!";
+    return;
+  }
+  const remainMs = pgdEvoPreviewExpiresAt - Date.now();
+  if (pgdEvoPreviewTimer && remainMs > 0) {
+    const sec = Math.max(1, Math.ceil(remainMs / 1000));
+    evoLockNotice.style.borderColor = "rgba(0,245,255,0.55)";
+    evoLockNotice.style.background = "rgba(0,245,255,0.12)";
+    evoLockNotice.innerHTML = `⏳ <b>Hiệu lực tạm thời (PGD): còn ${sec}s</b> — tự hoàn lại sau 10 giây (chỉ <b>🔑 QLKV</b> mới lưu cố định)!`;
+  } else {
+    evoLockNotice.style.borderColor = "rgba(255,209,59,0.35)";
+    evoLockNotice.style.background = "rgba(255,209,59,0.07)";
+    evoLockNotice.innerHTML = "🔒 <b>Chỉ QLKV</b> (bấm <b>🔑 QLKV</b> nhập PIN) mới lưu tiến hóa cố định — <b>PGD chỉnh chỉ hiệu lực trong 10 giây</b>!";
+  }
+}
+
+function clearPgdEvoPreview(restoreBase = false, notify = false) {
+  if (pgdEvoPreviewTimer) {
+    clearTimeout(pgdEvoPreviewTimer);
+    pgdEvoPreviewTimer = null;
+  }
+  if (pgdEvoCountdownInterval) {
+    clearInterval(pgdEvoCountdownInterval);
+    pgdEvoCountdownInterval = null;
+  }
+  pgdEvoPreviewExpiresAt = 0;
+  const snap = pgdEvoBaseSnapshot;
+  pgdEvoBaseSnapshot = null;
+  if (restoreBase && snap) {
+    restoreEvoStateFromSnapshot(snap);
+    updateEvoGlobalBtnHighlights();
+    renderSidebar();
+    renderSimList();
+    if (notify) {
+      showToast("⏱️ Hết 10 giây hiệu lực (PGD) — đã tự hoàn lại tiến hóa gốc! Chỉ QLKV mới điều chỉnh cố định.");
+    }
+  }
+  updateEvoLockNotice();
+}
+
+function beginPgdEvoPreviewIfNeeded() {
+  if (isAdminUnlocked) {
+    clearPgdEvoPreview(false, false);
+    return false;
+  }
+  if (!pgdEvoBaseSnapshot) {
+    pgdEvoBaseSnapshot = cloneEvoState();
+  }
+  if (pgdEvoPreviewTimer) clearTimeout(pgdEvoPreviewTimer);
+  if (pgdEvoCountdownInterval) clearInterval(pgdEvoCountdownInterval);
+  pgdEvoPreviewExpiresAt = Date.now() + PGD_EVO_PREVIEW_MS;
+  pgdEvoPreviewTimer = setTimeout(() => {
+    clearPgdEvoPreview(true, true);
+  }, PGD_EVO_PREVIEW_MS);
+  pgdEvoCountdownInterval = setInterval(() => {
+    if (!pgdEvoPreviewTimer) {
+      clearInterval(pgdEvoCountdownInterval);
+      pgdEvoCountdownInterval = null;
+      return;
+    }
+    updateEvoLockNotice();
+  }, 250);
+  updateEvoLockNotice();
+  return true;
+}
+
 function setGlobalEvoStyle(styleKey) {
-  if (!requireAdmin(() => setGlobalEvoStyle(styleKey))) return;
+  const isPgdTemp = beginPgdEvoPreviewIfNeeded();
   globalEvoStyle = styleKey === "auto" ? "" : styleKey;
   evoStyleOverrides = {};
   evoStageByPgd = {};
@@ -9539,18 +9644,17 @@ function setGlobalEvoStyle(styleKey) {
   }
   arenaSnakes.forEach(s => { s.lastEvoStage = evoStageOverride; });
   if (qlkvSnake) qlkvSnake.lastEvoStage = evoStageOverride;
-  saveEvoStylePrefs();
+  if (!isPgdTemp) saveEvoStylePrefs();
   updateEvoGlobalBtnHighlights();
   renderSidebar();
   renderSimList();
-  triggerSurgeVisual(`✨ ĐÃ BIẾN HÌNH 14 RẮN + QLKV SANG DẠNG ${getEvoStyleLabel(globalEvoStyle).toUpperCase()} (CẤP ${evoStageOverride})!`);
+  triggerSurgeVisual(isPgdTemp
+    ? `⏳ PGD XEM THỬ 10s: BIẾN HÌNH SANG DẠNG ${getEvoStyleLabel(globalEvoStyle).toUpperCase()} (CẤP ${evoStageOverride})!`
+    : `✨ ĐÃ BIẾN HÌNH 14 RẮN + QLKV SANG DẠNG ${getEvoStyleLabel(globalEvoStyle).toUpperCase()} (CẤP ${evoStageOverride})!`);
 }
 
 function setPgdEvoStyle(code, styleKey) {
-  if (!requireAdmin(() => setPgdEvoStyle(code, styleKey))) {
-    renderSimList();
-    return;
-  }
+  const isPgdTemp = beginPgdEvoPreviewIfNeeded();
   if (!styleKey) {
     delete evoStyleOverrides[code];
     delete evoStageByPgd[code];
@@ -9559,54 +9663,73 @@ function setPgdEvoStyle(code, styleKey) {
     // Đồng nhất cấp biến hình: giữ theo cấp đang chọn (1–3) hoặc lên ngay Cấp 3!
     evoStageByPgd[code] = (typeof evoStageOverride === "number" && evoStageOverride >= 1) ? evoStageOverride : 3;
   }
-  saveEvoStylePrefs();
+  if (!isPgdTemp) saveEvoStylePrefs();
   const pgd = pgdState.find(p => p.code === code);
   const sn = arenaSnakes.find(s => s.pgd.code === code);
   if (pgd && sn) {
     const newEvo = getEvolutionInfo(pgd);
     if (newEvo.stage >= 0) triggerEvolutionBurst(sn, newEvo);
   }
-  if (pgd) showToast(`✨ ${pgd.icon} ${pgd.short} đã biến hình ngay → ${getEvoStyleLabel(styleKey)}!`);
+  if (pgd) {
+    showToast(isPgdTemp
+      ? `⏳ PGD xem thử (10s): ${pgd.icon} ${pgd.short} → ${getEvoStyleLabel(styleKey)} (chỉ QLKV lưu cố định)!`
+      : `✨ ${pgd.icon} ${pgd.short} đã biến hình ngay → ${getEvoStyleLabel(styleKey)}!`);
+  }
   renderSidebar();
   renderSimList();
 }
 
 function setAllEvoStage(stageNum) {
-  if (!requireAdmin(() => setAllEvoStage(stageNum))) return;
+  const isPgdTemp = beginPgdEvoPreviewIfNeeded();
   evoStageOverride = stageNum;
   evoStageByPgd = {};
   arenaSnakes.forEach(s => { s.lastEvoStage = stageNum; });
   if (qlkvSnake) qlkvSnake.lastEvoStage = stageNum;
-  saveEvoStylePrefs();
+  if (!isPgdTemp) saveEvoStylePrefs();
   renderSidebar();
   renderSimList();
-  triggerSurgeVisual(`✨ ĐÃ BIẾN HÌNH ĐỒNG LOẠT 14 RẮN + QLKV LÊN CẤP ${stageNum} (KHÔNG ĐỔI ĐIỂM)!`);
+  triggerSurgeVisual(isPgdTemp
+    ? `⏳ PGD XEM THỬ 10s: BIẾN HÌNH 14 RẮN + QLKV LÊN CẤP ${stageNum}!`
+    : `✨ ĐÃ BIẾN HÌNH ĐỒNG LOẠT 14 RẮN + QLKV LÊN CẤP ${stageNum} (KHÔNG ĐỔI ĐIỂM)!`);
 }
 
 function clearEvoStageOverride() {
-  if (!requireAdmin(clearEvoStageOverride)) return;
+  if (!isAdminUnlocked) {
+    if (pgdEvoPreviewTimer && pgdEvoBaseSnapshot && pgdEvoBaseSnapshot.stageOverride === null && Object.keys(pgdEvoBaseSnapshot.stageByPgd || {}).length === 0) {
+      clearPgdEvoPreview(true, false);
+      showToast("↺ Đã tắt xem thử 10s — trả tiến hóa về theo điểm thật!");
+      return;
+    }
+    if (!pgdEvoPreviewTimer && evoStageOverride === null && Object.keys(evoStageByPgd).length === 0) {
+      showToast("ℹ️ Đang hiển thị tiến hóa theo điểm thật rồi!");
+      return;
+    }
+  }
+  const isPgdTemp = beginPgdEvoPreviewIfNeeded();
   evoStageOverride = null;
   evoStageByPgd = {};
   arenaSnakes.forEach(s => { s.lastEvoStage = getEvolutionInfo(s.pgd).stage; });
   if (qlkvSnake) qlkvSnake.lastEvoStage = getEvolutionInfo(qlkvPgd).stage;
-  saveEvoStylePrefs();
+  if (!isPgdTemp) saveEvoStylePrefs();
   renderSidebar();
   renderSimList();
-  triggerSurgeVisual("↺ ĐÃ TRẢ TIẾN HÓA 14 RẮN + QLKV VỀ THEO ĐIỂM THẬT!");
+  triggerSurgeVisual(isPgdTemp
+    ? "⏳ PGD XEM THỬ 10s: HIỂN THỊ TIẾN HÓA THEO ĐIỂM THẬT!"
+    : "↺ ĐÃ TRẢ TIẾN HÓA 14 RẮN + QLKV VỀ THEO ĐIỂM THẬT!");
 }
 
 function renderSimList() {
   updateEvoGlobalBtnHighlights();
+  updateEvoLockNotice();
   const el = document.getElementById("simList");
   if (!el) return;
-  const dis = isAdminUnlocked ? "" : "disabled";
   el.innerHTML = pgdState.map(p => {
     const curVal = evoStyleOverrides[p.code] || globalEvoStyle || "";
     const evo = getEvolutionInfo(p);
     return `
       <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;padding:5px 6px;border-radius:8px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);margin-bottom:5px;font-size:11px">
         <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1">${p.icon} <b>${p.short}</b> <span style="color:${evo.color};font-size:10px">(${evo.icon})</span></span>
-        <select ${dis} onchange="setPgdEvoStyle('${p.code}', this.value)" style="background:rgba(12,6,28,0.92);color:#fff;border:1px solid rgba(255,209,59,0.45);border-radius:6px;padding:3px 6px;font-size:11px;max-width:128px;opacity:${isAdminUnlocked ? "1" : "0.5"}">
+        <select onchange="setPgdEvoStyle('${p.code}', this.value)" style="background:rgba(12,6,28,0.92);color:#fff;border:1px solid rgba(255,209,59,0.45);border-radius:6px;padding:3px 6px;font-size:11px;max-width:128px;opacity:${isAdminUnlocked ? "1" : "0.92"}">
           <option value="" ${curVal === "" ? "selected" : ""}>🎲 Theo Skin</option>
           <option value="mecha_cyber" ${curVal === "mecha_cyber" ? "selected" : ""}>⚡ Cyber</option>
           <option value="imperial_cloud" ${curVal === "imperial_cloud" ? "selected" : ""}>☁️ Tường Vân</option>
