@@ -2031,6 +2031,7 @@ let progressSaveAccum = 0;
 let localResetNonce = 0;
 let localResetByAdmin = false;
 let cloudInitialPullDone = false;
+let cloudLiveHasTodayData = false;
 let hadNonZeroSheetData = false;
 let sheetZeroResetDone = false;
 let lastCloudLiveScores = null;
@@ -2871,8 +2872,8 @@ function check8hMorningReset(isBoot = false) {
       shouldReset = false;
     }
   } catch (e) {}
-  // Nếu Cloud đã có điểm hoặc đã được cập nhật từ sau 08:00 sáng hôm nay -> tuyệt đối KHÔNG reset!
-  if (localResetNonce >= eightAmMs || (lastCloudLiveScores && Object.values(lastCloudLiveScores).some(v => v > 0))) {
+  // Nếu Cloud đã có dữ liệu ngày hôm nay hoặc đã được cập nhật từ sau 08:00 sáng hôm nay -> tuyệt đối KHÔNG reset!
+  if (cloudLiveHasTodayData || localResetNonce >= eightAmMs || (lastCloudLiveScores && Object.values(lastCloudLiveScores).some(v => v > 0))) {
     shouldReset = false;
   }
 
@@ -8803,9 +8804,10 @@ function applyCloudLiveState(remote) {
   }
   const amHost = isCloudHost();
   const eightAmMs = getToday8amMs(new Date());
-  // Chỉ chấp nhận lệnh reset giữa ngày nếu đến từ Admin (QLKV) hoặc đúng mốc 08:00 sáng!
-  // Chặn tuyệt đối trường hợp tab cũ chưa F5 của máy PGD gửi resetNonce giữa ngày làm mất điểm!
-  const isLegitReset = !!remote.resetByAdmin || rNonce <= (eightAmMs + 60000);
+  // Chỉ chấp nhận lệnh reset giữa ngày nếu đến từ Admin (QLKV) hoặc đúng khung 08:00–08:15 sáng!
+  // Chặn tuyệt đối trường hợp tab cũ / máy PGD rớt mạng gửi resetNonce 08:00 giữa ngày làm tụt điểm!
+  const isMorningWindow = (Date.now() - eightAmMs) >= 0 && (Date.now() - eightAmMs) <= 15 * 60 * 1000;
+  const isLegitReset = !!remote.resetByAdmin || (rNonce <= (eightAmMs + 60000) && isMorningWindow);
   const remoteTotalScore = remote.scores ? Object.values(remote.scores).reduce((s, v) => s + (Number(v) || 0), 0) : 0;
   if (remoteTotalScore !== lastRemoteTotalScore) {
     lastRemoteTotalScore = remoteTotalScore;
@@ -8924,13 +8926,18 @@ function applyCloudLiveState(remote) {
 }
 
 async function pullCloudRewards() {
+  let pullSucceeded = false;
   try {
     const resp = await fetch(CLOUD_SYNC_URL, { method: "GET", cache: "no-store" });
     if (!resp.ok) return;
     const data = await resp.json();
     if (data && data.entries) {
+      pullSucceeded = true;
       if (data.entries[CLOUD_LIVE_KEY]) {
         const live = JSON.parse(data.entries[CLOUD_LIVE_KEY]);
+        if (live && typeof live === "object" && live.date === _todayDateStr) {
+          cloudLiveHasTodayData = true;
+        }
         applyCloudLiveState(live);
       }
       if (data.entries[CLOUD_ARCHIVE_KEY]) {
@@ -8957,7 +8964,9 @@ async function pullCloudRewards() {
     }
   } catch (e) {
   } finally {
-    if (!cloudInitialPullDone) {
+    // QUAN TRỌNG: Chỉ đánh dấu cloudInitialPullDone = true khi kéo Cloud THÀNH CÔNG!
+    // Nếu mạng lỗi / timeout -> tuyệt đối KHÔNG set true, để không bao giờ nhận làm Host rồi đẩy điểm 0 ghi đè Cloud!
+    if (pullSucceeded && !cloudInitialPullDone) {
       cloudInitialPullDone = true;
       check8hMorningReset(true);
     }
@@ -8966,6 +8975,10 @@ async function pullCloudRewards() {
 
 async function pushCloudLiveState(force = false, actionOnly = false) {
   if (cloudPushInFlight && !force) return;
+  const isExplicitAdminReset = !!(force && isAdminUnlocked && localResetByAdmin);
+  // Tuyệt đối không đẩy lên Cloud khi chưa kéo xong dữ liệu Cloud thật lần đầu (chống tab mới mở / rớt mạng ghi đè 0)!
+  if (!cloudInitialPullDone && !isExplicitAdminReset) return;
+  if (!isExplicitAdminReset && cloudLiveHasTodayData && !lastCloudLiveScores) return;
   // Tab chạy ngầm (requestAnimationFrame bị trình duyệt tạm dừng) tuyệt đối không đẩy điểm đứng im lên Cloud!
   if (!force && !actionOnly && !isTabActivelyRendering()) return;
   const amHost = isCloudHost();
@@ -8976,9 +8989,10 @@ async function pushCloudLiveState(force = false, actionOnly = false) {
   const scores = {}, wins = {};
   pgdState.forEach(p => {
     const prev = (lastCloudLiveScores && typeof lastCloudLiveScores[p.code] === "number") ? lastCloudLiveScores[p.code] : 0;
-    if (force) scores[p.code] = p.arenaScore;
+    if (isExplicitAdminReset) scores[p.code] = p.arenaScore;
+    else if (force && !cloudLiveHasTodayData) scores[p.code] = p.arenaScore;
     else if (amHost) scores[p.code] = Math.max(p.arenaScore, prev);
-    else scores[p.code] = prev > 0 ? prev : p.arenaScore; // Viewer ko đẩy điểm cục bộ lên làm tăng tốc ảo!
+    else scores[p.code] = prev > 0 ? Math.max(prev, 0) : p.arenaScore; // Viewer ko đẩy điểm cục bộ lên làm tăng tốc ảo, cũng ko bao giờ kéo tụt điểm!
     wins[p.code] = p.wins || 0;
   });
 
