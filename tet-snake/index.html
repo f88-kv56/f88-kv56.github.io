@@ -4779,27 +4779,60 @@ function accDrawFront(segments, angle, pgd, r, timeSec, acc, isCocoon) {
   if (acc.fx !== "none") accDrawFx(acc.fx, segments, r, timeSec, pgd);
 }
 
+function accDrawArmor(segments, r, stage, timeSec) {
+  const n = segments.length;
+  const col = stage >= 3 ? ["#fde68a", "#b45309"] : (stage === 2 ? ["#fdba74", "#9a3412"] : ["#cbd5e1", "#475569"]);
+  const cnt = Math.min(n - 2, 2 + stage);
+  ctx.lineCap = "round";
+  for (let i = 1; i <= cnt; i++) {
+    const p0 = segments[i - 1], p1 = segments[i], p2 = segments[Math.min(n - 1, i + 1)];
+    const a = Math.atan2(p2.y - p0.y, p2.x - p0.x) + Math.PI / 2;
+    const half = r * (1.25 - i * 0.07);
+    const dx = Math.cos(a) * half, dy = Math.sin(a) * half;
+    ctx.strokeStyle = col[1]; ctx.lineWidth = r * 0.52;
+    ctx.beginPath(); ctx.moveTo(p1.x - dx, p1.y - dy); ctx.lineTo(p1.x + dx, p1.y + dy); ctx.stroke();
+    ctx.strokeStyle = col[0]; ctx.lineWidth = r * 0.34;
+    ctx.beginPath(); ctx.moveTo(p1.x - dx, p1.y - dy); ctx.lineTo(p1.x + dx, p1.y + dy); ctx.stroke();
+    if (stage >= 2) {
+      ctx.fillStyle = col[1];
+      [-1, 1].forEach(sd => { ctx.beginPath(); ctx.arc(p1.x + dx * sd, p1.y + dy * sd, r * 0.2, 0, Math.PI * 2); ctx.fill(); });
+    }
+  }
+}
+
 function drawTetSnake(segments, angle, pgd, isSpotlight, boostActive, timeSec, rankCrown = 0, rankPos = 7, isDizzy = false, isAngry = false, mood = "", eatPop = 0) {
   if (!segments.length) return;
-  let acc = null;
+  let acc = null, evoStage = 0;
   try {
     if (!pgd.isQlkv && typeof getSnakeAcc === "function") {
-      const a = getSnakeAcc(pgd.code);
-      if (SNAKE_ACC_KEYS.some(k => a[k] && a[k] !== "none")) acc = a;
+      evoStage = getEvolutionInfo(pgd).stage;
+      const eff = Object.assign({}, getSnakeAcc(pgd.code));
+      const hasUser = SNAKE_ACC_KEYS.some(k => eff[k] && eff[k] !== "none");
+      // Mỗi cấp tiến hóa tự mọc thêm thứ mới (nếu bạn chưa chọn phụ kiện riêng ở ô đó)
+      if (evoStage >= 1 && eff.crest === "none") eff.crest = "spike";
+      if (evoStage >= 2 && eff.wing === "none") eff.wing = evoStage >= 3 ? "angel" : "flame";
+      if (evoStage >= 3 && eff.horn === "none") eff.horn = "dragon";
+      if (evoStage >= 3 && eff.fx === "none") eff.fx = "sparkle";
+      if (hasUser || evoStage >= 1) acc = eff;
     }
   } catch (e) { acc = null; }
   if (!acc) {
     drawTetSnakeBase(segments, angle, pgd, isSpotlight, boostActive, timeSec, rankCrown, rankPos, isDizzy, isAngry, mood, eatPop);
     return;
   }
-  const evoStage = getEvolutionInfo(pgd).stage;
   const isCocoon = evoStage === -1;
   const rankScale = 1.0 + Math.max(0, 14 - rankPos) * 0.015;
   const evoScale = 1.0 + Math.max(0, evoStage) * 0.06;
   const r = (isSpotlight ? 9.8 : 9.0) * rankScale * evoScale * getArenaMobileScale();
-  try { ctx.save(); if (!isCocoon) accDrawBack(segments, angle, pgd, r, timeSec, acc); ctx.restore(); } catch (e) { ctx.restore(); }
+  const wingScale = evoStage >= 3 ? 1.3 : (evoStage === 2 ? 1.1 : 1.0);
+  try { ctx.save(); if (!isCocoon) accDrawBack(segments, angle, pgd, r * wingScale, timeSec, acc); ctx.restore(); } catch (e) { ctx.restore(); }
   drawTetSnakeBase(segments, angle, pgd, isSpotlight, boostActive, timeSec, rankCrown, rankPos, isDizzy, isAngry, mood, eatPop);
-  try { ctx.save(); accDrawFront(segments, angle, pgd, r, timeSec, acc, isCocoon); ctx.restore(); } catch (e) { ctx.restore(); }
+  try {
+    ctx.save();
+    if (!isCocoon && evoStage >= 1) accDrawArmor(segments, r, evoStage, timeSec);
+    accDrawFront(segments, angle, pgd, r, timeSec, acc, isCocoon);
+    ctx.restore();
+  } catch (e) { ctx.restore(); }
 }
 
 function drawTetSnakeBase(segments, angle, pgd, isSpotlight, boostActive, timeSec, rankCrown = 0, rankPos = 7, isDizzy = false, isAngry = false, mood = "", eatPop = 0) {
