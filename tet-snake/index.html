@@ -2202,7 +2202,7 @@ function loadDailyProgress() {
       if (raw.sprintUsedCount && typeof raw.sprintUsedCount === "object") sprintUsedCount = { ...raw.sprintUsedCount };
       if (raw.sprintEndMs && typeof raw.sprintEndMs === "object") sprintEndMs = { ...raw.sprintEndMs };
       if (raw.round) raceRound = raw.round;
-      if (finishOrder.length >= 2) raceFinished = true;
+      if (raw.raceFinished || finishOrder.length >= 2) raceFinished = true;
     }
   } catch (e) {}
   if (typeof enforceHighWatermark === "function") enforceHighWatermark();
@@ -2250,6 +2250,7 @@ function saveDailyProgress(forceOverwrite = false) {
     localStorage.setItem(DAILY_PROGRESS_KEY, JSON.stringify({
       date: _todayDateStr,
       round: raceRound,
+      raceFinished,
       resetNonce: localResetNonce,
       savedAtMs: Date.now(),
       finishOrder,
@@ -3038,14 +3039,21 @@ function check19hCutoff() {
   const now = new Date();
   if (now.getHours() >= 20) {
     const archive = loadDailyArchive();
-    if (!archive[_todayDateStr] && pgdState.some(p => p.arenaScore > 0)) {
+    if (archive[_todayDateStr]) {
+      raceFinished = true;
+      saveDailyProgress();
+      return;
+    }
+    if (pgdState.some(p => p.arenaScore > 0)) {
       raceFinished = true;
       const top1 = _getOfficialRankedPgds()[0];
       if (top1) top1.wins = (top1.wins || 0) + 1;
       const reasonTxt = finishOrder.length === 1
         ? "Chốt giờ 20h00 (1 con về đích + Top 2 cao nhất)"
         : "Chốt giờ 20h00 (Top 2 cao nhất)";
+      saveDailyProgress();
       saveTodaySnapshot(false, reasonTxt);
+      pushCloudLiveState(false, false);
       openGalaBoard(_todayDateStr);
       sfxSurge();
     }
@@ -8919,6 +8927,41 @@ function saveDailyArchive(obj) {
 }
 
 let viewerAutoGalaDate = "";
+let autoOpenedPostCutoffGala = false;
+
+function getLatestArchiveDateKey(archive, maxDateKey = _todayDateStr) {
+  if (!archive || typeof archive !== "object") return null;
+  const dates = Object.keys(archive)
+    .filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d) && d <= maxDateKey && archive[d])
+    .sort()
+    .reverse();
+  return dates.length ? dates[0] : null;
+}
+
+function autoOpenLatestGalaIfPostCutoff() {
+  if (autoOpenedPostCutoffGala) return;
+  const modal = document.getElementById("galaBoardModal");
+  if (modal && modal.classList.contains("show")) {
+    autoOpenedPostCutoffGala = true;
+    return;
+  }
+  const now = new Date();
+  const h = now.getHours();
+  const isPostCutoffWindow = (h >= 20 || h < 8);
+  const archive = loadDailyArchive();
+  let targetDate = null;
+  if (archive[_todayDateStr] && (isPostCutoffWindow || raceFinished)) {
+    targetDate = _todayDateStr;
+  } else if (isPostCutoffWindow) {
+    targetDate = getLatestArchiveDateKey(archive, _todayDateStr);
+  }
+  if (!targetDate) return;
+  autoOpenedPostCutoffGala = true;
+  const picker = document.getElementById("historyDatePicker");
+  if (picker) picker.value = targetDate;
+  renderHistoryPanel();
+  openGalaBoard(targetDate);
+}
 
 function applyCloudLiveState(remote) {
   if (!remote || typeof remote !== "object" || remote.date !== _todayDateStr) return;
@@ -8965,6 +9008,7 @@ function applyCloudLiveState(remote) {
     }
     if (finishOrder.length >= 2) raceFinished = true;
   }
+  if (remote.raceFinished) raceFinished = true;
   pgdState.forEach(p => {
     const rScore = (remote.scores && typeof remote.scores[p.code] === "number") ? remote.scores[p.code] : 0;
     const hwScore = (typeof highWaterScores[p.code] === "number") ? highWaterScores[p.code] : 0;
@@ -9061,12 +9105,16 @@ async function pullCloudRewards() {
       if (data.entries[CLOUD_ARCHIVE_KEY]) {
         const remote = JSON.parse(data.entries[CLOUD_ARCHIVE_KEY]);
         if (remote && typeof remote === "object") {
-          // Chặn tab phiên bản cũ (v1) ghi nhầm bản chốt sổ hôm nay khi trên kênh v2 chưa chốt!
-          if (!raceFinished && remote[_todayDateStr]) {
+          const isAfter20hNow = new Date().getHours() >= 20;
+          if (remote[_todayDateStr] && isAfter20hNow) {
+            raceFinished = true;
+          }
+          // Chỉ chặn tab phiên bản cũ (v1) ghi nhầm bản chốt sổ TRƯỚC 20h khi trên kênh v2 chưa chốt!
+          if (!raceFinished && !isAfter20hNow && remote[_todayDateStr]) {
             delete remote[_todayDateStr];
           }
           const curArch = loadDailyArchive();
-          if (!raceFinished && curArch[_todayDateStr]) {
+          if (!raceFinished && !isAfter20hNow && curArch[_todayDateStr]) {
             delete curArch[_todayDateStr];
           }
           const merged = { ...curArch, ...remote };
@@ -9087,6 +9135,10 @@ async function pullCloudRewards() {
     if (pullSucceeded && !cloudInitialPullDone) {
       cloudInitialPullDone = true;
       check8hMorningReset(true);
+      check19hCutoff();
+      autoOpenLatestGalaIfPostCutoff();
+    } else if (pullSucceeded) {
+      autoOpenLatestGalaIfPostCutoff();
     }
   }
 }
@@ -9140,6 +9192,7 @@ async function pushCloudLiveState(force = false, actionOnly = false) {
       scoreHistory: intradayScoreHistory.slice(-48),
       wins,
       finishOrder,
+      raceFinished,
       slowedBy,
       freezeUsedBy,
       headClickBoosted,
@@ -9223,6 +9276,7 @@ function openGalaBoard(dateKey) {
     return;
   }
   currentGalaRec = rec;
+  autoOpenedPostCutoffGala = true;
   document.getElementById("galaBoardSub").innerHTML =
     `Ngày <b>${rec.date}</b> · Chốt lúc <b>${rec.savedAt}</b> · ${rec.reason || rec.slot || "Tổng kết ngày"} · Tổng quỹ ngày: <b style="color:#ffd13b">150.000đ</b>`;
 
