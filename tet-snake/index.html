@@ -4422,8 +4422,24 @@ function drawWholeRoyalFish(segments, angle, pgd, evo, evoStage, baseR, mScale, 
 
   const swimFreq = boostActive ? 13.0 : (isSlowed ? 4.2 : 7.5);
   const swimPhase = timeSec * swimFreq + phaseSeed;
-  const tailWag = Math.sin(swimPhase) * (boostActive ? 0.24 : 0.15);
-  const finWave = Math.sin(swimPhase * 0.9 + 0.7) * 0.26;
+  const tailWag = Math.sin(swimPhase) * (boostActive ? 0.28 : 0.18);
+  const tailTipWave = Math.sin(swimPhase - 0.85) * ry * 0.24;
+  const finWave = Math.sin(swimPhase * 0.9 + 0.7) * 0.30;
+  const dorsalWave = Math.sin(swimPhase * 0.85 - 0.4) * rx * 0.08;
+
+  // Helper pha sáng/tối mã màu HEX để tạo Gradient 3D thực thụ cho mọi loài cá (TUYỆT ĐỐI KHÔNG TÔ MÀU PHẲNG!)
+  const shadeHex = (hex, pct) => {
+    const h = (hex || "#38bdf8").replace("#", "");
+    if (h.length !== 6) return hex || "#38bdf8";
+    const num = parseInt(h, 16);
+    const r = clamp(((num >> 16) & 255) + pct, 0, 255);
+    const g = clamp(((num >> 8) & 255) + pct, 0, 255);
+    const b = clamp((num & 255) + pct, 0, 255);
+    return `rgb(${r},${g},${b})`;
+  };
+  const bodyDark = shadeHex(pgd.primary, -42);
+  const bodyLight = shadeHex(pgd.primary, 48);
+  const bodyBelly = shadeHex(pgd.primary, 92);
 
   // Helper vẽ đường bao thân cá nhìn ngang (14 dáng silhouette chuẩn Feeding Frenzy!)
   const traceSideFishBody = () => {
@@ -4499,7 +4515,7 @@ function drawWholeRoyalFish(segments, angle, pgd, evo, evoStage, baseR, mScale, 
     ctx.beginPath(); ctx.ellipse(0, 0, rx * 1.48, ry * 1.38, 0, 0, Math.PI * 2); ctx.fill();
   }
 
-  // 4. VÂY LƯNG (TOP DORSAL FIN) & VÂY BỤNG (BOTTOM ANAL FIN) — ĐẶC TRƯNG TỪNG LOÀI!
+  // 4. VÂY LƯNG (TOP DORSAL FIN) & VÂY BỤNG (BOTTOM ANAL FIN) — TÔ GRADIENT TRONG SUỐT MƯỢT MÀ (KHÔNG TÔ PHẲNG!)
   const finBorder = evoStage >= 2 ? "#fde047" : "rgba(15, 23, 42, 0.55)";
   const finLw = evoStage >= 2 ? 1.6 : 1.15;
   const finCol = ht === "koi_red" ? "#ef4444"
@@ -4508,133 +4524,149 @@ function drawWholeRoyalFish(segments, angle, pgd, evo, evoStage, baseR, mScale, 
                : ht === "whale" ? "#1d4ed8"
                : ht === "dolphin" ? "#0284c7"
                : (pgd.secondary || pgd.primary);
+  const makeFinGrad = (x0, y0, x1, y1, alphaTip = 0.72) => {
+    const fg = ctx.createLinearGradient(x0, y0, x1, y1);
+    fg.addColorStop(0, shadeHex(finCol, -28));
+    fg.addColorStop(0.55, finCol);
+    fg.addColorStop(1, shadeHex(finCol, 65));
+    return fg;
+  };
 
-  // Vây lưng phía trên (Dorsal Fin)
+  // Vây lưng phía trên (Dorsal Fin — uốn nhịp nhẹ theo dorsalWave!)
   ctx.save();
-  ctx.fillStyle = finCol;
+  ctx.fillStyle = makeFinGrad(0, -ry * 0.5, 0, -ry * 1.6);
   ctx.strokeStyle = finBorder;
   ctx.lineWidth = finLw;
   if (ht === "shark" || ht === "dolphin") {
-    // Vây lưng tam giác cong kinh điển của Cá Mập / Cá Heo!
     ctx.beginPath();
     ctx.moveTo(rx * 0.18, -ry * 0.64);
-    ctx.quadraticCurveTo(-rx * 0.08, -ry * (ht === "shark" ? 1.68 : 1.35), -rx * 0.42, -ry * (ht === "shark" ? 1.48 : 1.18));
+    ctx.quadraticCurveTo(-rx * 0.08 + dorsalWave, -ry * (ht === "shark" ? 1.68 : 1.35), -rx * 0.42 + dorsalWave, -ry * (ht === "shark" ? 1.48 : 1.18));
     ctx.quadraticCurveTo(-rx * 0.22, -ry * 0.92, -rx * 0.34, -ry * 0.56);
     ctx.closePath(); ctx.fill(); ctx.stroke();
   } else if (ht === "angel") {
-    // Cá Thần Tiên: 2 cánh buồm trên & dưới cao vút siêu thanh lịch!
     ctx.beginPath();
     ctx.moveTo(rx * 0.25, -ry * 0.65);
-    ctx.quadraticCurveTo(-rx * 0.35, -ry * 1.85, -rx * 0.95, -ry * 1.68);
+    ctx.quadraticCurveTo(-rx * 0.35 + dorsalWave, -ry * 1.85, -rx * 0.95 + dorsalWave, -ry * 1.68);
     ctx.quadraticCurveTo(-rx * 0.48, -ry * 0.95, -rx * 0.55, -ry * 0.45);
     ctx.closePath(); ctx.fill(); ctx.stroke();
-    // Vây bụng dưới đối xứng
+    ctx.fillStyle = makeFinGrad(0, ry * 0.5, 0, ry * 1.6);
     ctx.beginPath();
     ctx.moveTo(rx * 0.15, ry * 0.65);
-    ctx.quadraticCurveTo(-rx * 0.35, ry * 1.82, -rx * 0.92, ry * 1.62);
+    ctx.quadraticCurveTo(-rx * 0.35 - dorsalWave, ry * 1.82, -rx * 0.92 - dorsalWave, ry * 1.62);
     ctx.quadraticCurveTo(-rx * 0.45, ry * 0.92, -rx * 0.52, ry * 0.45);
     ctx.closePath(); ctx.fill(); ctx.stroke();
   } else if (ht === "betta_cyan" || ht === "betta_ruby" || ht === "goldfish") {
-    // Vây voan rủ mềm bồng bềnh trên lưng & dưới bụng
-    ctx.globalAlpha = 0.85;
+    ctx.globalAlpha = 0.88;
     ctx.beginPath();
     ctx.moveTo(rx * 0.18, -ry * 0.68);
-    ctx.bezierCurveTo(-rx * 0.10, -ry * 1.62, -rx * 0.82, -ry * 1.55, -rx * 0.82, -ry * 0.32);
+    ctx.bezierCurveTo(-rx * 0.10 + dorsalWave, -ry * 1.62, -rx * 0.82 + dorsalWave, -ry * 1.55, -rx * 0.82, -ry * 0.32);
     ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = makeFinGrad(0, ry * 0.5, 0, ry * 1.5);
     ctx.beginPath();
     ctx.moveTo(rx * 0.05, ry * 0.68);
-    ctx.bezierCurveTo(-rx * 0.18, ry * 1.55, -rx * 0.84, ry * 1.48, -rx * 0.80, ry * 0.32);
+    ctx.bezierCurveTo(-rx * 0.18 - dorsalWave, ry * 1.55, -rx * 0.84 - dorsalWave, ry * 1.48, -rx * 0.80, ry * 0.32);
     ctx.closePath(); ctx.fill(); ctx.stroke();
   } else if (ht === "manta") {
-    // Đôi cánh cá đuối lượn rộng trên-dưới
     ctx.beginPath();
     ctx.moveTo(rx * 0.35, -ry * 0.38);
     ctx.quadraticCurveTo(-rx * 0.05, -ry * 1.85 + finWave * ry, -rx * 0.62, -ry * 1.15);
     ctx.quadraticCurveTo(-rx * 0.25, -ry * 0.55, -rx * 0.55, -ry * 0.28);
     ctx.closePath(); ctx.fill(); ctx.stroke();
   } else if (ht !== "whale" && ht !== "puffer") {
-    // Vây lưng tiêu chuẩn (Koi, Nemo, Cá Rồng, Cá Đèn Lồng) + to & sắc hơn ở Cấp 1–3!
     const dBoost = 1 + Math.max(0, evoStage) * 0.14;
     ctx.beginPath();
     ctx.moveTo(rx * 0.28, -ry * 0.68);
-    ctx.quadraticCurveTo(-rx * 0.10, -ry * 1.38 * dBoost, -rx * 0.58, -ry * 1.05 * dBoost);
+    ctx.quadraticCurveTo(-rx * 0.10 + dorsalWave, -ry * 1.38 * dBoost, -rx * 0.58 + dorsalWave, -ry * 1.05 * dBoost);
     ctx.quadraticCurveTo(-rx * 0.42, -ry * 0.62, -rx * 0.54, -ry * 0.48);
     ctx.closePath(); ctx.fill(); ctx.stroke();
-    // Vây bụng nhỏ phía dưới
+    ctx.fillStyle = makeFinGrad(0, ry * 0.5, 0, ry * 1.25);
     ctx.beginPath();
     ctx.moveTo(-rx * 0.08, ry * 0.72);
-    ctx.quadraticCurveTo(-rx * 0.32, ry * 1.25 * dBoost, -rx * 0.62, ry * 0.92 * dBoost);
+    ctx.quadraticCurveTo(-rx * 0.32 - dorsalWave, ry * 1.25 * dBoost, -rx * 0.62 - dorsalWave, ry * 0.92 * dBoost);
     ctx.lineTo(-rx * 0.48, ry * 0.48);
     ctx.closePath(); ctx.fill(); ctx.stroke();
   }
   ctx.restore();
 
-  // 5. ĐUÔI CÁ XÒE MỀM PHÍA SAU (Vẫy nhịp tự nhiên — Cấp 2-3 có lớp vây ánh kim thứ 2!)
+  // 5. ĐUÔI CÁ XÒE MỀM PHÍA SAU (Gradient sáng dần về mép đuôi + uốn sóng 2 nhịp Math.sin!)
   ctx.save();
   ctx.translate(-rx * 0.86, 0);
   ctx.rotate(tailWag);
-  const tW = rx * (ht === "betta_cyan" || ht === "betta_ruby" || ht === "goldfish" ? 0.95 : 0.74) * (1 + Math.max(0, evoStage) * 0.08);
-  const tH = ry * (ht === "betta_cyan" || ht === "betta_ruby" || ht === "goldfish" ? 1.28 : 0.96) * (1 + Math.max(0, evoStage) * 0.08);
+  const tW = rx * (ht === "betta_cyan" || ht === "betta_ruby" || ht === "goldfish" ? 0.98 : 0.78) * (1 + Math.max(0, evoStage) * 0.08);
+  const tH = ry * (ht === "betta_cyan" || ht === "betta_ruby" || ht === "goldfish" ? 1.32 : 1.00) * (1 + Math.max(0, evoStage) * 0.08);
+  const tailGrad = ctx.createLinearGradient(0, 0, -tW, 0);
+  tailGrad.addColorStop(0, shadeHex(finCol, -24));
+  tailGrad.addColorStop(0.55, finCol);
+  tailGrad.addColorStop(1, shadeHex(finCol, 72));
 
   if (ht === "manta") {
     ctx.strokeStyle = evoStage >= 2 ? "#fde047" : "#c084fc";
     ctx.lineWidth = Math.max(2.0, fishR * 0.18); ctx.lineCap = "round";
-    ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(-tW * 0.7, tH * 0.25, -tW * 1.35, -tH * 0.15); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(-tW * 0.7, tailTipWave, -tW * 1.35, -tailTipWave * 0.7); ctx.stroke();
   } else if (ht === "shark") {
-    // Đuôi cá mập lưỡi liềm trên cao hơn dưới
-    ctx.fillStyle = "#64748b"; ctx.strokeStyle = finBorder; ctx.lineWidth = finLw;
+    ctx.fillStyle = tailGrad; ctx.strokeStyle = finBorder; ctx.lineWidth = finLw;
     ctx.beginPath();
     ctx.moveTo(0, 0);
-    ctx.quadraticCurveTo(-tW * 0.45, -tH * 0.85, -tW * 1.05, -tH * 1.15);
-    ctx.quadraticCurveTo(-tW * 0.42, 0, -tW * 0.78, tH * 0.85);
+    ctx.quadraticCurveTo(-tW * 0.45, -tH * 0.85 + tailTipWave * 0.4, -tW * 1.05, -tH * 1.15 + tailTipWave);
+    ctx.quadraticCurveTo(-tW * 0.42, 0, -tW * 0.78, tH * 0.85 + tailTipWave * 0.6);
     ctx.quadraticCurveTo(-tW * 0.35, tH * 0.55, 0, 0);
     ctx.closePath(); ctx.fill(); ctx.stroke();
   } else if (ht === "betta_cyan" || ht === "betta_ruby" || ht === "goldfish") {
-    // Đuôi voan Halfmoon xòe rộng lụa trong suốt
-    ctx.fillStyle = finCol; ctx.globalAlpha = 0.88;
+    ctx.fillStyle = tailGrad; ctx.globalAlpha = 0.90;
     ctx.strokeStyle = finBorder; ctx.lineWidth = finLw;
     ctx.beginPath();
     ctx.moveTo(0, 0);
-    ctx.bezierCurveTo(-tW * 0.35, -tH * 1.22, -tW * 1.08, -tH * 1.02, -tW * 1.05, 0);
-    ctx.bezierCurveTo(-tW * 1.08, tH * 1.02, -tW * 0.35, tH * 1.22, 0, 0);
+    ctx.bezierCurveTo(-tW * 0.35, -tH * 1.22 + tailTipWave * 0.5, -tW * 1.08, -tH * 1.02 + tailTipWave, -tW * 1.05, tailTipWave * 0.5);
+    ctx.bezierCurveTo(-tW * 1.08, tH * 1.02 + tailTipWave, -tW * 0.35, tH * 1.22 + tailTipWave * 0.5, 0, 0);
     ctx.closePath(); ctx.fill(); ctx.stroke();
-    ctx.strokeStyle = "rgba(255,255,255,0.45)"; ctx.lineWidth = 0.9;
+    ctx.strokeStyle = "rgba(255,255,255,0.52)"; ctx.lineWidth = 0.9;
     [-0.55, 0, 0.55].forEach(k => {
-      ctx.beginPath(); ctx.moveTo(-tW * 0.1, 0); ctx.lineTo(-tW * 0.92, k * tH * 0.72); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-tW * 0.1, 0); ctx.quadraticCurveTo(-tW * 0.55, k * tH * 0.45 + tailTipWave * 0.4, -tW * 0.92, k * tH * 0.72 + tailTipWave * 0.6); ctx.stroke();
     });
   } else {
-    // Đuôi quạt 2 thùy căng tròn chuẩn Feeding Frenzy
-    ctx.fillStyle = finCol; ctx.strokeStyle = finBorder; ctx.lineWidth = finLw;
+    ctx.fillStyle = tailGrad; ctx.strokeStyle = finBorder; ctx.lineWidth = finLw;
     ctx.beginPath();
     ctx.moveTo(0, 0);
-    ctx.quadraticCurveTo(-tW * 0.40, -tH * 1.02, -tW * 0.98, -tH * 0.92);
-    ctx.quadraticCurveTo(-tW * 0.52, 0, -tW * 0.98, tH * 0.92);
-    ctx.quadraticCurveTo(-tW * 0.40, tH * 1.02, 0, 0);
+    ctx.quadraticCurveTo(-tW * 0.40, -tH * 1.02 + tailTipWave * 0.4, -tW * 0.98, -tH * 0.92 + tailTipWave);
+    ctx.quadraticCurveTo(-tW * 0.52, tailTipWave * 0.25, -tW * 0.98, tH * 0.92 + tailTipWave);
+    ctx.quadraticCurveTo(-tW * 0.40, tH * 1.02 + tailTipWave * 0.4, 0, 0);
     ctx.closePath(); ctx.fill(); ctx.stroke();
+    // Tia gân đuôi mềm mại
+    ctx.strokeStyle = "rgba(255,255,255,0.38)"; ctx.lineWidth = 0.85;
+    [-0.45, 0.45].forEach(k => {
+      ctx.beginPath(); ctx.moveTo(-tW * 0.12, 0); ctx.lineTo(-tW * 0.82, k * tH * 0.68 + tailTipWave * 0.6); ctx.stroke();
+    });
   }
   ctx.restore();
 
-  // 6. THÂN CÁ 3D PAINTED FEEDING FRENZY (Chuyển màu 3 tầng: Lưng đậm -> Thân rực -> Bụng kem + Rim ánh nước biển!)
+  // 6. THÂN CÁ 3D LINEAR + RADIAL GRADIENT (Lưng đậm -> Thân rực -> Bụng sáng kem -> Specular Highlight bóng dọc sống lưng!)
   ctx.save();
   traceSideFishBody();
-  const bodyGrad = ctx.createRadialGradient(rx * 0.16, -ry * 0.36, ry * 0.10, 0, 0, rx * 1.18);
-  bodyGrad.addColorStop(0, "rgba(255, 255, 255, 0.45)");
-  bodyGrad.addColorStop(0.28, pgd.primary);
-  bodyGrad.addColorStop(0.76, pgd.primary);
-  bodyGrad.addColorStop(1, "rgba(15, 23, 42, 0.36)");
-  ctx.fillStyle = pgd.primary;
+  const bodyLinGrad = ctx.createLinearGradient(0, -ry, 0, ry);
+  bodyLinGrad.addColorStop(0, bodyDark);
+  bodyLinGrad.addColorStop(0.32, pgd.primary);
+  bodyLinGrad.addColorStop(0.68, bodyLight);
+  bodyLinGrad.addColorStop(1, "#fff8eb");
+  ctx.fillStyle = bodyLinGrad;
   ctx.fill();
-  ctx.fillStyle = bodyGrad;
+
+  // Phủ thêm lớp RadialGradient nổi khối cầu 3D ở vai & thân trên
+  const bodyRadGrad = ctx.createRadialGradient(rx * 0.22, -ry * 0.34, ry * 0.08, rx * 0.05, -ry * 0.05, rx * 1.08);
+  bodyRadGrad.addColorStop(0, "rgba(255, 255, 255, 0.48)");
+  bodyRadGrad.addColorStop(0.35, "rgba(255, 255, 255, 0.12)");
+  bodyRadGrad.addColorStop(0.80, "rgba(0, 0, 0, 0)");
+  bodyRadGrad.addColorStop(1, "rgba(8, 18, 34, 0.30)");
+  ctx.fillStyle = bodyRadGrad;
   ctx.fill();
 
   // Clip vẽ hoa văn đặc trưng bên trong thân cá
   ctx.save();
   ctx.clip();
-  // Lớp bụng sáng kem cong mềm + bóng đáy nhẹ tạo khối tròn mũm mĩm 3D kiểu PopCap!
-  const bellyGrad = ctx.createLinearGradient(0, ry * 0.18, 0, ry * 1.05);
+  // Lớp bụng sáng kem + ánh phản chiếu nước biển xanh dưới đáy bụng
+  const bellyGrad = ctx.createLinearGradient(0, ry * 0.12, 0, ry * 1.05);
   bellyGrad.addColorStop(0, "rgba(255, 252, 240, 0)");
-  bellyGrad.addColorStop(0.45, (ht === "shark" || ht === "whale" || ht === "dolphin") ? "rgba(248, 250, 252, 0.92)" : "rgba(255, 250, 232, 0.62)");
-  bellyGrad.addColorStop(1, "rgba(186, 230, 253, 0.42)"); // Phản xạ ánh nước xanh dưới bụng
+  bellyGrad.addColorStop(0.42, (ht === "shark" || ht === "whale" || ht === "dolphin") ? "rgba(255, 255, 255, 0.94)" : "rgba(255, 251, 238, 0.72)");
+  bellyGrad.addColorStop(1, "rgba(186, 230, 253, 0.46)");
   ctx.fillStyle = bellyGrad;
   ctx.beginPath();
   ctx.ellipse(rx * 0.06, ry * 0.72, rx * 0.96, ry * 0.58, 0, 0, Math.PI * 2);
@@ -4695,10 +4727,14 @@ function drawWholeRoyalFish(segments, angle, pgd, evo, evoStage, baseR, mScale, 
     });
   }
 
-  // Ánh sáng bóng 3D cong mềm dọc sống lưng trên (Glossy Specular Highlight!)
-  ctx.fillStyle = "rgba(255, 255, 255, 0.32)";
+  // Dải ánh sáng bóng Specular Highlight mượt mà dọc sống lưng (createLinearGradient mềm -> độ bóng thủy tinh!)
+  const specGrad = ctx.createLinearGradient(0, -ry * 0.78, 0, -ry * 0.22);
+  specGrad.addColorStop(0, "rgba(255, 255, 255, 0.66)");
+  specGrad.addColorStop(0.55, "rgba(255, 255, 255, 0.24)");
+  specGrad.addColorStop(1, "rgba(255, 255, 255, 0)");
+  ctx.fillStyle = specGrad;
   ctx.beginPath();
-  ctx.ellipse(rx * 0.08, -ry * 0.48, rx * 0.58, ry * 0.22, -0.08, 0, Math.PI * 2);
+  ctx.ellipse(rx * 0.08, -ry * 0.50, rx * 0.62, ry * 0.24, -0.08, 0, Math.PI * 2);
   ctx.fill();
   ctx.restore(); // end clip
 
@@ -4709,12 +4745,12 @@ function drawWholeRoyalFish(segments, angle, pgd, evo, evoStage, baseR, mScale, 
   ctx.stroke();
   ctx.restore();
 
-  // 7. VÂY NGỰC BÊN HÔNG (SIDE PECTORAL FIN — vẫy nhịp mượt mà trên hông cá!)
+  // 7. VÂY NGỰC BÊN HÔNG (SIDE PECTORAL FIN — Gradient mượt + vẫy nhịp Math.sin!)
   ctx.save();
   ctx.translate(rx * 0.08, ry * 0.24);
   ctx.rotate(finWave);
-  ctx.fillStyle = finCol;
-  ctx.globalAlpha = 0.88;
+  ctx.fillStyle = makeFinGrad(0, 0, -rx * 0.52, ry * 0.45);
+  ctx.globalAlpha = 0.90;
   ctx.strokeStyle = finBorder;
   ctx.lineWidth = 1.05;
   ctx.beginPath();
@@ -4834,24 +4870,32 @@ function drawWholeRoyalFish(segments, angle, pgd, evo, evoStage, baseR, mScale, 
   } else {
     const panicScale = mood === "panic" ? 1.18 : 1.0;
     const er = eyeR * panicScale;
-    // Tròng trắng to tròn có bóng nhẹ ở viền trên
-    ctx.fillStyle = "#ffffff";
-    ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 1.3;
+    // Tròng trắng cầu 3D (RadialGradient trắng sáng -> xám xanh nhẹ ở rìa) + viền mắt sắc nét
+    const scleraGrad = ctx.createRadialGradient(eyeX - er * 0.22, eyeY - er * 0.22, er * 0.1, eyeX, eyeY, er);
+    scleraGrad.addColorStop(0, "#ffffff");
+    scleraGrad.addColorStop(0.75, "#f1f5f9");
+    scleraGrad.addColorStop(1, "#cbd5e1");
+    ctx.fillStyle = scleraGrad;
+    ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 1.45;
     ctx.beginPath(); ctx.arc(eyeX, eyeY, er, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    // Mống mắt màu sáng 3D (xanh biển / hổ phách / ngọc bích) kiểu PopCap Feeding Frenzy!
-    const irisCol = (ht === "shark" || ht === "angler") ? "#f59e0b"
-                  : (ht === "koi_red" || ht === "clown" || ht === "goldfish") ? "#0ea5e9"
-                  : "#10b981";
-    ctx.fillStyle = irisCol;
-    ctx.beginPath(); ctx.arc(eyeX + er * 0.18, eyeY, er * 0.66, 0, Math.PI * 2); ctx.fill();
-    // Con ngươi đen sâu
+    // Mống mắt gradient 2 tông có chiều sâu (đậm trên -> sáng long lanh dưới) kiểu Pixar / PopCap!
+    const irisBase = (ht === "shark" || ht === "angler") ? "#f59e0b"
+                   : (ht === "koi_red" || ht === "clown" || ht === "goldfish") ? "#0284c7"
+                   : "#059669";
+    const irisGrad = ctx.createLinearGradient(eyeX, eyeY - er * 0.65, eyeX, eyeY + er * 0.65);
+    irisGrad.addColorStop(0, shadeHex(irisBase, -35));
+    irisGrad.addColorStop(0.55, irisBase);
+    irisGrad.addColorStop(1, shadeHex(irisBase, 85));
+    ctx.fillStyle = irisGrad;
+    ctx.beginPath(); ctx.arc(eyeX + er * 0.18, eyeY, er * 0.68, 0, Math.PI * 2); ctx.fill();
+    // Đồng tử đen sâu
     const pupilR = mood === "panic" ? er * 0.28 : er * 0.42;
     ctx.fillStyle = "#090d16";
     ctx.beginPath(); ctx.arc(eyeX + er * 0.22, eyeY, pupilR, 0, Math.PI * 2); ctx.fill();
-    // 2 chấm sáng long lanh kiểu Pixar / PopCap
+    // 2 chấm phản sáng trắng nhỏ + vệt sáng cong dưới tròng mắt tạo hồn sống động!
     ctx.fillStyle = "#ffffff";
-    ctx.beginPath(); ctx.arc(eyeX + er * 0.34, eyeY - er * 0.28, er * 0.24, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(eyeX - er * 0.02, eyeY + er * 0.24, er * 0.12, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(eyeX + er * 0.34, eyeY - er * 0.28, er * 0.25, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(eyeX - er * 0.02, eyeY + er * 0.26, er * 0.12, 0, Math.PI * 2); ctx.fill();
     // Mí mắt trên tạo thần thái (Cá Mập hơi sắc ngầu, cá thường tươi tắn)
     if (ht === "shark" || ht === "angler") {
       ctx.fillStyle = pgd.primary;
