@@ -2059,6 +2059,7 @@ function triggerEvolutionBurst(snake, evo) {
 }
 
 function previewEvolutions() {
+  if (!requireAdmin(previewEvolutions)) return;
   const isPgdTemp = beginPgdEvoPreviewIfNeeded();
   const sorted = [...pgdState].sort(comparePgdRank);
   evoStageOverride = null;
@@ -10620,6 +10621,7 @@ function onSelectAccTargetPgd(code) {
 }
 
 function setSnakeAccessorySlot(code, slotKey, val) {
+  if (code && !requirePgdAuth(code, "chỉnh nhân vật của mình", () => setSnakeAccessorySlot(code, slotKey, val))) { renderSimList(); return; }
   if (!code) return;
   if (!snakeAccByPgd[code]) snakeAccByPgd[code] = {};
   if (!val || val === "none") delete snakeAccByPgd[code][slotKey];
@@ -10631,6 +10633,7 @@ function setSnakeAccessorySlot(code, slotKey, val) {
 }
 
 function applyCurrentAccToAll() {
+  if (!requireAdmin(applyCurrentAccToAll)) return;
   const code = accEditorPgdCode || selectedPgdCode || (pgdState[0] && pgdState[0].code);
   const src = getSnakeAcc(code);
   pgdState.forEach(p => {
@@ -10647,6 +10650,7 @@ function applyCurrentAccToAll() {
 }
 
 function resetSelectedPgdAcc() {
+  if (!requirePgdAuth(accEditorPgdCode || selectedPgdCode, "reset nhân vật của mình", resetSelectedPgdAcc)) return;
   const code = accEditorPgdCode || selectedPgdCode || (pgdState[0] && pgdState[0].code);
   if (code) delete snakeAccByPgd[code];
   saveEvoStylePrefs();
@@ -10655,6 +10659,7 @@ function resetSelectedPgdAcc() {
 }
 
 function randomizeAllAccessories() {
+  if (!requireAdmin(randomizeAllAccessories)) return;
   const pickRand = (opts) => opts[Math.floor(Math.random() * opts.length)].id;
   pgdState.forEach(p => {
     const cfg = {};
@@ -10674,6 +10679,7 @@ function randomizeAllAccessories() {
 }
 
 function resetAllEvoAndAccessories() {
+  if (!requireAdmin(resetAllEvoAndAccessories)) return;
   globalEvoStyle = "";
   evoStyleOverrides = {};
   evoStageOverride = null;
@@ -10689,6 +10695,7 @@ function resetAllEvoAndAccessories() {
 }
 
 function setAllEvoStage(stageNum) {
+  if (!requireAdmin(() => setAllEvoStage(stageNum))) return;
   evoStageOverride = stageNum;
   evoStageByPgd = {};
   arenaSnakes.forEach(s => { s.lastEvoStage = stageNum; });
@@ -10701,6 +10708,7 @@ function setAllEvoStage(stageNum) {
 }
 
 function clearEvoStageOverride() {
+  if (!requireAdmin(clearEvoStageOverride)) return;
   evoStageOverride = null;
   evoStageByPgd = {};
   arenaSnakes.forEach(s => { s.lastEvoStage = getEvolutionInfo(s.pgd).stage; });
