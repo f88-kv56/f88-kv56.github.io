@@ -1159,23 +1159,22 @@
           🔒 <b>Chỉ QLKV</b> (bấm <b>🔑 QLKV</b> nhập PIN) mới lưu tiến hóa cố định — <b>PGD chỉnh chỉ hiệu lực trong 10 giây</b>!
         </div>
 
-        <div style="font-size:11px;font-weight:800;color:var(--gold);margin-bottom:5px">🎨 Chọn nhanh dạng tiến hóa cho cả 14 rắn:</div>
-        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:10px" id="evoGlobalBtns">
-          <button class="btn sm cyan" data-qlkv-only="1" data-evo-style="" style="justify-content:center" onclick="setGlobalEvoStyle('auto')">🎲 Theo Skin</button>
-          <button class="btn sm" data-qlkv-only="1" data-evo-style="mecha_cyber" style="justify-content:center" onclick="setGlobalEvoStyle('mecha_cyber')">⚡ Cyber</button>
-          <button class="btn sm" data-qlkv-only="1" data-evo-style="imperial_cloud" style="justify-content:center" onclick="setGlobalEvoStyle('imperial_cloud')">☁️ Tường Vân</button>
-          <button class="btn sm" data-qlkv-only="1" data-evo-style="blossom_spirit" style="justify-content:center" onclick="setGlobalEvoStyle('blossom_spirit')">🌸 Tiên Hoa</button>
-          <button class="btn sm" data-qlkv-only="1" data-evo-style="star_comet" style="justify-content:center" onclick="setGlobalEvoStyle('star_comet')">☄️ Sao Chổi</button>
-          <button class="btn sm" data-qlkv-only="1" data-evo-style="flame_phoenix" style="justify-content:center" onclick="setGlobalEvoStyle('flame_phoenix')">🔥 Phượng Lửa</button>
+        <div style="font-size:11px;font-weight:800;color:var(--gold);margin-bottom:6px">🎨 Chọn nhanh dạng tiến hóa cho cả 14 linh vật:</div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px" id="evoGlobalBtns">
+          <button class="btn sm cyan" data-qlkv-only="1" data-evo-style="" style="justify-content:center;border-radius:10px;height:32px;padding:0 6px;white-space:nowrap" onclick="setGlobalEvoStyle('auto')">🎲 Theo Skin</button>
+          <button class="btn sm" data-qlkv-only="1" data-evo-style="mecha_cyber" style="justify-content:center;border-radius:10px;height:32px;padding:0 6px;white-space:nowrap" onclick="setGlobalEvoStyle('mecha_cyber')">⚡ Cyber</button>
+          <button class="btn sm" data-qlkv-only="1" data-evo-style="imperial_cloud" style="justify-content:center;border-radius:10px;height:32px;padding:0 6px;white-space:nowrap" onclick="setGlobalEvoStyle('imperial_cloud')">☁️ Tường Vân</button>
+          <button class="btn sm" data-qlkv-only="1" data-evo-style="blossom_spirit" style="justify-content:center;border-radius:10px;height:32px;padding:0 6px;white-space:nowrap" onclick="setGlobalEvoStyle('blossom_spirit')">🌸 Tiên Hoa</button>
+          <button class="btn sm" data-qlkv-only="1" data-evo-style="star_comet" style="justify-content:center;border-radius:10px;height:32px;padding:0 6px;white-space:nowrap" onclick="setGlobalEvoStyle('star_comet')">☄️ Sao Chổi</button>
+          <button class="btn sm" data-qlkv-only="1" data-evo-style="flame_phoenix" style="justify-content:center;border-radius:10px;height:32px;padding:0 6px;white-space:nowrap" onclick="setGlobalEvoStyle('flame_phoenix')">🔥 Phượng Lửa</button>
         </div>
 
-        <div style="font-size:11px;font-weight:800;color:var(--cyan);margin-bottom:5px">✨ Chọn cấp biến hình ngay (không phụ thuộc điểm):</div>
-        <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px" id="evoStageBtns">
-          <button class="btn sm" data-qlkv-only="1" style="flex:1;justify-content:center" onclick="previewEvolutions()">✨ Đủ 5 cấp</button>
-          <button class="btn sm cyan" data-qlkv-only="1" data-evo-stage="1" style="justify-content:center" onclick="setAllEvoStage(1)">⚔️ Cấp 1</button>
-          <button class="btn sm cyan" data-qlkv-only="1" data-evo-stage="2" style="justify-content:center" onclick="setAllEvoStage(2)">🔥 Cấp 2</button>
-          <button class="btn sm cyan" data-qlkv-only="1" data-evo-stage="3" style="justify-content:center" onclick="setAllEvoStage(3)">👑 Cấp 3</button>
-          <button class="btn sm" data-qlkv-only="1" data-evo-stage="real" style="flex:1;justify-content:center;background:rgba(255,255,255,0.08);border-color:rgba(255,255,255,0.28)" onclick="clearEvoStageOverride()">↺ Theo điểm thật</button>
+        <div style="font-size:11px;font-weight:800;color:var(--cyan);margin-bottom:6px">✨ Chọn cấp biến hình ngay (không phụ thuộc điểm):</div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px" id="evoStageBtns">
+          <button class="btn sm" data-qlkv-only="1" style="justify-content:center;border-radius:10px;height:32px;padding:0 4px;white-space:nowrap" onclick="previewEvolutions()">✨ Đủ 5 cấp</button>
+          <button class="btn sm cyan" data-qlkv-only="1" data-evo-stage="1" style="justify-content:center;border-radius:10px;height:32px;padding:0 4px;white-space:nowrap" onclick="setAllEvoStage(1)">⚔️ Cấp 1</button>
+          <button class="btn sm cyan" data-qlkv-only="1" data-evo-stage="2" style="justify-content:center;border-radius:10px;height:32px;padding:0 4px;white-space:nowrap" onclick="setAllEvoStage(2)">🔥 Cấp 2</button>
+          <button class="btn sm cyan" data-qlkv-only="1" data-evo-stage="3" style="justify-content:center;border-radius:10px;height:32px;padding:0 4px;white-space:nowrap" onclick="setAllEvoStage(3)">👑 Cấp 3</button>
         </div>
 
         <div style="font-size:11px;font-weight:800;color:var(--gold);margin-bottom:5px">🐉 Tùy chọn dạng tiến hóa từng PGD:</div>
