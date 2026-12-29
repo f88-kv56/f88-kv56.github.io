@@ -3336,7 +3336,17 @@ function computeTargetSnakeLen(pgd) {
   const gnnSeg = Math.floor(Math.max(0, pgd.gnn) / 12);
   const khmSeg = Math.max(0, pgd.khm) * 2;
   const raceSeg = Math.min(6, Math.floor((pgd.arenaScore || 0) / 4500));
-  return clamp(12 + netSeg + gnnSeg + khmSeg + raceSeg, 12, 38);
+  let len = clamp(12 + netSeg + gnnSeg + khmSeg + raceSeg, 12, 38);
+  // Chiều dài tăng theo cấp tiến hóa: Kén 12 · Nở 15 · Cấp 1 22 · Cấp 2 30 · Cấp 3 40 đốt (cũng áp dụng khi QLKV khóa cấp cố định)
+  try {
+    if (!pgd.isQlkv) {
+      const st = getEvolutionInfo(pgd).stage;
+      const floor = st >= 3 ? 40 : st === 2 ? 30 : st === 1 ? 22 : st === 0 ? 15 : 12;
+      const cap = st >= 3 ? 46 : st === 2 ? 38 : 38;
+      len = clamp(Math.max(len, floor), 12, cap);
+    }
+  } catch (e) {}
+  return len;
 }
 
 function initArena() {
