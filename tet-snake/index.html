@@ -7898,6 +7898,7 @@ function updateArena(dt) {
           }
           a.bounceCd = 0.14;
           a.angryTimer = 1.6;
+          triggerSmallSnakeBittenChatter(b, a);
         } else if (ratioAB <= 0.87) {
           // B mạnh hơn rõ -> B ủi thẳng, A bị ủi văng!
           const ratioBA = powB / powA;
@@ -7916,6 +7917,7 @@ function updateArena(dt) {
           }
           b.bounceCd = 0.14;
           b.angryTimer = 1.6;
+          triggerSmallSnakeBittenChatter(a, b);
         } else {
           // Ngang sức nhau -> cả 2 cùng bật nhẹ cân bằng
           const push = overlap * 0.65;
@@ -7962,6 +7964,7 @@ function updateArena(dt) {
             b.bounceCd = 0.24;
             a.bounceCd = 0.12;
             a.angryTimer = 1.4;
+            triggerSmallSnakeBittenChatter(b, a);
           } else {
             // A yếu hơn hoặc ngang -> A bật ra khỏi thân B theo tỷ lệ sức mạnh
             ha.x = clamp(ha.x + ux * (23 - d + 2), 18, W - 18);
@@ -8553,6 +8556,44 @@ function updateSnakeChatter(dt, rankMap) {
   snakeChatterNextCd = W < 620 ? (4.0 + Math.random() * 2.2) : (2.8 + Math.random() * 2.0);
 }
 
+const SNAKE_BITTEN_LINES = [
+  "Bớ làng nước ơi, ăn cướp!! 😱",
+  "Á á á! Cậy to bắt nạt em út à?! 😭",
+  "Cứu tui với QLKV ơi!! 🆘",
+  "Ối giời ơi đau cái đuôi quá!! 😖",
+  "Đại ca tha em, em mới giải ngân được tý!! 🙏",
+  "Bớ người ta, cướp cơm trắng trợn!! 🚨",
+  "Chờ đấy! Chiều em nổ KHM em trả thù!! 😤",
+  "Ái da! Cắn nhẹ thôi đại ca ơi!! 🤕",
+  "Tới công chuyện rồi, chạy lẹ thôi!! 🏃💨",
+  "Trời ơi đất hỡi, đụng nhẹ bay nửa sân!! 😵",
+  "Ối dồi ôi, mạnh tay quá sếp ơi!! 😫",
+  "Nhớ mặt đấy nhé, chiều em bật Bức Tốc!! 🚀",
+  "Cậy số to ức hiếp dân lành à?! 😡",
+  "Á! Rụng hết vảy đẹp của em rồi!! 💔",
+  "Kêu công an phường bây giờ!! 🚔",
+  "Tha mạng đại ca, em còn phải chạy KPI!! 😭",
+  "U là trời, húc gì mà bay tứ tung!! 🌪️",
+  "Bớ làng nước, có rắn ăn hiếp rắn!! 📢",
+  "Đợi em nở Thần Long rồi biết tay nhau!! 🐉",
+  "Huhu, em đi đường em mà cũng bị cắn!! 🥺"
+];
+const snakeBittenChatCd = {};
+function triggerSmallSnakeBittenChatter(smallSnake, bigSnake) {
+  if (lineupMode || !smallSnake || !smallSnake.pgd || smallSnake.pgd.isQlkv) return;
+  const nowMs = Date.now();
+  const code = smallSnake.pgd.code;
+  if (snakeBittenChatCd[code] && nowMs - snakeBittenChatCd[code] < 5500) return;
+  // Giữ tối đa 2 bóng thoại "bị cắn" cùng lúc trên sân để không rối màn hình
+  const activeBitten = arenaSnakes.filter(s => s.chatTimer > 0 && s.chatTone === "bitten").length;
+  if (activeBitten >= 2) return;
+  snakeBittenChatCd[code] = nowMs;
+  smallSnake.chatText = pickNonRepeatingLine(SNAKE_BITTEN_LINES);
+  smallSnake.chatTone = "bitten";
+  smallSnake.chatDur = 3.2;
+  smallSnake.chatTimer = 3.2;
+}
+
 function drawSnakeChatterBubbles(rankMap) {
   if (lineupMode || !arenaSnakes.length) return;
   const mScale = getArenaMobileScale();
@@ -8587,6 +8628,7 @@ function drawSnakeChatterBubbles(rankMap) {
 
     const tone = s.chatTone || "mid";
     const borderColor =
+      tone === "bitten" ? "#fb7185" :
       tone === "egg" ? "#fde68a" :
       tone === "high" ? "#ffd13b" :
       tone === "upper" ? "#38bdf8" :
