@@ -1003,7 +1003,7 @@
         <button class="side-tab active" id="stRank" onclick="setSideTab('rank')">🏆 14 Rắn</button>
         <button class="side-tab" id="stHistory" onclick="setSideTab('history')">📅 Thưởng</button>
         <button class="side-tab" id="stSync" onclick="setSideTab('sync')">📖 Hướng Dẫn</button>
-        <button class="side-tab" id="stSim" onclick="setSideTab('sim')">✨ Tiến Hóa</button>
+        <button class="side-tab" id="stSim" onclick="setSideTab('sim')">✨ Phụ Kiện</button>
       </div>
 
       <!-- TAB 1: LEADERBOARD -->
@@ -1154,31 +1154,35 @@
         </details>
       </div>
 
-      <!-- TAB 3: EVOLUTION DESIGN SELECTOR (QLKV PERMANENT / PGD 10s PREVIEW) -->
+      <!-- TAB 3: HEAD & TAIL ACCESSORY STUDIO FOR ALL 14 SNAKES (PERSISTENT + RESET) -->
       <div class="side-content" id="panelSim" style="display:none">
-        <div class="info-box" id="evoLockNotice" style="margin-bottom:8px;font-size:11px;border-color:rgba(255,209,59,0.35);background:rgba(255,209,59,0.07)">
-          🔒 <b>Chỉ QLKV</b> (bấm <b>🔑 QLKV</b> nhập PIN) mới lưu tiến hóa cố định — <b>PGD chỉnh chỉ hiệu lực trong 10 giây</b>!
+        <div class="info-box" id="evoLockNotice" style="margin-bottom:10px;font-size:11px;border-color:rgba(52,211,153,0.35);background:rgba(52,211,153,0.08)">
+          ✅ <b>Tự động lưu cố định:</b> Cấp tiến hóa &amp; phụ kiện bạn chọn sẽ giữ nguyên cho tới khi bấm <b>↺ Reset</b>!
         </div>
 
-        <div style="font-size:11px;font-weight:800;color:var(--gold);margin-bottom:6px">🎨 Chọn nhanh dạng tiến hóa cho cả 14 rắn:</div>
-        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px" id="evoGlobalBtns">
-          <button class="btn sm cyan" data-qlkv-only="1" data-evo-style="" style="height:32px;padding:0 6px" onclick="setGlobalEvoStyle('auto')">🎲 Theo Skin</button>
-          <button class="btn sm" data-qlkv-only="1" data-evo-style="mecha_cyber" style="height:32px;padding:0 6px" onclick="setGlobalEvoStyle('mecha_cyber')">⚡ Cyber</button>
-          <button class="btn sm" data-qlkv-only="1" data-evo-style="imperial_cloud" style="height:32px;padding:0 6px" onclick="setGlobalEvoStyle('imperial_cloud')">☁️ Tường Vân</button>
-          <button class="btn sm" data-qlkv-only="1" data-evo-style="blossom_spirit" style="height:32px;padding:0 6px" onclick="setGlobalEvoStyle('blossom_spirit')">🌸 Tiên Hoa</button>
-          <button class="btn sm" data-qlkv-only="1" data-evo-style="star_comet" style="height:32px;padding:0 6px" onclick="setGlobalEvoStyle('star_comet')">☄️ Sao Chổi</button>
-          <button class="btn sm" data-qlkv-only="1" data-evo-style="flame_phoenix" style="height:32px;padding:0 6px" onclick="setGlobalEvoStyle('flame_phoenix')">🔥 Phượng Lửa</button>
+        <div style="font-size:11px;font-weight:800;color:var(--cyan);margin-bottom:6px">✨ Chọn cấp tiến hóa (giữ cố định khi chọn):</div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:6px" id="evoStageBtns">
+          <button class="btn sm" data-evo-stage="mix" style="height:32px;padding:0 4px" onclick="previewEvolutions()">✨ Đủ 5 cấp</button>
+          <button class="btn sm cyan" data-evo-stage="1" style="height:32px;padding:0 4px" onclick="setAllEvoStage(1)">⚔️ Cấp 1</button>
+          <button class="btn sm cyan" data-evo-stage="2" style="height:32px;padding:0 4px" onclick="setAllEvoStage(2)">🔥 Cấp 2</button>
+          <button class="btn sm cyan" data-evo-stage="3" style="height:32px;padding:0 4px" onclick="setAllEvoStage(3)">👑 Cấp 3</button>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px">
+          <button class="btn sm" style="height:32px;padding:0 8px" onclick="randomizeAllAccessories()">🎲 Phối ngẫu nhiên</button>
+          <button class="btn sm cyan" style="height:32px;padding:0 8px;border-color:rgba(244,63,94,0.45);color:#fda4af;background:rgba(244,63,94,0.10)" onclick="resetAllEvoAndAccessories()">↺ Reset mặc định</button>
         </div>
 
-        <div style="font-size:11px;font-weight:800;color:var(--cyan);margin-bottom:6px">✨ Chọn cấp biến hình ngay (không phụ thuộc điểm):</div>
-        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px" id="evoStageBtns">
-          <button class="btn sm" data-qlkv-only="1" style="height:32px;padding:0 4px" onclick="previewEvolutions()">✨ Đủ 5 cấp</button>
-          <button class="btn sm cyan" data-qlkv-only="1" data-evo-stage="1" style="height:32px;padding:0 4px" onclick="setAllEvoStage(1)">⚔️ Cấp 1</button>
-          <button class="btn sm cyan" data-qlkv-only="1" data-evo-stage="2" style="height:32px;padding:0 4px" onclick="setAllEvoStage(2)">🔥 Cấp 2</button>
-          <button class="btn sm cyan" data-qlkv-only="1" data-evo-stage="3" style="height:32px;padding:0 4px" onclick="setAllEvoStage(3)">👑 Cấp 3</button>
+        <div style="padding:10px;border-radius:12px;border:1px solid rgba(246,201,89,0.28);background:rgba(255,248,235,0.04);margin-bottom:12px">
+          <div style="font-size:11px;font-weight:800;color:var(--gold);margin-bottom:7px">🎀 Tự thiết kế phụ kiện cho PGD:</div>
+          <select id="accTargetPgdSelect" class="input" style="height:34px;margin-bottom:9px;font-weight:700" onchange="onSelectAccTargetPgd(this.value)"></select>
+          <div id="accSlotControls" style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:9px"></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+            <button class="btn sm" style="height:30px;padding:0 6px" onclick="applyCurrentAccToAll()">✨ Áp dụng cả 14</button>
+            <button class="btn sm cyan" style="height:30px;padding:0 6px" onclick="resetSelectedPgdAcc()">↺ Reset con này</button>
+          </div>
         </div>
 
-        <div style="font-size:11px;font-weight:800;color:var(--gold);margin-bottom:5px">🐉 Tùy chọn dạng tiến hóa từng PGD:</div>
+        <div style="font-size:11px;font-weight:800;color:var(--gold);margin-bottom:6px">🐉 Bấm vào 1 PGD để thiết kế nhanh:</div>
         <div id="simList"></div>
       </div>
     </aside>
@@ -4309,7 +4313,495 @@ function drawQlkvBossBodyAndHead(segments, angle, pgd, evo, evoStage, baseR, mSc
   ctx.restore();
 }
 
+/* ===================== PHỤ KIỆN TỰ THIẾT KẾ (sừng · vây/mào · râu · cánh · đuôi · hiệu ứng) ===================== */
+const SNAKE_ACC_KEYS = ["horn", "crest", "whisker", "wing", "tail", "fx"];
+
+function accStar4(x, y, s) {
+  ctx.beginPath();
+  ctx.moveTo(x, y - s);
+  ctx.quadraticCurveTo(x, y, x + s, y);
+  ctx.quadraticCurveTo(x, y, x, y + s);
+  ctx.quadraticCurveTo(x, y, x - s, y);
+  ctx.quadraticCurveTo(x, y, x, y - s);
+  ctx.closePath();
+}
+
+function accStar5(x, y, ro, ri, rot) {
+  ctx.beginPath();
+  for (let k = 0; k < 10; k++) {
+    const rr = k % 2 === 0 ? ro : ri;
+    const a = rot + (k * Math.PI) / 5 - Math.PI / 2;
+    const px = x + Math.cos(a) * rr, py = y + Math.sin(a) * rr;
+    if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  }
+  ctx.closePath();
+}
+
+// Một cánh/vây theo trục +x dài L (ctx đã được tịnh tiến + xoay sẵn)
+function accWingShape(type, L, t, pgd) {
+  ctx.lineJoin = "round";
+  if (type === "angel") {
+    const g = ctx.createLinearGradient(0, 0, L, 0);
+    g.addColorStop(0, "#ffffff"); g.addColorStop(1, "#fde68a");
+    ctx.fillStyle = g; ctx.strokeStyle = "rgba(253,224,71,0.9)"; ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.quadraticCurveTo(L * 0.5, -L * 0.5, L, -L * 0.12);
+    ctx.quadraticCurveTo(L * 0.88, L * 0.04, L * 0.92, L * 0.12);
+    ctx.quadraticCurveTo(L * 0.7, L * 0.1, L * 0.72, L * 0.24);
+    ctx.quadraticCurveTo(L * 0.45, L * 0.16, L * 0.4, L * 0.3);
+    ctx.quadraticCurveTo(L * 0.2, L * 0.16, 0, L * 0.08);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+  } else if (type === "bat") {
+    ctx.fillStyle = "#6d28d9"; ctx.strokeStyle = "#c4b5fd"; ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(L * 0.5, -L * 0.5);
+    ctx.quadraticCurveTo(L * 0.72, -L * 0.2, L, -L * 0.18);
+    ctx.quadraticCurveTo(L * 0.82, L * 0.02, L * 0.9, L * 0.32);
+    ctx.quadraticCurveTo(L * 0.6, L * 0.18, L * 0.45, L * 0.38);
+    ctx.quadraticCurveTo(L * 0.28, L * 0.2, 0, L * 0.12);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(0, 0); ctx.lineTo(L * 0.5, -L * 0.5);
+    ctx.moveTo(0, 0); ctx.lineTo(L, -L * 0.18);
+    ctx.moveTo(0, 0); ctx.lineTo(L * 0.9, L * 0.32);
+    ctx.stroke();
+  } else if (type === "fin") {
+    ctx.fillStyle = "rgba(56,189,248,0.55)"; ctx.strokeStyle = "rgba(224,242,254,0.95)"; ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.quadraticCurveTo(L * 0.55, -L * 0.7, L, -L * 0.25);
+    ctx.quadraticCurveTo(L * 0.82, L * 0.0, L * 0.92, L * 0.3);
+    ctx.quadraticCurveTo(L * 0.5, L * 0.12, 0, 0);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.beginPath();
+    [[0.55, -0.42], [0.8, -0.22], [0.86, 0.04], [0.7, 0.2]].forEach(p => { ctx.moveTo(0, 0); ctx.lineTo(L * p[0], L * p[1]); });
+    ctx.stroke();
+  } else if (type === "flame") {
+    for (let i = 0; i < 3; i++) {
+      const a = -0.55 + i * 0.5;
+      const len = L * (1 - i * 0.12) + Math.sin(t * 11 + i * 1.7) * L * 0.07;
+      const tx = Math.cos(a) * len, ty = Math.sin(a) * len;
+      ctx.fillStyle = i === 1 ? "#fde047" : "#fb923c";
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.quadraticCurveTo(tx * 0.5 - ty * 0.22, ty * 0.5 + tx * 0.22, tx, ty);
+      ctx.quadraticCurveTo(tx * 0.5 + ty * 0.2, ty * 0.5 - tx * 0.2, 0, 0);
+      ctx.fill();
+    }
+  } else if (type === "butterfly") {
+    ctx.strokeStyle = "rgba(255,255,255,0.9)"; ctx.lineWidth = 1.1;
+    ctx.fillStyle = "#f472b6";
+    ctx.beginPath(); ctx.ellipse(L * 0.5, -L * 0.28, L * 0.5, L * 0.3, -0.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#a78bfa";
+    ctx.beginPath(); ctx.ellipse(L * 0.4, L * 0.2, L * 0.34, L * 0.22, 0.45, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "rgba(255,255,255,0.7)";
+    ctx.beginPath(); ctx.arc(L * 0.58, -L * 0.3, L * 0.07, 0, Math.PI * 2); ctx.fill();
+  }
+}
+
+function accDrawBack(segments, angle, pgd, r, timeSec, acc) {
+  if (acc.wing === "none") return;
+  const n = segments.length;
+  const anc = segments[Math.min(2, n - 1)];
+  const flap = Math.sin(timeSec * 7 + pgd.short.length) * 0.22;
+  const L = r * (acc.wing === "butterfly" ? 2.0 : 2.3);
+  [-1, 1].forEach(side => {
+    ctx.save();
+    ctx.translate(anc.x, anc.y);
+    ctx.rotate(angle);
+    ctx.translate(-r * 0.1, side * r * 0.35);
+    ctx.rotate(side * (1.95 - flap));
+    ctx.scale(1, side);
+    accWingShape(acc.wing, L, timeSec, pgd);
+    ctx.restore();
+  });
+}
+
+// ---- Phần đầu (hệ trục xoay theo hướng rắn, +x là phía trước) ----
+function accHeadRotated(acc, r, timeSec, pgd) {
+  const t = timeSec;
+  const sway = Math.sin(t * 3 + pgd.short.length);
+  // Sừng bên hông
+  if (acc.horn === "dragon") {
+    ctx.fillStyle = "#fde047"; ctx.strokeStyle = "#b45309"; ctx.lineWidth = 1;
+    [-1, 1].forEach(s => {
+      ctx.beginPath();
+      ctx.moveTo(r * 0.15, s * r * 0.55);
+      ctx.quadraticCurveTo(-r * 0.5, s * r * 1.45, -r * 1.35, s * r * 1.1);
+      ctx.quadraticCurveTo(-r * 0.6, s * r * 1.0, -r * 0.1, s * r * 0.82);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+    });
+  } else if (acc.horn === "devil") {
+    ctx.fillStyle = "#ef4444"; ctx.strokeStyle = "#7f1d1d"; ctx.lineWidth = 1;
+    [-1, 1].forEach(s => {
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.05, s * r * 0.5);
+      ctx.quadraticCurveTo(r * 0.0, s * r * 1.25, r * 0.55, s * r * 1.6);
+      ctx.quadraticCurveTo(r * 0.5, s * r * 1.0, r * 0.4, s * r * 0.62);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+    });
+  } else if (acc.horn === "unicorn") {
+    const g = ctx.createLinearGradient(r * 0.6, 0, r * 1.9, 0);
+    g.addColorStop(0, "#fbcfe8"); g.addColorStop(1, "#fff7c2");
+    ctx.fillStyle = g; ctx.strokeStyle = "#f9a8d4"; ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(r * 0.6, -r * 0.2); ctx.lineTo(r * 1.9, 0); ctx.lineTo(r * 0.6, r * 0.2);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = "#f472b6"; ctx.lineWidth = 1;
+    ctx.beginPath();
+    [0.9, 1.2, 1.5].forEach(x => { ctx.moveTo(r * x, -r * 0.14 * (1.9 - x)); ctx.lineTo(r * (x + 0.15), r * 0.14 * (1.9 - x)); });
+    ctx.stroke();
+  } else if (acc.horn === "antlers") {
+    ctx.strokeStyle = "#a16207"; ctx.lineWidth = 2.2; ctx.lineCap = "round";
+    [-1, 1].forEach(s => {
+      ctx.beginPath();
+      ctx.moveTo(0, s * r * 0.55); ctx.quadraticCurveTo(-r * 0.3, s * r * 1.2, -r * 0.9, s * r * 1.55);
+      ctx.moveTo(-r * 0.25, s * r * 1.03); ctx.lineTo(r * 0.3, s * r * 1.5);
+      ctx.moveTo(-r * 0.6, s * r * 1.3); ctx.lineTo(-r * 0.45, s * r * 1.85);
+      ctx.stroke();
+    });
+  }
+  // Mào / vây đầu
+  if (acc.crest === "fin") {
+    ctx.fillStyle = "rgba(45,212,191,0.75)"; ctx.strokeStyle = "#ccfbf1"; ctx.lineWidth = 1.1;
+    const w = Math.sin(t * 5) * r * 0.08;
+    ctx.beginPath();
+    ctx.moveTo(-r * 0.3, 0);
+    ctx.quadraticCurveTo(-r * 0.9, -r * 0.85 + w, -r * 2.0, -r * 0.3);
+    ctx.quadraticCurveTo(-r * 1.6, 0, -r * 2.0, r * 0.3);
+    ctx.quadraticCurveTo(-r * 0.9, r * 0.85 - w, -r * 0.3, 0);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.beginPath();
+    [-0.5, -0.2, 0.2, 0.5].forEach(k => { ctx.moveTo(-r * 0.3, 0); ctx.lineTo(-r * 1.8, k * r); });
+    ctx.stroke();
+  } else if (acc.crest === "spike") {
+    ctx.fillStyle = "#fbbf24"; ctx.strokeStyle = "#92400e"; ctx.lineWidth = 0.9;
+    [0, 1, 2].forEach(i => {
+      const x = -r * (0.55 + i * 0.6), h = r * (0.75 - i * 0.16);
+      ctx.beginPath();
+      ctx.moveTo(x + r * 0.25, -h * 0.5); ctx.lineTo(x - r * 0.3, 0); ctx.lineTo(x + r * 0.25, h * 0.5);
+      ctx.lineTo(x + r * 0.05, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+    });
+  } else if (acc.crest === "mohawk") {
+    [-2, -1, 0, 1, 2].forEach(k => {
+      const a = Math.PI + k * 0.38;
+      const len = r * (1.5 - Math.abs(k) * 0.15) + Math.sin(t * 12 + k * 1.3) * r * 0.1;
+      const tx = Math.cos(a) * len, ty = Math.sin(a) * len;
+      ctx.fillStyle = k % 2 === 0 ? "#fb923c" : "#fde047";
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a - 1.57) * r * 0.2, Math.sin(a - 1.57) * r * 0.2);
+      ctx.lineTo(tx, ty);
+      ctx.lineTo(Math.cos(a + 1.57) * r * 0.2, Math.sin(a + 1.57) * r * 0.2);
+      ctx.closePath(); ctx.fill();
+    });
+  } else if (acc.crest === "gills") {
+    ctx.lineCap = "round";
+    [-1, 1].forEach(s => {
+      [-0.5, 0, 0.5].forEach((o, i) => {
+        const a = s * (1.45 + o * 0.9) + sway * 0.08;
+        const x2 = Math.cos(a) * r * 1.9 - r * 0.15, y2 = Math.sin(a) * r * 1.9;
+        ctx.strokeStyle = "#fda4af"; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(-r * 0.1, s * r * 0.6); ctx.lineTo(x2, y2); ctx.stroke();
+        ctx.fillStyle = i === 1 ? "#fb7185" : "#fecdd3";
+        ctx.beginPath(); ctx.arc(x2, y2, r * 0.17, 0, Math.PI * 2); ctx.fill();
+      });
+    });
+  }
+  // Râu / mặt
+  if (acc.whisker === "dragon") {
+    ctx.strokeStyle = "#bae6fd"; ctx.lineWidth = 1.8; ctx.lineCap = "round";
+    [-1, 1].forEach(s => {
+      const w = Math.sin(t * 5 + s) * r * 0.25;
+      ctx.beginPath();
+      ctx.moveTo(r * 0.85, s * r * 0.25);
+      ctx.bezierCurveTo(r * 1.6, s * (r * 0.6 + w), r * 1.5, s * r * 1.5, r * 2.3, s * (r * 1.4 - w));
+      ctx.stroke();
+      ctx.fillStyle = "#fde047";
+      ctx.beginPath(); ctx.arc(r * 2.3, s * (r * 1.4 - w), r * 0.12, 0, Math.PI * 2); ctx.fill();
+    });
+  } else if (acc.whisker === "cat") {
+    ctx.strokeStyle = "rgba(255,255,255,0.92)"; ctx.lineWidth = 1.2; ctx.lineCap = "round";
+    ctx.beginPath();
+    [-1, 1].forEach(s => {
+      [-0.28, 0, 0.28].forEach(o => {
+        ctx.moveTo(r * 0.7, s * r * 0.55);
+        ctx.lineTo(r * 1.6, s * r * 0.9 + o * r * 1.4);
+      });
+    });
+    ctx.stroke();
+  } else if (acc.whisker === "mustache") {
+    ctx.strokeStyle = "#451a03"; ctx.lineWidth = 2.6; ctx.lineCap = "round";
+    ctx.beginPath();
+    [-1, 1].forEach(s => {
+      ctx.moveTo(r * 0.88, 0);
+      ctx.bezierCurveTo(r * 1.0, s * r * 0.35, r * 0.7, s * r * 0.7, r * 0.95, s * r * 0.85);
+    });
+    ctx.stroke();
+  } else if (acc.whisker === "glasses") {
+    [-1, 1].forEach(s => {
+      ctx.fillStyle = "rgba(10,10,25,0.78)"; ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.arc(r * 0.38, s * r * 0.42, r * 0.34, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "rgba(255,255,255,0.55)";
+      ctx.beginPath(); ctx.arc(r * 0.46, s * r * 0.34, r * 0.07, 0, Math.PI * 2); ctx.fill();
+    });
+    ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(r * 0.38, -r * 0.1); ctx.lineTo(r * 0.38, r * 0.1); ctx.stroke();
+  } else if (acc.whisker === "starcheek") {
+    ctx.fillStyle = "#fde047"; ctx.strokeStyle = "#f59e0b"; ctx.lineWidth = 0.8;
+    [-1, 1].forEach(s => { accStar5(r * 0.12, s * r * 0.78, r * 0.24, r * 0.1, t * 1.5); ctx.fill(); ctx.stroke(); });
+  } else if (acc.whisker === "lightning") {
+    ctx.fillStyle = "#fde047"; ctx.strokeStyle = "#ca8a04"; ctx.lineWidth = 0.8;
+    [-1, 1].forEach(s => {
+      ctx.beginPath();
+      ctx.moveTo(r * 0.3, s * r * 0.62); ctx.lineTo(r * 0.0, s * r * 0.8); ctx.lineTo(r * 0.14, s * r * 0.84);
+      ctx.lineTo(-r * 0.15, s * r * 1.12); ctx.lineTo(r * 0.45, s * r * 0.8); ctx.lineTo(r * 0.28, s * r * 0.76);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+    });
+  }
+}
+
+// ---- Phần đầu "thẳng đứng" (mũ, tai, hào quang ... luôn hướng lên trên màn hình) ----
+function accHeadUpright(acc, r, timeSec, pgd) {
+  const t = timeSec;
+  const sway = Math.sin(t * 3 + pgd.short.length);
+  const h = acc.horn;
+  if (h === "crown") {
+    ctx.fillStyle = "#fcd34d"; ctx.strokeStyle = "#b45309"; ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.moveTo(-r * 0.6, -r * 0.85); ctx.lineTo(-r * 0.7, -r * 1.7); ctx.lineTo(-r * 0.3, -r * 1.35);
+    ctx.lineTo(0, -r * 1.85); ctx.lineTo(r * 0.3, -r * 1.35); ctx.lineTo(r * 0.7, -r * 1.7); ctx.lineTo(r * 0.6, -r * 0.85);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#ef4444";
+    ctx.beginPath(); ctx.arc(0, -r * 1.1, r * 0.13, 0, Math.PI * 2); ctx.fill();
+  } else if (h === "halo") {
+    ctx.strokeStyle = "#fde68a"; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.ellipse(0, -r * 1.4 + sway * r * 0.05, r * 0.7, r * 0.22, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = "rgba(255,255,255,0.7)"; ctx.lineWidth = 0.9;
+    ctx.beginPath(); ctx.ellipse(0, -r * 1.4 + sway * r * 0.05, r * 0.7, r * 0.22, 0, 0, Math.PI * 2); ctx.stroke();
+  } else if (h === "leaf") {
+    ctx.strokeStyle = "#16a34a"; ctx.lineWidth = 2; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(0, -r * 0.85); ctx.quadraticCurveTo(sway * r * 0.1, -r * 1.3, 0, -r * 1.6); ctx.stroke();
+    ctx.fillStyle = "#4ade80"; ctx.strokeStyle = "#166534"; ctx.lineWidth = 0.9;
+    [-1, 1].forEach(s => {
+      ctx.save(); ctx.translate(0, -r * 1.55); ctx.rotate(s * (0.9 + sway * 0.1));
+      ctx.beginPath(); ctx.ellipse(0, -r * 0.32, r * 0.2, r * 0.4, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.restore();
+    });
+  } else if (h === "samurai") {
+    ctx.fillStyle = "#fbbf24"; ctx.strokeStyle = "#92400e"; ctx.lineWidth = 1;
+    [-1, 1].forEach(s => {
+      ctx.beginPath();
+      ctx.moveTo(s * r * 0.15, -r * 0.88);
+      ctx.quadraticCurveTo(s * r * 0.7, -r * 1.2, s * r * 1.0, -r * 2.0);
+      ctx.quadraticCurveTo(s * r * 0.45, -r * 1.55, 0, -r * 1.05);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+    });
+    ctx.fillStyle = "#dc2626";
+    ctx.beginPath(); ctx.arc(0, -r * 0.98, r * 0.18, 0, Math.PI * 2); ctx.fill();
+  } else if (h === "cat") {
+    [-1, 1].forEach(s => {
+      ctx.fillStyle = pgd.primary; ctx.strokeStyle = "rgba(0,0,0,0.35)"; ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(s * r * 0.2, -r * 0.82); ctx.lineTo(s * r * 0.55, -r * 1.65); ctx.lineTo(s * r * 0.95, -r * 0.62);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#fbcfe8";
+      ctx.beginPath();
+      ctx.moveTo(s * r * 0.35, -r * 0.88); ctx.lineTo(s * r * 0.55, -r * 1.3); ctx.lineTo(s * r * 0.78, -r * 0.76);
+      ctx.closePath(); ctx.fill();
+    });
+  } else if (h === "bunny") {
+    [-1, 1].forEach(s => {
+      ctx.save(); ctx.translate(s * r * 0.4, -r * 0.9); ctx.rotate(s * (0.22 + sway * 0.05));
+      ctx.fillStyle = "#fff7ed"; ctx.strokeStyle = "rgba(0,0,0,0.3)"; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.ellipse(0, -r * 0.7, r * 0.26, r * 0.78, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#f9a8d4";
+      ctx.beginPath(); ctx.ellipse(0, -r * 0.7, r * 0.12, r * 0.55, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    });
+  }
+}
+
+function accTailPiece(type, r, timeSec, pgd) {
+  const t = timeSec;
+  if (type === "star") {
+    ctx.fillStyle = "#fde047"; ctx.strokeStyle = "#f59e0b"; ctx.lineWidth = 1;
+    accStar5(r * 0.75, 0, r * 0.7, r * 0.3, t * 2); ctx.fill(); ctx.stroke();
+  } else if (type === "heart") {
+    ctx.fillStyle = "#fb7185"; ctx.strokeStyle = "#be123c"; ctx.lineWidth = 1;
+    const s = r * 0.55;
+    ctx.save(); ctx.translate(r * 0.75, 0); ctx.rotate(Math.PI / 2 + Math.sin(t * 4) * 0.15);
+    ctx.beginPath();
+    ctx.moveTo(0, s * 0.9);
+    ctx.bezierCurveTo(-s * 1.5, -s * 0.1, -s * 0.7, -s * 1.1, 0, -s * 0.35);
+    ctx.bezierCurveTo(s * 0.7, -s * 1.1, s * 1.5, -s * 0.1, 0, s * 0.9);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.restore();
+  } else if (type === "flame") {
+    [0, 1, 2].forEach(i => {
+      const a = (i - 1) * 0.45 + Math.sin(t * 10 + i) * 0.12;
+      const len = r * (1.9 - Math.abs(i - 1) * 0.5);
+      const tx = Math.cos(a) * len, ty = Math.sin(a) * len;
+      ctx.fillStyle = i === 1 ? "#fde047" : "#fb923c";
+      ctx.beginPath();
+      ctx.moveTo(0, -r * 0.22);
+      ctx.quadraticCurveTo(tx * 0.6, ty * 0.6 - r * 0.3, tx, ty);
+      ctx.quadraticCurveTo(tx * 0.6, ty * 0.6 + r * 0.3, 0, r * 0.22);
+      ctx.fill();
+    });
+  } else if (type === "fin") {
+    const sw = Math.sin(t * 6) * 0.18;
+    ctx.fillStyle = "rgba(56,189,248,0.7)"; ctx.strokeStyle = "#e0f2fe"; ctx.lineWidth = 1;
+    [-1, 1].forEach(s => {
+      ctx.save(); ctx.rotate(s * (0.5 + sw));
+      ctx.beginPath();
+      ctx.moveTo(0, 0); ctx.quadraticCurveTo(r * 1.1, -s * r * 0.25, r * 2.0, 0); ctx.quadraticCurveTo(r * 1.0, s * r * 0.5, 0, 0);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.restore();
+    });
+  } else if (type === "arrow") {
+    ctx.fillStyle = "#e2e8f0"; ctx.strokeStyle = "#475569"; ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(r * 0.3, 0); ctx.lineTo(r * 0.9, -r * 0.7); ctx.lineTo(r * 2.0, 0); ctx.lineTo(r * 0.9, r * 0.7);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+  } else if (type === "flower") {
+    ctx.save(); ctx.translate(r * 0.85, 0); ctx.rotate(t * 1.5);
+    ctx.fillStyle = "#f9a8d4";
+    for (let k = 0; k < 5; k++) {
+      ctx.rotate((Math.PI * 2) / 5);
+      ctx.beginPath(); ctx.ellipse(r * 0.38, 0, r * 0.38, r * 0.22, 0, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.fillStyle = "#fde047"; ctx.beginPath(); ctx.arc(0, 0, r * 0.2, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  } else if (type === "bell") {
+    ctx.save(); ctx.translate(r * 0.85, Math.sin(t * 9) * r * 0.12);
+    ctx.fillStyle = "#fbbf24"; ctx.strokeStyle = "#92400e"; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(0, 0, r * 0.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-r * 0.4, r * 0.05); ctx.lineTo(r * 0.4, r * 0.05); ctx.stroke();
+    ctx.fillStyle = "#92400e"; ctx.beginPath(); ctx.arc(0, r * 0.2, r * 0.1, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+}
+
+function accDrawFx(type, segments, r, timeSec, pgd) {
+  const head = segments[0], n = segments.length, t = timeSec;
+  const seed = pgd.short.length * 1.37;
+  ctx.save();
+  if (type === "sparkle") {
+    ctx.fillStyle = "#fff7c2";
+    for (let i = 0; i < 6; i++) {
+      const seg = segments[Math.min(n - 1, i * 3)];
+      const tw = 0.5 + 0.5 * Math.sin(t * 5 + i * 1.9 + seed);
+      const a = t * 1.2 + i * 2.1;
+      ctx.globalAlpha = 0.35 + 0.65 * tw;
+      accStar4(seg.x + Math.cos(a) * r * 1.5, seg.y + Math.sin(a) * r * 1.5, r * (0.18 + 0.28 * tw));
+      ctx.fill();
+    }
+  } else if (type === "ring") {
+    ctx.strokeStyle = "#67e8f9"; ctx.lineWidth = 1.6;
+    for (let i = 0; i < 2; i++) {
+      const p = ((t * 0.7 + i * 0.5 + seed) % 1);
+      ctx.globalAlpha = (1 - p) * 0.8;
+      ctx.beginPath(); ctx.arc(head.x, head.y, r * (1.2 + p * 2.2), 0, Math.PI * 2); ctx.stroke();
+    }
+  } else if (type === "bubble") {
+    ctx.strokeStyle = "rgba(186,230,253,0.95)"; ctx.fillStyle = "rgba(186,230,253,0.22)"; ctx.lineWidth = 1;
+    for (let i = 0; i < 5; i++) {
+      const p = ((t * 0.5 + i * 0.2 + seed) % 1);
+      ctx.globalAlpha = 1 - p;
+      const bx = head.x + Math.sin(t * 2 + i * 2) * r * 0.9 + (i - 2) * r * 0.3;
+      const by = head.y - r * 0.8 - p * r * 3.2;
+      ctx.beginPath(); ctx.arc(bx, by, r * (0.16 + (i % 3) * 0.07), 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+  } else if (type === "petal") {
+    ctx.fillStyle = "#fbcfe8";
+    for (let i = 0; i < 6; i++) {
+      const seg = segments[Math.min(n - 1, 2 + i * 3)];
+      const p = ((t * 0.45 + i * 0.17 + seed) % 1);
+      ctx.globalAlpha = 1 - p;
+      ctx.save();
+      ctx.translate(seg.x + Math.sin(t * 2 + i) * r * 0.7, seg.y + p * r * 2.4 - r * 0.5);
+      ctx.rotate(t * 2 + i);
+      ctx.beginPath(); ctx.ellipse(0, 0, r * 0.26, r * 0.13, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+  } else if (type === "bolt") {
+    if (Math.sin(t * 9 + seed) > -0.2) {
+      ctx.strokeStyle = "#fde047"; ctx.lineWidth = 1.6; ctx.lineJoin = "round";
+      for (let i = 0; i < 3; i++) {
+        const a = t * 2.4 + i * 2.1;
+        let x = head.x + Math.cos(a) * r * 1.2, y = head.y + Math.sin(a) * r * 1.2;
+        ctx.beginPath(); ctx.moveTo(x, y);
+        for (let k = 1; k <= 3; k++) {
+          x += Math.cos(a) * r * 0.35 + Math.sin(t * 40 + k * 3 + i) * r * 0.25;
+          y += Math.sin(a) * r * 0.35 + Math.cos(t * 37 + k * 2 + i) * r * 0.25;
+          ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+    }
+  } else if (type === "rainbow") {
+    const m = Math.min(n, 14);
+    for (let i = 1; i < m; i++) {
+      const seg = segments[i];
+      ctx.globalAlpha = 0.55 * (1 - i / m);
+      ctx.fillStyle = `hsl(${(t * 90 + i * 28) % 360}, 90%, 62%)`;
+      ctx.beginPath(); ctx.arc(seg.x, seg.y, r * 0.5, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+  ctx.restore();
+}
+
+function accDrawFront(segments, angle, pgd, r, timeSec, acc, isCocoon) {
+  const head = segments[0], n = segments.length;
+  if (!isCocoon) {
+    // Đuôi
+    if (acc.tail !== "none" && n >= 2) {
+      const tp = segments[n - 1], pp = segments[Math.max(0, n - 3)];
+      const ta = Math.atan2(tp.y - pp.y, tp.x - pp.x);
+      ctx.save(); ctx.translate(tp.x, tp.y); ctx.rotate(ta);
+      accTailPiece(acc.tail, r * 0.8, timeSec, pgd);
+      ctx.restore();
+    }
+    // Đầu: phần xoay theo hướng
+    if (acc.horn !== "none" || acc.crest !== "none" || acc.whisker !== "none") {
+      ctx.save(); ctx.translate(head.x, head.y); ctx.rotate(angle);
+      accHeadRotated(acc, r, timeSec, pgd);
+      ctx.restore();
+      // Đầu: phần thẳng đứng
+      ctx.save(); ctx.translate(head.x, head.y);
+      accHeadUpright(acc, r, timeSec, pgd);
+      ctx.restore();
+    }
+  }
+  if (acc.fx !== "none") accDrawFx(acc.fx, segments, r, timeSec, pgd);
+}
+
 function drawTetSnake(segments, angle, pgd, isSpotlight, boostActive, timeSec, rankCrown = 0, rankPos = 7, isDizzy = false, isAngry = false, mood = "", eatPop = 0) {
+  if (!segments.length) return;
+  let acc = null;
+  try {
+    if (!pgd.isQlkv && typeof getSnakeAcc === "function") {
+      const a = getSnakeAcc(pgd.code);
+      if (SNAKE_ACC_KEYS.some(k => a[k] && a[k] !== "none")) acc = a;
+    }
+  } catch (e) { acc = null; }
+  if (!acc) {
+    drawTetSnakeBase(segments, angle, pgd, isSpotlight, boostActive, timeSec, rankCrown, rankPos, isDizzy, isAngry, mood, eatPop);
+    return;
+  }
+  const evoStage = getEvolutionInfo(pgd).stage;
+  const isCocoon = evoStage === -1;
+  const rankScale = 1.0 + Math.max(0, 14 - rankPos) * 0.015;
+  const evoScale = 1.0 + Math.max(0, evoStage) * 0.06;
+  const r = (isSpotlight ? 9.8 : 9.0) * rankScale * evoScale * getArenaMobileScale();
+  try { ctx.save(); if (!isCocoon) accDrawBack(segments, angle, pgd, r, timeSec, acc); ctx.restore(); } catch (e) { ctx.restore(); }
+  drawTetSnakeBase(segments, angle, pgd, isSpotlight, boostActive, timeSec, rankCrown, rankPos, isDizzy, isAngry, mood, eatPop);
+  try { ctx.save(); accDrawFront(segments, angle, pgd, r, timeSec, acc, isCocoon); ctx.restore(); } catch (e) { ctx.restore(); }
+}
+
+function drawTetSnakeBase(segments, angle, pgd, isSpotlight, boostActive, timeSec, rankCrown = 0, rankPos = 7, isDizzy = false, isAngry = false, mood = "", eatPop = 0) {
   if (!segments.length) return;
   const evo = getEvolutionInfo(pgd);
   const evoStage = evo.stage;
@@ -9975,8 +10467,81 @@ function renderSidebar() {
 const EVO_STYLE_STORAGE_KEY = "kv56_tet_snake_evo_styles_v1";
 let globalEvoStyle = "";
 let evoStyleOverrides = {};
-let evoStageOverride = null; // null = theo điểm thật | -1,0,1,2,3 = ép biến hình ngay không phụ thuộc điểm!
+let evoStageOverride = null; // null = theo điểm thật | -1,0,1,2,3 = giữ cố định theo cấp đã chọn!
 let evoStageByPgd = {};
+let snakeAccByPgd = {}; // { [pgdCode]: { horn, crest, whisker, wing, tail, fx } }
+let accEditorPgdCode = "";
+
+const SNAKE_ACC_CATALOG = [
+  { key: "horn", label: "🦄 Sừng / Tai / Mũ", options: [
+    { id: "none", label: "Mặc định" },
+    { id: "dragon", label: "🐉 Sừng Rồng" },
+    { id: "devil", label: "😈 Sừng Quỷ" },
+    { id: "unicorn", label: "🦄 Kỳ Lân" },
+    { id: "antlers", label: "🦌 Gạc Hươu" },
+    { id: "cat", label: "🐱 Tai Mèo" },
+    { id: "bunny", label: "🐰 Tai Thỏ" },
+    { id: "crown", label: "👑 Vương Miện" },
+    { id: "halo", label: "😇 Hào Quang" },
+    { id: "leaf", label: "🌱 Mầm Lá" },
+    { id: "samurai", label: "⚔️ Mào Giáp" } ] },
+  { key: "crest", label: "🐟 Vây / Mào Đầu", options: [
+    { id: "none", label: "Mặc định" },
+    { id: "fin", label: "🐟 Vây Cá" },
+    { id: "spike", label: "🦎 Gai Rồng" },
+    { id: "mohawk", label: "🔥 Mào Lửa" },
+    { id: "gills", label: "🦎 Mang Axolotl" } ] },
+  { key: "whisker", label: "🐱 Râu / Mặt", options: [
+    { id: "none", label: "Mặc định" },
+    { id: "dragon", label: "〰️ Râu Rồng" },
+    { id: "cat", label: "🐱 Râu Mèo" },
+    { id: "mustache", label: "🥸 Ria Mép" },
+    { id: "glasses", label: "🕶️ Kính Ngầu" },
+    { id: "starcheek", label: "⭐ Má Sao" },
+    { id: "lightning", label: "⚡ Tia Sét" } ] },
+  { key: "wing", label: "🪽 Cánh", options: [
+    { id: "none", label: "Mặc định" },
+    { id: "angel", label: "🕊️ Thiên Thần" },
+    { id: "bat", label: "🦇 Cánh Dơi" },
+    { id: "fin", label: "🐟 Vây Biển" },
+    { id: "flame", label: "🔥 Cánh Lửa" },
+    { id: "butterfly", label: "🦋 Cánh Bướm" } ] },
+  { key: "tail", label: "✨ Đuôi", options: [
+    { id: "none", label: "Mặc định" },
+    { id: "star", label: "⭐ Chóp Sao" },
+    { id: "heart", label: "💖 Chóp Tim" },
+    { id: "flower", label: "🌸 Chóp Hoa" },
+    { id: "bell", label: "🔔 Chuông Vàng" },
+    { id: "flame", label: "🔥 Đuôi Lửa" },
+    { id: "fin", label: "🐟 Đuôi Cá" },
+    { id: "arrow", label: "🔱 Mũi Tên" } ] },
+  { key: "fx", label: "💫 Hiệu ứng", options: [
+    { id: "none", label: "Tắt (sạch)" },
+    { id: "sparkle", label: "✨ Lấp lánh" },
+    { id: "ring", label: "💫 Vòng sáng" },
+    { id: "bubble", label: "🫧 Bong bóng" },
+    { id: "petal", label: "🌸 Cánh hoa" },
+    { id: "bolt", label: "⚡ Tia điện" },
+    { id: "rainbow", label: "🌈 Vệt cầu vồng" } ] }
+];
+
+function getSnakeAcc(code) {
+  const a = (snakeAccByPgd && code && snakeAccByPgd[code]) || {};
+  return {
+    horn: a.horn || "none",
+    crest: a.crest || "none",
+    whisker: a.whisker || "none",
+    wing: a.wing || "none",
+    tail: a.tail || "none",
+    fx: a.fx || "none"
+  };
+}
+
+function countCustomAcc(code) {
+  const a = getSnakeAcc(code);
+  return SNAKE_ACC_KEYS.filter(k => a[k] !== "none").length;
+}
+
 try {
   const savedEvo = JSON.parse(localStorage.getItem(EVO_STYLE_STORAGE_KEY) || "null");
   if (savedEvo && typeof savedEvo === "object") {
@@ -9984,6 +10549,7 @@ try {
     evoStyleOverrides = (savedEvo.overrides && typeof savedEvo.overrides === "object") ? savedEvo.overrides : {};
     if (typeof savedEvo.stageOverride === "number") evoStageOverride = savedEvo.stageOverride;
     if (savedEvo.stageByPgd && typeof savedEvo.stageByPgd === "object") evoStageByPgd = savedEvo.stageByPgd;
+    if (savedEvo.accByPgd && typeof savedEvo.accByPgd === "object") snakeAccByPgd = savedEvo.accByPgd;
   }
 } catch (e) {}
 
@@ -9993,239 +10559,196 @@ function saveEvoStylePrefs() {
       global: globalEvoStyle,
       overrides: evoStyleOverrides,
       stageOverride: evoStageOverride,
-      stageByPgd: evoStageByPgd
+      stageByPgd: evoStageByPgd,
+      accByPgd: snakeAccByPgd
     }));
   } catch (e) {}
 }
 
 function getEvoStyleLabel(key) {
-  const map = {
-    "": "🎲 Theo Skin",
-    mecha_cyber: "⚡ Cyber",
-    imperial_cloud: "☁️ Tường Vân",
-    blossom_spirit: "🌸 Tiên Hoa",
-    star_comet: "☄️ Sao Chổi",
-    flame_phoenix: "🔥 Phượng Lửa"
-  };
-  return map[key] || "🎲 Theo Skin";
+  return key || "Mặc định";
 }
 
 function updateEvoGlobalBtnHighlights() {
-  document.querySelectorAll("#evoGlobalBtns [data-evo-style]").forEach(btn => {
-    const isAct = btn.getAttribute("data-evo-style") === (globalEvoStyle || "");
-    btn.style.boxShadow = isAct ? "0 0 0 2px #ffd13b, 0 0 12px rgba(255,209,59,0.55)" : "";
-    btn.style.borderColor = isAct ? "#ffd13b" : "";
-  });
+  const isMixMode = evoStageOverride === null && Object.keys(evoStageByPgd).length > 0;
   document.querySelectorAll("#evoStageBtns [data-evo-stage]").forEach(btn => {
     const attr = btn.getAttribute("data-evo-stage");
-    const isAct = attr === "real"
-      ? (evoStageOverride === null && Object.keys(evoStageByPgd).length === 0)
+    const isAct = attr === "mix"
+      ? isMixMode
       : (evoStageOverride !== null && String(evoStageOverride) === attr);
-    btn.style.boxShadow = isAct ? "0 0 0 2px #00f5ff, 0 0 10px rgba(0,245,255,0.5)" : "";
+    btn.style.boxShadow = isAct ? "0 0 0 2px #f6c959, 0 0 12px rgba(246,201,89,0.55)" : "";
+    btn.style.borderColor = isAct ? "#f6c959" : "";
   });
 }
 
-const PGD_EVO_PREVIEW_MS = 10000; // PGD chỉnh tiến hóa chỉ hiệu lực trong 10 giây
+// Giữ cố định 100% khi người dùng chọn (KHÔNG còn tự hoàn lại sau 10 giây!)
 let pgdEvoPreviewTimer = null;
 let pgdEvoCountdownInterval = null;
 let pgdEvoPreviewExpiresAt = 0;
 let pgdEvoBaseSnapshot = null;
 
-function cloneEvoState() {
-  return {
-    global: globalEvoStyle,
-    overrides: { ...evoStyleOverrides },
-    stageOverride: evoStageOverride,
-    stageByPgd: { ...evoStageByPgd }
-  };
-}
-
-function restoreEvoStateFromSnapshot(snap) {
-  if (!snap) return;
-  globalEvoStyle = typeof snap.global === "string" ? snap.global : "";
-  evoStyleOverrides = (snap.overrides && typeof snap.overrides === "object") ? { ...snap.overrides } : {};
-  evoStageOverride = typeof snap.stageOverride === "number" ? snap.stageOverride : null;
-  evoStageByPgd = (snap.stageByPgd && typeof snap.stageByPgd === "object") ? { ...snap.stageByPgd } : {};
-  arenaSnakes.forEach(s => { s.lastEvoStage = getEvolutionInfo(s.pgd).stage; });
-  if (qlkvSnake) qlkvSnake.lastEvoStage = getEvolutionInfo(qlkvPgd).stage;
-}
-
 function updateEvoLockNotice() {
-  const evoLockNotice = document.getElementById("evoLockNotice");
-  if (!evoLockNotice) return;
-  if (isAdminUnlocked) {
-    evoLockNotice.style.borderColor = "rgba(0,255,157,0.38)";
-    evoLockNotice.style.background = "rgba(0,255,157,0.08)";
-    evoLockNotice.innerHTML = "✅ <b>Đã mở khóa QLKV:</b> Điều chỉnh dạng &amp; cấp tiến hóa có hiệu lực <b>cố định</b> trên đấu trường!";
-    return;
-  }
-  const remainMs = pgdEvoPreviewExpiresAt - Date.now();
-  if (pgdEvoPreviewTimer && remainMs > 0) {
-    const sec = Math.max(1, Math.ceil(remainMs / 1000));
-    evoLockNotice.style.borderColor = "rgba(0,245,255,0.55)";
-    evoLockNotice.style.background = "rgba(0,245,255,0.12)";
-    evoLockNotice.innerHTML = `⏳ <b>Hiệu lực tạm thời (PGD): còn ${sec}s</b> — tự hoàn lại sau 10 giây (chỉ <b>🔑 QLKV</b> mới lưu cố định)!`;
-  } else {
-    evoLockNotice.style.borderColor = "rgba(255,209,59,0.35)";
-    evoLockNotice.style.background = "rgba(255,209,59,0.07)";
-    evoLockNotice.innerHTML = "🔒 <b>Chỉ QLKV</b> (bấm <b>🔑 QLKV</b> nhập PIN) mới lưu tiến hóa cố định — <b>PGD chỉnh chỉ hiệu lực trong 10 giây</b>!";
-  }
+  const el = document.getElementById("evoLockNotice");
+  if (!el) return;
+  const stageTxt = evoStageOverride !== null
+    ? `Đang khóa cố định <b>Cấp ${evoStageOverride}</b>`
+    : (Object.keys(evoStageByPgd).length > 0 ? "Đang khóa cố định <b>Đủ 5 cấp</b>" : "Cấp tiến hóa đang theo <b>điểm thật</b>");
+  const customCount = Object.keys(snakeAccByPgd).filter(c => countCustomAcc(c) > 0).length;
+  el.style.borderColor = "rgba(52,211,153,0.38)";
+  el.style.background = "rgba(52,211,153,0.08)";
+  el.innerHTML = `✅ ${stageTxt} · <b>${customCount}/14</b> rắn có phụ kiện riêng (bấm <b>↺ Reset</b> để về mặc định).`;
 }
 
-function clearPgdEvoPreview(restoreBase = false, notify = false) {
-  if (pgdEvoPreviewTimer) {
-    clearTimeout(pgdEvoPreviewTimer);
-    pgdEvoPreviewTimer = null;
-  }
-  if (pgdEvoCountdownInterval) {
-    clearInterval(pgdEvoCountdownInterval);
-    pgdEvoCountdownInterval = null;
-  }
+function clearPgdEvoPreview() {
+  if (pgdEvoPreviewTimer) { clearTimeout(pgdEvoPreviewTimer); pgdEvoPreviewTimer = null; }
+  if (pgdEvoCountdownInterval) { clearInterval(pgdEvoCountdownInterval); pgdEvoCountdownInterval = null; }
   pgdEvoPreviewExpiresAt = 0;
-  const snap = pgdEvoBaseSnapshot;
   pgdEvoBaseSnapshot = null;
-  if (restoreBase && snap) {
-    restoreEvoStateFromSnapshot(snap);
-    updateEvoGlobalBtnHighlights();
-    renderSidebar();
-    renderSimList();
-    if (notify) {
-      showToast("⏱️ Hết 10 giây hiệu lực (PGD) — đã tự hoàn lại tiến hóa gốc! Chỉ QLKV mới điều chỉnh cố định.");
-    }
-  }
   updateEvoLockNotice();
 }
 
 function beginPgdEvoPreviewIfNeeded() {
-  if (isAdminUnlocked) {
-    clearPgdEvoPreview(false, false);
-    return false;
-  }
-  if (!pgdEvoBaseSnapshot) {
-    pgdEvoBaseSnapshot = cloneEvoState();
-  }
-  if (pgdEvoPreviewTimer) clearTimeout(pgdEvoPreviewTimer);
-  if (pgdEvoCountdownInterval) clearInterval(pgdEvoCountdownInterval);
-  pgdEvoPreviewExpiresAt = Date.now() + PGD_EVO_PREVIEW_MS;
-  pgdEvoPreviewTimer = setTimeout(() => {
-    clearPgdEvoPreview(true, true);
-  }, PGD_EVO_PREVIEW_MS);
-  pgdEvoCountdownInterval = setInterval(() => {
-    if (!pgdEvoPreviewTimer) {
-      clearInterval(pgdEvoCountdownInterval);
-      pgdEvoCountdownInterval = null;
-      return;
-    }
-    updateEvoLockNotice();
-  }, 250);
-  updateEvoLockNotice();
-  return true;
+  clearPgdEvoPreview();
+  return false; // Luôn lưu cố định khi chọn!
 }
 
-function setGlobalEvoStyle(styleKey) {
-  const isPgdTemp = beginPgdEvoPreviewIfNeeded();
-  globalEvoStyle = styleKey === "auto" ? "" : styleKey;
+function onSelectAccTargetPgd(code) {
+  accEditorPgdCode = code;
+  if (code) selectedPgdCode = code;
+  renderSimList();
+  renderSidebar();
+}
+
+function setSnakeAccessorySlot(code, slotKey, val) {
+  if (!code) return;
+  if (!snakeAccByPgd[code]) snakeAccByPgd[code] = {};
+  if (!val || val === "none") delete snakeAccByPgd[code][slotKey];
+  else snakeAccByPgd[code][slotKey] = val;
+  if (Object.keys(snakeAccByPgd[code]).length === 0) delete snakeAccByPgd[code];
+  saveEvoStylePrefs();
+  renderSimList();
+  updateEvoLockNotice();
+}
+
+function applyCurrentAccToAll() {
+  const code = accEditorPgdCode || selectedPgdCode || (pgdState[0] && pgdState[0].code);
+  const src = getSnakeAcc(code);
+  pgdState.forEach(p => {
+    const copy = {};
+    SNAKE_ACC_KEYS.forEach(k => {
+      if (src[k] && src[k] !== "none") copy[k] = src[k];
+    });
+    if (Object.keys(copy).length > 0) snakeAccByPgd[p.code] = copy;
+    else delete snakeAccByPgd[p.code];
+  });
+  saveEvoStylePrefs();
+  renderSimList();
+  showToast("✨ Đã áp dụng bộ phụ kiện này cho cả 14 rắn!");
+}
+
+function resetSelectedPgdAcc() {
+  const code = accEditorPgdCode || selectedPgdCode || (pgdState[0] && pgdState[0].code);
+  if (code) delete snakeAccByPgd[code];
+  saveEvoStylePrefs();
+  renderSimList();
+  showToast("↺ Đã reset phụ kiện của PGD này về mặc định!");
+}
+
+function randomizeAllAccessories() {
+  const pickRand = (opts) => opts[Math.floor(Math.random() * opts.length)].id;
+  pgdState.forEach(p => {
+    const cfg = {};
+    SNAKE_ACC_CATALOG.forEach(cat => {
+      // Giữ độ thoáng đẹp: mỗi slot 70% có phụ kiện, riêng hiệu ứng 55% để không rối mắt
+      const chance = cat.key === "fx" ? 0.55 : 0.72;
+      if (Math.random() < chance) {
+        const nonNone = cat.options.filter(o => o.id !== "none");
+        cfg[cat.key] = pickRand(nonNone);
+      }
+    });
+    snakeAccByPgd[p.code] = cfg;
+  });
+  saveEvoStylePrefs();
+  renderSimList();
+  showToast("🎲 Đã phối phụ kiện ngẫu nhiên cho cả 14 rắn!");
+}
+
+function resetAllEvoAndAccessories() {
+  globalEvoStyle = "";
   evoStyleOverrides = {};
+  evoStageOverride = null;
   evoStageByPgd = {};
-  // Bấm vào là BIẾN HÌNH NGAY (không phụ thuộc tiến độ điểm!): tự bật Cấp 3 nếu đang chưa ở cấp 1–3!
-  if (evoStageOverride === null || evoStageOverride < 1) {
-    evoStageOverride = 3;
-  }
-  arenaSnakes.forEach(s => { s.lastEvoStage = evoStageOverride; });
-  if (qlkvSnake) qlkvSnake.lastEvoStage = evoStageOverride;
-  if (!isPgdTemp) saveEvoStylePrefs();
+  snakeAccByPgd = {};
+  arenaSnakes.forEach(s => { s.lastEvoStage = getEvolutionInfo(s.pgd).stage; });
+  if (qlkvSnake) qlkvSnake.lastEvoStage = getEvolutionInfo(qlkvPgd).stage;
+  saveEvoStylePrefs();
   updateEvoGlobalBtnHighlights();
   renderSidebar();
   renderSimList();
-  triggerSurgeVisual(isPgdTemp
-    ? `⏳ PGD XEM THỬ 10s: BIẾN HÌNH SANG DẠNG ${getEvoStyleLabel(globalEvoStyle).toUpperCase()} (CẤP ${evoStageOverride})!`
-    : `✨ ĐÃ BIẾN HÌNH 14 RẮN + QLKV SANG DẠNG ${getEvoStyleLabel(globalEvoStyle).toUpperCase()} (CẤP ${evoStageOverride})!`);
-}
-
-function setPgdEvoStyle(code, styleKey) {
-  const isPgdTemp = beginPgdEvoPreviewIfNeeded();
-  if (!styleKey) {
-    delete evoStyleOverrides[code];
-    delete evoStageByPgd[code];
-  } else {
-    evoStyleOverrides[code] = styleKey;
-    // Đồng nhất cấp biến hình: giữ theo cấp đang chọn (1–3) hoặc lên ngay Cấp 3!
-    evoStageByPgd[code] = (typeof evoStageOverride === "number" && evoStageOverride >= 1) ? evoStageOverride : 3;
-  }
-  if (!isPgdTemp) saveEvoStylePrefs();
-  const pgd = pgdState.find(p => p.code === code);
-  const sn = arenaSnakes.find(s => s.pgd.code === code);
-  if (pgd && sn) {
-    const newEvo = getEvolutionInfo(pgd);
-    if (newEvo.stage >= 0) triggerEvolutionBurst(sn, newEvo);
-  }
-  if (pgd) {
-    showToast(isPgdTemp
-      ? `⏳ PGD xem thử (10s): ${pgd.icon} ${pgd.short} → ${getEvoStyleLabel(styleKey)} (chỉ QLKV lưu cố định)!`
-      : `✨ ${pgd.icon} ${pgd.short} đã biến hình ngay → ${getEvoStyleLabel(styleKey)}!`);
-  }
-  renderSidebar();
-  renderSimList();
+  showToast("↺ Đã Reset toàn bộ cấp tiến hóa & phụ kiện 14 rắn về mặc định!");
 }
 
 function setAllEvoStage(stageNum) {
-  const isPgdTemp = beginPgdEvoPreviewIfNeeded();
   evoStageOverride = stageNum;
   evoStageByPgd = {};
   arenaSnakes.forEach(s => { s.lastEvoStage = stageNum; });
   if (qlkvSnake) qlkvSnake.lastEvoStage = stageNum;
-  if (!isPgdTemp) saveEvoStylePrefs();
+  saveEvoStylePrefs();
+  updateEvoGlobalBtnHighlights();
   renderSidebar();
   renderSimList();
-  triggerSurgeVisual(isPgdTemp
-    ? `⏳ PGD XEM THỬ 10s: BIẾN HÌNH 14 RẮN + QLKV LÊN CẤP ${stageNum}!`
-    : `✨ ĐÃ BIẾN HÌNH ĐỒNG LOẠT 14 RẮN + QLKV LÊN CẤP ${stageNum} (KHÔNG ĐỔI ĐIỂM)!`);
+  showToast(`✨ Đã khóa cố định cả 14 rắn + QLKV ở Cấp ${stageNum} (bấm ↺ Reset để trở lại điểm thật)!`);
 }
 
 function clearEvoStageOverride() {
-  if (!isAdminUnlocked) {
-    if (pgdEvoPreviewTimer && pgdEvoBaseSnapshot && pgdEvoBaseSnapshot.stageOverride === null && Object.keys(pgdEvoBaseSnapshot.stageByPgd || {}).length === 0) {
-      clearPgdEvoPreview(true, false);
-      showToast("↺ Đã tắt xem thử 10s — trả tiến hóa về theo điểm thật!");
-      return;
-    }
-    if (!pgdEvoPreviewTimer && evoStageOverride === null && Object.keys(evoStageByPgd).length === 0) {
-      showToast("ℹ️ Đang hiển thị tiến hóa theo điểm thật rồi!");
-      return;
-    }
-  }
-  const isPgdTemp = beginPgdEvoPreviewIfNeeded();
   evoStageOverride = null;
   evoStageByPgd = {};
   arenaSnakes.forEach(s => { s.lastEvoStage = getEvolutionInfo(s.pgd).stage; });
   if (qlkvSnake) qlkvSnake.lastEvoStage = getEvolutionInfo(qlkvPgd).stage;
-  if (!isPgdTemp) saveEvoStylePrefs();
+  saveEvoStylePrefs();
+  updateEvoGlobalBtnHighlights();
   renderSidebar();
   renderSimList();
-  triggerSurgeVisual(isPgdTemp
-    ? "⏳ PGD XEM THỬ 10s: HIỂN THỊ TIẾN HÓA THEO ĐIỂM THẬT!"
-    : "↺ ĐÃ TRẢ TIẾN HÓA 14 RẮN + QLKV VỀ THEO ĐIỂM THẬT!");
+  showToast("↺ Đã trả cấp tiến hóa về theo điểm thật!");
 }
 
 function renderSimList() {
   updateEvoGlobalBtnHighlights();
   updateEvoLockNotice();
+  if (!accEditorPgdCode || !pgdState.some(p => p.code === accEditorPgdCode)) {
+    accEditorPgdCode = pgdState.some(p => p.code === selectedPgdCode) ? selectedPgdCode : (pgdState[0] ? pgdState[0].code : "");
+  }
+  const selEl = document.getElementById("accTargetPgdSelect");
+  if (selEl) {
+    selEl.innerHTML = pgdState.map(p => {
+      const cnt = countCustomAcc(p.code);
+      return `<option value="${p.code}" ${p.code === accEditorPgdCode ? "selected" : ""}>${p.icon} ${p.short}${cnt > 0 ? ` (${cnt} phụ kiện)` : ""}</option>`;
+    }).join("");
+  }
+  const ctrlEl = document.getElementById("accSlotControls");
+  if (ctrlEl) {
+    const curAcc = getSnakeAcc(accEditorPgdCode);
+    ctrlEl.innerHTML = SNAKE_ACC_CATALOG.map(cat => `
+      <div style="display:flex;flex-direction:column;gap:3px">
+        <label style="font-size:10px;font-weight:700;color:var(--muted)">${cat.label}</label>
+        <select onchange="setSnakeAccessorySlot('${accEditorPgdCode}','${cat.key}',this.value)" style="background:rgba(14,7,12,0.92);color:#fbf6ee;border:1px solid rgba(246,201,89,0.34);border-radius:8px;padding:5px 6px;font-size:11px;height:30px">
+          ${cat.options.map(o => `<option value="${o.id}" ${curAcc[cat.key] === o.id ? "selected" : ""}>${o.label}</option>`).join("")}
+        </select>
+      </div>
+    `).join("");
+  }
   const el = document.getElementById("simList");
   if (!el) return;
   el.innerHTML = pgdState.map(p => {
-    const curVal = evoStyleOverrides[p.code] || globalEvoStyle || "";
+    const isSel = p.code === accEditorPgdCode;
+    const cnt = countCustomAcc(p.code);
     const evo = getEvolutionInfo(p);
+    const a = getSnakeAcc(p.code);
+    const badgeIcons = SNAKE_ACC_CATALOG.map(cat => a[cat.key] !== "none" ? (cat.options.find(o => o.id === a[cat.key]) || {label: ""}).label.split(" ")[0] : "").filter(Boolean).join(" ");
     return `
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;padding:5px 6px;border-radius:8px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);margin-bottom:5px;font-size:11px">
-        <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1">${p.icon} <b>${p.short}</b> <span style="color:${evo.color};font-size:10px">(${evo.icon})</span></span>
-        <select onchange="setPgdEvoStyle('${p.code}', this.value)" style="background:rgba(12,6,28,0.92);color:#fff;border:1px solid rgba(255,209,59,0.45);border-radius:6px;padding:3px 6px;font-size:11px;max-width:128px;opacity:${isAdminUnlocked ? "1" : "0.92"}">
-          <option value="" ${curVal === "" ? "selected" : ""}>🎲 Theo Skin</option>
-          <option value="mecha_cyber" ${curVal === "mecha_cyber" ? "selected" : ""}>⚡ Cyber</option>
-          <option value="imperial_cloud" ${curVal === "imperial_cloud" ? "selected" : ""}>☁️ Tường Vân</option>
-          <option value="blossom_spirit" ${curVal === "blossom_spirit" ? "selected" : ""}>🌸 Tiên Hoa</option>
-          <option value="star_comet" ${curVal === "star_comet" ? "selected" : ""}>☄️ Sao Chổi</option>
-          <option value="flame_phoenix" ${curVal === "flame_phoenix" ? "selected" : ""}>🔥 Phượng Lửa</option>
-        </select>
+      <div onclick="onSelectAccTargetPgd('${p.code}')" style="display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 8px;border-radius:9px;cursor:pointer;background:${isSel ? "rgba(246,201,89,0.14)" : "rgba(255,255,255,0.035)"};border:1px solid ${isSel ? "rgba(246,201,89,0.65)" : "rgba(255,255,255,0.08)"};margin-bottom:5px;font-size:11px">
+        <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1">${p.icon} <b>${p.short}</b> <span style="color:${evo.color};font-size:10px">${evo.icon}</span></span>
+        <span style="font-size:10.5px;color:${cnt > 0 ? "#ffe699" : "var(--muted)"};flex-shrink:0">${badgeIcons || "Mặc định"}</span>
       </div>
     `;
   }).join("");
