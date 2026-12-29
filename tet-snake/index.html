@@ -3214,6 +3214,46 @@ function spawnLightning(x, y, color = "#00f5ff", bolts = 4) {
   }
 }
 
+// Cơ chế Feeding Frenzy: Cá Lớn cắn Cá Bé -> há miệng CHOMP, phun bong bóng & ăn điểm rất ít (+1 đến +3đ, không trừ điểm cá bé!)
+const fishBiteCdMap = {};
+function triggerFishBigBiteSmall(bigFish, smallFish, mx, my) {
+  if (lineupMode || !bigFish || !smallFish || !bigFish.pgd || !smallFish.pgd) return;
+  if (bigFish.pgd.isQlkv || smallFish.pgd.isQlkv) return;
+  const evoBig = getEvolutionInfo(bigFish.pgd);
+  const evoSmall = getEvolutionInfo(smallFish.pgd);
+  if (evoBig.stage < 0 || evoSmall.stage < 0) return;
+
+  // Chỉ cắn khi cá lớn thực sự to hơn (hơn cấp tiến hóa HOẶC điểm cao hơn rõ >= +15% và +250đ)
+  const isClearlyBigger = (evoBig.stage > evoSmall.stage) ||
+    ((bigFish.pgd.arenaScore || 0) > (smallFish.pgd.arenaScore || 0) * 1.15 + 250);
+  if (!isClearlyBigger) return;
+
+  const pairKey = `${bigFish.pgd.code}>${smallFish.pgd.code}`;
+  const nowMs = Date.now();
+  if (fishBiteCdMap[pairKey] && nowMs - fishBiteCdMap[pairKey] < 6500) return;
+  fishBiteCdMap[pairKey] = nowMs;
+
+  // Cá lớn há miệng CHOMP & ăn rất ít điểm (+1 đến +3 điểm tượng trưng vui nhộn, không phá cân bằng KPI!)
+  bigFish.eatPopTimer = 0.28;
+  const bitePts = 1 + Math.min(2, Math.max(0, evoBig.stage - evoSmall.stage)); // +1đ đến +3đ
+  let nextScore = (bigFish.pgd.arenaScore || 0) + bitePts;
+  if (!hasBusinessActivity(bigFish.pgd)) {
+    nextScore = Math.min(nextScore, getCocoonScoreCap());
+  } else if (!isEndless10kRule() && !raceFinished && finishOrder.length < 2 && _isOutsideTop5Metric(bigFish.pgd)) {
+    nextScore = Math.min(nextScore, RACE_TARGET_PTS - 1);
+  }
+  if (!isCloudHost() && lastCloudLiveScores && typeof lastCloudLiveScores[bigFish.pgd.code] === "number") {
+    nextScore = Math.min(nextScore, Math.max(bigFish.pgd.arenaScore || 0, lastCloudLiveScores[bigFish.pgd.code] + 40));
+  }
+  bigFish.pgd.arenaScore = nextScore;
+
+  // Hiệu ứng bong bóng khí CHOMP! & chữ nhỏ khi là cá đang chọn (hoặc thỉnh thoảng)
+  spawnParticles(mx, my, "#bae6fd", 6, "dot");
+  if (bigFish.pgd.code === selectedPgdCode || smallFish.pgd.code === selectedPgdCode) {
+    spawnFloatText(mx, my - 14, `🦷 ${bigFish.pgd.short.split(" ")[0]} cắn +${bitePts}đ`, "#fde047");
+  }
+}
+
 function spawnCollisionVfx(x, y, snakeA, snakeB, isHeadToHead) {
   const styles = ["lightning", "firework", "blossom", "snow", "sparks"];
   // Pick thematic style based on colliding snakes or random variety
@@ -4574,23 +4614,30 @@ function drawWholeRoyalFish(segments, angle, pgd, evo, evoStage, baseR, mScale, 
   }
   ctx.restore();
 
-  // 6. THÂN CÁ 3D-LITE SIDE-VIEW (Lưng đậm - Bụng sáng kem - Hoa văn loài sắc nét!)
+  // 6. THÂN CÁ 3D PAINTED FEEDING FRENZY (Chuyển màu 3 tầng: Lưng đậm -> Thân rực -> Bụng kem + Rim ánh nước biển!)
   ctx.save();
   traceSideFishBody();
-  const bodyGrad = ctx.createLinearGradient(0, -ry, 0, ry);
-  bodyGrad.addColorStop(0, pgd.primary);
-  bodyGrad.addColorStop(0.58, pgd.primary);
-  bodyGrad.addColorStop(1, "#fff8eb"); // Bụng sáng kem chuẩn hoạt hình Feeding Frenzy!
+  const bodyGrad = ctx.createRadialGradient(rx * 0.16, -ry * 0.36, ry * 0.10, 0, 0, rx * 1.18);
+  bodyGrad.addColorStop(0, "rgba(255, 255, 255, 0.45)");
+  bodyGrad.addColorStop(0.28, pgd.primary);
+  bodyGrad.addColorStop(0.76, pgd.primary);
+  bodyGrad.addColorStop(1, "rgba(15, 23, 42, 0.36)");
+  ctx.fillStyle = pgd.primary;
+  ctx.fill();
   ctx.fillStyle = bodyGrad;
   ctx.fill();
 
   // Clip vẽ hoa văn đặc trưng bên trong thân cá
   ctx.save();
   ctx.clip();
-  // Lớp bụng sáng kem cong mềm ở phần dưới (tạo khối 3D cực sống động!)
-  ctx.fillStyle = (ht === "shark" || ht === "whale" || ht === "dolphin") ? "rgba(248, 250, 252, 0.88)" : "rgba(255, 250, 235, 0.42)";
+  // Lớp bụng sáng kem cong mềm + bóng đáy nhẹ tạo khối tròn mũm mĩm 3D kiểu PopCap!
+  const bellyGrad = ctx.createLinearGradient(0, ry * 0.18, 0, ry * 1.05);
+  bellyGrad.addColorStop(0, "rgba(255, 252, 240, 0)");
+  bellyGrad.addColorStop(0.45, (ht === "shark" || ht === "whale" || ht === "dolphin") ? "rgba(248, 250, 252, 0.92)" : "rgba(255, 250, 232, 0.62)");
+  bellyGrad.addColorStop(1, "rgba(186, 230, 253, 0.42)"); // Phản xạ ánh nước xanh dưới bụng
+  ctx.fillStyle = bellyGrad;
   ctx.beginPath();
-  ctx.ellipse(rx * 0.08, ry * 0.72, rx * 0.92, ry * 0.52, 0, 0, Math.PI * 2);
+  ctx.ellipse(rx * 0.06, ry * 0.72, rx * 0.96, ry * 0.58, 0, 0, Math.PI * 2);
   ctx.fill();
 
   if (skin === "fish_clown") {
@@ -4787,18 +4834,24 @@ function drawWholeRoyalFish(segments, angle, pgd, evo, evoStage, baseR, mScale, 
   } else {
     const panicScale = mood === "panic" ? 1.18 : 1.0;
     const er = eyeR * panicScale;
-    // Tròng trắng to tròn
+    // Tròng trắng to tròn có bóng nhẹ ở viền trên
     ctx.fillStyle = "#ffffff";
-    ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 1.25;
+    ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 1.3;
     ctx.beginPath(); ctx.arc(eyeX, eyeY, er, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    // Con ngươi đen + tròng màu liếc nhẹ về phía trước
-    const pupilR = mood === "panic" ? er * 0.36 : er * 0.56;
-    ctx.fillStyle = "#0f172a";
+    // Mống mắt màu sáng 3D (xanh biển / hổ phách / ngọc bích) kiểu PopCap Feeding Frenzy!
+    const irisCol = (ht === "shark" || ht === "angler") ? "#f59e0b"
+                  : (ht === "koi_red" || ht === "clown" || ht === "goldfish") ? "#0ea5e9"
+                  : "#10b981";
+    ctx.fillStyle = irisCol;
+    ctx.beginPath(); ctx.arc(eyeX + er * 0.18, eyeY, er * 0.66, 0, Math.PI * 2); ctx.fill();
+    // Con ngươi đen sâu
+    const pupilR = mood === "panic" ? er * 0.28 : er * 0.42;
+    ctx.fillStyle = "#090d16";
     ctx.beginPath(); ctx.arc(eyeX + er * 0.22, eyeY, pupilR, 0, Math.PI * 2); ctx.fill();
     // 2 chấm sáng long lanh kiểu Pixar / PopCap
     ctx.fillStyle = "#ffffff";
-    ctx.beginPath(); ctx.arc(eyeX + er * 0.36, eyeY - er * 0.26, er * 0.24, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(eyeX + er * 0.04, eyeY + er * 0.22, er * 0.11, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(eyeX + er * 0.34, eyeY - er * 0.28, er * 0.24, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(eyeX - er * 0.02, eyeY + er * 0.24, er * 0.12, 0, Math.PI * 2); ctx.fill();
     // Mí mắt trên tạo thần thái (Cá Mập hơi sắc ngầu, cá thường tươi tắn)
     if (ht === "shark" || ht === "angler") {
       ctx.fillStyle = pgd.primary;
@@ -7932,7 +7985,8 @@ function updateLineupSnakes(dt) {
     const rank = s.lineupRank || (lineupRankMap[s.pgd.code] ? lineupRankMap[s.pgd.code].rank : 7);
     const rect = getLineupSlotRect(rank);
     const isCocoon = getEvolutionInfo(s.pgd).stage === -1;
-    const home = { x: rect.x, y: isCocoon ? rect.centerY : rect.headY };
+    const isFishItem = (s.pgd.skinId || "").startsWith("fish_");
+    const home = { x: rect.x, y: (isCocoon || isFishItem) ? rect.centerY : rect.headY };
     const head = s.segments[0];
     if (!head) continue;
 
@@ -8259,9 +8313,10 @@ function updateLineupSnakes(dt) {
       // Idle proudly in full-length showcase formation!
       const rect = getLineupSlotRect(rank);
       const isCocoon = getEvolutionInfo(s.pgd).stage === -1;
-      const swayX = Math.sin(timeSec * 2.4 + rank * 0.7) * (isCocoon ? 4 : 6) * mScale;
+      const isFishItem = (s.pgd.skinId || "").startsWith("fish_");
+      const swayX = Math.sin(timeSec * 2.4 + rank * 0.7) * (isCocoon || isFishItem ? 4 : 6) * mScale;
       const swayY = Math.cos(timeSec * 2.0 + rank * 0.5) * 2.5 * mScale;
-      const baseHeadY = isCocoon ? rect.centerY : rect.headY;
+      const baseHeadY = (isCocoon || isFishItem) ? rect.centerY : rect.headY;
       const targetX = rect.x + swayX;
       const targetY = baseHeadY + swayY;
       const k = clamp(dt * 6.5, 0, 1);
@@ -8272,19 +8327,29 @@ function updateLineupSnakes(dt) {
       s.selfSlowTimer = 0;
       s.angryTimer = 0;
 
-      // Stretch ALL segments naturally across the showcase card in a proud, graceful S-wave!
-      const segTotal = Math.max(1, s.segments.length - 1);
-      const naturalSpan = segTotal * 5.6 * mScale;
-      const spanH = Math.min(rect.tailH, Math.max(rect.tailH * 0.62, naturalSpan));
-      const waveAmp = Math.min(rect.cellW * 0.24, 24 * mScale);
-      for (let i = 1; i < s.segments.length; i++) {
-        const frac = i / segTotal;
-        const env = Math.sin(frac * Math.PI * 0.88 + 0.12); // smooth wide curve in middle, graceful taper at tail
-        const wave = Math.sin(timeSec * 2.8 + rank * 0.9 - frac * Math.PI * 2.2) * waveAmp * env;
-        const tx = rect.x + wave;
-        const ty = baseHeadY + frac * spanH;
-        s.segments[i].x += (tx - s.segments[i].x) * clamp(dt * 7.5, 0, 1);
-        s.segments[i].y += (ty - s.segments[i].y) * clamp(dt * 7.5, 0, 1);
+      // Với Cá Nguyên Khối: gom các đốt trục ẩn ngay quanh tâm cá (để tia sét Cấp 3 ôm sát cá, không trôi xuống đáy ô!)
+      if (isFishItem) {
+        for (let i = 1; i < s.segments.length; i++) {
+          const tx = head.x - i * 2.4 * mScale;
+          const ty = head.y + Math.sin(timeSec * 4 + i * 0.5) * 1.5 * mScale;
+          s.segments[i].x += (tx - s.segments[i].x) * clamp(dt * 9, 0, 1);
+          s.segments[i].y += (ty - s.segments[i].y) * clamp(dt * 9, 0, 1);
+        }
+      } else {
+        // Stretch ALL segments naturally across the showcase card in a proud, graceful S-wave!
+        const segTotal = Math.max(1, s.segments.length - 1);
+        const naturalSpan = segTotal * 5.6 * mScale;
+        const spanH = Math.min(rect.tailH, Math.max(rect.tailH * 0.62, naturalSpan));
+        const waveAmp = Math.min(rect.cellW * 0.24, 24 * mScale);
+        for (let i = 1; i < s.segments.length; i++) {
+          const frac = i / segTotal;
+          const env = Math.sin(frac * Math.PI * 0.88 + 0.12); // smooth wide curve in middle, graceful taper at tail
+          const wave = Math.sin(timeSec * 2.8 + rank * 0.9 - frac * Math.PI * 2.2) * waveAmp * env;
+          const tx = rect.x + wave;
+          const ty = baseHeadY + frac * spanH;
+          s.segments[i].x += (tx - s.segments[i].x) * clamp(dt * 7.5, 0, 1);
+          s.segments[i].y += (ty - s.segments[i].y) * clamp(dt * 7.5, 0, 1);
+        }
       }
     }
   }
@@ -9033,6 +9098,7 @@ function updateArena(dt) {
           }
           a.bounceCd = 0.14;
           a.angryTimer = 1.6;
+          triggerFishBigBiteSmall(a, b, mx, my);
         } else if (ratioAB <= 0.87) {
           // B mạnh hơn rõ -> B ủi thẳng, A bị ủi văng!
           const ratioBA = powB / powA;
@@ -9051,6 +9117,7 @@ function updateArena(dt) {
           }
           b.bounceCd = 0.14;
           b.angryTimer = 1.6;
+          triggerFishBigBiteSmall(b, a, mx, my);
         } else {
           // Ngang sức nhau -> cả 2 cùng bật nhẹ cân bằng
           const push = overlap * 0.65;
