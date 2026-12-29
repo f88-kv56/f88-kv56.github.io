@@ -3,44 +3,44 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>F88 KV 5.6 · NEO-TẾT 2027 · ĐẤU TRƯỜNG 14 CÁ HOÀNG GIA</title>
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800;900&family=Outfit:wght@600;700;800;900&display=swap" rel="stylesheet" />
+<title>F88 KV 5.6 · CYBER TẾT 2027 · ĐẤU TRƯỜNG 14 RẮN PGD</title>
 <style>
   :root {
-    --bg-0: #090407;
-    --bg-1: #14080e;
-    --bg-2: #1f0c15;
-    --panel: rgba(20, 9, 15, 0.80);
-    --glass: rgba(26, 12, 19, 0.68);
-    --glass-strong: rgba(24, 10, 17, 0.86);
-    --border: rgba(246, 201, 89, 0.22);
-    --border-soft: rgba(255, 240, 214, 0.10);
-    --cyan: #38e2c6;
-    --gold: #f6c959;
-    --gold-bright: #ffe699;
-    --red: #f43f5e;
-    --magenta: #fb7185;
-    --green: #34d399;
-    --text: #fbf6ee;
-    --muted: #b9a4ad;
-    --font-ui: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
-    --font-num: 'Outfit', 'Be Vietnam Pro', system-ui, sans-serif;
+    --bg-0: #05030b;
+    --bg-1: #0c0719;
+    --bg-2: #140c29;
+    --panel: rgba(14, 9, 30, 0.86);
+    --border: rgba(255, 200, 60, 0.25);
+    --cyan: #00f5ff;
+    --gold: #ffd13b;
+    --red: #ff2a55;
+    --magenta: #ff2cf5;
+    --green: #00ff9d;
+    --text: #f3f0ff;
+    --muted: #9b8ec4;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body {
     width: 100%; height: 100%;
-    background: radial-gradient(circle at 22% 12%, #2b0d19 0%, #13070d 48%, #070306 100%);
+    background: radial-gradient(circle at 20% 10%, #1d092e 0%, #090414 45%, #04020a 100%);
     color: var(--text);
-    font-family: var(--font-ui);
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
     overflow: hidden;
     user-select: none;
   }
 
-  /* Đã gỡ bỏ hoàn toàn lớp scanline cũ — giữ hình ảnh trong trẻo & sắc nét tuyệt đối */
+  /* Scanline & subtle cyber overlay */
+  body::after {
+    content: "";
+    position: fixed; inset: 0; pointer-events: none; z-index: 999;
+    background: repeating-linear-gradient(
+      0deg,
+      rgba(0, 0, 0, 0.08) 0px,
+      rgba(0, 0, 0, 0.08) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+  }
 
   .app {
     display: grid;
@@ -51,18 +51,16 @@
     overflow: hidden;
   }
 
-  /* TOP HUD BAR — Apple Glassmorphism + Neo-Tết Champagne Gold */
+  /* TOP HUD BAR */
   .topbar {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 10px;
     padding: 8px 14px;
-    background: linear-gradient(90deg, rgba(30, 11, 20, 0.88), rgba(18, 8, 14, 0.90), rgba(34, 11, 18, 0.88));
-    backdrop-filter: blur(18px) saturate(140%);
-    -webkit-backdrop-filter: blur(18px) saturate(140%);
-    border-bottom: 1px solid rgba(246, 201, 89, 0.24);
-    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 240, 210, 0.08);
+    background: linear-gradient(90deg, rgba(25, 8, 40, 0.96), rgba(14, 10, 30, 0.96), rgba(40, 8, 22, 0.96));
+    border-bottom: 1px solid rgba(255, 209, 59, 0.35);
+    box-shadow: 0 2px 24px rgba(255, 42, 85, 0.2);
     z-index: 20;
     flex-wrap: wrap;
   }
@@ -70,97 +68,84 @@
     display: flex; align-items: center; gap: 10px;
   }
   .brand-badge {
-    background: linear-gradient(135deg, #d92648 0%, #f6c959 100%);
-    color: #1c070d;
-    font-family: var(--font-num);
+    background: linear-gradient(135deg, #ff2a55, #ffd13b);
+    color: #16040b;
     font-weight: 900;
-    font-size: 11.5px;
-    padding: 4px 9px;
-    border-radius: 999px;
-    letter-spacing: 0.7px;
-    box-shadow: 0 2px 14px rgba(246, 201, 89, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+    font-size: 12px;
+    padding: 4px 8px;
+    border-radius: 6px;
+    letter-spacing: 0.6px;
+    box-shadow: 0 0 14px rgba(255, 209, 59, 0.5);
   }
   .brand-title {
-    font-family: var(--font-ui);
-    font-size: 14.5px; font-weight: 900; letter-spacing: 0.4px;
-    background: linear-gradient(90deg, #fff4d1 0%, #f6c959 50%, #fda4af 100%);
+    font-size: 15px; font-weight: 800; letter-spacing: 0.8px;
+    background: linear-gradient(90deg, #ffd13b, #ff5e84, #00f5ff);
     -webkit-background-clip: text; -webkit-text-fill-color: transparent;
   }
   .brand-sub {
-    font-size: 10.5px; color: var(--muted); font-weight: 500;
+    font-size: 11px; color: var(--muted);
   }
 
   .mode-tabs {
-    display: flex; gap: 6px;
-    background: rgba(255, 244, 224, 0.05);
-    padding: 4px 10px; border-radius: 999px;
-    border: 1px solid rgba(246, 201, 89, 0.18);
-    backdrop-filter: blur(10px);
+    display: flex; gap: 6px; background: rgba(255,255,255,0.04);
+    padding: 3px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.08);
   }
   .tab-btn {
     border: none; cursor: pointer;
-    padding: 6px 12px; border-radius: 999px;
+    padding: 6px 12px; border-radius: 8px;
     font-size: 12px; font-weight: 700; color: var(--muted);
-    background: transparent; transition: all 0.2s ease;
+    background: transparent; transition: all 0.2s;
   }
   .tab-btn.active {
-    background: linear-gradient(135deg, #e11d48, #f59e0b);
+    background: linear-gradient(135deg, rgba(255,42,85,0.9), rgba(255,140,0,0.9));
     color: #fff;
-    box-shadow: 0 4px 14px rgba(225, 29, 72, 0.38);
+    box-shadow: 0 0 14px rgba(255,42,85,0.5);
   }
   .tab-btn:hover:not(.active) { color: #fff; background: rgba(255,255,255,0.07); }
 
   .sync-bar {
-    display: flex; align-items: center; gap: 7px; flex-wrap: wrap;
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
   }
   .pill {
     display: inline-flex; align-items: center; gap: 6px;
-    padding: 5px 11px; border-radius: 999px;
-    font-size: 11px; font-weight: 700;
-    background: rgba(255, 248, 235, 0.06);
-    border: 1px solid rgba(246, 201, 89, 0.22);
-    color: #f5e6c8;
-    backdrop-filter: blur(10px);
+    padding: 5px 10px; border-radius: 999px;
+    font-size: 11.5px; font-weight: 700;
+    background: rgba(0, 245, 255, 0.08);
+    border: 1px solid rgba(0, 245, 255, 0.3);
+    color: var(--cyan);
   }
   .pill.gold {
-    background: rgba(246, 201, 89, 0.12);
-    border-color: rgba(246, 201, 89, 0.38);
-    color: var(--gold-bright);
+    background: rgba(255, 209, 59, 0.1);
+    border-color: rgba(255, 209, 59, 0.4);
+    color: var(--gold);
   }
   .dot-live {
     width: 7px; height: 7px; border-radius: 50%;
     background: var(--green);
-    box-shadow: 0 0 8px rgba(52, 211, 153, 0.85);
-    animation: pulse 1.6s infinite;
+    box-shadow: 0 0 8px var(--green);
+    animation: pulse 1.4s infinite;
   }
-  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.45;transform:scale(0.82)} }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.4;transform:scale(0.8)} }
 
   .btn {
-    border: 1px solid rgba(246, 201, 89, 0.38);
-    background: linear-gradient(135deg, rgba(246, 201, 89, 0.18), rgba(225, 29, 72, 0.22));
-    color: #fff8eb; font-family: var(--font-ui); font-size: 11.5px; font-weight: 700;
-    padding: 6px 12px; border-radius: 999px; cursor: pointer;
-    transition: all 0.2s cubic-bezier(.2, .8, .2, 1);
-    display: inline-flex; align-items: center; gap: 5px;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 209, 59, 0.45);
+    background: linear-gradient(135deg, rgba(255, 209, 59, 0.18), rgba(255, 42, 85, 0.18));
+    color: #fff; font-size: 12px; font-weight: 700;
+    padding: 6px 11px; border-radius: 8px; cursor: pointer;
+    transition: all 0.18s; display: inline-flex; align-items: center; gap: 5px;
   }
   .btn:hover {
-    background: linear-gradient(135deg, rgba(246, 201, 89, 0.32), rgba(225, 29, 72, 0.34));
-    border-color: rgba(255, 230, 153, 0.72);
-    box-shadow: 0 6px 18px rgba(246, 201, 89, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    background: linear-gradient(135deg, rgba(255, 209, 59, 0.35), rgba(255, 42, 85, 0.35));
+    box-shadow: 0 0 14px rgba(255, 209, 59, 0.35);
     transform: translateY(-1px);
   }
   .btn.cyan {
-    border-color: rgba(56, 226, 198, 0.34);
-    background: rgba(56, 226, 198, 0.10);
-    color: #99f6e4;
+    border-color: rgba(0,245,255,0.45);
+    background: rgba(0,245,255,0.12);
+    color: var(--cyan);
   }
-  .btn.cyan:hover {
-    background: rgba(56, 226, 198, 0.20);
-    border-color: rgba(56, 226, 198, 0.65);
-    box-shadow: 0 6px 16px rgba(56, 226, 198, 0.22);
-  }
-  .btn.sm { padding: 4px 9px; font-size: 10.5px; }
+  .btn.cyan:hover { background: rgba(0,245,255,0.25); box-shadow: 0 0 12px rgba(0,245,255,0.4); }
+  .btn.sm { padding: 4px 8px; font-size: 11px; }
 
   /* MAIN LAYOUT */
   .main {
@@ -188,43 +173,41 @@
     right: 14px;
     transform: translateY(-50%);
     z-index: 26;
-    border: 1.5px solid rgba(255, 230, 153, 0.78);
-    background: linear-gradient(135deg, rgba(190, 24, 65, 0.92), rgba(217, 119, 6, 0.92));
-    backdrop-filter: blur(12px);
+    border: 2px solid var(--gold);
+    background: linear-gradient(135deg, rgba(255, 42, 85, 0.92), rgba(255, 140, 0, 0.92));
     color: #fff;
-    font-family: var(--font-ui);
-    font-weight: 800;
-    font-size: 12.5px;
-    letter-spacing: 0.2px;
-    padding: 11px 15px;
-    border-radius: 999px;
+    font-weight: 900;
+    font-size: 13px;
+    letter-spacing: 0.4px;
+    padding: 12px 14px;
+    border-radius: 14px;
     cursor: pointer;
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5), 0 0 22px rgba(246, 201, 89, 0.38);
+    box-shadow: 0 0 24px rgba(255, 209, 59, 0.65), 0 4px 20px rgba(0, 0, 0, 0.55);
     display: none;
     align-items: center;
     gap: 7px;
-    animation: drawerPulse 2.6s infinite;
-    transition: transform 0.2s, box-shadow 0.2s;
+    animation: drawerPulse 2.2s infinite;
+    transition: transform 0.18s, box-shadow 0.18s;
   }
   .drawer-toggle-btn:hover {
-    transform: translateY(-50%) scale(1.04);
-    box-shadow: 0 12px 32px rgba(246, 201, 89, 0.55);
+    transform: translateY(-50%) scale(1.05);
+    box-shadow: 0 0 32px rgba(0, 245, 255, 0.85);
   }
   .main.sidebar-collapsed .drawer-toggle-btn {
     display: inline-flex;
   }
   @keyframes drawerPulse {
-    0%, 100% { box-shadow: 0 8px 22px rgba(0,0,0,0.48), 0 0 14px rgba(246, 201, 89, 0.34); }
-    50% { box-shadow: 0 10px 28px rgba(0,0,0,0.55), 0 0 26px rgba(246, 201, 89, 0.62); }
+    0%, 100% { box-shadow: 0 0 18px rgba(255, 209, 59, 0.55), 0 4px 16px rgba(0,0,0,0.5); }
+    50% { box-shadow: 0 0 30px rgba(255, 209, 59, 0.95), 0 0 45px rgba(255, 42, 85, 0.55); }
   }
   .sidebar-collapse-strip {
     display: flex; align-items: center; justify-content: space-between; gap: 6px;
-    padding: 8px 12px;
-    background: linear-gradient(90deg, rgba(246, 201, 89, 0.12), rgba(225, 29, 72, 0.08));
-    border-bottom: 1px solid rgba(246, 201, 89, 0.18);
+    padding: 7px 10px;
+    background: linear-gradient(90deg, rgba(255, 209, 59, 0.16), rgba(0, 245, 255, 0.12));
+    border-bottom: 1px solid rgba(255, 209, 59, 0.35);
   }
 
-  /* CANVAS ARENA — Deep Imperial Koi Pond Stage */
+  /* CANVAS ARENA */
   .stage-wrap {
     position: relative;
     display: flex;
@@ -232,7 +215,7 @@
     min-height: 0;
     min-width: 0;
     overflow: hidden;
-    background: radial-gradient(ellipse at 50% 45%, #0b2c3d 0%, #061824 58%, #030a12 100%);
+    background: radial-gradient(circle at center, #110826 0%, #05020d 100%);
   }
   #gameCanvas {
     width: 100%;
@@ -242,7 +225,7 @@
     -webkit-tap-highlight-color: transparent;
   }
 
-  /* Floating HUD over canvas — Frosted Glass Pills */
+  /* Floating HUD over canvas */
   .hud-top-left {
     position: absolute; top: 12px; left: 12px;
     display: flex; flex-direction: column; gap: 6px;
@@ -260,36 +243,34 @@
     display: flex; flex-direction: column; gap: 3px; min-width: 142px;
   }
   .hud-top2-col + .hud-top2-col {
-    border-left: 1px solid rgba(255, 240, 214, 0.12);
+    border-left: 1px solid rgba(255,255,255,0.12);
     padding-left: 12px;
   }
   .hud-top2-title {
-    font-size: 9.5px; font-weight: 800; color: var(--gold);
-    text-transform: uppercase; letter-spacing: 0.7px; margin-bottom: 2px;
-    opacity: 0.9;
+    font-size: 9.5px; font-weight: 800; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 1px;
   }
   .hud-top2-row {
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    font-size: 11.5px; font-weight: 700; color: #fbf6ee; white-space: nowrap;
+    font-size: 11.5px; font-weight: 700; color: #f3f0ff; white-space: nowrap;
   }
   .hud-top2-row .name { overflow: hidden; text-overflow: ellipsis; max-width: 105px; }
-  .hud-top2-row .metric { font-family: var(--font-num); font-weight: 800; font-size: 11.5px; }
+  .hud-top2-row .metric { font-weight: 900; font-size: 11px; }
   .hud-card {
-    background: var(--glass);
-    backdrop-filter: blur(16px) saturate(140%);
-    -webkit-backdrop-filter: blur(16px) saturate(140%);
-    border: 1px solid rgba(246, 201, 89, 0.22);
-    border-radius: 14px;
-    padding: 8px 14px;
+    background: rgba(10, 6, 24, 0.78);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 209, 59, 0.28);
+    border-radius: 10px;
+    padding: 8px 12px;
     font-size: 12px;
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 245, 224, 0.10);
+    box-shadow: 0 4px 18px rgba(0,0,0,0.45);
   }
-  .hud-kv { display: flex; gap: 16px; align-items: center; }
-  .hud-stat { display: flex; flex-direction: column; gap: 1px; }
-  .hud-stat .lbl { font-size: 9.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; font-weight: 700; }
-  .hud-stat .val { font-family: var(--font-num); font-size: 15px; font-weight: 800; color: var(--gold-bright); letter-spacing: -0.2px; }
+  .hud-kv { display: flex; gap: 14px; align-items: center; }
+  .hud-stat { display: flex; flex-direction: column; }
+  .hud-stat .lbl { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+  .hud-stat .val { font-size: 15px; font-weight: 800; color: var(--gold); }
   .hud-stat .val.cyan { color: var(--cyan); }
-  .hud-stat .val.purple { color: #e9d5ff; }
+  .hud-stat .val.purple { color: #c084fc; }
   .hud-stat .val.green { color: var(--green); }
   .hud-stat .val.red { color: var(--red); }
 
@@ -300,13 +281,10 @@
   }
   .hud-bottom > * { pointer-events: auto; }
   .legend {
-    display: flex; gap: 11px; flex-wrap: wrap;
-    background: var(--glass);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    border: 1px solid rgba(255, 240, 214, 0.12);
-    border-radius: 999px; padding: 6px 14px; font-size: 11px; color: #ede2e8;
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+    display: flex; gap: 10px; flex-wrap: wrap;
+    background: rgba(10, 6, 24, 0.75);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 8px; padding: 5px 10px; font-size: 11px; color: #ddd;
   }
   .legend span { display: inline-flex; align-items: center; gap: 4px; }
 
@@ -319,11 +297,11 @@
   .boost-bar-wrap {
     width: 190px; height: 10px; border-radius: 999px;
     background: rgba(255,255,255,0.1); overflow: hidden;
-    border: 1px solid rgba(246, 201, 89, 0.4);
+    border: 1px solid rgba(255,209,59,0.4);
   }
   .boost-bar-fill {
     height: 100%; width: 100%;
-    background: linear-gradient(90deg, #38e2c6, #f6c959, #f43f5e);
+    background: linear-gradient(90deg, #00f5ff, #ffd13b, #ff2a55);
     transition: width 0.1s;
   }
 
@@ -331,73 +309,62 @@
     position: fixed; inset: 0;
     display: none; align-items: center; justify-content: center;
     padding: 12px;
-    background: rgba(8, 3, 6, 0.76);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
+    background: rgba(5, 2, 14, 0.78); backdrop-filter: blur(6px);
     z-index: 150;
     overscroll-behavior: contain;
     touch-action: pan-y;
   }
   .center-modal.show { display: flex; }
   .modal-box {
-    background: linear-gradient(160deg, rgba(36, 14, 24, 0.96), rgba(16, 7, 12, 0.98));
-    border: 1px solid rgba(246, 201, 89, 0.42);
-    border-radius: 20px;
+    background: linear-gradient(160deg, #170a2e, #0c061c);
+    border: 1px solid rgba(255, 209, 59, 0.5);
+    border-radius: 16px;
     padding: 22px 26px;
     max-width: 480px; width: 92%;
     max-height: calc(100dvh - 24px);
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
     touch-action: pan-y;
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 245, 220, 0.12);
+    box-shadow: 0 0 40px rgba(255, 42, 85, 0.3);
     text-align: center;
   }
   .modal-box h2 {
-    font-size: 19px; font-weight: 900; margin-bottom: 8px;
-    background: linear-gradient(90deg, #fff2c6, #f6c959, #fda4af);
+    font-size: 20px; margin-bottom: 8px;
+    background: linear-gradient(90deg, #ffd13b, #ff4b72);
     -webkit-background-clip: text; -webkit-text-fill-color: transparent;
   }
-  .modal-box p { font-size: 13px; color: #decbd5; line-height: 1.55; margin-bottom: 14px; }
+  .modal-box p { font-size: 13px; color: #d6ccef; line-height: 1.5; margin-bottom: 14px; }
 
-  /* Gala Celebration Award Board Modal — 3D Luxury Podium 2026 */
+  /* Gala Celebration Award Board Modal */
   .gala-box {
-    background:
-      radial-gradient(ellipse at 50% -10%, rgba(246, 201, 89, 0.24) 0%, rgba(190, 24, 65, 0.14) 36%, transparent 68%),
-      linear-gradient(180deg, rgba(36, 13, 22, 0.96) 0%, rgba(18, 7, 13, 0.98) 60%, rgba(11, 5, 9, 0.99) 100%);
-    border: 1.5px solid rgba(246, 201, 89, 0.62);
-    border-radius: 24px;
-    padding: 18px 22px 14px;
-    max-width: 860px; width: 100%;
+    background: radial-gradient(circle at 50% 0%, #2d1042 0%, #120722 55%, #090313 100%);
+    border: 2px solid rgba(255, 209, 59, 0.75);
+    border-radius: 20px;
+    padding: 16px 20px 14px;
+    max-width: 840px; width: 100%;
     max-height: calc(100dvh - 24px);
     display: flex; flex-direction: column;
     overflow: hidden;
-    box-shadow: 0 28px 80px rgba(0, 0, 0, 0.72), 0 0 60px rgba(246, 201, 89, 0.18), inset 0 1px 0 rgba(255, 245, 220, 0.25);
+    box-shadow: 0 0 60px rgba(255, 209, 59, 0.35), 0 0 110px rgba(255, 42, 85, 0.25);
     text-align: center;
     position: relative;
-  }
-  .gala-box::before {
-    content: "";
-    position: absolute; top: 0; left: 12%; right: 12%; height: 2px;
-    background: linear-gradient(90deg, transparent, rgba(255, 230, 153, 0.95), transparent);
-    pointer-events: none;
   }
   .gala-head-wrap {
     flex-shrink: 0;
     position: relative;
-    padding-right: 32px;
-    padding-left: 32px;
+    padding-right: 28px;
+    padding-left: 28px;
   }
   .gala-close-x {
     position: absolute; top: -4px; right: -4px;
-    width: 32px; height: 32px; border-radius: 50%;
-    border: 1px solid rgba(246, 201, 89, 0.35);
-    background: rgba(255, 248, 235, 0.08);
-    color: #fff4d1; font-size: 14px; font-weight: 800;
+    width: 30px; height: 30px; border-radius: 50%;
+    border: 1px solid rgba(255, 209, 59, 0.45);
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff7c2; font-size: 15px; font-weight: 900;
     display: flex; align-items: center; justify-content: center;
     cursor: pointer; line-height: 1;
-    transition: all 0.18s;
   }
-  .gala-close-x:hover { background: rgba(244, 63, 94, 0.35); border-color: #fb7185; transform: scale(1.06); }
+  .gala-close-x:hover { background: rgba(255, 42, 85, 0.35); border-color: #ff5e84; }
   .gala-scroll-body {
     flex: 1 1 auto;
     min-height: 0;
@@ -405,106 +372,90 @@
     -webkit-overflow-scrolling: touch;
     touch-action: pan-y;
     overscroll-behavior: contain;
-    padding: 4px 2px 6px;
+    padding: 2px 2px 6px;
   }
   .gala-footer {
     flex-shrink: 0;
     padding-top: 10px;
-    border-top: 1px solid rgba(255, 240, 214, 0.10);
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
     display: flex; gap: 8px; justify-content: center; flex-wrap: wrap;
   }
   .gala-header {
-    font-family: var(--font-ui);
-    font-size: 21px; font-weight: 900; letter-spacing: 0.6px;
-    background: linear-gradient(90deg, #fff8dc 0%, #f6c959 42%, #fda4af 78%, #ffe699 100%);
+    font-size: 22px; font-weight: 900; letter-spacing: 1px;
+    background: linear-gradient(90deg, #fff7c2, #ffd13b, #ff5e84, #ffd13b);
     -webkit-background-clip: text; -webkit-text-fill-color: transparent;
     margin-bottom: 4px;
   }
-  .gala-sub { font-size: 12px; color: #decbd5; margin-bottom: 10px; }
+  .gala-sub { font-size: 12px; color: #d6ccef; margin-bottom: 10px; }
   .gala-legend-note {
     display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 10px;
-    font-size: 11px; color: #e8dce2; margin-bottom: 14px;
-    background: rgba(255, 248, 235, 0.05);
-    border: 1px solid rgba(246, 201, 89, 0.18);
-    padding: 5px 14px; border-radius: 999px;
+    font-size: 11px; color: #cbd5e1; margin-bottom: 12px;
+    background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+    padding: 5px 12px; border-radius: 999px;
   }
   .gala-podium {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px;
-    align-items: stretch;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px;
   }
   .gala-card {
-    border-radius: 18px; padding: 16px 14px; position: relative; overflow: hidden;
-    backdrop-filter: blur(12px);
-    transition: transform 0.22s ease;
-  }
-  .gala-card::after {
-    content: "";
-    position: absolute; inset: 0;
-    background: linear-gradient(125deg, rgba(255, 255, 255, 0.12) 0%, transparent 38%, transparent 100%);
-    pointer-events: none;
+    border-radius: 14px; padding: 14px 12px; position: relative; overflow: hidden;
   }
   .gala-card.top1 {
-    background: linear-gradient(155deg, rgba(246, 201, 89, 0.26) 0%, rgba(190, 24, 65, 0.16) 52%, rgba(24, 10, 17, 0.92) 100%);
-    border: 1.5px solid rgba(255, 224, 130, 0.85);
-    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45), 0 0 28px rgba(246, 201, 89, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    background: linear-gradient(155deg, rgba(255, 209, 59, 0.24), rgba(255, 115, 0, 0.14), rgba(20, 8, 30, 0.9));
+    border: 1.8px solid #ffd13b;
+    box-shadow: 0 0 28px rgba(255, 209, 59, 0.32);
   }
   .gala-card.top2 {
-    background: linear-gradient(155deg, rgba(244, 114, 182, 0.20) 0%, rgba(203, 213, 225, 0.12) 52%, rgba(24, 10, 17, 0.92) 100%);
-    border: 1.5px solid rgba(249, 168, 212, 0.72);
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42), 0 0 22px rgba(244, 114, 182, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    background: linear-gradient(155deg, rgba(244, 114, 182, 0.2), rgba(148, 163, 184, 0.14), rgba(20, 8, 30, 0.9));
+    border: 1.8px solid #f472b6;
+    box-shadow: 0 0 24px rgba(244, 114, 182, 0.26);
   }
   .gala-podium-metrics {
-    display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; margin-top: 8px;
+    display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; margin-top: 6px;
   }
   .gala-metric-pill {
     display: inline-flex; align-items: center; gap: 4px;
-    padding: 3px 9px; border-radius: 999px; font-size: 10.5px; font-weight: 800;
-    background: rgba(12, 5, 9, 0.55); border: 1px solid rgba(255, 240, 214, 0.16);
+    padding: 2px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 800;
+    background: rgba(0, 0, 0, 0.38); border: 1px solid rgba(255, 255, 255, 0.16);
   }
   .gala-prize {
-    display: inline-block; margin-top: 9px; padding: 5px 16px; border-radius: 999px;
-    font-family: var(--font-num); font-size: 14px; font-weight: 900; letter-spacing: 0.3px;
-    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+    display: inline-block; margin-top: 7px; padding: 4px 12px; border-radius: 999px;
+    font-size: 14px; font-weight: 900;
   }
-  .gala-card.top1 .gala-prize { background: linear-gradient(135deg, #fff3b0, #f6c959 45%, #d97706); color: #1c0800; }
-  .gala-card.top2 .gala-prize { background: linear-gradient(135deg, #fdf2f8, #f9a8d4 50%, #cbd5e1); color: #1f0518; }
+  .gala-card.top1 .gala-prize { background: linear-gradient(90deg, #ffd13b, #ff9e00); color: #1a0900; }
+  .gala-card.top2 .gala-prize { background: linear-gradient(90deg, #f9a8d4, #e2e8f0); color: #1f0518; }
   .gala-grid14 {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px;
-    text-align: left; background: rgba(12, 5, 9, 0.48);
-    border: 1px solid rgba(255, 240, 214, 0.10); border-radius: 16px;
-    padding: 12px 14px; margin-bottom: 14px; font-size: 11px;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px;
+    text-align: left; background: rgba(0, 0, 0, 0.34);
+    border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 12px;
+    padding: 10px 12px; margin-bottom: 14px; font-size: 11px;
   }
   .gala-row {
     display: flex; justify-content: space-between; align-items: center; gap: 6px;
-    padding: 5px 6px; border-bottom: 1px solid rgba(255, 240, 214, 0.06);
-    border-radius: 6px;
+    padding: 4px 5px; border-bottom: 1px dashed rgba(255,255,255,0.08);
   }
-  .gala-row:hover { background: rgba(255, 248, 235, 0.04); }
   .gala-row-right {
     display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0;
   }
   .gala-pct-badge {
-    display: inline-block; padding: 2px 7px; border-radius: 999px; font-family: var(--font-num); font-size: 10px; font-weight: 800;
-    background: rgba(56, 226, 198, 0.12); border: 1px solid rgba(56, 226, 198, 0.34); color: #99f6e4;
+    display: inline-block; padding: 1px 6px; border-radius: 6px; font-size: 10px; font-weight: 800;
+    background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.35); color: #7dd3fc;
   }
   .gala-buff-badge {
-    display: inline-block; padding: 2px 7px; border-radius: 999px; font-family: var(--font-num); font-size: 10px; font-weight: 800;
-    background: rgba(246, 201, 89, 0.14); border: 1px solid rgba(246, 201, 89, 0.38); color: var(--gold-bright);
+    display: inline-block; padding: 1px 6px; border-radius: 6px; font-size: 10px; font-weight: 800;
+    background: rgba(255, 209, 59, 0.14); border: 1px solid rgba(255, 209, 59, 0.4); color: #ffd13b;
   }
   .lineup-banner {
-    position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%);
+    position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%);
     display: none; align-items: center; gap: 8px; flex-wrap: nowrap; justify-content: center;
-    background: rgba(26, 10, 18, 0.86);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    border: 1px solid rgba(246, 201, 89, 0.48);
-    border-radius: 999px; padding: 5px 14px; z-index: 24;
-    box-shadow: 0 8px 26px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 245, 220, 0.12);
-    font-size: 11px; color: #fff4d1; font-weight: 700;
+    background: linear-gradient(90deg, rgba(16, 7, 32, 0.92), rgba(34, 12, 52, 0.92));
+    border: 1.2px solid rgba(255, 209, 59, 0.55);
+    border-radius: 999px; padding: 4px 12px; z-index: 24;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.55), 0 0 18px rgba(255, 209, 59, 0.2);
+    font-size: 11px; color: #fff7c2; font-weight: 700;
     max-width: 96%; white-space: nowrap;
   }
   .lineup-banner.show { display: flex; }
-  .lineup-banner .btn.sm { padding: 3px 10px; font-size: 10.5px; white-space: nowrap; flex-shrink: 0; }
+  .lineup-banner .btn.sm { padding: 3px 9px; font-size: 10.5px; white-space: nowrap; flex-shrink: 0; }
   #lineupBannerText { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   @media (max-width: 640px) {
     .gala-podium, .gala-grid14 { grid-template-columns: 1fr; }
@@ -517,23 +468,21 @@
 
   /* Surge Toast */
   .surge-toast {
-    position: absolute; top: 64px; left: 50%; transform: translateX(-50%) scale(0.92);
-    background: linear-gradient(135deg, rgba(225, 29, 72, 0.94), rgba(246, 201, 89, 0.96));
-    color: #1c060c; font-weight: 900; font-size: 12.5px;
-    padding: 8px 20px; border-radius: 999px;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), 0 0 24px rgba(246, 201, 89, 0.45);
+    position: absolute; top: 64px; left: 50%; transform: translateX(-50%) scale(0.9);
+    background: linear-gradient(90deg, rgba(255,42,85,0.92), rgba(255,180,0,0.92));
+    color: #14030b; font-weight: 900; font-size: 13px;
+    padding: 8px 18px; border-radius: 999px;
+    box-shadow: 0 0 28px rgba(255,209,59,0.75);
     opacity: 0; pointer-events: none; z-index: 25;
-    transition: all 0.32s cubic-bezier(.2, 1.2, .3, 1);
+    transition: all 0.35s cubic-bezier(.2,1.2,.3,1);
     white-space: nowrap;
   }
   .surge-toast.show { opacity: 1; transform: translateX(-50%) scale(1); }
 
-  /* RIGHT SIDEBAR: 14 PGD LEADERBOARD & ENERGY PANEL — Frosted Glass */
+  /* RIGHT SIDEBAR: 14 PGD LEADERBOARD & ENERGY PANEL */
   .sidebar {
     background: var(--panel);
-    backdrop-filter: blur(20px) saturate(140%);
-    -webkit-backdrop-filter: blur(20px) saturate(140%);
-    border-left: 1px solid rgba(246, 201, 89, 0.20);
+    border-left: 1px solid rgba(255, 209, 59, 0.25);
     display: flex;
     flex-direction: column;
     min-height: 0;
@@ -541,182 +490,178 @@
   }
   .admin-bar {
     display: flex; align-items: center; justify-content: space-between; gap: 6px;
-    padding: 7px 12px;
-    background: linear-gradient(90deg, rgba(225, 29, 72, 0.14), rgba(20, 9, 15, 0.9));
-    border-bottom: 1px solid rgba(246, 201, 89, 0.16);
+    padding: 7px 10px;
+    background: linear-gradient(90deg, rgba(255,42,85,0.12), rgba(14,9,30,0.95));
+    border-bottom: 1px solid rgba(255,209,59,0.22);
     font-size: 11px;
   }
   .admin-bar.unlocked {
-    background: linear-gradient(90deg, rgba(52, 211, 153, 0.15), rgba(20, 9, 15, 0.9));
-    border-bottom-color: rgba(52, 211, 153, 0.32);
+    background: linear-gradient(90deg, rgba(0,255,157,0.14), rgba(14,9,30,0.95));
+    border-bottom-color: rgba(0,255,157,0.35);
   }
   .locked-el { opacity: 0.55; }
   .input:disabled, .sim-row input:disabled { opacity: 0.6; cursor: not-allowed; }
   .side-tabs {
     display: grid; grid-template-columns: 1fr 1fr 1fr 1fr;
-    border-bottom: 1px solid rgba(255, 240, 214, 0.09);
-    background: rgba(0, 0, 0, 0.14);
+    border-bottom: 1px solid rgba(255,255,255,0.08);
   }
   .side-tab {
     border: none; background: transparent; color: var(--muted);
-    padding: 10px 4px; font-family: var(--font-ui); font-size: 11px; font-weight: 700; cursor: pointer;
+    padding: 9px 4px; font-size: 11px; font-weight: 700; cursor: pointer;
     border-bottom: 2px solid transparent; transition: all 0.2s;
   }
   .side-tab.active {
-    color: var(--gold-bright); border-bottom-color: var(--gold);
-    background: rgba(246, 201, 89, 0.08);
+    color: var(--gold); border-bottom-color: var(--gold);
+    background: rgba(255,209,59,0.06);
   }
 
   .side-content {
-    flex: 1; min-height: 0; overflow-y: auto; padding: 10px 11px 24px;
+    flex: 1; min-height: 0; overflow-y: auto; padding: 10px 10px 24px;
     -webkit-overflow-scrolling: touch;
     overscroll-behavior: contain;
     touch-action: pan-y;
   }
   .side-content::-webkit-scrollbar { width: 5px; }
-  .side-content::-webkit-scrollbar-thumb { background: rgba(246, 201, 89, 0.28); border-radius: 999px; }
+  .side-content::-webkit-scrollbar-thumb { background: rgba(255,209,59,0.3); border-radius: 4px; }
 
   .pgd-card {
-    background: rgba(255, 248, 235, 0.038);
-    border: 1px solid rgba(255, 240, 214, 0.085);
-    border-radius: 13px;
-    padding: 9px 11px;
-    margin-bottom: 8px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 10px;
+    padding: 8px 10px;
+    margin-bottom: 7px;
     cursor: pointer;
-    transition: all 0.2s cubic-bezier(.2, .8, .2, 1);
+    transition: all 0.18s;
     position: relative;
     overflow: hidden;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
   }
   .pgd-card:hover {
-    border-color: rgba(246, 201, 89, 0.42);
-    background: rgba(246, 201, 89, 0.07);
-    transform: translateY(-1px);
+    border-color: rgba(255, 209, 59, 0.5);
+    background: rgba(255, 209, 59, 0.06);
   }
   .pgd-card.selected {
-    border-color: rgba(246, 201, 89, 0.72);
-    background: linear-gradient(135deg, rgba(246, 201, 89, 0.12), rgba(225, 29, 72, 0.08));
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.32), 0 0 0 1px rgba(246, 201, 89, 0.25);
+    border-color: var(--cyan);
+    background: rgba(0, 245, 255, 0.09);
+    box-shadow: 0 0 14px rgba(0, 245, 255, 0.2);
   }
   .pgd-top {
     display: flex; justify-content: space-between; align-items: center; gap: 6px;
-    margin-bottom: 5px;
+    margin-bottom: 4px;
   }
   .pgd-name-wrap { display: flex; align-items: center; gap: 7px; min-width: 0; }
   .rank-num {
-    width: 22px; height: 22px; border-radius: 7px;
+    width: 20px; height: 20px; border-radius: 6px;
     display: inline-flex; align-items: center; justify-content: center;
-    font-family: var(--font-num); font-size: 11px; font-weight: 900; flex-shrink: 0;
-    background: rgba(255, 248, 235, 0.08); color: #d6c5ce;
+    font-size: 11px; font-weight: 900; flex-shrink: 0;
+    background: rgba(255,255,255,0.08); color: #ccc;
   }
-  .rank-1 { background: linear-gradient(135deg, #fff2b2, #f6c959, #d97706); color: #1c0800; box-shadow: 0 2px 10px rgba(246, 201, 89, 0.45); }
-  .rank-2 { background: linear-gradient(135deg, #f8fafc, #cbd5e1, #94a3b8); color: #0f172a; box-shadow: 0 2px 8px rgba(203, 213, 225, 0.35); }
-  .rank-3 { background: linear-gradient(135deg, #fdba74, #d97706); color: #1c0800; }
+  .rank-1 { background: linear-gradient(135deg, #ffd13b, #ff8800); color: #190800; }
+  .rank-2 { background: linear-gradient(135deg, #e2e8f0, #94a3b8); color: #0f172a; }
+  .rank-3 { background: linear-gradient(135deg, #f59e0b, #b45309); color: #fff; }
   .swatch {
-    width: 11px; height: 11px; border-radius: 50%; flex-shrink: 0;
-    box-shadow: 0 0 8px currentColor, inset 0 1px 2px rgba(255,255,255,0.6);
+    width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0;
+    box-shadow: 0 0 8px currentColor;
   }
   .pgd-name {
     font-size: 12.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
   .pgd-theme { font-size: 10px; color: var(--muted); }
   .speed-badge {
-    font-family: var(--font-num); font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px;
+    font-size: 11px; font-weight: 900; padding: 2px 7px; border-radius: 6px;
     flex-shrink: 0;
   }
-  .tier-overdrive { background: rgba(244, 63, 94, 0.20); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.48); }
-  .tier-turbo { background: rgba(246, 201, 89, 0.16); color: var(--gold-bright); border: 1px solid rgba(246, 201, 89, 0.42); }
-  .tier-cruise { background: rgba(56, 226, 198, 0.14); color: #99f6e4; border: 1px solid rgba(56, 226, 198, 0.34); }
-  .tier-low { background: rgba(148, 163, 184, 0.12); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.26); }
+  .tier-overdrive { background: rgba(255,42,85,0.22); color: #ff6b8b; border: 1px solid rgba(255,42,85,0.5); }
+  .tier-turbo { background: rgba(255,209,59,0.18); color: var(--gold); border: 1px solid rgba(255,209,59,0.45); }
+  .tier-cruise { background: rgba(0,245,255,0.14); color: var(--cyan); border: 1px solid rgba(0,245,255,0.35); }
+  .tier-low { background: rgba(148,163,184,0.14); color: #94a3b8; border: 1px solid rgba(148,163,184,0.3); }
 
   .pgd-metrics {
     display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 3px;
-    font-size: 10px; color: #dfd0d7; margin-top: 4px;
+    font-size: 10px; color: #cfc7e8; margin-top: 4px;
   }
-  .pgd-metrics b { font-family: var(--font-num); font-weight: 800; }
+  .pgd-metrics b { font-weight: 800; }
   .pos { color: var(--green); }
-  .neg { color: #fb7185; }
+  .neg { color: #ff627f; }
   .freeze-bar {
-    background: linear-gradient(135deg, rgba(56, 189, 248, 0.12), rgba(20, 9, 15, 0.88));
-    border: 1px solid rgba(56, 189, 248, 0.34);
-    border-radius: 13px;
-    padding: 9px 10px;
-    margin-bottom: 9px;
+    background: linear-gradient(135deg, rgba(0, 180, 255, 0.14), rgba(14, 9, 30, 0.9));
+    border: 1px solid rgba(56, 189, 248, 0.42);
+    border-radius: 10px;
+    padding: 8px 9px;
+    margin-bottom: 8px;
     font-size: 11px;
   }
   .freeze-chips {
     display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px;
   }
   .freeze-chip {
-    border: 1px solid rgba(56, 189, 248, 0.45);
-    background: rgba(56, 189, 248, 0.12);
-    color: #e0f2fe; border-radius: 999px; padding: 3px 9px;
+    border: 1px solid rgba(56, 189, 248, 0.55);
+    background: rgba(56, 189, 248, 0.14);
+    color: #e0f2fe; border-radius: 7px; padding: 3px 7px;
     font-size: 10.5px; font-weight: 700; cursor: pointer;
-    transition: all 0.16s;
+    transition: all 0.15s;
   }
-  .freeze-chip:hover { background: rgba(56, 189, 248, 0.28); box-shadow: 0 4px 12px rgba(56, 189, 248, 0.3); }
+  .freeze-chip:hover { background: rgba(56, 189, 248, 0.32); box-shadow: 0 0 10px rgba(56,189,248,0.45); }
   .freeze-chip.active {
     background: linear-gradient(135deg, #0284c7, #38bdf8);
     color: #03131f; border-color: #bae6fd;
-    box-shadow: 0 4px 14px rgba(56, 189, 248, 0.5);
+    box-shadow: 0 0 14px rgba(56,189,248,0.7);
   }
   .freeze-chip.used {
     opacity: 0.45; cursor: not-allowed; text-decoration: line-through;
     border-color: rgba(148,163,184,0.3); background: rgba(148,163,184,0.1);
   }
   .btn-freeze-target {
-    border: 1px solid rgba(56, 189, 248, 0.5);
-    background: rgba(2, 132, 199, 0.28);
-    color: #e0f2fe; font-size: 10px; font-weight: 800;
-    padding: 2px 7px; border-radius: 999px; cursor: pointer;
+    border: 1px solid rgba(56,189,248,0.6);
+    background: rgba(2,132,199,0.35);
+    color: #bae6fd; font-size: 10px; font-weight: 800;
+    padding: 2px 6px; border-radius: 5px; cursor: pointer;
     margin-left: 4px;
-    transition: all 0.15s;
   }
   .btn-freeze-target:hover { background: #38bdf8; color: #041524; }
   .energy-track {
     position: relative;
-    height: 6px; width: 100%; background: rgba(255, 248, 235, 0.08);
-    border-radius: 999px; margin-top: 6px; overflow: hidden;
+    height: 5px; width: 100%; background: rgba(255,255,255,0.09);
+    border-radius: 4px; margin-top: 5px; overflow: hidden;
   }
-  .energy-fill { height: 100%; border-radius: 999px; transition: width 0.5s cubic-bezier(.2, .8, .2, 1); }
+  .energy-fill { height: 100%; border-radius: 4px; transition: width 0.5s ease; }
   .evo-tick {
     position: absolute; top: 0; bottom: 0; width: 1.5px;
-    background: rgba(255, 248, 235, 0.42); pointer-events: none; z-index: 2;
+    background: rgba(255,255,255,0.45); pointer-events: none; z-index: 2;
   }
   .evo-badge {
     display: inline-flex; align-items: center; gap: 3px;
-    font-size: 9.5px; font-weight: 800; padding: 1px 6px;
+    font-size: 9.5px; font-weight: 900; padding: 1px 6px;
     border-radius: 999px; margin-left: 4px; vertical-align: middle;
-    letter-spacing: 0.15px;
+    letter-spacing: 0.2px;
   }
 
   /* Config & Formula Panels */
   .form-group { margin-bottom: 11px; }
   .form-group label { display: block; font-size: 11px; font-weight: 700; color: var(--gold); margin-bottom: 4px; }
   .input {
-    width: 100%; padding: 8px 10px; border-radius: 10px;
-    border: 1px solid rgba(255, 240, 214, 0.16);
-    background: rgba(10, 4, 8, 0.55); color: #fff; font-family: var(--font-ui); font-size: 11.5px;
-    outline: none; transition: border-color 0.18s;
+    width: 100%; padding: 7px 9px; border-radius: 8px;
+    border: 1px solid rgba(255,255,255,0.16);
+    background: rgba(0,0,0,0.38); color: #fff; font-size: 11.5px;
+    outline: none;
   }
-  .input:focus { border-color: var(--gold); }
+  .input:focus { border-color: var(--cyan); }
   .info-box {
-    background: rgba(246, 201, 89, 0.06);
-    border: 1px solid rgba(246, 201, 89, 0.20);
-    border-radius: 13px; padding: 10px 12px; font-size: 11.5px; line-height: 1.55; color: #e8dce2;
+    background: rgba(0,245,255,0.06);
+    border: 1px solid rgba(0,245,255,0.22);
+    border-radius: 10px; padding: 10px; font-size: 11.5px; line-height: 1.55; color: #d8d3f0;
     margin-bottom: 10px;
   }
   .info-box code {
-    background: rgba(255, 248, 235, 0.10); padding: 1px 6px; border-radius: 5px; color: var(--gold-bright);
+    background: rgba(255,255,255,0.1); padding: 1px 5px; border-radius: 4px; color: var(--gold);
   }
   .sim-row {
     display: grid; grid-template-columns: 1fr 56px 56px 46px; gap: 5px; align-items: center;
-    padding: 5px 0; border-bottom: 1px solid rgba(255, 240, 214, 0.07); font-size: 11px;
+    padding: 5px 0; border-bottom: 1px dashed rgba(255,255,255,0.08); font-size: 11px;
   }
   .sim-row input {
-    width: 100%; padding: 4px 6px; border-radius: 7px;
-    background: rgba(10, 4, 8, 0.55); border: 1px solid rgba(255, 240, 214, 0.15);
-    color: #fff; font-family: var(--font-num); font-size: 11px; text-align: right;
+    width: 100%; padding: 3px 5px; border-radius: 5px;
+    background: rgba(0,0,0,0.45); border: 1px solid rgba(255,255,255,0.15);
+    color: #fff; font-size: 11px; text-align: right;
   }
 
   /* Mobile D-pad for Solo mode */
@@ -727,9 +672,9 @@
     gap: 5px;
   }
   .dpad button {
-    border: 1px solid rgba(246, 201, 89, 0.45);
-    background: rgba(20, 9, 15, 0.85);
-    color: var(--gold-bright); border-radius: 12px; font-size: 16px; font-weight: 900;
+    border: 1px solid rgba(0,245,255,0.45);
+    background: rgba(10, 6, 24, 0.8);
+    color: var(--cyan); border-radius: 10px; font-size: 16px; font-weight: 900;
     cursor: pointer;
   }
   button, .btn, .side-tab, .freeze-chip, .btn-freeze-target, .pgd-card {
@@ -743,12 +688,12 @@
       gap: 5px;
     }
     .brand { gap: 6px; width: 100%; justify-content: space-between; }
-    .brand-badge { font-size: 10px; padding: 3px 7px; }
-    .brand-title { font-size: 12.5px; letter-spacing: 0.2px; }
+    .brand-badge { font-size: 10.5px; padding: 3px 6px; }
+    .brand-title { font-size: 13px; letter-spacing: 0.3px; }
     .brand-sub { display: none; }
     #pilotHudWrap {
       width: 100%;
-      padding: 4px 10px !important;
+      padding: 4px 8px !important;
       justify-content: space-between;
     }
     #pilotHudStatus { font-size: 11px !important; line-height: 1.25; }
@@ -763,7 +708,7 @@
     }
     .sync-bar::-webkit-scrollbar { display: none; }
     .sync-bar > * { flex-shrink: 0; }
-    .sync-bar .btn, .sync-bar .pill { font-size: 10.5px; padding: 4px 9px; }
+    .sync-bar .btn, .sync-bar .pill { font-size: 10.5px; padding: 4px 8px; }
     #btnTvMode { display: none; }
 
     .main {
@@ -781,18 +726,18 @@
     }
     .sidebar {
       border-left: none;
-      border-top: 1px solid rgba(246, 201, 89, 0.26);
+      border-top: 1px solid rgba(255,209,59,0.35);
     }
-    .sidebar-collapse-strip { padding: 6px 10px; }
+    .sidebar-collapse-strip { padding: 5px 10px; }
     .admin-bar { padding: 5px 10px; font-size: 10.5px; }
-    .side-tab { padding: 8px 2px; font-size: 11px; }
+    .side-tab { padding: 7px 2px; font-size: 11px; }
 
     .drawer-toggle-btn {
       top: auto;
       bottom: 10px;
       right: 50%;
       transform: translateX(50%);
-      padding: 9px 15px;
+      padding: 9px 14px;
       font-size: 12px;
       border-radius: 999px;
       white-space: nowrap;
@@ -810,19 +755,19 @@
     .hud-top2-row { font-size: 10px; gap: 4px; }
     .hud-top2-row .name { max-width: 82px; }
     .hud-top2-row .metric { font-size: 10px; }
-    .hud-card { padding: 5px 9px; border-radius: 11px; }
+    .hud-card { padding: 5px 8px; border-radius: 8px; }
     .hud-kv { gap: 8px; justify-content: space-between; flex-wrap: wrap; }
     .hud-stat .lbl { font-size: 8.5px; }
     .hud-stat .val { font-size: 12px; }
     .hud-bottom { display: none; }
-    .surge-toast { top: 56px; font-size: 11px; padding: 6px 14px; max-width: 92vw; white-space: normal; text-align: center; }
+    .surge-toast { top: 56px; font-size: 11px; padding: 6px 12px; max-width: 92vw; white-space: normal; text-align: center; }
     .modal-box { max-height: calc(100dvh - 20px); overflow-y: auto; padding: 16px 14px; }
-    .gala-box { max-height: calc(100dvh - 16px); padding: 13px 12px 10px; border-radius: 18px; }
-    .gala-header { font-size: 15.5px; letter-spacing: 0.3px; }
+    .gala-box { max-height: calc(100dvh - 16px); padding: 12px 12px 10px; border-radius: 16px; }
+    .gala-header { font-size: 15.5px; letter-spacing: 0.4px; }
     .gala-sub { font-size: 10.5px; margin-bottom: 6px; }
     .gala-legend-note { font-size: 10px; padding: 4px 10px; gap: 6px; margin-bottom: 8px; }
-    .gala-card { padding: 11px 10px; border-radius: 14px; }
-    .gala-grid14 { padding: 8px 9px; margin-bottom: 6px; border-radius: 12px; }
+    .gala-card { padding: 10px 10px; }
+    .gala-grid14 { padding: 8px 8px; margin-bottom: 6px; }
     .dpad.solo-on { display: grid; }
   }
   @media (max-width: 520px) {
@@ -839,8 +784,8 @@
     <div class="brand">
       <span class="brand-badge">F88 · KV 5.6</span>
       <div>
-        <div class="brand-title">NEO-TẾT 2027 · ĐẤU TRƯỜNG 14 CÁ HOÀNG GIA</div>
-        <div class="brand-sub">14 PGD KV 5.6 · Tốc độ = Nền Thị Trường + Thực chiến Net · GNN · KHM · Vương miện #1</div>
+        <div class="brand-title">CYBER TẾT 2027 · ĐẤU TRƯỜNG 14 RẮN PGD</div>
+        <div class="brand-sub">Tốc độ = Nền Thị Trường (nghịch đảo tỷ trọng GNN) + Thực chiến Net · GNN · KHM · Vương miện #1</div>
       </div>
     </div>
 
@@ -880,7 +825,7 @@
 
       <!-- Nút nổi cực dễ thấy ở mép phải khi đang thu gọn Thanh Điều Khiển Rắn -->
       <button class="drawer-toggle-btn" id="openDrawerBtn" onclick="toggleControlSidebar()" title="Mở Thanh Điều Khiển Rắn (Lái 120s, BXH 14 PGD, Lịch sử thưởng)">
-        ◀ 🐠 Thanh Điều Khiển Cá
+        ◀ 🎮 Thanh Điều Khiển Rắn
       </button>
 
       <div class="surge-toast" id="surgeToast">⚡ ĐÃ QUÉT BÁO CÁO & NẠP NĂNG LƯỢNG CHO 14 RẮN PGD!</div>
@@ -917,19 +862,19 @@
       <!-- Bottom Legend -->
       <div class="hud-bottom">
         <div class="legend" id="arenaLegend">
-          <span>🦐 Tôm Tươi (+6)</span>
-          <span>🐚 Ốc Xà Cừ (+9)</span>
-          <span>🦪 Ngọc Trai (+18)</span>
-          <span>⭐ Sao Biển (+15 · Hyper)</span>
-          <span>👑 Rương Kho Báu (+30)</span>
-          <span style="color:#c4b5fd">🪼 Sứa Tím (Bẫy -35% 5s)</span>
-          <span style="color:var(--gold)">· ⚡ Đầu giờ mở 5p: Click đầu cá +0.10x</span>
+          <span>🧧 Lì Xì (+6)</span>
+          <span>🪙 Kim Nguyên Bảo (+18)</span>
+          <span>🌸 Hoa Mai/Đào (+9)</span>
+          <span>🧨 Pháo Hoa (+15 · Hyper)</span>
+          <span>🍡 Bánh Chưng (+30)</span>
+          <span style="color:#a78bfa">🍶 Say Rượu (Bẫy -35% 5s)</span>
+          <span style="color:var(--gold)">· ⚡ Đầu giờ mở 5p: Click đầu rắn +0.10x</span>
         </div>
       </div>
 
       <!-- Post-Gala Lineup Banner (Shown after closing End-of-Day Leaderboard) -->
       <div class="lineup-banner" id="lineupBanner">
-        <span id="lineupBannerText">🏆 ĐỘI HÌNH XẾP HẠNG NGÀY · Bấm chuột vào từng cá để xem hoạt náo!</span>
+        <span id="lineupBannerText">🏆 ĐỘI HÌNH XẾP HẠNG NGÀY · Bấm chuột vào từng rắn để xem hoạt náo!</span>
         <button class="btn sm" onclick="reopenLineupGalaBoard()">📋 Xem lại BXH</button>
         <button class="btn cyan sm" onclick="exitPostGalaLineup()">▶ Về Đấu Trường</button>
       </div>
@@ -951,7 +896,7 @@
             <div class="gala-grid14" id="galaGrid14"></div>
           </div>
           <div class="gala-footer">
-            <button class="btn cyan" onclick="closeGalaBoard(true)">Đóng bảng &amp; Xếp hàng cá</button>
+            <button class="btn cyan" onclick="closeGalaBoard(true)">Đóng bảng &amp; Xếp hàng rắn</button>
           </div>
         </div>
       </div>
@@ -988,7 +933,7 @@
     <!-- RIGHT SIDEBAR -->
     <aside class="sidebar">
       <div class="sidebar-collapse-strip">
-        <span style="font-size:12px;font-weight:900;color:var(--gold)">🐠 Thanh Điều Khiển Cá</span>
+        <span style="font-size:12px;font-weight:900;color:var(--gold)">🎮 Thanh Điều Khiển Rắn</span>
         <button class="btn sm" onclick="toggleControlSidebar()" title="Thu gọn thanh này để xem toàn sân rộng hơn">Thu gọn ▶</button>
       </div>
       <div class="admin-bar" id="adminBar">
@@ -1159,22 +1104,23 @@
           🔒 <b>Chỉ QLKV</b> (bấm <b>🔑 QLKV</b> nhập PIN) mới lưu tiến hóa cố định — <b>PGD chỉnh chỉ hiệu lực trong 10 giây</b>!
         </div>
 
-        <div style="font-size:11px;font-weight:800;color:var(--gold);margin-bottom:6px">🎨 Chọn nhanh dạng tiến hóa cho cả 14 cá:</div>
-        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px" id="evoGlobalBtns">
-          <button class="btn sm cyan" data-qlkv-only="1" data-evo-style="" style="justify-content:center;border-radius:10px;height:32px;padding:0 6px;white-space:nowrap" onclick="setGlobalEvoStyle('auto')">🎲 Theo Skin</button>
-          <button class="btn sm" data-qlkv-only="1" data-evo-style="mecha_cyber" style="justify-content:center;border-radius:10px;height:32px;padding:0 6px;white-space:nowrap" onclick="setGlobalEvoStyle('mecha_cyber')">⚡ Cyber</button>
-          <button class="btn sm" data-qlkv-only="1" data-evo-style="imperial_cloud" style="justify-content:center;border-radius:10px;height:32px;padding:0 6px;white-space:nowrap" onclick="setGlobalEvoStyle('imperial_cloud')">☁️ Tường Vân</button>
-          <button class="btn sm" data-qlkv-only="1" data-evo-style="blossom_spirit" style="justify-content:center;border-radius:10px;height:32px;padding:0 6px;white-space:nowrap" onclick="setGlobalEvoStyle('blossom_spirit')">🌸 Tiên Hoa</button>
-          <button class="btn sm" data-qlkv-only="1" data-evo-style="star_comet" style="justify-content:center;border-radius:10px;height:32px;padding:0 6px;white-space:nowrap" onclick="setGlobalEvoStyle('star_comet')">☄️ Sao Chổi</button>
-          <button class="btn sm" data-qlkv-only="1" data-evo-style="flame_phoenix" style="justify-content:center;border-radius:10px;height:32px;padding:0 6px;white-space:nowrap" onclick="setGlobalEvoStyle('flame_phoenix')">🔥 Phượng Lửa</button>
+        <div style="font-size:11px;font-weight:800;color:var(--gold);margin-bottom:5px">🎨 Chọn nhanh dạng tiến hóa cho cả 14 rắn:</div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:10px" id="evoGlobalBtns">
+          <button class="btn sm cyan" data-qlkv-only="1" data-evo-style="" style="justify-content:center" onclick="setGlobalEvoStyle('auto')">🎲 Theo Skin</button>
+          <button class="btn sm" data-qlkv-only="1" data-evo-style="mecha_cyber" style="justify-content:center" onclick="setGlobalEvoStyle('mecha_cyber')">⚡ Cyber</button>
+          <button class="btn sm" data-qlkv-only="1" data-evo-style="imperial_cloud" style="justify-content:center" onclick="setGlobalEvoStyle('imperial_cloud')">☁️ Tường Vân</button>
+          <button class="btn sm" data-qlkv-only="1" data-evo-style="blossom_spirit" style="justify-content:center" onclick="setGlobalEvoStyle('blossom_spirit')">🌸 Tiên Hoa</button>
+          <button class="btn sm" data-qlkv-only="1" data-evo-style="star_comet" style="justify-content:center" onclick="setGlobalEvoStyle('star_comet')">☄️ Sao Chổi</button>
+          <button class="btn sm" data-qlkv-only="1" data-evo-style="flame_phoenix" style="justify-content:center" onclick="setGlobalEvoStyle('flame_phoenix')">🔥 Phượng Lửa</button>
         </div>
 
-        <div style="font-size:11px;font-weight:800;color:var(--cyan);margin-bottom:6px">✨ Chọn cấp biến hình ngay (không phụ thuộc điểm):</div>
-        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px" id="evoStageBtns">
-          <button class="btn sm" data-qlkv-only="1" style="justify-content:center;border-radius:10px;height:32px;padding:0 4px;white-space:nowrap" onclick="previewEvolutions()">✨ Đủ 5 cấp</button>
-          <button class="btn sm cyan" data-qlkv-only="1" data-evo-stage="1" style="justify-content:center;border-radius:10px;height:32px;padding:0 4px;white-space:nowrap" onclick="setAllEvoStage(1)">⚔️ Cấp 1</button>
-          <button class="btn sm cyan" data-qlkv-only="1" data-evo-stage="2" style="justify-content:center;border-radius:10px;height:32px;padding:0 4px;white-space:nowrap" onclick="setAllEvoStage(2)">🔥 Cấp 2</button>
-          <button class="btn sm cyan" data-qlkv-only="1" data-evo-stage="3" style="justify-content:center;border-radius:10px;height:32px;padding:0 4px;white-space:nowrap" onclick="setAllEvoStage(3)">👑 Cấp 3</button>
+        <div style="font-size:11px;font-weight:800;color:var(--cyan);margin-bottom:5px">✨ Chọn cấp biến hình ngay (không phụ thuộc điểm):</div>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px" id="evoStageBtns">
+          <button class="btn sm" data-qlkv-only="1" style="flex:1;justify-content:center" onclick="previewEvolutions()">✨ Đủ 5 cấp</button>
+          <button class="btn sm cyan" data-qlkv-only="1" data-evo-stage="1" style="justify-content:center" onclick="setAllEvoStage(1)">⚔️ Cấp 1</button>
+          <button class="btn sm cyan" data-qlkv-only="1" data-evo-stage="2" style="justify-content:center" onclick="setAllEvoStage(2)">🔥 Cấp 2</button>
+          <button class="btn sm cyan" data-qlkv-only="1" data-evo-stage="3" style="justify-content:center" onclick="setAllEvoStage(3)">👑 Cấp 3</button>
+          <button class="btn sm" data-qlkv-only="1" data-evo-stage="real" style="flex:1;justify-content:center;background:rgba(255,255,255,0.08);border-color:rgba(255,255,255,0.28)" onclick="clearEvoStageOverride()">↺ Theo điểm thật</button>
         </div>
 
         <div style="font-size:11px;font-weight:800;color:var(--gold);margin-bottom:5px">🐉 Tùy chọn dạng tiến hóa từng PGD:</div>
@@ -1211,22 +1157,22 @@ const SHEET_ID_MAP = {
   "175": "GLI26014.175"
 };
 
-// 14 LOÀI CÁ ĐẠI DƯƠNG & CÁ CHÉP HOÀNG GIA (Tự động xoay chéo giữa 14 PGD mỗi ngày theo YYYY-MM-DD!)
+// 14 BỘ SKIN TẾT KHÁC BIỆT HOÀN TOÀN VỀ HÌNH DÁNG (Tự động xoay chéo giữa 14 PGD mỗi ngày theo YYYY-MM-DD!)
 const TET_SKIN_POOL = [
-  { skinId: "fish_koi_red",    theme: "Cá Chép Koi Kohaku",     icon: "🎏", primary: "#f8fafc", secondary: "#ef4444", headType: "koi_red" },
-  { skinId: "fish_koi_gold",   theme: "Cá Chép Vàng Hoàng Kim", icon: "🟡", primary: "#facc15", secondary: "#d97706", headType: "koi_gold" },
-  { skinId: "fish_clown",      theme: "Cá Hề Nemo San Hô",      icon: "🐠", primary: "#f97316", secondary: "#ffffff", headType: "clown" },
-  { skinId: "fish_puffer",     theme: "Cá Nóc Vàng Chibi",      icon: "🐡", primary: "#fde047", secondary: "#b45309", headType: "puffer" },
-  { skinId: "fish_betta_cyan", theme: "Cá Betta Xiêm Ngọc",     icon: "🐟", primary: "#06b6d4", secondary: "#67e8f9", headType: "betta_cyan" },
-  { skinId: "fish_betta_ruby", theme: "Cá Betta Phượng Hoàng",  icon: "🌺", primary: "#e11d48", secondary: "#fb923c", headType: "betta_ruby" },
-  { skinId: "fish_whale",      theme: "Cá Voi Xanh Baby",       icon: "🐋", primary: "#2563eb", secondary: "#dbeafe", headType: "whale" },
-  { skinId: "fish_dolphin",    theme: "Cá Heo Ngọc Lam",        icon: "🐬", primary: "#38bdf8", secondary: "#f0f9ff", headType: "dolphin" },
-  { skinId: "fish_shark",      theme: "Cá Mập Trắng Mini",      icon: "🦈", primary: "#94a3b8", secondary: "#f8fafc", headType: "shark" },
-  { skinId: "fish_arowana",    theme: "Cá Rồng Huyết Long",     icon: "🐉", primary: "#dc2626", secondary: "#fde047", headType: "arowana" },
-  { skinId: "fish_manta",      theme: "Cá Đuối Tím Ngân Hà",    icon: "🟣", primary: "#a855f7", secondary: "#e9d5ff", headType: "manta" },
-  { skinId: "fish_goldfish",   theme: "Cá Vàng Đuôi Lụa",       icon: "🌸", primary: "#fb7185", secondary: "#fef08a", headType: "goldfish" },
-  { skinId: "fish_angler",     theme: "Cá Đèn Lồng Biển Sâu",   icon: "⚡", primary: "#4f46e5", secondary: "#fde047", headType: "angler" },
-  { skinId: "fish_angel",      theme: "Cá Thần Tiên Cầu Vồng",  icon: "🌈", primary: "#14b8a6", secondary: "#f472b6", headType: "angel" }
+  { skinId: "lion_plume",    theme: "Lân Đỏ Tua Vàng",     icon: "🦁", primary: "#ff1e42", secondary: "#ffd13b", headType: "lion" },
+  { skinId: "mai_branch",    theme: "Cành Hoa Mai 5 Cánh", icon: "🌼", primary: "#ffd60a", secondary: "#92400e", headType: "flower" },
+  { skinId: "dao_petal",     theme: "Cành Đào Hồng Phấn",  icon: "🌸", primary: "#ff70c8", secondary: "#fff0f8", headType: "flower" },
+  { skinId: "banh_chung",    theme: "Bánh Chưng Vuông",    icon: "🍡", primary: "#15803d", secondary: "#facc15", headType: "crown" },
+  { skinId: "cyber_dragon",  theme: "Rồng Gai Sấm Sét",    icon: "🐉", primary: "#00f5ff", secondary: "#1d4ed8", headType: "dragon" },
+  { skinId: "firework_star", theme: "Chuỗi Sao Pháo Hoa",  icon: "🎆", primary: "#c026d3", secondary: "#fde047", headType: "star" },
+  { skinId: "gold_coins",    theme: "Xu Cổ Thần Tài",      icon: "🪙", primary: "#f59e0b", secondary: "#fef08a", headType: "crown" },
+  { skinId: "lantern_chain", theme: "Đèn Lồng Hội An",     icon: "🏮", primary: "#ff5400", secondary: "#ffbe0b", headType: "lantern" },
+  { skinId: "melon_slice",   theme: "Dưa Hấu Ruột Đỏ",     icon: "🍉", primary: "#f43f5e", secondary: "#22c55e", headType: "leaf" },
+  { skinId: "ice_crystal",   theme: "Bạch Hổ Tinh Thể",    icon: "🐯", primary: "#e0f2fe", secondary: "#0284c7", headType: "ears" },
+  { skinId: "prism_orbs",    theme: "Ngọc Ngũ Quả 7 Sắc",  icon: "🌈", primary: "#22d3ee", secondary: "#f472b6", headType: "star" },
+  { skinId: "jade_ribbon",   theme: "Lụa Ngọc Trai Sóng",  icon: "🍵", primary: "#10b981", secondary: "#ecfdf5", headType: "leaf" },
+  { skinId: "red_envelope",  theme: "Chuỗi Bao Lì Xì",     icon: "🧧", primary: "#dc2626", secondary: "#fde047", headType: "crown" },
+  { skinId: "phoenix_flame", theme: "Phượng Hoàng Cánh Lửa", icon: "🔥", primary: "#fb923c", secondary: "#fef08a", headType: "phoenix" }
 ];
 
 function getDailyRotatedSkins(dateStr) {
@@ -2256,7 +2202,7 @@ function loadDailyProgress() {
       if (raw.sprintUsedCount && typeof raw.sprintUsedCount === "object") sprintUsedCount = { ...raw.sprintUsedCount };
       if (raw.sprintEndMs && typeof raw.sprintEndMs === "object") sprintEndMs = { ...raw.sprintEndMs };
       if (raw.round) raceRound = raw.round;
-      if (raw.raceFinished || finishOrder.length >= 2) raceFinished = true;
+      if (finishOrder.length >= 2) raceFinished = true;
     }
   } catch (e) {}
   if (typeof enforceHighWatermark === "function") enforceHighWatermark();
@@ -2304,7 +2250,6 @@ function saveDailyProgress(forceOverwrite = false) {
     localStorage.setItem(DAILY_PROGRESS_KEY, JSON.stringify({
       date: _todayDateStr,
       round: raceRound,
-      raceFinished,
       resetNonce: localResetNonce,
       savedAtMs: Date.now(),
       finishOrder,
@@ -3093,21 +3038,14 @@ function check19hCutoff() {
   const now = new Date();
   if (now.getHours() >= 20) {
     const archive = loadDailyArchive();
-    if (archive[_todayDateStr]) {
-      raceFinished = true;
-      saveDailyProgress();
-      return;
-    }
-    if (pgdState.some(p => p.arenaScore > 0)) {
+    if (!archive[_todayDateStr] && pgdState.some(p => p.arenaScore > 0)) {
       raceFinished = true;
       const top1 = _getOfficialRankedPgds()[0];
       if (top1) top1.wins = (top1.wins || 0) + 1;
       const reasonTxt = finishOrder.length === 1
         ? "Chốt giờ 20h00 (1 con về đích + Top 2 cao nhất)"
         : "Chốt giờ 20h00 (Top 2 cao nhất)";
-      saveDailyProgress();
       saveTodaySnapshot(false, reasonTxt);
-      pushCloudLiveState(false, false);
       openGalaBoard(_todayDateStr);
       sfxSurge();
     }
@@ -3124,21 +3062,15 @@ let W = 1000, H = 640;
 function resizeCanvas() {
   const rect = canvas.parentElement.getBoundingClientRect();
   if (rect.width < 10 || rect.height < 10) return;
-  // Supersampling tối thiểu 2x trên màn hình thường & lên tới 3x trên màn hình Retina/Flagship -> rắn & chữ siêu nét!
-  const rawDpr = window.devicePixelRatio || 1;
-  const dpr = Math.min(Math.max(rawDpr, 2), 3);
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
   const newW = Math.max(200, Math.round(rect.width));
   const newH = Math.max(160, Math.round(rect.height));
-  const targetPxW = Math.round(newW * dpr);
-  const targetPxH = Math.round(newH * dpr);
-  if (newW === W && newH === H && canvas.width === targetPxW && canvas.height === targetPxH) return;
+  if (newW === W && newH === H && canvas.width === Math.round(newW * dpr) && canvas.height === Math.round(newH * dpr)) return;
   W = newW;
   H = newH;
-  canvas.width = targetPxW;
-  canvas.height = targetPxH;
+  canvas.width = Math.round(W * dpr);
+  canvas.height = Math.round(H * dpr);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.imageSmoothingEnabled = true;
-  ctx.imageSmoothingQuality = "high";
 }
 window.addEventListener("resize", resizeCanvas);
 window.addEventListener("orientationchange", () => setTimeout(resizeCanvas, 220));
@@ -3214,46 +3146,6 @@ function spawnLightning(x, y, color = "#00f5ff", bolts = 4) {
   }
 }
 
-// Cơ chế Feeding Frenzy: Cá Lớn cắn Cá Bé -> há miệng CHOMP, phun bong bóng & ăn điểm rất ít (+1 đến +3đ, không trừ điểm cá bé!)
-const fishBiteCdMap = {};
-function triggerFishBigBiteSmall(bigFish, smallFish, mx, my) {
-  if (lineupMode || !bigFish || !smallFish || !bigFish.pgd || !smallFish.pgd) return;
-  if (bigFish.pgd.isQlkv || smallFish.pgd.isQlkv) return;
-  const evoBig = getEvolutionInfo(bigFish.pgd);
-  const evoSmall = getEvolutionInfo(smallFish.pgd);
-  if (evoBig.stage < 0 || evoSmall.stage < 0) return;
-
-  // Chỉ cắn khi cá lớn thực sự to hơn (hơn cấp tiến hóa HOẶC điểm cao hơn rõ >= +15% và +250đ)
-  const isClearlyBigger = (evoBig.stage > evoSmall.stage) ||
-    ((bigFish.pgd.arenaScore || 0) > (smallFish.pgd.arenaScore || 0) * 1.15 + 250);
-  if (!isClearlyBigger) return;
-
-  const pairKey = `${bigFish.pgd.code}>${smallFish.pgd.code}`;
-  const nowMs = Date.now();
-  if (fishBiteCdMap[pairKey] && nowMs - fishBiteCdMap[pairKey] < 6500) return;
-  fishBiteCdMap[pairKey] = nowMs;
-
-  // Cá lớn há miệng CHOMP & ăn rất ít điểm (+1 đến +3 điểm tượng trưng vui nhộn, không phá cân bằng KPI!)
-  bigFish.eatPopTimer = 0.28;
-  const bitePts = 1 + Math.min(2, Math.max(0, evoBig.stage - evoSmall.stage)); // +1đ đến +3đ
-  let nextScore = (bigFish.pgd.arenaScore || 0) + bitePts;
-  if (!hasBusinessActivity(bigFish.pgd)) {
-    nextScore = Math.min(nextScore, getCocoonScoreCap());
-  } else if (!isEndless10kRule() && !raceFinished && finishOrder.length < 2 && _isOutsideTop5Metric(bigFish.pgd)) {
-    nextScore = Math.min(nextScore, RACE_TARGET_PTS - 1);
-  }
-  if (!isCloudHost() && lastCloudLiveScores && typeof lastCloudLiveScores[bigFish.pgd.code] === "number") {
-    nextScore = Math.min(nextScore, Math.max(bigFish.pgd.arenaScore || 0, lastCloudLiveScores[bigFish.pgd.code] + 40));
-  }
-  bigFish.pgd.arenaScore = nextScore;
-
-  // Hiệu ứng bong bóng khí CHOMP! & chữ nhỏ khi là cá đang chọn (hoặc thỉnh thoảng)
-  spawnParticles(mx, my, "#bae6fd", 6, "dot");
-  if (bigFish.pgd.code === selectedPgdCode || smallFish.pgd.code === selectedPgdCode) {
-    spawnFloatText(mx, my - 14, `🦷 ${bigFish.pgd.short.split(" ")[0]} cắn +${bitePts}đ`, "#fde047");
-  }
-}
-
 function spawnCollisionVfx(x, y, snakeA, snakeB, isHeadToHead) {
   const styles = ["lightning", "firework", "blossom", "snow", "sparks"];
   // Pick thematic style based on colliding snakes or random variety
@@ -3321,14 +3213,14 @@ function spawnFloatText(x, y, text, color = "#ffd13b") {
   floatTexts.push({ x: safeX, y: safeY, text, color, life: 1.0 });
 }
 
-// Ocean Treasure Food Types (+ rare jellyfish stun trap ~6% spawn chance; giữ nguyên điểm & cân bằng!)
+// Tết Food Types (+ rare self-slow trap ~6% spawn chance; điểm x1.5 bù tốc độ giảm 33% để giữ nguyên tiến độ ngày!)
 const FOOD_TYPES = [
-  { id: "lixi", emoji: "🦐", pts: 6,  color: "#fb7185", weight: 42, boost: 0, trapSlow: 0 },
-  { id: "hoa",  emoji: "🐚", pts: 9,  color: "#f472b6", weight: 23, boost: 0, trapSlow: 0 },
-  { id: "vang", emoji: "🦪", pts: 18, color: "#ffd13b", weight: 15, boost: 0, trapSlow: 0 },
-  { id: "phao", emoji: "⭐", pts: 15, color: "#fb923c", weight: 9,  boost: 4.5, trapSlow: 0 },
-  { id: "banh", emoji: "👑", pts: 30, color: "#34d399", weight: 5,  boost: 2.5, trapSlow: 0 },
-  { id: "ruou", emoji: "🪼", pts: 0,  color: "#a78bfa", weight: 6,  boost: 0, trapSlow: 5.0 }
+  { id: "lixi", emoji: "🧧", pts: 6,  color: "#ff2a55", weight: 42, boost: 0, trapSlow: 0 },
+  { id: "hoa",  emoji: "🌸", pts: 9,  color: "#ff66c4", weight: 23, boost: 0, trapSlow: 0 },
+  { id: "vang", emoji: "🪙", pts: 18, color: "#ffd13b", weight: 15, boost: 0, trapSlow: 0 },
+  { id: "phao", emoji: "🧨", pts: 15, color: "#ff7b00", weight: 9,  boost: 4.5, trapSlow: 0 },
+  { id: "banh", emoji: "🍡", pts: 30, color: "#00ff9d", weight: 5,  boost: 2.5, trapSlow: 0 },
+  { id: "ruou", emoji: "🍶", pts: 0,  color: "#a78bfa", weight: 6,  boost: 0, trapSlow: 5.0 }
 ];
 
 function pickFoodType() {
@@ -3364,9 +3256,8 @@ function pickNextHotZone() {
 }
 
 function computeTargetSnakeLen(pgd) {
-  // Toàn bộ 14 PGD đã hóa thân thành CÁ NGUYÊN KHỐI (không còn kéo dài thân như rắn):
-  // chỉ giữ 10 đốt trục ẩn để tính góc uốn đuôi mượt khi rẽ cua!
-  if (pgd && (pgd.skinId || "").startsWith("fish_")) return 10;
+  // Đầu ngày chưa có số (Net<=0, GNN=0, KHM=0) -> ngắn gọn đúng 12 đốt!
+  // Khi nạp kết quả từ Google Sheet (Net, GNN, KHM) -> thân rắn tự dài ra tương xứng thành tích (tối đa 38 đốt cho sân thoáng!)
   const netSeg = Math.floor(Math.max(0, pgd.net) / 18);
   const gnnSeg = Math.floor(Math.max(0, pgd.gnn) / 12);
   const khmSeg = Math.max(0, pgd.khm) * 2;
@@ -3963,22 +3854,6 @@ function drawQlkvBossBodyAndHead(segments, angle, pgd, evo, evoStage, baseR, mSc
   const head = segments[0];
   const isEgg = evoStage === -1;
 
-  // 3D-Lite Soft Ground Drop Shadow cho thân Rắn QLKV khi đã nở
-  if (!isEgg && segments.length >= 2) {
-    ctx.save();
-    ctx.lineCap = "round";
-    ctx.lineJoin = "round";
-    ctx.strokeStyle = "rgba(0, 0, 0, 0.38)";
-    ctx.lineWidth = baseR * 2.0;
-    ctx.beginPath();
-    ctx.moveTo(segments[0].x + 2 * mScale, segments[0].y + 6.5 * mScale);
-    for (let si = 2; si < segments.length; si += 2) {
-      ctx.lineTo(segments[si].x + 2 * mScale, segments[si].y + 6.5 * mScale);
-    }
-    ctx.stroke();
-    ctx.restore();
-  }
-
   // Vẽ đuôi mỏng thanh thoát (luôn hiện cả khi là Trứng <30% lẫn khi đã nở!)
   drawQlkvDevilTail(segments, baseR, mScale, isEgg, timeSec);
   if (!isEgg && evoStage === 3) {
@@ -4349,713 +4224,6 @@ function drawQlkvBossBodyAndHead(segments, angle, pgd, evo, evoStage, baseR, mSc
   ctx.restore();
 }
 
-// ============================================================================
-// 6A-FISH. FEEDING FRENZY GLOSSY 2D SIDE-VIEW RENDERER (14 LOÀI CÁ HOẠT HÌNH BÓNG BẨY!)
-// - Liền mạch thân-đuôi (cuống đuôi thuôn mượt + 7 dáng đuôi riêng biệt)
-// - Viền tối mảnh cùng tông màu thân (1.5-2px, bỏ hoàn toàn viền trắng thô)
-// - Vây bán trong suốt (0.75-0.84) + tia xương vây mảnh bên trong
-// - Mắt có hốc mắt sâu, mống mắt gradient, 2 đốm sáng, mí mắt biểu cảm
-// - Giải phẫu riêng: Cá Mập (mõm nhọn, răng ziczac, 5 khe mang), Cá Nóc (gai nón + chấm bi),
-//   Cá Thiên Thần (thân dẹt cao vây dài), Cá Đèn Lồng (cần đèn phát sáng shadowBlur)!
-// ============================================================================
-function drawWholeRoyalFish(segments, angle, pgd, evo, evoStage, baseR, mScale, isSpotlight, boostActive, isSlowed, isDizzy, mood, timeSec, eatPop, rankCrown) {
-  const head = segments[0];
-  const skin = pgd.skinId || "fish_koi_red";
-  const ht = pgd.headType || "koi_red";
-  const phaseSeed = (pgd.short ? pgd.short.length * 0.93 : 0);
-
-  // 1. Kích thước tiến hóa rõ rệt (Cấp 0 bé xinh -> Cấp 1 trưởng thành -> Cấp 2 săn mồi -> Cấp 3 Trùm Đại Dương!)
-  const stageScale = evoStage === 3 ? 1.72 : (evoStage === 2 ? 1.44 : (evoStage === 1 ? 1.18 : 0.90));
-  const pctGrow = 1.0 + clamp((evo.pct || 0) / 100, 0, 1.2) * 0.12;
-  const popScale = eatPop > 0.01 ? (1 + Math.sin(clamp(eatPop, 0, 1) * Math.PI) * 0.18) : 1;
-
-  let lineupFit = 1.0;
-  if (lineupMode) {
-    const lr = getLineupSlotRect(rankCrown === 1 ? 1 : (rankCrown === 2 ? 2 : 7));
-    lineupFit = clamp((lr.cellW * 0.28) / Math.max(18, baseR * stageScale * 1.6), 0.48, 0.88);
-  }
-  const fishR = baseR * stageScale * pctGrow * lineupFit;
-
-  // Tỉ lệ giải phẫu riêng cho từng loài cá (không dùng 1 elip chung!)
-  let rx = fishR * 1.44;
-  let ry = fishR * 0.86;
-  if (ht === "puffer")      { rx = fishR * 1.10; ry = fishR * 1.08; } // Tròn vo như quả bóng
-  else if (ht === "shark")  { rx = fishR * 1.78; ry = fishR * 0.68; } // Mõm nhọn ngư lôi dài khỏe
-  else if (ht === "dolphin"){ rx = fishR * 1.68; ry = fishR * 0.68; } // Thon dài mượt mà
-  else if (ht === "whale")  { rx = fishR * 1.64; ry = fishR * 0.98; } // To tròn đầu vuông
-  else if (ht === "angel")  { rx = fishR * 1.08; ry = fishR * 1.24; } // Thân dẹt cao vây dài thướt tha
-  else if (ht === "clown")  { rx = fishR * 1.32; ry = fishR * 0.88; } // Bầu dục tròn Nemo
-  else if (ht === "goldfish"){ rx = fishR * 1.20; ry = fishR * 0.98; } // Mũm mĩm tròn bụng
-  else if (ht === "angler") { rx = fishR * 1.34; ry = fishR * 1.06; } // Đầu to hầm hố hàm nhô
-  else if (ht === "arowana"){ rx = fishR * 1.74; ry = fishR * 0.64; } // Dài uy phong
-  else if (ht === "manta")  { rx = fishR * 1.54; ry = fishR * 0.64; } // Dẹt lượn cánh
-  else if (ht === "betta_cyan" || ht === "betta_ruby") { rx = fishR * 1.34; ry = fishR * 0.74; }
-
-  // 2. Hướng nhìn ngang (Side-View): tự lật trái/phải, nghiêng tối đa ±25°
-  const isLineupIdle = lineupMode && Math.abs(Math.cos(angle)) < 0.18 && Math.sin(angle) < -0.8;
-  let facingLeft = false;
-  let pitch = 0;
-  let idleBobY = 0;
-  if (isLineupIdle) {
-    facingLeft = false;
-    pitch = Math.sin(timeSec * 2.4 + phaseSeed) * 0.045;
-    idleBobY = Math.sin(timeSec * 2.8 + phaseSeed) * 2.6 * mScale;
-  } else {
-    facingLeft = Math.cos(angle) < 0;
-    const rawPitch = Math.atan2(Math.sin(angle), Math.abs(Math.cos(angle)));
-    pitch = clamp(rawPitch, -0.44, 0.44);
-  }
-
-  let nearFoodOpen = 0;
-  if (!lineupMode && currentMode === "arena" && Array.isArray(arenaFoods)) {
-    const reach = rx * 2.4;
-    for (let fi = 0; fi < arenaFoods.length; fi++) {
-      const f = arenaFoods[fi];
-      if (f.trapSlow > 0) continue;
-      const dx = f.x - head.x;
-      const dy = f.y - head.y;
-      if ((facingLeft ? dx < 0 : dx > 0) && dx * dx + dy * dy < reach * reach) {
-        nearFoodOpen = 0.78;
-        break;
-      }
-    }
-  }
-  const chompOpen = Math.max(nearFoodOpen, eatPop > 0.01 ? Math.sin(clamp(eatPop, 0, 1) * Math.PI) : 0);
-
-  const swimFreq = boostActive ? 13.0 : (isSlowed ? 4.2 : 7.5);
-  const swimPhase = timeSec * swimFreq + phaseSeed;
-  const tailWag = Math.sin(swimPhase) * (boostActive ? 0.25 : 0.16);
-  const tailTipWave = Math.sin(swimPhase - 0.85) * ry * 0.22;
-  const finWave = Math.sin(swimPhase * 0.9 + 0.7) * 0.28;
-  const dorsalWave = Math.sin(swimPhase * 0.85 - 0.4) * rx * 0.07;
-
-  // Helper pha sáng/tối mã màu HEX -> tạo viền tối cùng tông màu thân & gradient 3D (0 flat color!)
-  const shadeHex = (hex, pct) => {
-    const h = (hex || "#38bdf8").replace("#", "");
-    if (h.length !== 6) return hex || "#38bdf8";
-    const num = parseInt(h, 16);
-    const r = clamp(((num >> 16) & 255) + pct, 0, 255);
-    const g = clamp(((num >> 8) & 255) + pct, 0, 255);
-    const b = clamp((num & 255) + pct, 0, 255);
-    return `rgb(${r},${g},${b})`;
-  };
-  const bodyDark = shadeHex(pgd.primary, -46);
-  const bodyLight = shadeHex(pgd.primary, 46);
-  // Viền tối mảnh cùng tông màu thân (bỏ hoàn toàn viền trắng thô!)
-  const bodyOutline = ht === "koi_red" ? "#5c2b29" : shadeHex(pgd.primary, -82);
-  const outlineWidth = evoStage >= 2 ? 1.9 : 1.6;
-
-  const finCol = ht === "koi_red" ? "#ef4444"
-               : ht === "clown" ? "#f97316"
-               : ht === "shark" ? "#64748b"
-               : ht === "whale" ? "#1d4ed8"
-               : ht === "dolphin" ? "#0284c7"
-               : (pgd.secondary || pgd.primary);
-  const finOutline = shadeHex(finCol, -72);
-  const makeFinGrad = (x0, y0, x1, y1) => {
-    const fg = ctx.createLinearGradient(x0, y0, x1, y1);
-    fg.addColorStop(0, shadeHex(finCol, -28));
-    fg.addColorStop(0.52, finCol);
-    fg.addColorStop(1, shadeHex(finCol, 68));
-    return fg;
-  };
-  // Helper vẽ các đường tia xương vây mảnh bên trong vây bán trong suốt
-  const drawFinRays = (rays) => {
-    ctx.save();
-    ctx.strokeStyle = "rgba(255, 255, 255, 0.38)";
-    ctx.lineWidth = 0.85;
-    ctx.lineCap = "round";
-    rays.forEach(([x0, y0, cx, cy, x1, y1]) => {
-      ctx.beginPath();
-      ctx.moveTo(x0, y0);
-      ctx.quadraticCurveTo(cx, cy, x1, y1);
-      ctx.stroke();
-    });
-    ctx.restore();
-  };
-
-  // Helper vẽ thân cá + cuống đuôi thuôn mượt liên tục (bezierCurveTo liên mạch nối vào đuôi!)
-  const traceSideFishBody = () => {
-    ctx.beginPath();
-    if (ht === "angel") {
-      // Cá Thiên Thần: thân dẹt cao hình tam giác sắc sảo + cuống đuôi thanh mảnh
-      ctx.moveTo(rx * 1.06, 0);
-      ctx.bezierCurveTo(rx * 0.55, -ry * 0.92, -rx * 0.18, -ry * 1.15, -rx * 0.72, -ry * 0.34);
-      ctx.bezierCurveTo(-rx * 0.86, -ry * 0.18, -rx * 0.94, -ry * 0.14, -rx * 1.02, -ry * 0.12);
-      ctx.lineTo(-rx * 1.02, ry * 0.12);
-      ctx.bezierCurveTo(-rx * 0.94, ry * 0.14, -rx * 0.86, ry * 0.18, -rx * 0.72, ry * 0.34);
-      ctx.bezierCurveTo(-rx * 0.18, ry * 1.15, rx * 0.55, ry * 0.92, rx * 1.06, 0);
-    } else if (ht === "shark") {
-      // Cá Mập: mõm nhọn săn mồi, bụng phẳng thon khỏe, cuống đuôi thuôn dài
-      ctx.moveTo(rx * 1.18, -ry * 0.08);
-      ctx.bezierCurveTo(rx * 0.62, -ry * 1.02, -rx * 0.28, -ry * 0.86, -rx * 0.78, -ry * 0.24);
-      ctx.bezierCurveTo(-rx * 0.92, -ry * 0.14, -rx * 0.98, -ry * 0.12, -rx * 1.06, -ry * 0.10);
-      ctx.lineTo(-rx * 1.06, ry * 0.10);
-      ctx.bezierCurveTo(-rx * 0.96, ry * 0.12, -rx * 0.88, ry * 0.16, -rx * 0.74, ry * 0.26);
-      ctx.bezierCurveTo(-rx * 0.22, ry * 0.74, rx * 0.42, ry * 0.82, rx * 0.88, ry * 0.26);
-      ctx.quadraticCurveTo(rx * 1.08, ry * 0.10, rx * 1.18, -ry * 0.08);
-    } else if (ht === "dolphin") {
-      // Cá Heo: mỏ dài cong cười tươi, thân cong mượt thuôn về cuống đuôi
-      ctx.moveTo(rx * 1.20, ry * 0.08);
-      ctx.quadraticCurveTo(rx * 0.92, -ry * 0.12, rx * 0.70, -ry * 0.44);
-      ctx.bezierCurveTo(rx * 0.30, -ry * 1.08, -rx * 0.38, -ry * 0.82, -rx * 0.84, -ry * 0.20);
-      ctx.bezierCurveTo(-rx * 0.95, -ry * 0.12, -rx * 1.00, -ry * 0.11, -rx * 1.05, -ry * 0.10);
-      ctx.lineTo(-rx * 1.05, ry * 0.10);
-      ctx.bezierCurveTo(-rx * 0.96, ry * 0.12, -rx * 0.86, ry * 0.18, -rx * 0.76, ry * 0.26);
-      ctx.bezierCurveTo(-rx * 0.30, ry * 0.78, rx * 0.48, ry * 0.80, rx * 0.88, ry * 0.28);
-      ctx.quadraticCurveTo(rx * 1.12, ry * 0.24, rx * 1.20, ry * 0.08);
-    } else if (ht === "whale") {
-      // Cá Voi Xanh: đầu to vuông tròn, bụng rộng thân thiện, cuống đuôi thuôn mềm
-      ctx.moveTo(rx * 1.05, ry * 0.10);
-      ctx.bezierCurveTo(rx * 1.04, -ry * 0.98, rx * 0.12, -ry * 1.08, -rx * 0.72, -ry * 0.34);
-      ctx.bezierCurveTo(-rx * 0.88, -ry * 0.18, -rx * 0.96, -ry * 0.13, -rx * 1.04, -ry * 0.11);
-      ctx.lineTo(-rx * 1.04, ry * 0.11);
-      ctx.bezierCurveTo(-rx * 0.92, ry * 0.15, -rx * 0.78, ry * 0.28, -rx * 0.62, ry * 0.44);
-      ctx.bezierCurveTo(rx * 0.02, ry * 1.04, rx * 0.86, ry * 1.00, rx * 1.05, ry * 0.10);
-    } else if (ht === "puffer") {
-      // Cá Nóc: thân tròn vo như bóng + cuống đuôi nhỏ thuôn phía sau
-      ctx.moveTo(rx * 0.98, 0);
-      ctx.bezierCurveTo(rx * 0.98, -ry * 1.08, -rx * 0.68, -ry * 1.12, -rx * 0.86, -ry * 0.20);
-      ctx.lineTo(-rx * 0.98, -ry * 0.13);
-      ctx.lineTo(-rx * 0.98, ry * 0.13);
-      ctx.lineTo(-rx * 0.86, ry * 0.20);
-      ctx.bezierCurveTo(-rx * 0.68, ry * 1.12, rx * 0.98, ry * 1.08, rx * 0.98, 0);
-    } else if (ht === "angler") {
-      // Cá Đèn Lồng: đầu tròn to mập, hàm dưới nhô mạnh, thân thuôn nhanh về đuôi
-      ctx.moveTo(rx * 1.04, ry * 0.26);
-      ctx.bezierCurveTo(rx * 0.96, -ry * 1.06, -rx * 0.18, -ry * 1.08, -rx * 0.78, -ry * 0.26);
-      ctx.bezierCurveTo(-rx * 0.90, -ry * 0.14, -rx * 0.96, -ry * 0.12, -rx * 1.02, -ry * 0.11);
-      ctx.lineTo(-rx * 1.02, ry * 0.11);
-      ctx.bezierCurveTo(-rx * 0.88, ry * 0.18, -rx * 0.62, ry * 0.56, -rx * 0.18, ry * 0.88);
-      ctx.bezierCurveTo(rx * 0.42, ry * 1.08, rx * 0.96, ry * 0.78, rx * 1.04, ry * 0.26);
-    } else if (ht === "manta") {
-      ctx.moveTo(rx * 1.02, 0);
-      ctx.bezierCurveTo(rx * 0.48, -ry * 0.86, -rx * 0.28, -ry * 0.70, -rx * 0.96, -ry * 0.06);
-      ctx.lineTo(-rx * 0.96, ry * 0.06);
-      ctx.bezierCurveTo(-rx * 0.28, ry * 0.74, rx * 0.48, ry * 0.88, rx * 1.02, 0);
-    } else {
-      // Koi, Nemo, Betta, Cá Vàng, Cá Rồng: thân cong mọng nối liền mạch vào cuống đuôi thuôn!
-      ctx.moveTo(rx * 1.02, 0);
-      ctx.bezierCurveTo(rx * 0.74, -ry * 1.08, -rx * 0.18, -ry * 1.06, -rx * 0.72, -ry * 0.30);
-      ctx.bezierCurveTo(-rx * 0.86, -ry * 0.16, -rx * 0.95, -ry * 0.14, -rx * 1.02, -ry * 0.12);
-      ctx.lineTo(-rx * 1.02, ry * 0.12);
-      ctx.bezierCurveTo(-rx * 0.95, ry * 0.14, -rx * 0.86, ry * 0.16, -rx * 0.72, ry * 0.30);
-      ctx.bezierCurveTo(-rx * 0.18, ry * 1.06, rx * 0.74, ry * 1.08, rx * 1.02, 0);
-    }
-    ctx.closePath();
-  };
-
-  ctx.save();
-  ctx.translate(head.x, head.y + idleBobY);
-  if (facingLeft) ctx.scale(-1, 1);
-  ctx.rotate(pitch);
-  if (popScale !== 1) {
-    ctx.scale(popScale, 1 / Math.sqrt(popScale));
-  }
-
-  // 3. BÓNG ĐỔ MỀM DƯỚI BỤNG CÁ
-  ctx.save();
-  ctx.fillStyle = "rgba(0, 0, 0, 0.24)";
-  ctx.beginPath();
-  ctx.ellipse(-rx * 0.05, ry * 1.24, rx * 0.76, ry * 0.20, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.restore();
-
-  // Hào quang hoàng kim dịu ôm sát thân cho Cấp 3
-  if (evoStage === 3) {
-    const auraG = ctx.createRadialGradient(0, 0, ry * 0.38, 0, 0, rx * 1.42);
-    auraG.addColorStop(0, "rgba(255, 230, 120, 0.24)");
-    auraG.addColorStop(0.65, "rgba(246, 201, 89, 0.09)");
-    auraG.addColorStop(1, "rgba(246, 201, 89, 0)");
-    ctx.fillStyle = auraG;
-    ctx.beginPath(); ctx.ellipse(0, 0, rx * 1.44, ry * 1.36, 0, 0, Math.PI * 2); ctx.fill();
-  }
-
-  // 4. VÂY LƯNG & VÂY BỤNG BÁN TRONG SUỐT (globalAlpha 0.75-0.84) + TIA XƯƠNG VÂY MẢNH!
-  ctx.save();
-  ctx.globalAlpha = 0.80;
-  ctx.fillStyle = makeFinGrad(0, -ry * 0.5, 0, -ry * 1.65);
-  ctx.strokeStyle = finOutline;
-  ctx.lineWidth = 1.35;
-  if (ht === "shark" || ht === "dolphin") {
-    ctx.beginPath();
-    ctx.moveTo(rx * 0.18, -ry * 0.60);
-    ctx.quadraticCurveTo(-rx * 0.06 + dorsalWave, -ry * (ht === "shark" ? 1.72 : 1.36), -rx * 0.44 + dorsalWave, -ry * (ht === "shark" ? 1.50 : 1.18));
-    ctx.quadraticCurveTo(-rx * 0.22, -ry * 0.90, -rx * 0.36, -ry * 0.54);
-    ctx.closePath(); ctx.fill(); ctx.stroke();
-    drawFinRays([
-      [rx * 0.02, -ry * 0.62, -rx * 0.10 + dorsalWave * 0.5, -ry * 1.05, -rx * 0.24 + dorsalWave, -ry * 1.35],
-      [-rx * 0.12, -ry * 0.60, -rx * 0.20 + dorsalWave * 0.5, -ry * 0.95, -rx * 0.34 + dorsalWave, -ry * 1.28]
-    ]);
-  } else if (ht === "angel") {
-    // Cá Thiên Thần: 2 vây buồm cực dài thướt tha + nhiều tia xương vây
-    ctx.beginPath();
-    ctx.moveTo(rx * 0.22, -ry * 0.68);
-    ctx.bezierCurveTo(-rx * 0.18 + dorsalWave, -ry * 1.98, -rx * 0.85 + dorsalWave, -ry * 2.02, -rx * 1.08 + dorsalWave, -ry * 1.62);
-    ctx.quadraticCurveTo(-rx * 0.52, -ry * 0.96, -rx * 0.56, -ry * 0.44);
-    ctx.closePath(); ctx.fill(); ctx.stroke();
-    drawFinRays([
-      [rx * 0.04, -ry * 0.68, -rx * 0.25 + dorsalWave * 0.5, -ry * 1.25, -rx * 0.62 + dorsalWave, -ry * 1.72],
-      [-rx * 0.18, -ry * 0.62, -rx * 0.42 + dorsalWave * 0.5, -ry * 1.15, -rx * 0.88 + dorsalWave, -ry * 1.64]
-    ]);
-    ctx.fillStyle = makeFinGrad(0, ry * 0.5, 0, ry * 1.75);
-    ctx.beginPath();
-    ctx.moveTo(rx * 0.14, ry * 0.68);
-    ctx.bezierCurveTo(-rx * 0.20 - dorsalWave, ry * 1.95, -rx * 0.82 - dorsalWave, ry * 1.96, -rx * 1.04 - dorsalWave, ry * 1.56);
-    ctx.quadraticCurveTo(-rx * 0.48, ry * 0.94, -rx * 0.54, ry * 0.44);
-    ctx.closePath(); ctx.fill(); ctx.stroke();
-    drawFinRays([
-      [-rx * 0.02, ry * 0.68, -rx * 0.28 - dorsalWave * 0.5, ry * 1.22, -rx * 0.65 - dorsalWave, ry * 1.68],
-      [-rx * 0.22, ry * 0.60, -rx * 0.44 - dorsalWave * 0.5, ry * 1.12, -rx * 0.86 - dorsalWave, ry * 1.56]
-    ]);
-  } else if (ht === "betta_cyan" || ht === "betta_ruby" || ht === "goldfish") {
-    // Vây voan mềm nhiều nếp gấp rủ thướt tha
-    ctx.globalAlpha = 0.76;
-    ctx.beginPath();
-    ctx.moveTo(rx * 0.16, -ry * 0.66);
-    ctx.bezierCurveTo(-rx * 0.05 + dorsalWave, -ry * 1.66, -rx * 0.78 + dorsalWave, -ry * 1.62, -rx * 0.86, -ry * 0.26);
-    ctx.closePath(); ctx.fill(); ctx.stroke();
-    drawFinRays([
-      [rx * 0.02, -ry * 0.66, -rx * 0.14 + dorsalWave * 0.6, -ry * 1.15, -rx * 0.34 + dorsalWave, -ry * 1.48],
-      [-rx * 0.20, -ry * 0.60, -rx * 0.36 + dorsalWave * 0.6, -ry * 1.08, -rx * 0.62 + dorsalWave, -ry * 1.38]
-    ]);
-    ctx.fillStyle = makeFinGrad(0, ry * 0.5, 0, ry * 1.55);
-    ctx.beginPath();
-    ctx.moveTo(rx * 0.04, ry * 0.66);
-    ctx.bezierCurveTo(-rx * 0.16 - dorsalWave, ry * 1.58, -rx * 0.82 - dorsalWave, ry * 1.52, -rx * 0.84, ry * 0.26);
-    ctx.closePath(); ctx.fill(); ctx.stroke();
-    drawFinRays([
-      [-rx * 0.08, ry * 0.64, -rx * 0.24 - dorsalWave * 0.6, ry * 1.12, -rx * 0.48 - dorsalWave, ry * 1.40],
-      [-rx * 0.32, ry * 0.56, -rx * 0.46 - dorsalWave * 0.6, ry * 1.02, -rx * 0.68 - dorsalWave, ry * 1.28]
-    ]);
-  } else if (ht === "manta") {
-    ctx.beginPath();
-    ctx.moveTo(rx * 0.34, -ry * 0.36);
-    ctx.quadraticCurveTo(-rx * 0.06, -ry * 1.85 + finWave * ry, -rx * 0.64, -ry * 1.12);
-    ctx.quadraticCurveTo(-rx * 0.26, -ry * 0.54, -rx * 0.54, -ry * 0.26);
-    ctx.closePath(); ctx.fill(); ctx.stroke();
-  } else if (ht !== "whale" && ht !== "puffer") {
-    const dBoost = 1 + Math.max(0, evoStage) * 0.12;
-    ctx.beginPath();
-    ctx.moveTo(rx * 0.28, -ry * 0.66);
-    ctx.quadraticCurveTo(-rx * 0.08 + dorsalWave, -ry * 1.38 * dBoost, -rx * 0.58 + dorsalWave, -ry * 1.04 * dBoost);
-    ctx.quadraticCurveTo(-rx * 0.42, -ry * 0.60, -rx * 0.56, -ry * 0.44);
-    ctx.closePath(); ctx.fill(); ctx.stroke();
-    drawFinRays([
-      [rx * 0.08, -ry * 0.66, -rx * 0.04 + dorsalWave * 0.5, -ry * 0.98 * dBoost, -rx * 0.18 + dorsalWave, -ry * 1.20 * dBoost],
-      [-rx * 0.16, -ry * 0.62, -rx * 0.26 + dorsalWave * 0.5, -ry * 0.90 * dBoost, -rx * 0.42 + dorsalWave, -ry * 1.06 * dBoost]
-    ]);
-    ctx.fillStyle = makeFinGrad(0, ry * 0.5, 0, ry * 1.25);
-    ctx.beginPath();
-    ctx.moveTo(-rx * 0.08, ry * 0.70);
-    ctx.quadraticCurveTo(-rx * 0.32 - dorsalWave, ry * 1.24 * dBoost, -rx * 0.62 - dorsalWave, ry * 0.90 * dBoost);
-    ctx.lineTo(-rx * 0.50, ry * 0.46);
-    ctx.closePath(); ctx.fill(); ctx.stroke();
-  }
-  ctx.restore();
-
-  // 5. PHÁ BỎ KHUÔN ĐUÔI DÙNG CHUNG — 7 DÁNG ĐUÔI RIÊNG NỐI LIỀN MẠCH TỪ CUỐNG ĐUÔI + BÁN TRONG SUỐT + TIA XƯƠNG VÂY!
-  ctx.save();
-  ctx.translate(-rx * 0.96, 0);
-  ctx.rotate(tailWag);
-  ctx.globalAlpha = (ht === "whale" || ht === "dolphin" || ht === "shark") ? 0.94 : 0.80;
-  const tW = rx * (ht === "betta_cyan" || ht === "betta_ruby" || ht === "goldfish" ? 1.02 : (ht === "puffer" ? 0.46 : 0.78)) * (1 + Math.max(0, evoStage) * 0.07);
-  const tH = ry * (ht === "betta_cyan" || ht === "betta_ruby" || ht === "goldfish" ? 1.34 : (ht === "puffer" ? 0.58 : 0.98)) * (1 + Math.max(0, evoStage) * 0.07);
-  const tailGrad = ctx.createLinearGradient(0, 0, -tW, 0);
-  tailGrad.addColorStop(0, pgd.primary);
-  tailGrad.addColorStop(0.45, finCol);
-  tailGrad.addColorStop(1, shadeHex(finCol, 72));
-  ctx.fillStyle = tailGrad;
-  ctx.strokeStyle = finOutline;
-  ctx.lineWidth = 1.45;
-
-  if (ht === "shark") {
-    // 1. Đuôi Cá Mập: lưỡi liềm nhọn khỏe bất đối xứng (thùy trên vươn cao sắc bén)
-    ctx.beginPath();
-    ctx.moveTo(rx * 0.08, -ry * 0.11);
-    ctx.bezierCurveTo(-tW * 0.38, -tH * 0.42, -tW * 0.72, -tH * 0.92 + tailTipWave * 0.5, -tW * 1.15, -tH * 1.24 + tailTipWave);
-    ctx.bezierCurveTo(-tW * 0.82, -tH * 0.42, -tW * 0.52, -tH * 0.05, -tW * 0.48, 0);
-    ctx.bezierCurveTo(-tW * 0.56, tH * 0.28, -tW * 0.72, tH * 0.68, -tW * 0.84, tH * 0.88 + tailTipWave * 0.6);
-    ctx.bezierCurveTo(-tW * 0.42, tH * 0.58, -tW * 0.18, tH * 0.20, rx * 0.08, ry * 0.11);
-    ctx.closePath(); ctx.fill(); ctx.stroke();
-  } else if (ht === "betta_cyan" || ht === "betta_ruby" || ht === "goldfish") {
-    // 2. Đuôi Cá Betta / Cá Vàng: đuôi voan rủ mềm mại nhiều nếp gấp sóng + nhiều tia xương vây!
-    ctx.beginPath();
-    ctx.moveTo(rx * 0.06, -ry * 0.12);
-    ctx.bezierCurveTo(-tW * 0.25, -tH * 1.15 + tailTipWave * 0.4, -tW * 0.88, -tH * 1.28 + tailTipWave, -tW * 1.06, -tH * 0.52 + tailTipWave);
-    ctx.quadraticCurveTo(-tW * 0.92, -tH * 0.15 + tailTipWave * 0.6, -tW * 1.12, tailTipWave * 0.5);
-    ctx.quadraticCurveTo(-tW * 0.92, tH * 0.15 + tailTipWave * 0.6, -tW * 1.06, tH * 0.52 + tailTipWave);
-    ctx.bezierCurveTo(-tW * 0.88, tH * 1.28 + tailTipWave, -tW * 0.25, tH * 1.15 + tailTipWave * 0.4, rx * 0.06, ry * 0.12);
-    ctx.closePath(); ctx.fill(); ctx.stroke();
-    drawFinRays([
-      [0, -ry * 0.06, -tW * 0.48, -tH * 0.68 + tailTipWave * 0.4, -tW * 0.96, -tH * 0.78 + tailTipWave * 0.8],
-      [0, -ry * 0.02, -tW * 0.52, -tH * 0.25 + tailTipWave * 0.3, -tW * 1.02, -tH * 0.24 + tailTipWave * 0.6],
-      [0, ry * 0.02,  -tW * 0.52, tH * 0.25 + tailTipWave * 0.3,  -tW * 1.02, tH * 0.24 + tailTipWave * 0.6],
-      [0, ry * 0.06,  -tW * 0.48, tH * 0.68 + tailTipWave * 0.4,  -tW * 0.96, tH * 0.78 + tailTipWave * 0.8]
-    ]);
-  } else if (ht === "whale" || ht === "dolphin") {
-    // 3. Đuôi Cá Voi / Cá Heo: đuôi ngang (fluke) 2 cánh rộng bo tròn khỏe khoắn có rãnh giữa!
-    ctx.beginPath();
-    ctx.moveTo(rx * 0.08, -ry * 0.11);
-    ctx.bezierCurveTo(-tW * 0.28, -tH * 0.18, -tW * 0.48, -tH * 0.95, -tW * 0.88, -tH * 0.92 + tailTipWave * 0.7);
-    ctx.bezierCurveTo(-tW * 0.72, -tH * 0.35, -tW * 0.56, -tH * 0.08, -tW * 0.46, 0);
-    ctx.bezierCurveTo(-tW * 0.56, tH * 0.08, -tW * 0.72, tH * 0.35, -tW * 0.88, tH * 0.92 + tailTipWave * 0.7);
-    ctx.bezierCurveTo(-tW * 0.48, tH * 0.95, -tW * 0.28, tH * 0.18, rx * 0.08, ry * 0.11);
-    ctx.closePath(); ctx.fill(); ctx.stroke();
-  } else if (ht === "puffer") {
-    // 4. Đuôi Cá Nóc: đuôi nhỏ tròn xinh kiểu mái chèo mini!
-    ctx.beginPath();
-    ctx.moveTo(rx * 0.06, -ry * 0.13);
-    ctx.bezierCurveTo(-tW * 0.55, -tH * 0.95 + tailTipWave * 0.4, -tW * 1.18, -tH * 0.78 + tailTipWave * 0.6, -tW * 1.15, tailTipWave * 0.4);
-    ctx.bezierCurveTo(-tW * 1.18, tH * 0.78 + tailTipWave * 0.6, -tW * 0.55, tH * 0.95 + tailTipWave * 0.4, rx * 0.06, ry * 0.13);
-    ctx.closePath(); ctx.fill(); ctx.stroke();
-    drawFinRays([
-      [0, 0, -tW * 0.55, -tH * 0.35, -tW * 0.98, -tH * 0.42 + tailTipWave * 0.4],
-      [0, 0, -tW * 0.55, tH * 0.35, -tW * 0.98, tH * 0.42 + tailTipWave * 0.4]
-    ]);
-  } else if (ht === "angel") {
-    // 5. Đuôi Cá Thiên Thần: đuôi đàn lia (lyre tail) có 2 chóp dài thướt tha!
-    ctx.beginPath();
-    ctx.moveTo(rx * 0.06, -ry * 0.12);
-    ctx.bezierCurveTo(-tW * 0.35, -tH * 0.62, -tW * 0.72, -tH * 1.12, -tW * 1.18, -tH * 1.08 + tailTipWave);
-    ctx.bezierCurveTo(-tW * 0.68, -tH * 0.48, -tW * 0.56, 0, -tW * 0.68, tH * 0.48);
-    ctx.bezierCurveTo(-tW * 0.85, tH * 0.82, -tW * 1.02, tH * 1.05, -tW * 1.18, tH * 1.08 + tailTipWave);
-    ctx.bezierCurveTo(-tW * 0.72, tH * 1.12, -tW * 0.35, tH * 0.62, rx * 0.06, ry * 0.12);
-    ctx.closePath(); ctx.fill(); ctx.stroke();
-    drawFinRays([
-      [0, -ry * 0.05, -tW * 0.50, -tH * 0.55, -tW * 1.02, -tH * 0.92 + tailTipWave * 0.8],
-      [0, ry * 0.05,  -tW * 0.50, tH * 0.55,  -tW * 1.02, tH * 0.92 + tailTipWave * 0.8]
-    ]);
-  } else if (ht === "manta") {
-    // 6. Đuôi Cá Đuối: đuôi roi mảnh dài thuôn nhọn dần
-    ctx.strokeStyle = bodyOutline; ctx.lineWidth = Math.max(2.6, fishR * 0.22); ctx.lineCap = "round";
-    ctx.beginPath(); ctx.moveTo(rx * 0.05, 0); ctx.quadraticCurveTo(-tW * 0.72, tailTipWave, -tW * 1.42, -tailTipWave * 0.7); ctx.stroke();
-    ctx.strokeStyle = finCol; ctx.lineWidth = Math.max(1.4, fishR * 0.12);
-    ctx.beginPath(); ctx.moveTo(rx * 0.05, 0); ctx.quadraticCurveTo(-tW * 0.72, tailTipWave, -tW * 1.42, -tailTipWave * 0.7); ctx.stroke();
-  } else {
-    // 7. Đuôi Koi / Nemo / Cá Rồng / Cá Đèn Lồng: nối liền mạch mượt từ cuống đuôi, bo tròn tự nhiên + tia xương vây!
-    ctx.beginPath();
-    ctx.moveTo(rx * 0.08, -ry * 0.12);
-    ctx.bezierCurveTo(-tW * 0.30, -tH * 0.52, -tW * 0.76, -tH * 1.04 + tailTipWave * 0.4, -tW * 0.96, -tH * 0.82 + tailTipWave);
-    ctx.bezierCurveTo(-tW * 0.78, -tH * 0.26, -tW * 0.58, 0, -tW * 0.78, tH * 0.26);
-    ctx.bezierCurveTo(-tW * 0.92, tH * 0.62, -tW * 0.98, tH * 0.88, -tW * 0.96, tH * 0.82 + tailTipWave);
-    ctx.bezierCurveTo(-tW * 0.76, tH * 1.04 + tailTipWave * 0.4, -tW * 0.30, tH * 0.52, rx * 0.08, ry * 0.12);
-    ctx.closePath(); ctx.fill(); ctx.stroke();
-    drawFinRays([
-      [0, -ry * 0.05, -tW * 0.45, -tH * 0.42, -tW * 0.84, -tH * 0.66 + tailTipWave * 0.7],
-      [0, 0,          -tW * 0.42, tailTipWave * 0.15, -tW * 0.68, tailTipWave * 0.3],
-      [0, ry * 0.05,  -tW * 0.45, tH * 0.42,  -tW * 0.84, tH * 0.66 + tailTipWave * 0.7]
-    ]);
-  }
-  ctx.restore();
-
-  // 6. THÂN CÁ GLOSSY 2D 3D-GRADIENT (Sống lưng đậm -> Thân rực -> Bụng sáng kem + Vệt bóng vòng cung ướt nước!)
-  ctx.save();
-  traceSideFishBody();
-  const bodyLinGrad = ctx.createLinearGradient(0, -ry, 0, ry);
-  bodyLinGrad.addColorStop(0, bodyDark);
-  bodyLinGrad.addColorStop(0.32, pgd.primary);
-  bodyLinGrad.addColorStop(0.70, bodyLight);
-  bodyLinGrad.addColorStop(1, "#fffaf0");
-  ctx.fillStyle = bodyLinGrad;
-  ctx.fill();
-
-  const bodyRadGrad = ctx.createRadialGradient(rx * 0.20, -ry * 0.36, ry * 0.08, rx * 0.05, -ry * 0.04, rx * 1.08);
-  bodyRadGrad.addColorStop(0, "rgba(255, 255, 255, 0.44)");
-  bodyRadGrad.addColorStop(0.36, "rgba(255, 255, 255, 0.10)");
-  bodyRadGrad.addColorStop(0.78, "rgba(0, 0, 0, 0)");
-  bodyRadGrad.addColorStop(1, "rgba(6, 16, 32, 0.30)");
-  ctx.fillStyle = bodyRadGrad;
-  ctx.fill();
-
-  // Clip hoa văn đặc trưng bên trong thân cá
-  ctx.save();
-  ctx.clip();
-  // Bụng sáng trắng/kem + phản chiếu ánh nước xanh dưới bụng
-  const bellyGrad = ctx.createLinearGradient(0, ry * 0.10, 0, ry * 1.06);
-  bellyGrad.addColorStop(0, "rgba(255, 252, 240, 0)");
-  bellyGrad.addColorStop(0.42, (ht === "shark" || ht === "whale" || ht === "dolphin") ? "rgba(255, 255, 255, 0.95)" : "rgba(255, 251, 238, 0.74)");
-  bellyGrad.addColorStop(1, "rgba(186, 230, 253, 0.44)");
-  ctx.fillStyle = bellyGrad;
-  ctx.beginPath();
-  ctx.ellipse(rx * 0.06, ry * 0.74, rx * 0.96, ry * 0.58, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  if (skin === "fish_clown") {
-    [0.34, -0.08, -0.56].forEach(bx => {
-      ctx.fillStyle = "#1c1917";
-      ctx.fillRect(rx * bx - rx * 0.12, -ry * 1.3, rx * 0.24, ry * 2.6);
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(rx * bx - rx * 0.08, -ry * 1.3, rx * 0.16, ry * 2.6);
-    });
-  } else if (skin === "fish_koi_red") {
-    ctx.fillStyle = "#ef4444";
-    ctx.beginPath(); ctx.ellipse(rx * 0.36, -ry * 0.32, rx * 0.30, ry * 0.42, 0.2, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.ellipse(-rx * 0.18, -ry * 0.25, rx * 0.36, ry * 0.52, -0.15, 0, Math.PI * 2); ctx.fill();
-  } else if (skin === "fish_koi_gold" || skin === "fish_arowana") {
-    ctx.strokeStyle = skin === "fish_arowana" ? "rgba(254, 240, 138, 0.72)" : "rgba(161, 72, 8, 0.38)";
-    ctx.lineWidth = 1.15;
-    for (let sx = 0.24; sx >= -0.58; sx -= 0.22) {
-      [-0.32, 0.06].forEach(sy => {
-        ctx.beginPath(); ctx.arc(rx * sx, ry * sy, ry * 0.24, -Math.PI * 0.5, Math.PI * 0.5); ctx.stroke();
-      });
-    }
-  } else if (skin === "fish_shark") {
-    // 5 KHE MANG CÁ MẬP SẮC NÉT SONG SONG!
-    ctx.strokeStyle = "#1e293b"; ctx.lineWidth = 1.35; ctx.lineCap = "round";
-    [0.24, 0.15, 0.06, -0.03, -0.12].forEach(gx => {
-      ctx.beginPath(); ctx.moveTo(rx * gx, -ry * 0.20); ctx.lineTo(rx * (gx - 0.05), ry * 0.26); ctx.stroke();
-    });
-  } else if (skin === "fish_whale") {
-    ctx.strokeStyle = "rgba(30, 64, 175, 0.30)"; ctx.lineWidth = 1.2;
-    [0.42, 0.62, 0.80].forEach(gy => {
-      ctx.beginPath(); ctx.moveTo(rx * 0.72, ry * gy); ctx.lineTo(-rx * 0.32, ry * gy); ctx.stroke();
-    });
-  } else if (skin === "fish_angel") {
-    const bh = (timeSec * 55) % 360;
-    [0.26, -0.06, -0.38].forEach((bx, idx) => {
-      ctx.fillStyle = `hsla(${(bh + idx * 70) % 360}, 86%, 60%, 0.56)`;
-      ctx.fillRect(rx * bx - rx * 0.10, -ry * 1.3, rx * 0.20, ry * 2.6);
-    });
-  } else if (skin === "fish_puffer") {
-    // Họa tiết chấm bi ấm tự nhiên trên lưng Cá Nóc
-    ctx.fillStyle = "rgba(161, 72, 8, 0.42)";
-    [[0.22, -0.44, 0.16], [-0.14, -0.52, 0.19], [-0.48, -0.22, 0.17], [-0.04, -0.10, 0.14], [-0.34, 0.12, 0.13], [0.16, 0.02, 0.12]].forEach(([sx, sy, sr]) => {
-      ctx.beginPath(); ctx.arc(rx * sx, ry * sy, ry * sr, 0, Math.PI * 2); ctx.fill();
-    });
-  } else if (skin === "fish_manta" || skin === "fish_angler") {
-    ctx.fillStyle = "#fef08a";
-    [[0.15, -0.32], [-0.15, -0.22], [-0.42, -0.12], [0.02, 0.05]].forEach(([sx, sy]) => {
-      ctx.beginPath(); ctx.arc(rx * sx, ry * sy, Math.max(1.4, fishR * 0.12), 0, Math.PI * 2); ctx.fill();
-    });
-  }
-
-  // Vệt sáng bóng vòng cung mờ dọc phía trên thân (Glossy 2D Specular Arc — mọng và ướt nước như Feeding Frenzy!)
-  const specGrad = ctx.createLinearGradient(0, -ry * 0.85, 0, -ry * 0.18);
-  specGrad.addColorStop(0, "rgba(255, 255, 255, 0.72)");
-  specGrad.addColorStop(0.55, "rgba(255, 255, 255, 0.24)");
-  specGrad.addColorStop(1, "rgba(255, 255, 255, 0)");
-  ctx.strokeStyle = specGrad;
-  ctx.lineWidth = Math.max(2.6, ry * 0.26);
-  ctx.lineCap = "round";
-  ctx.beginPath();
-  ctx.moveTo(rx * 0.56, -ry * 0.42);
-  ctx.quadraticCurveTo(rx * 0.04, -ry * 0.72, -rx * 0.52, -ry * 0.34);
-  ctx.stroke();
-  ctx.restore(); // end clip
-
-  // VIỀN TỐI MẢNH CÙNG TÔNG MÀU THÂN (1.6px - 1.9px — ĐÃ BỎ HOÀN TOÀN VIỀN TRẮNG THÔ!)
-  traceSideFishBody();
-  ctx.strokeStyle = isSlowed ? "#0369a1" : bodyOutline;
-  ctx.lineWidth = outlineWidth;
-  ctx.stroke();
-  ctx.restore();
-
-  // 7. VÂY NGỰC BÊN HÔNG BÁN TRONG SUỐT (globalAlpha 0.78) + TIA XƯƠNG VÂY MẢNH!
-  ctx.save();
-  ctx.translate(rx * 0.08, ry * 0.24);
-  ctx.rotate(finWave);
-  ctx.globalAlpha = 0.78;
-  ctx.fillStyle = makeFinGrad(0, 0, -rx * 0.52, ry * 0.46);
-  ctx.strokeStyle = finOutline;
-  ctx.lineWidth = 1.15;
-  ctx.beginPath();
-  ctx.moveTo(0, 0);
-  ctx.quadraticCurveTo(-rx * 0.26, ry * 0.58, -rx * 0.54, ry * 0.34);
-  ctx.quadraticCurveTo(-rx * 0.32, ry * 0.05, 0, 0);
-  ctx.closePath(); ctx.fill(); ctx.stroke();
-  drawFinRays([
-    [-rx * 0.04, ry * 0.05, -rx * 0.22, ry * 0.26, -rx * 0.44, ry * 0.32],
-    [-rx * 0.06, ry * 0.08, -rx * 0.18, ry * 0.34, -rx * 0.32, ry * 0.42]
-  ]);
-  ctx.restore();
-
-  // 8. PHỤ KIỆN GIẢI PHẪU ĐẶC TRƯNG (Gai nón Cá Nóc, Cần đèn phát sáng shadowBlur Cá Đèn Lồng, Tia nước Cá Voi, Râu ngắn Koi)
-  if (ht === "angler") {
-    // Cần câu đèn lồng phát sáng rực rỡ với shadowBlur!
-    const ls = Math.sin(timeSec * 6) * ry * 0.16;
-    ctx.strokeStyle = "#94a3b8"; ctx.lineWidth = 1.8; ctx.lineCap = "round";
-    ctx.beginPath();
-    ctx.moveTo(rx * 0.40, -ry * 0.68);
-    ctx.quadraticCurveTo(rx * 1.08, -ry * 1.22 + ls, rx * 1.36, -ry * 0.22 + ls);
-    ctx.stroke();
-    ctx.save();
-    ctx.shadowColor = "#fde047";
-    ctx.shadowBlur = 14;
-    const lampGrad = ctx.createRadialGradient(rx * 1.38, -ry * 0.18 + ls, 1, rx * 1.38, -ry * 0.18 + ls, fishR * 0.36);
-    lampGrad.addColorStop(0, "#ffffff");
-    lampGrad.addColorStop(0.45, "#fef08a");
-    lampGrad.addColorStop(1, "rgba(250, 204, 21, 0)");
-    ctx.fillStyle = lampGrad;
-    ctx.beginPath(); ctx.arc(rx * 1.38, -ry * 0.18 + ls, fishR * 0.36, 0, Math.PI * 2); ctx.fill();
-    ctx.shadowBlur = 0;
-    ctx.restore();
-  } else if (ht === "puffer") {
-    // Gai hình nón nhỏ mọc tự nhiên tỏa quanh thân Cá Nóc!
-    ctx.fillStyle = "#fef3c7";
-    ctx.strokeStyle = bodyOutline; ctx.lineWidth = 0.95;
-    for (let k = 0; k < 10; k++) {
-      const a = (k * Math.PI * 2) / 10;
-      if (Math.abs(a - Math.PI) < 0.35 || Math.abs(a) < 0.28) continue; // chừa chỗ cho miệng và đuôi
-      const bx = Math.cos(a) * rx * 0.94, by = Math.sin(a) * ry * 0.94;
-      const tx = Math.cos(a) * rx * 1.18, ty = Math.sin(a) * ry * 1.18;
-      const px = -Math.sin(a) * fishR * 0.09, py = Math.cos(a) * fishR * 0.09;
-      ctx.beginPath();
-      ctx.moveTo(bx + px, by + py); ctx.lineTo(tx, ty); ctx.lineTo(bx - px, by - py);
-      ctx.closePath(); ctx.fill(); ctx.stroke();
-    }
-  } else if (ht === "whale") {
-    const sp = 0.72 + 0.28 * Math.sin(timeSec * 6.5);
-    ctx.strokeStyle = "#bae6fd"; ctx.lineWidth = 1.8; ctx.lineCap = "round";
-    ctx.beginPath();
-    ctx.moveTo(rx * 0.25, -ry * 0.92);
-    ctx.quadraticCurveTo(rx * 0.22, -ry * (1.42 * sp), rx * 0.02, -ry * (1.58 * sp));
-    ctx.moveTo(rx * 0.25, -ry * 0.92);
-    ctx.quadraticCurveTo(rx * 0.32, -ry * (1.42 * sp), rx * 0.52, -ry * (1.54 * sp));
-    ctx.stroke();
-  } else if (ht === "koi_red" || ht === "koi_gold" || ht === "arowana") {
-    ctx.strokeStyle = bodyOutline; ctx.lineWidth = 1.4; ctx.lineCap = "round";
-    ctx.beginPath();
-    ctx.moveTo(rx * 0.88, ry * 0.22);
-    ctx.quadraticCurveTo(rx * 1.06, ry * 0.40, rx * 0.94, ry * 0.54);
-    ctx.stroke();
-  }
-
-  // 9. MIỆNG CÁ ĐẶC TRƯNG (Cá Mập răng ziczac sắc nét, Cá Nóc chu môi, Miệng há đớp CHOMP!)
-  ctx.save();
-  const mouthX = ht === "dolphin" ? rx * 0.88 : rx * 0.80;
-  const mouthY = ht === "shark" ? ry * 0.30 : ry * 0.22;
-  if (ht === "shark") {
-    // Hàm răng trắng ziczac rõ nét của Cá Mập (mở rộng hơn khi CHOMP!)
-    const openH = ry * (0.20 + chompOpen * 0.26);
-    ctx.fillStyle = "#7f1d1d";
-    ctx.strokeStyle = bodyOutline; ctx.lineWidth = 1.3;
-    ctx.beginPath();
-    ctx.moveTo(rx * 0.44, mouthY - openH * 0.15);
-    ctx.quadraticCurveTo(rx * 0.74, mouthY + openH * 1.15, rx * 0.98, mouthY - openH * 0.25);
-    ctx.quadraticCurveTo(rx * 0.72, mouthY - openH * 0.45, rx * 0.44, mouthY - openH * 0.15);
-    ctx.closePath(); ctx.fill(); ctx.stroke();
-    // Hàng răng ziczac trắng sắc nhọn
-    ctx.fillStyle = "#ffffff";
-    ctx.beginPath();
-    ctx.moveTo(rx * 0.50, mouthY - openH * 0.22);
-    for (let ti = 0; ti < 4; ti++) {
-      const t0 = rx * (0.50 + ti * 0.11);
-      ctx.lineTo(t0 + rx * 0.055, mouthY + openH * 0.38);
-      ctx.lineTo(t0 + rx * 0.11, mouthY - openH * 0.22);
-    }
-    ctx.closePath(); ctx.fill();
-  } else if (chompOpen > 0.12) {
-    const openH = ry * (0.26 + chompOpen * 0.26);
-    ctx.fillStyle = "#881337";
-    ctx.strokeStyle = bodyOutline; ctx.lineWidth = 1.2;
-    ctx.beginPath();
-    ctx.ellipse(mouthX, mouthY, rx * 0.20, openH, 0.12, 0, Math.PI * 2);
-    ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#fb7185";
-    ctx.beginPath();
-    ctx.ellipse(mouthX - rx * 0.04, mouthY + openH * 0.32, rx * 0.10, openH * 0.34, 0, 0, Math.PI * 2);
-    ctx.fill();
-    if (ht === "angler") {
-      ctx.fillStyle = "#ffffff";
-      [-0.08, 0, 0.08].forEach(dx => {
-        ctx.beginPath();
-        ctx.moveTo(mouthX + rx * dx - 2.0, mouthY + openH * 0.65);
-        ctx.lineTo(mouthX + rx * dx, mouthY + openH * 0.05);
-        ctx.lineTo(mouthX + rx * dx + 2.0, mouthY + openH * 0.65);
-        ctx.closePath(); ctx.fill();
-      });
-    }
-  } else {
-    ctx.strokeStyle = bodyOutline; ctx.lineWidth = 1.45; ctx.lineCap = "round";
-    if (ht === "puffer") {
-      ctx.fillStyle = "#fb7185";
-      ctx.beginPath(); ctx.arc(mouthX + rx * 0.08, mouthY, ry * 0.12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    } else {
-      ctx.beginPath();
-      ctx.arc(mouthX - rx * 0.06, mouthY - ry * 0.05, ry * 0.20, 0.18, Math.PI * 0.72);
-      ctx.stroke();
-    }
-  }
-  ctx.restore();
-
-  // 10. MẮT CÓ HỒN: HỐC MẮT CÓ ĐỘ SÂU + ĐỒNG TỬ TO ĐEN BÓNG + 2 ĐỐM PHẢN SÁNG TRẮNG + MÍ MẮT BIỂU CẢM!
-  const eyeX = rx * (ht === "dolphin" ? 0.44 : 0.48);
-  const eyeY = -ry * 0.22;
-  const eyeR = Math.max(3.8, ry * (ht === "puffer" || ht === "clown" || ht === "goldfish" ? 0.37 : 0.31));
-  const blink = !isDizzy && mood !== "panic" && (Math.sin(timeSec * 1.9 + phaseSeed) > 0.965);
-
-  // Hốc mắt có độ sâu (bóng tối mềm bao quanh hốc mắt)
-  ctx.fillStyle = "rgba(15, 23, 42, 0.24)";
-  ctx.beginPath(); ctx.ellipse(eyeX - eyeR * 0.08, eyeY + eyeR * 0.08, eyeR * 1.18, eyeR * 1.14, 0, 0, Math.PI * 2); ctx.fill();
-
-  // Má hồng nhẹ dưới mắt
-  ctx.fillStyle = "rgba(255, 110, 165, 0.36)";
-  ctx.beginPath();
-  ctx.ellipse(eyeX - eyeR * 0.25, eyeY + eyeR * 1.16, eyeR * 0.62, eyeR * 0.32, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  if (isDizzy) {
-    ctx.fillStyle = "#f3e8ff"; ctx.strokeStyle = "#7e22ce"; ctx.lineWidth = 1.4;
-    ctx.beginPath(); ctx.arc(eyeX, eyeY, eyeR, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.beginPath(); ctx.arc(eyeX, eyeY, eyeR * 0.48, 0, Math.PI * 1.6); ctx.stroke();
-  } else if (blink || mood === "happy") {
-    ctx.strokeStyle = bodyOutline; ctx.lineWidth = 2.0; ctx.lineCap = "round";
-    ctx.beginPath(); ctx.arc(eyeX, eyeY + eyeR * 0.2, eyeR * 0.72, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
-  } else {
-    const panicScale = mood === "panic" ? 1.16 : 1.0;
-    const er = eyeR * panicScale;
-    const scleraGrad = ctx.createRadialGradient(eyeX - er * 0.24, eyeY - er * 0.24, er * 0.1, eyeX, eyeY, er);
-    scleraGrad.addColorStop(0, "#ffffff");
-    scleraGrad.addColorStop(0.72, "#f1f5f9");
-    scleraGrad.addColorStop(1, "#cbd5e1");
-    ctx.fillStyle = scleraGrad;
-    ctx.strokeStyle = bodyOutline; ctx.lineWidth = 1.4;
-    ctx.beginPath(); ctx.arc(eyeX, eyeY, er, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-
-    // Mống mắt gradient 2 tông sâu
-    const irisBase = (ht === "shark" || ht === "angler") ? "#f59e0b"
-                   : (ht === "koi_red" || ht === "clown" || ht === "goldfish") ? "#0284c7"
-                   : "#059669";
-    const irisGrad = ctx.createLinearGradient(eyeX, eyeY - er * 0.65, eyeX, eyeY + er * 0.65);
-    irisGrad.addColorStop(0, shadeHex(irisBase, -38));
-    irisGrad.addColorStop(0.55, irisBase);
-    irisGrad.addColorStop(1, shadeHex(irisBase, 88));
-    ctx.fillStyle = irisGrad;
-    ctx.beginPath(); ctx.arc(eyeX + er * 0.18, eyeY, er * 0.72, 0, Math.PI * 2); ctx.fill();
-
-    // Đồng tử to đen bóng
-    const pupilR = mood === "panic" ? er * 0.30 : er * 0.48;
-    ctx.fillStyle = "#060910";
-    ctx.beginPath(); ctx.arc(eyeX + er * 0.22, eyeY, pupilR, 0, Math.PI * 2); ctx.fill();
-
-    // 2 đốm phản sáng trắng (1 to góc trên, 1 nhỏ góc dưới)
-    ctx.fillStyle = "#ffffff";
-    ctx.beginPath(); ctx.arc(eyeX + er * 0.34, eyeY - er * 0.30, er * 0.27, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(eyeX - er * 0.04, eyeY + er * 0.28, er * 0.12, 0, Math.PI * 2); ctx.fill();
-
-    // Mí mắt biểu cảm (Cá Mập & Cá Đèn Lồng hơi cau mày ngầu; cá con mắt tròn ngây thơ!)
-    if (ht === "shark" || ht === "angler") {
-      ctx.fillStyle = bodyDark;
-      ctx.strokeStyle = bodyOutline; ctx.lineWidth = 1.1;
-      ctx.beginPath();
-      ctx.moveTo(eyeX - er * 1.05, eyeY - er * 0.56);
-      ctx.lineTo(eyeX + er * 1.05, eyeY - er * 0.14);
-      ctx.lineTo(eyeX + er * 1.05, eyeY - er * 1.12);
-      ctx.lineTo(eyeX - er * 1.05, eyeY - er * 1.12);
-      ctx.closePath(); ctx.fill(); ctx.stroke();
-    } else {
-      // Mí trên cực mảnh dịu tạo nét ngây thơ
-      ctx.strokeStyle = bodyOutline; ctx.lineWidth = 1.25; ctx.lineCap = "round";
-      ctx.beginPath();
-      ctx.arc(eyeX, eyeY, er * 1.02, Math.PI * 1.12, Math.PI * 1.88);
-      ctx.stroke();
-    }
-  }
-
-  ctx.restore();
-}
-
 function drawTetSnake(segments, angle, pgd, isSpotlight, boostActive, timeSec, rankCrown = 0, rankPos = 7, isDizzy = false, isAngry = false, mood = "", eatPop = 0) {
   if (!segments.length) return;
   const evo = getEvolutionInfo(pgd);
@@ -5236,11 +4404,8 @@ function drawTetSnake(segments, angle, pgd, isSpotlight, boostActive, timeSec, r
     ctx.restore();
   }
 
-  // Toàn bộ 14 PGD hóa thân thành CÁ NGUYÊN KHỐI 3D-LITE (bỏ hẳn hình thái rắn dài — cấp càng cao cá càng to & ngầu!)
-  const isWholeFish = !pgd.isQlkv && !isCocoon && (pgd.skinId || "").startsWith("fish_");
-  if (isWholeFish) {
-    drawWholeRoyalFish(segments, angle, pgd, evo, evoStage, baseR, mScale, isSpotlight, boostActive, isSlowed, isDizzy, mood, timeSec, eatPop, rankCrown);
-  } else if (!isCocoon) {
+  // Tight subtle outer neon ribbon glow pass (+ compact Evolution Aura!) — thu hẹp gọn nét để lộ rõ chi tiết rắn!
+  if (!isCocoon) {
   ctx.save();
   ctx.beginPath();
   ctx.moveTo(segments[0].x, segments[0].y);
@@ -5262,10 +4427,10 @@ function drawTetSnake(segments, angle, pgd, isSpotlight, boostActive, timeSec, r
   // Xác định 1 trong 5 hệ tiến hóa (đồng bộ 100% từ thân lên đầu!)
   const _evoSkin = pgd.skinId || pgd.pattern || "";
   const _defaultEvoStyle =
-    (_evoSkin === "fish_shark" || _evoSkin === "fish_angler" || _evoSkin === "fish_betta_cyan") ? "mecha_cyber" :
-    (_evoSkin === "fish_koi_gold" || _evoSkin === "fish_arowana" || _evoSkin === "fish_whale") ? "imperial_cloud" :
-    (_evoSkin === "fish_koi_red" || _evoSkin === "fish_goldfish" || _evoSkin === "fish_dolphin") ? "blossom_spirit" :
-    (_evoSkin === "fish_manta" || _evoSkin === "fish_angel" || _evoSkin === "fish_puffer") ? "star_comet" :
+    (_evoSkin === "cyber_dragon" || _evoSkin === "ice_crystal" || _evoSkin === "prism_orbs") ? "mecha_cyber" :
+    (_evoSkin === "gold_coins" || _evoSkin === "red_envelope" || _evoSkin === "banh_chung") ? "imperial_cloud" :
+    (_evoSkin === "mai_branch" || _evoSkin === "dao_petal" || _evoSkin === "jade_ribbon") ? "blossom_spirit" :
+    (_evoSkin === "firework_star" || _evoSkin === "melon_slice") ? "star_comet" :
     "flame_phoenix";
   const _evoStyle = (typeof evoStyleOverrides === "object" && evoStyleOverrides[pgd.code]) || (typeof globalEvoStyle === "string" && globalEvoStyle) || _defaultEvoStyle;
 
@@ -5435,151 +4600,7 @@ function drawTetSnake(segments, angle, pgd, isSpotlight, boostActive, timeSec, r
     ctx.translate(tail.x, tail.y);
     ctx.rotate(tailAng + wag);
 
-    const isFishSkin = (pgd.skinId || "").startsWith("fish_");
-    if (isFishSkin) {
-      // 🐠 ĐUÔI CÁ 3D-LITE VẪY MỀM TRONG NƯỚC (5 dáng đuôi đặc trưng cho 14 loài cá!)
-      const ht = pgd.headType;
-      const finMain = pgd.secondary || pgd.primary;
-      const finBase = pgd.primary;
-      if (ht === "betta_cyan" || ht === "betta_ruby" || ht === "goldfish" || ht === "angel") {
-        // Đuôi voan / Halfmoon xòe rộng thướt tha như lụa
-        ctx.fillStyle = ht === "betta_cyan" ? "rgba(103, 232, 249, 0.72)"
-                      : ht === "betta_ruby" ? "rgba(251, 113, 133, 0.76)"
-                      : ht === "angel" ? "rgba(244, 114, 182, 0.68)"
-                      : "rgba(254, 205, 211, 0.76)";
-        ctx.strokeStyle = finMain; ctx.lineWidth = 1.2;
-        ctx.beginPath();
-        ctx.moveTo(0, 0);
-        ctx.bezierCurveTo(tr * 1.4, -tr * 1.8 + wag2, tr * 3.1, -tr * 2.1 + wag3, tr * 3.6, wag3 * 0.6);
-        ctx.bezierCurveTo(tr * 3.1, tr * 2.1 + wag3, tr * 1.4, tr * 1.8 + wag2, 0, 0);
-        ctx.closePath(); ctx.fill(); ctx.stroke();
-        // Nan vây lụa mềm
-        ctx.strokeStyle = "rgba(255, 255, 255, 0.45)"; ctx.lineWidth = 0.9;
-        [-0.75, -0.25, 0.25, 0.75].forEach(k => {
-          ctx.beginPath(); ctx.moveTo(tr * 0.2, 0);
-          ctx.quadraticCurveTo(tr * 1.8, k * tr * 1.1 + wag2 * 0.7, tr * 3.1, k * tr * 1.35 + wag3 * 0.7);
-          ctx.stroke();
-        });
-      } else if (ht === "whale" || ht === "dolphin") {
-        // Đuôi cá voi / cá heo xòe 2 cánh rộng khỏe khoắn
-        ctx.fillStyle = finBase; ctx.strokeStyle = finMain; ctx.lineWidth = 1.3;
-        ctx.beginPath();
-        ctx.moveTo(0, 0);
-        ctx.quadraticCurveTo(tr * 1.2, -tr * 1.6 + wag2, tr * 2.6, -tr * 2.0 + wag3);
-        ctx.quadraticCurveTo(tr * 1.6, wag2 * 0.5, tr * 2.6, tr * 2.0 + wag3);
-        ctx.quadraticCurveTo(tr * 1.2, tr * 1.6 + wag2, 0, 0);
-        ctx.closePath(); ctx.fill(); ctx.stroke();
-      } else if (ht === "shark") {
-        // Đuôi cá mập lưỡi liềm sắc nét
-        ctx.fillStyle = "#64748b"; ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 1.3;
-        ctx.beginPath();
-        ctx.moveTo(0, 0);
-        ctx.lineTo(tr * 3.0, -tr * 1.9 + wag3);
-        ctx.quadraticCurveTo(tr * 1.5, wag2 * 0.3, tr * 2.4, tr * 1.4 + wag3);
-        ctx.closePath(); ctx.fill(); ctx.stroke();
-      } else if (ht === "manta") {
-        // Đuôi roi cá đuối mảnh dài ánh tím ngân hà
-        ctx.strokeStyle = "#c084fc"; ctx.lineWidth = Math.max(1.8, tr * 0.36); ctx.lineCap = "round";
-        ctx.beginPath(); ctx.moveTo(0, 0);
-        ctx.bezierCurveTo(tr * 1.5, wag2 * 0.8, tr * 2.8, -wag2 * 0.6, tr * 4.2, wag3 * 0.8);
-        ctx.stroke();
-      } else {
-        // Đuôi quạt 2 thùy cá chép Koi / Cá Rồng / Cá Hề / Cá Nóc / Cá Đèn Lồng
-        ctx.fillStyle = ht === "koi_red" ? "rgba(239, 68, 68, 0.84)"
-                      : ht === "koi_gold" ? "rgba(250, 204, 21, 0.88)"
-                      : ht === "clown" ? "rgba(249, 115, 22, 0.9)"
-                      : finMain;
-        ctx.strokeStyle = "rgba(255, 255, 255, 0.62)"; ctx.lineWidth = 1.2;
-        ctx.beginPath();
-        ctx.moveTo(0, 0);
-        ctx.quadraticCurveTo(tr * 1.3, -tr * 1.45 + wag2, tr * 2.85, -tr * 1.55 + wag3);
-        ctx.quadraticCurveTo(tr * 1.75, wag2 * 0.4, tr * 2.85, tr * 1.55 + wag3);
-        ctx.quadraticCurveTo(tr * 1.3, tr * 1.45 + wag2, 0, 0);
-        ctx.closePath(); ctx.fill(); ctx.stroke();
-      }
-    } else if (pgd.headType === "rat") {
-      // 🐭 Đuôi chuột hồng mảnh dài uốn cong
-      ctx.strokeStyle = "#f472b6"; ctx.lineWidth = Math.max(1.8, tr * 0.34); ctx.lineCap = "round";
-      ctx.beginPath(); ctx.moveTo(0, 0); ctx.bezierCurveTo(tr * 1.3, wag2 * 0.9, tr * 2.4, -wag2 * 0.7, tr * 3.5, wag3 * 0.8); ctx.stroke();
-    } else if (pgd.headType === "ox") {
-      // 🐮 Đuôi trâu có chùm lông vàng nâu cuối đuôi
-      ctx.strokeStyle = "#78350f"; ctx.lineWidth = tr * 0.42; ctx.lineCap = "round";
-      ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(tr * 1.4, wag2 * 0.6, tr * 2.5, wag2 * 0.8); ctx.stroke();
-      ctx.fillStyle = "#fde047";
-      ctx.beginPath(); ctx.ellipse(tr * 2.8, wag2 * 0.8, tr * 0.65, tr * 0.38, 0.15, 0, Math.PI * 2); ctx.fill();
-    } else if (pgd.headType === "tiger") {
-      // 🐯 Đuôi hổ cam vằn đen dài uyển chuyển
-      ctx.strokeStyle = "#f97316"; ctx.lineWidth = tr * 0.68; ctx.lineCap = "round";
-      ctx.beginPath(); ctx.moveTo(0, 0); ctx.bezierCurveTo(tr * 1.2, wag2 * 0.8, tr * 2.3, -wag2 * 0.5, tr * 3.3, wag3 * 0.7); ctx.stroke();
-      ctx.strokeStyle = "#1c1917"; ctx.lineWidth = tr * 0.32;
-      [0.9, 1.8, 2.7].forEach(k => {
-        ctx.beginPath(); ctx.moveTo(tr * k, -tr * 0.32); ctx.lineTo(tr * k, tr * 0.32); ctx.stroke();
-      });
-    } else if (pgd.headType === "cat") {
-      // 🐱 Đuôi mèo cong mềm có chóp cam hồng
-      ctx.strokeStyle = "#fde68a"; ctx.lineWidth = tr * 0.66; ctx.lineCap = "round";
-      ctx.beginPath(); ctx.moveTo(0, 0); ctx.bezierCurveTo(tr * 1.2, wag2 * 0.7, tr * 2.2, -wag2 * 0.8, tr * 3.1, wag3 * 0.5); ctx.stroke();
-      ctx.fillStyle = "#f43f5e";
-      ctx.beginPath(); ctx.arc(tr * 3.1, wag3 * 0.5, tr * 0.36, 0, Math.PI * 2); ctx.fill();
-    } else if (pgd.headType === "snake") {
-      // 🐍 Đuôi rắn lục lạc vàng thuôn nhọn
-      ctx.fillStyle = "#10b981"; ctx.strokeStyle = "#fef08a"; ctx.lineWidth = 1.2;
-      ctx.beginPath(); ctx.moveTo(0, -tr * 0.55); ctx.lineTo(tr * 2.8, wag2 * 0.4); ctx.lineTo(0, tr * 0.55); ctx.closePath(); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = "#fde047";
-      ctx.beginPath(); ctx.arc(tr * 2.3, wag2 * 0.32, tr * 0.28, 0, Math.PI * 2); ctx.fill();
-    } else if (pgd.headType === "horse") {
-      // 🐴 Đuôi ngựa Xích Thố chùm lông vàng lửa tung bay
-      [-0.4, 0, 0.4].forEach((sp, idx) => {
-        ctx.strokeStyle = idx === 1 ? "#fde047" : "#f59e0b";
-        ctx.lineWidth = idx === 1 ? tr * 0.52 : tr * 0.38; ctx.lineCap = "round";
-        ctx.beginPath(); ctx.moveTo(0, sp * tr * 0.3);
-        ctx.quadraticCurveTo(tr * 1.8, wag2 + sp * tr * 0.8, tr * 3.5, wag3 + sp * tr * 1.1); ctx.stroke();
-      });
-    } else if (pgd.headType === "goat") {
-      // 🐐 Đuôi dê bông trắng nhỏ xíu vẫy vẫy
-      ctx.fillStyle = "#f8fafc"; ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 1.1;
-      ctx.beginPath(); ctx.arc(tr * 0.85, wag2 * 0.35, tr * 0.58, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.beginPath(); ctx.arc(tr * 1.35, wag2 * 0.45, tr * 0.42, 0, Math.PI * 2); ctx.fill();
-    } else if (pgd.headType === "monkey") {
-      // 🐵 Đuôi khỉ dài cuộn xoắn ở chóp
-      ctx.strokeStyle = "#b45309"; ctx.lineWidth = tr * 0.44; ctx.lineCap = "round";
-      ctx.beginPath(); ctx.moveTo(0, 0); ctx.bezierCurveTo(tr * 1.5, wag2 * 0.8, tr * 2.6, -wag2 * 0.8, tr * 3.2, wag3 * 0.5); ctx.stroke();
-      ctx.strokeStyle = "#fde68a"; ctx.lineWidth = tr * 0.24;
-      ctx.beginPath(); ctx.arc(tr * 3.2, wag3 * 0.5, tr * 0.42, 0, Math.PI * 1.6); ctx.stroke();
-    } else if (pgd.headType === "rooster") {
-      // 🐓 Bộ lông đuôi gà trống cong 3 màu (đỏ - vàng - xanh ngọc)
-      [
-        { col: "#ef4444", sp: -0.55, len: 3.4 },
-        { col: "#facc15", sp: 0, len: 3.8 },
-        { col: "#10b981", sp: 0.55, len: 3.3 }
-      ].forEach(ft => {
-        ctx.strokeStyle = ft.col; ctx.lineWidth = tr * 0.52; ctx.lineCap = "round";
-        ctx.beginPath(); ctx.moveTo(0, ft.sp * tr * 0.35);
-        ctx.quadraticCurveTo(tr * 1.8, wag2 + ft.sp * tr * 1.2, tr * ft.len, wag3 + ft.sp * tr * 0.9); ctx.stroke();
-      });
-    } else if (pgd.headType === "dog") {
-      // 🐶 Đuôi cún vàng bông xù vẫy tít
-      ctx.fillStyle = "#eab308"; ctx.strokeStyle = "#fef08a"; ctx.lineWidth = 1.2;
-      ctx.beginPath(); ctx.ellipse(tr * 1.25, wag2 * 0.65, tr * 1.15, tr * 0.52, wag * 1.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    } else if (pgd.headType === "pig") {
-      // 🐷 Đuôi heo hồng xoắn lò xo cực cute
-      ctx.strokeStyle = "#ec4899"; ctx.lineWidth = Math.max(1.8, tr * 0.34); ctx.lineCap = "round";
-      ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.bezierCurveTo(tr * 0.9, -tr * 0.85, tr * 1.4, tr * 0.85, tr * 0.75, tr * 0.45);
-      ctx.bezierCurveTo(tr * 0.45, -tr * 0.35, tr * 1.75, -tr * 0.75, tr * 2.1, wag2 * 0.4);
-      ctx.stroke();
-    } else if (pgd.headType === "turtle") {
-      // 🐢 Đuôi rùa tam giác xanh nhỏ xinh
-      ctx.fillStyle = "#22c55e"; ctx.strokeStyle = "#facc15"; ctx.lineWidth = 1.1;
-      ctx.beginPath(); ctx.moveTo(0, -tr * 0.45); ctx.lineTo(tr * 1.45, wag2 * 0.3); ctx.lineTo(0, tr * 0.45); ctx.closePath(); ctx.fill(); ctx.stroke();
-    } else if (pgd.headType === "rabbit") {
-      // 🐰 Cục bông đuôi thỏ tròn trắng muốt (cotton tail) siêu cưng!
-      ctx.fillStyle = "#ffffff"; ctx.strokeStyle = "#fbcfe8"; ctx.lineWidth = 1.3;
-      ctx.beginPath(); ctx.arc(tr * 0.9, wag2 * 0.3, tr * 0.78, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = "#fff1f2";
-      ctx.beginPath(); ctx.arc(tr * 0.7, wag2 * 0.3 - tr * 0.22, tr * 0.32, 0, Math.PI * 2); ctx.fill();
-    } else if (pgd.headType === "lion") {
+    if (pgd.headType === "lion") {
       // 🦁 ĐUÔI LÂN HOÀNG GIA DÀI: Cuống đỏ-vàng uốn lượn + khuyên vàng + chùm bông 5 tầng + 3 dải ruy-băng dài!
       ctx.strokeStyle = "#e11d48"; ctx.lineWidth = tr * 0.78; ctx.lineCap = "round";
       ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(tr * 1.1, wag2 * 0.5, tr * 2.1, wag2 * 0.75); ctx.stroke();
@@ -5818,324 +4839,20 @@ function drawTetSnake(segments, angle, pgd, isSpotlight, boostActive, timeSec, r
     ctx.restore();
   }
 
-  // 3D-Lite Soft Ground Drop Shadow + Motion Ribbon (1 stroke duy nhất -> nổi khối rõ rệt mà vẫn siêu mượt 60fps!)
-  if (segments.length >= 2) {
-    ctx.save();
-    ctx.lineCap = "round";
-    ctx.lineJoin = "round";
-    // Bóng đổ mềm dưới thân rắn tạo chiều sâu nổi lên khỏi mặt sân
-    ctx.strokeStyle = "rgba(0, 0, 0, 0.36)";
-    ctx.lineWidth = baseR * 1.95;
-    ctx.beginPath();
-    ctx.moveTo(segments[0].x + 2 * mScale, segments[0].y + 6.5 * mScale);
-    for (let si = 2; si < segments.length; si += 2) {
-      ctx.lineTo(segments[si].x + 2 * mScale, segments[si].y + 6.5 * mScale);
-    }
-    const lastSeg = segments[segments.length - 1];
-    ctx.lineTo(lastSeg.x + 2 * mScale, lastSeg.y + 6.5 * mScale);
-    ctx.stroke();
-
-    // Motion Ribbon mượt mà khi tăng tốc hoặc Top 1-2
-    if (boostActive || rankCrown === 1 || rankCrown === 2) {
-      const ribCol = rankCrown === 1 ? "rgba(255, 224, 130, 0.22)"
-                   : rankCrown === 2 ? "rgba(249, 168, 212, 0.20)"
-                   : "rgba(255, 230, 153, 0.16)";
-      ctx.strokeStyle = ribCol;
-      ctx.lineWidth = baseR * 2.35;
-      ctx.beginPath();
-      ctx.moveTo(segments[0].x, segments[0].y);
-      for (let si = 2; si < segments.length; si += 2) {
-        ctx.lineTo(segments[si].x, segments[si].y);
-      }
-      ctx.stroke();
-    }
-    ctx.restore();
-  }
-
-  // Draw 14 UNMISTAKABLE SILHOUETTE BODY DESIGNS from tail to head (nâng cấp dáng CÁ thuôn mượt + vây ngực quạt nước, tối ưu 60fps!)
+  // Draw 14 UNMISTAKABLE SILHOUETTE BODY DESIGNS from tail to head (nâng cấp chi tiết tinh xảo, tối ưu 60fps không dùng shadowBlur trong loop!)
   const skin = pgd.skinId || pgd.pattern;
-  const isFishBody = skin.startsWith("fish_");
   for (let i = segments.length - 1; i >= 1; i--) {
     const seg = segments[i];
     const prev = segments[i - 1];
     const segAng = Math.atan2(prev.y - seg.y, prev.x - seg.x);
     const t = 1 - i / segments.length;
-    // Dáng thân CÁ thuôn chuẩn từ trên xuống (Koi / Tropical fish profile): đầy đặn ở vai-ngực (t~0.75-0.95), thuôn dần về đuôi!
-    const fishProfile = Math.pow(t, 0.72) * (0.28 + 0.88 * Math.sin(Math.min(1, t * 1.15) * Math.PI * 0.65));
-    const puffBoost = skin === "fish_puffer" ? 1.18 : 1.0;
-    const r = isFishBody
-      ? Math.max(2.4 * mScale, baseR * fishProfile * puffBoost)
-      : Math.max(2.8 * mScale, baseR * (0.48 + 0.52 * t));
+    const r = Math.max(2.8 * mScale, baseR * (0.48 + 0.52 * t));
 
     ctx.save();
     ctx.translate(seg.x, seg.y);
     ctx.rotate(segAng);
 
-    // Đôi vây ngực quạt nước 2 bên thân cá (ở vùng vai i === 2, riêng Cá Đuối manta có cánh cực rộng!)
-    if (isFishBody && i === 2) {
-      const finFlap = Math.sin(timeSec * (boostActive ? 14 : 8.5) + pgd.short.length) * 0.28;
-      const isManta = skin === "fish_manta";
-      const finLen = isManta ? r * 2.55 : (skin === "fish_betta_cyan" || skin === "fish_betta_ruby" || skin === "fish_goldfish" ? r * 1.75 : r * 1.42);
-      const finWid = isManta ? r * 1.15 : r * 0.58;
-      [-1, 1].forEach(side => {
-        ctx.save();
-        ctx.translate(0, side * r * 0.55);
-        ctx.rotate(side * (0.72 + finFlap));
-        ctx.fillStyle = isManta ? "rgba(168, 85, 247, 0.85)"
-                      : skin === "fish_koi_red" ? "rgba(255, 255, 255, 0.78)"
-                      : skin === "fish_clown" ? "rgba(249, 115, 22, 0.86)"
-                      : (pgd.secondary || pgd.primary);
-        ctx.globalAlpha = isManta ? 0.92 : 0.72;
-        ctx.strokeStyle = "rgba(255, 255, 255, 0.55)";
-        ctx.lineWidth = 1.0;
-        ctx.beginPath();
-        ctx.ellipse(-finLen * 0.32, side * finWid * 0.55, finLen * 0.62, finWid * 0.52, side * 0.25, 0, Math.PI * 2);
-        ctx.fill(); ctx.stroke();
-        ctx.restore();
-      });
-    }
-
-    if (skin === "fish_koi_red") {
-      // 1. CÁ CHÉP KOI KOHAKU: Trắng ngọc trai + mảng đỏ son nổi bật
-      ctx.fillStyle = "#f8fafc";
-      ctx.beginPath(); ctx.arc(0, 0, r * 1.02, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = "rgba(239, 68, 68, 0.45)"; ctx.lineWidth = 1.0; ctx.stroke();
-      if (i % 4 === 0 || i % 4 === 1) {
-        ctx.fillStyle = "#ef4444";
-        ctx.beginPath(); ctx.ellipse(0, (i % 2 === 0 ? -0.15 : 0.15) * r, r * 0.74, r * 0.62, 0.2, 0, Math.PI * 2); ctx.fill();
-      }
-    } else if (skin === "fish_koi_gold") {
-      // 2. CÁ CHÉP VÀNG HOÀNG KIM: Vàng ánh kim + vảy đồng lấp lánh
-      ctx.fillStyle = i % 2 === 0 ? "#facc15" : "#fbbf24";
-      ctx.beginPath(); ctx.arc(0, 0, r * 1.02, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = "#fef08a"; ctx.lineWidth = 1.1; ctx.stroke();
-      if (i % 2 === 0) {
-        ctx.strokeStyle = "rgba(180, 83, 9, 0.55)"; ctx.lineWidth = 1.0;
-        ctx.beginPath(); ctx.arc(0, 0, r * 0.58, -Math.PI * 0.5, Math.PI * 0.5); ctx.stroke();
-      }
-    } else if (skin === "fish_clown") {
-      // 3. CÁ HỀ NEMO: Cam rực + sọc trắng viền đen kinh điển!
-      const isBand = (i % 4 === 1);
-      ctx.fillStyle = isBand ? "#ffffff" : "#f97316";
-      ctx.beginPath(); ctx.arc(0, 0, r * 1.02, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = isBand ? "#1c1917" : "#fed7aa"; ctx.lineWidth = isBand ? 1.8 : 1.0; ctx.stroke();
-    } else if (skin === "fish_puffer") {
-      // 4. CÁ NÓC VÀNG CHIBI: Tròn phúng phính màu vàng kem + gai nhỏ cute
-      ctx.fillStyle = "#fde047";
-      ctx.beginPath(); ctx.arc(0, 0, r * 1.04, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = "#d97706"; ctx.lineWidth = 1.1; ctx.stroke();
-      if (i % 2 === 0) {
-        ctx.fillStyle = "#fffbeb";
-        ctx.beginPath(); ctx.arc(0, -r * 1.05, Math.max(1.5, r * 0.22), 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.arc(0, r * 1.05, Math.max(1.5, r * 0.22), 0, Math.PI * 2); ctx.fill();
-      }
-    } else if (skin === "fish_betta_cyan" || skin === "fish_betta_ruby") {
-      // 5-6. CÁ BETTA XIÊM NGỌC / PHƯỢNG HOÀNG ĐỎ: Thân bóng + diềm vây lụa mềm dọc lưng
-      const isCyan = skin === "fish_betta_cyan";
-      ctx.fillStyle = isCyan ? "#06b6d4" : "#e11d48";
-      ctx.beginPath(); ctx.arc(0, 0, r * 1.0, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = isCyan ? "#a5f3fc" : "#fda4af"; ctx.lineWidth = 1.1; ctx.stroke();
-      if (i % 2 === 0) {
-        ctx.fillStyle = isCyan ? "rgba(103, 232, 249, 0.45)" : "rgba(251, 146, 60, 0.5)";
-        ctx.beginPath(); ctx.ellipse(-r * 0.1, 0, r * 0.65, r * 1.25, 0, 0, Math.PI * 2); ctx.fill();
-      }
-    } else if (skin === "fish_whale" || skin === "fish_dolphin") {
-      // 7-8. CÁ VOI XANH / CÁ HEO NGỌC LAM: Mượt mà đại dương + ánh sáng lưng
-      ctx.fillStyle = skin === "fish_whale" ? "#2563eb" : "#38bdf8";
-      ctx.beginPath(); ctx.arc(0, 0, r * 1.04, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = "#e0f2fe"; ctx.lineWidth = 1.0; ctx.stroke();
-      if (i % 3 === 0) {
-        ctx.fillStyle = "rgba(224, 242, 254, 0.35)";
-        ctx.beginPath(); ctx.ellipse(0, 0, r * 0.45, r * 0.32, 0, 0, Math.PI * 2); ctx.fill();
-      }
-    } else if (skin === "fish_shark") {
-      // 9. CÁ MẬP TRẮNG MINI: Xám bạc + vây lưng tam giác sắc nét ở giữa thân!
-      ctx.fillStyle = "#94a3b8";
-      ctx.beginPath(); ctx.arc(0, 0, r * 1.02, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = "#f1f5f9"; ctx.lineWidth = 1.1; ctx.stroke();
-      if (i === 4 || i === 5) {
-        ctx.fillStyle = "#64748b"; ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 1.0;
-        ctx.beginPath(); ctx.moveTo(r * 0.5, 0); ctx.lineTo(-r * 0.6, -r * 0.35); ctx.lineTo(-r * 0.6, r * 0.35); ctx.closePath(); ctx.fill(); ctx.stroke();
-      }
-    } else if (skin === "fish_arowana") {
-      // 10. CÁ RỒNG HUYẾT LONG: Đỏ cam ánh kim + vảy rồng vàng xếp đều sang trọng
-      ctx.fillStyle = "#dc2626";
-      ctx.beginPath(); ctx.arc(0, 0, r * 1.02, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = "#fde047"; ctx.lineWidth = 1.3; ctx.stroke();
-      if (i % 2 === 0) {
-        ctx.fillStyle = "#fde047";
-        ctx.beginPath(); ctx.moveTo(r * 0.4, 0); ctx.lineTo(0, -r * 0.38); ctx.lineTo(-r * 0.4, 0); ctx.lineTo(0, r * 0.38); ctx.closePath(); ctx.fill();
-      }
-    } else if (skin === "fish_manta") {
-      // 11. CÁ ĐUỐI TÍM NGÂN HÀ: Tím hoa cà có chấm sao trắng lấp lánh
-      ctx.fillStyle = "#9333ea";
-      ctx.beginPath(); ctx.arc(0, 0, r * 0.96, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = "#e9d5ff"; ctx.lineWidth = 1.1; ctx.stroke();
-      if (i % 2 === 0) {
-        ctx.fillStyle = "#fef08a";
-        ctx.beginPath(); ctx.arc(0, 0, Math.max(1.2, r * 0.24), 0, Math.PI * 2); ctx.fill();
-      }
-    } else if (skin === "fish_goldfish") {
-      // 12. CÁ VÀNG ĐUÔI LỤA: Hồng cam đào mềm mại bóng mịn
-      ctx.fillStyle = i % 2 === 0 ? "#fb7185" : "#fda4af";
-      ctx.beginPath(); ctx.arc(0, 0, r * 1.04, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = "#fef08a"; ctx.lineWidth = 1.1; ctx.stroke();
-    } else if (skin === "fish_angler") {
-      // 13. CÁ ĐÈN LỒNG BIỂN SÂU: Xanh tím sâu + chấm phát sáng vàng neon dọc sống lưng
-      ctx.fillStyle = "#4338ca";
-      ctx.beginPath(); ctx.arc(0, 0, r * 1.02, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = "#818cf8"; ctx.lineWidth = 1.1; ctx.stroke();
-      if (i % 2 === 0) {
-        ctx.fillStyle = "#fde047";
-        ctx.beginPath(); ctx.arc(0, 0, Math.max(1.4, r * 0.30), 0, Math.PI * 2); ctx.fill();
-      }
-    } else if (skin === "fish_angel") {
-      // 14. CÁ THẦN TIÊN CẦU VỒNG: Chuyển sắc cầu vồng mượt mà óng ánh!
-      const hue = ((timeSec * 90) + i * 26) % 360;
-      ctx.fillStyle = `hsl(${hue}, 88%, 60%)`;
-      ctx.beginPath(); ctx.arc(0, 0, r * 1.0, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.72)"; ctx.lineWidth = 1.1; ctx.stroke();
-    } else if (skin === "zodiac_rat") {
-      // 1. TÝ · CHUỘT BẠC: Thân xám bạc bóng mịn có chấm phô mai vàng đáng yêu
-      ctx.fillStyle = "#cbd5e1";
-      ctx.beginPath(); ctx.arc(0, 0, r * 0.98, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 1.2; ctx.stroke();
-      if (i % 3 === 0) {
-        ctx.fillStyle = "#fde047";
-        ctx.beginPath(); ctx.arc(0, 0, r * 0.36, 0, Math.PI * 2); ctx.fill();
-      }
-    } else if (skin === "zodiac_ox") {
-      // 2. SỬU · TRÂU VÀNG: Thân nâu khỏe khoắn có đốm kem + đai vàng
-      ctx.fillStyle = i % 3 === 0 ? "#854d0e" : "#a16207";
-      ctx.beginPath(); ctx.arc(0, 0, r * 1.04, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = "#fde047"; ctx.lineWidth = 1.2; ctx.stroke();
-      if (i % 2 === 0) {
-        ctx.fillStyle = "rgba(254, 240, 138, 0.35)";
-        ctx.beginPath(); ctx.ellipse(0, 0, r * 0.42, r * 0.68, 0, 0, Math.PI * 2); ctx.fill();
-      }
-    } else if (skin === "zodiac_tiger") {
-      // 3. DẦN · HỔ VÀNG: Thân cam rực có vằn hổ đen nổi bật!
-      ctx.fillStyle = "#f97316";
-      ctx.beginPath(); ctx.arc(0, 0, r * 1.02, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = "#fed7aa"; ctx.lineWidth = 1.1; ctx.stroke();
-      if (i % 2 === 0) {
-        ctx.fillStyle = "#1c1917";
-        ctx.beginPath();
-        ctx.moveTo(-r * 0.25, -r * 0.92); ctx.lineTo(r * 0.28, -r * 0.32); ctx.lineTo(-r * 0.22, -r * 0.18); ctx.closePath(); ctx.fill();
-        ctx.beginPath();
-        ctx.moveTo(-r * 0.25, r * 0.92); ctx.lineTo(r * 0.28, r * 0.32); ctx.lineTo(-r * 0.22, r * 0.18); ctx.closePath(); ctx.fill();
-      }
-    } else if (skin === "zodiac_cat") {
-      // 4. MÃO · MÈO THẦN TÀI: Thân kem tam thể có đốm cam đỏ cực cute
-      ctx.fillStyle = "#fef3c7";
-      ctx.beginPath(); ctx.arc(0, 0, r * 0.98, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = "#fbbf24"; ctx.lineWidth = 1.2; ctx.stroke();
-      if (i % 3 === 0) {
-        ctx.fillStyle = i % 6 === 0 ? "#fb7185" : "#f59e0b";
-        ctx.beginPath(); ctx.ellipse(0, (i % 6 === 0 ? -1 : 1) * r * 0.28, r * 0.46, r * 0.36, 0.2, 0, Math.PI * 2); ctx.fill();
-      }
-    } else if (skin === "zodiac_dragon") {
-      // 5. THÌN · RỒNG NGỌC HOÀNG: Vảy rồng ngọc lam có vây lưng vàng hoàng kim
-      ctx.fillStyle = i % 2 === 0 ? "#06b6d4" : "#0891b2";
-      ctx.beginPath(); ctx.arc(0, 0, r * 1.02, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = "#fde047"; ctx.lineWidth = 1.3; ctx.stroke();
-      if (i % 2 === 0) {
-        ctx.fillStyle = "#fde047";
-        ctx.beginPath(); ctx.moveTo(r * 0.38, 0); ctx.lineTo(-r * 0.38, -r * 0.36); ctx.lineTo(-r * 0.38, r * 0.36); ctx.closePath(); ctx.fill();
-      }
-    } else if (skin === "zodiac_snake") {
-      // 6. TỴ · RẮN LỤC BẢO: Xanh ngọc bích vảy kim cương vàng
-      ctx.fillStyle = "#10b981";
-      ctx.beginPath(); ctx.arc(0, 0, r * 0.96, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = "#a7f3d0"; ctx.lineWidth = 1.1; ctx.stroke();
-      if (i % 2 === 0) {
-        ctx.fillStyle = "#fef08a";
-        ctx.beginPath();
-        ctx.moveTo(r * 0.46, 0); ctx.lineTo(0, -r * 0.42); ctx.lineTo(-r * 0.46, 0); ctx.lineTo(0, r * 0.42); ctx.closePath(); ctx.fill();
-      }
-    } else if (skin === "zodiac_horse") {
-      // 7. NGỌ · XÍCH THỐ THẦN MÃ: Đỏ rực bóng mượt + vằn bờm vàng dọc sống lưng
-      ctx.fillStyle = "#dc2626";
-      ctx.beginPath(); ctx.arc(0, 0, r * 1.0, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = "#fca5a5"; ctx.lineWidth = 1.1; ctx.stroke();
-      if (i % 2 === 0) {
-        ctx.fillStyle = "#fbbf24";
-        ctx.beginPath(); ctx.ellipse(0, 0, r * 0.56, r * 0.24, 0, 0, Math.PI * 2); ctx.fill();
-      }
-    } else if (skin === "zodiac_goat") {
-      // 8. MÙI · DÊ TRẮNG MÂY BỒNG: Thân bông xù tròn mềm như kẹo bông trắng!
-      ctx.fillStyle = "#f8fafc";
-      ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 1.1;
-      ctx.beginPath(); ctx.arc(0, 0, r * 1.02, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      if (i % 2 === 0) {
-        ctx.fillStyle = "#ffffff";
-        ctx.beginPath(); ctx.arc(0, -r * 0.62, r * 0.48, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.arc(0, r * 0.62, r * 0.48, 0, Math.PI * 2); ctx.fill();
-      }
-    } else if (skin === "zodiac_monkey") {
-      // 9. THÂN · KHỈ VÀNG TỀ THIÊN: Nâu mật ong ấm áp có bụng kem sáng
-      ctx.fillStyle = "#d97706";
-      ctx.beginPath(); ctx.arc(0, 0, r * 0.98, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = "#fde68a"; ctx.lineWidth = 1.1; ctx.stroke();
-      if (i % 2 === 0) {
-        ctx.fillStyle = "#fef3c7";
-        ctx.beginPath(); ctx.arc(0, 0, r * 0.44, 0, Math.PI * 2); ctx.fill();
-      }
-    } else if (skin === "zodiac_rooster") {
-      // 10. DẬU · GÀ TRỐNG BÌNH MINH: Lông vũ vàng-cam-đỏ xếp tầng rực rỡ
-      ctx.fillStyle = i % 2 === 0 ? "#f59e0b" : "#fbbf24";
-      ctx.beginPath(); ctx.arc(0, 0, r * 1.0, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = "#ef4444"; ctx.lineWidth = 1.2; ctx.stroke();
-      if (i % 3 === 0) {
-        ctx.fillStyle = "#ef4444";
-        ctx.beginPath(); ctx.ellipse(-r * 0.1, -r * 0.72, r * 0.46, r * 0.22, -0.35, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.ellipse(-r * 0.1, r * 0.72, r * 0.46, r * 0.22, 0.35, 0, Math.PI * 2); ctx.fill();
-      }
-    } else if (skin === "zodiac_dog") {
-      // 11. TUẤT · CÚN VÀNG MAY MẮN: Lông vàng Shiba bóng mượt có đốm nâu cute
-      ctx.fillStyle = "#eab308";
-      ctx.beginPath(); ctx.arc(0, 0, r * 1.0, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = "#fef08a"; ctx.lineWidth = 1.1; ctx.stroke();
-      if (i % 3 === 0) {
-        ctx.fillStyle = "#92400e";
-        ctx.beginPath(); ctx.arc(0, (i % 6 === 0 ? -1 : 1) * r * 0.3, r * 0.36, 0, Math.PI * 2); ctx.fill();
-      }
-    } else if (skin === "zodiac_pig") {
-      // 12. HỢI · HEO HỒNG PHÚ QUÝ: Thân hồng phấn bầu bĩnh bóng mịn + chấm tim hồng
-      ctx.fillStyle = "#f9a8d4";
-      ctx.beginPath(); ctx.arc(0, 0, r * 1.06, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = "#fbcfe8"; ctx.lineWidth = 1.3; ctx.stroke();
-      if (i % 3 === 0) {
-        ctx.fillStyle = "#ec4899";
-        ctx.beginPath(); ctx.arc(0, 0, r * 0.30, 0, Math.PI * 2); ctx.fill();
-      }
-    } else if (skin === "zodiac_turtle") {
-      // 13. RÙA VÀNG THẦN QUY: Mai rùa lục giác xanh-vàng 3D cực dễ nhận diện + chân chèo mini!
-      if (i % 2 === 0) {
-        if (i % 4 === 0) {
-          ctx.fillStyle = "#4ade80";
-          ctx.beginPath(); ctx.ellipse(0, -r * 1.05, r * 0.42, r * 0.24, -0.35, 0, Math.PI * 2); ctx.fill();
-          ctx.beginPath(); ctx.ellipse(0, r * 1.05, r * 0.42, r * 0.24, 0.35, 0, Math.PI * 2); ctx.fill();
-        }
-        drawHexShape(r * 1.14);
-        ctx.fillStyle = "#15803d"; ctx.fill();
-        ctx.strokeStyle = "#facc15"; ctx.lineWidth = 1.8; ctx.stroke();
-        drawHexShape(r * 0.62);
-        ctx.fillStyle = "#22c55e"; ctx.fill();
-        ctx.strokeStyle = "#fef08a"; ctx.lineWidth = 1.0; ctx.stroke();
-      }
-    } else if (skin === "zodiac_rabbit") {
-      // 14. THỎ NGỌC SIÊU TỐC: Thân trắng hồng ngọc trai mềm mịn có chấm cà rốt cam xinh!
-      ctx.fillStyle = "#fff1f2";
-      ctx.beginPath(); ctx.arc(0, 0, r * 0.98, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = "#f9a8d4"; ctx.lineWidth = 1.4; ctx.stroke();
-      if (i % 3 === 0) {
-        ctx.fillStyle = "#fb923c";
-        ctx.beginPath(); ctx.ellipse(0, 0, r * 0.42, r * 0.22, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "#4ade80";
-        ctx.beginPath(); ctx.arc(-r * 0.42, 0, r * 0.16, 0, Math.PI * 2); ctx.fill();
-      }
-    } else if (skin === "banh_chung") {
+    if (skin === "banh_chung") {
       // 4. BÁNH CHƯNG VUÔNG: Lá dong 2 tông xanh + vân lá + dây lạt chữ thập vàng + nút buộc đỏ!
       if (i % 2 === 0) {
         const s = r * 1.04;
@@ -6360,35 +5077,13 @@ function drawTetSnake(segments, angle, pgd, isSpotlight, boostActive, timeSec, r
     drawInnerBodyFlow(segments, baseR, mScale, innerFlowColor, innerAccentColor, timeSec + pgd.short.length * 0.17, innerFlowSpeed, innerPulseCount, true);
   }
 
-  // 3D-Lite Specular Gloss Highlight chạy mượt dọc sống lưng (chất liệu bóng bẩy chuẩn Brawl Stars / Pixar, chỉ 1 stroke!)
-  if (segments.length >= 4) {
-    ctx.save();
-    ctx.lineCap = "round";
-    ctx.lineJoin = "round";
-    ctx.strokeStyle = "rgba(255, 255, 255, 0.20)";
-    ctx.lineWidth = Math.max(1.6, baseR * 0.34);
-    ctx.beginPath();
-    ctx.moveTo(segments[1].x - 1.2 * mScale, segments[1].y - 2.6 * mScale);
-    const maxHi = Math.max(3, Math.floor(segments.length * 0.78));
-    for (let si = 2; si < maxHi; si += 2) {
-      ctx.lineTo(segments[si].x - 1.2 * mScale, segments[si].y - 2.6 * mScale);
-    }
-    ctx.stroke();
-    ctx.restore();
-  }
-
   // ADORABLE KAWAII CHIBI TẾT HEADS (9 distinct cute styles: big sparkling eyes, rosy cheeks, cute hats/ears/flowers!)
   ctx.save();
   ctx.translate(head.x, head.y);
   ctx.rotate(angle);
-  // Game Feel: hiệu ứng nảy đàn hồi (Squash & Stretch) khi vừa ăn quà!
-  if (eatPop > 0.01) {
-    const popWave = Math.sin(clamp(eatPop, 0, 1) * Math.PI);
-    ctx.scale(1 + popWave * 0.22, 1 - popWave * 0.11);
-  }
 
   ctx.shadowColor = isSlowed ? "#38bdf8" : (evoStage === 3 ? "#ffd13b" : (boostActive ? "#ffd13b" : pgd.primary));
-  ctx.shadowBlur = isSpotlight || evoStage >= 2 ? 4 : 0;
+  ctx.shadowBlur = isSpotlight || evoStage >= 2 ? 8 : 4;
 
   // --- 5 DISTINCT CHIBI TẾT EVOLUTION ARCHETYPES (drawn majestically behind head, dùng chung _evoStyle với thân!) ---
   if (evoStage >= 1) {
@@ -6690,169 +5385,7 @@ function drawTetSnake(segments, angle, pgd, isSpotlight, boostActive, timeSec, r
   }
 
   // --- Back accessories (drawn behind the cute round face) ---
-  if (pgd.headType === "koi_red" || pgd.headType === "koi_gold" || pgd.headType === "arowana" || pgd.headType === "goldfish") {
-    // 🎏🐉 Râu cá chép / cá rồng mềm uốn lượn 2 bên mép cực sang!
-    ctx.strokeStyle = pgd.headType === "koi_red" ? "#ef4444" : "#fde047";
-    ctx.lineWidth = 1.8; ctx.lineCap = "round";
-    const wv = Math.sin(timeSec * 8 + pgd.short.length) * r * 0.16;
-    [-1, 1].forEach(side => {
-      ctx.beginPath();
-      ctx.moveTo(r * 0.65, side * r * 0.52);
-      ctx.quadraticCurveTo(r * 1.15, side * r * 1.05 + wv, r * 0.75, side * r * 1.38 - wv);
-      ctx.stroke();
-    });
-  } else if (pgd.headType === "angler") {
-    // ⚡ Đèn lồng phát sáng đung đưa trước trán Cá Đèn Lồng!
-    const lampSway = Math.sin(timeSec * 6) * r * 0.22;
-    ctx.strokeStyle = "#a5b4fc"; ctx.lineWidth = 1.8; ctx.lineCap = "round";
-    ctx.beginPath();
-    ctx.moveTo(-r * 0.1, 0);
-    ctx.quadraticCurveTo(r * 0.9, -r * 0.4 + lampSway, r * 1.55, lampSway);
-    ctx.stroke();
-    ctx.fillStyle = "rgba(253, 224, 71, 0.35)";
-    ctx.beginPath(); ctx.arc(r * 1.58, lampSway, r * 0.52, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = "#fef08a";
-    ctx.beginPath(); ctx.arc(r * 1.58, lampSway, r * 0.26, 0, Math.PI * 2); ctx.fill();
-  } else if (pgd.headType === "whale") {
-    // 🐋 Tia nước phun nhỏ xinh trên đỉnh đầu Cá Voi Xanh!
-    const sp = 0.7 + 0.3 * Math.sin(timeSec * 7);
-    ctx.strokeStyle = "#bae6fd"; ctx.lineWidth = 1.8; ctx.lineCap = "round";
-    [-1, 1].forEach(side => {
-      ctx.beginPath();
-      ctx.moveTo(-r * 0.25, 0);
-      ctx.quadraticCurveTo(-r * 0.65 * sp, side * r * 0.75 * sp, -r * 0.45 * sp, side * r * 1.25 * sp);
-      ctx.stroke();
-    });
-  } else if (pgd.headType === "puffer") {
-    // 🐡 Gai tròn nhỏ siêu cute quanh đầu Cá Nóc
-    ctx.fillStyle = "#fffbeb";
-    for (let k = -2; k <= 2; k++) {
-      const a = (k * Math.PI) / 4;
-      ctx.beginPath(); ctx.arc(Math.cos(a) * -r * 1.05, Math.sin(a) * r * 1.05, r * 0.18, 0, Math.PI * 2); ctx.fill();
-    }
-  } else if (pgd.headType === "shark" || pgd.headType === "dolphin" || pgd.headType === "betta_cyan" || pgd.headType === "betta_ruby" || pgd.headType === "angel") {
-    // 🦈🐬🐟 Vây má / vây mang nhỏ thanh thoát 2 bên
-    ctx.fillStyle = pgd.secondary || pgd.primary;
-    [-1, 1].forEach(side => {
-      ctx.beginPath();
-      ctx.ellipse(-r * 0.35, side * r * 0.96, r * 0.48, r * 0.22, side * 0.45, 0, Math.PI * 2);
-      ctx.fill();
-    });
-  } else if (pgd.headType === "rat") {
-    // 🐭 Tai chuột tròn to màu xám bạc lòng hồng phấn
-    [-1, 1].forEach(side => {
-      ctx.fillStyle = "#cbd5e1"; ctx.strokeStyle = "#94a3b8"; ctx.lineWidth = 1.4;
-      ctx.beginPath(); ctx.arc(-r * 0.25, side * r * 1.02, r * 0.54, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = "#f9a8d4";
-      ctx.beginPath(); ctx.arc(-r * 0.22, side * r * 1.02, r * 0.32, 0, Math.PI * 2); ctx.fill();
-    });
-  } else if (pgd.headType === "ox") {
-    // 🐮 Sừng trâu cong trăng khuyết vàng ngà + 2 tai trâu
-    ctx.strokeStyle = "#fef08a"; ctx.lineWidth = 3.4; ctx.lineCap = "round";
-    ctx.beginPath();
-    ctx.moveTo(-r * 0.15, -r * 0.85); ctx.quadraticCurveTo(-r * 0.65, -r * 1.55, r * 0.25, -r * 1.42);
-    ctx.moveTo(-r * 0.15, r * 0.85); ctx.quadraticCurveTo(-r * 0.65, r * 1.55, r * 0.25, r * 1.42);
-    ctx.stroke();
-    [-1, 1].forEach(side => {
-      ctx.fillStyle = "#a16207";
-      ctx.beginPath(); ctx.ellipse(-r * 0.42, side * r * 0.98, r * 0.26, r * 0.42, side * 0.35, 0, Math.PI * 2); ctx.fill();
-    });
-  } else if (pgd.headType === "tiger") {
-    // 🐯 Tai hổ cam tròn lòng hồng viền đen
-    [-1, 1].forEach(side => {
-      ctx.fillStyle = "#f97316"; ctx.strokeStyle = "#1c1917"; ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.arc(-r * 0.2, side * r * 0.94, r * 0.44, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = "#fda4af";
-      ctx.beginPath(); ctx.arc(-r * 0.16, side * r * 0.94, r * 0.22, 0, Math.PI * 2); ctx.fill();
-    });
-  } else if (pgd.headType === "cat") {
-    // 🐱 Tai mèo tam giác nhọn cực cute lòng hồng
-    [-1, 1].forEach(side => {
-      ctx.fillStyle = "#fde68a"; ctx.strokeStyle = "#f59e0b"; ctx.lineWidth = 1.4;
-      ctx.beginPath();
-      ctx.moveTo(r * 0.18, side * r * 0.68);
-      ctx.lineTo(-r * 0.42, side * r * 1.42);
-      ctx.lineTo(-r * 0.68, side * r * 0.62);
-      ctx.closePath(); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = "#fda4af";
-      ctx.beginPath();
-      ctx.moveTo(r * 0.02, side * r * 0.78);
-      ctx.lineTo(-r * 0.36, side * r * 1.22);
-      ctx.lineTo(-r * 0.52, side * r * 0.74);
-      ctx.closePath(); ctx.fill();
-    });
-  } else if (pgd.headType === "snake") {
-    // 🐍 Lá ngọc & vương miện nhỏ xinh 2 bên đầu rắn
-    ctx.fillStyle = "#fef08a";
-    [-1, 1].forEach(side => {
-      ctx.beginPath(); ctx.ellipse(-r * 0.52, side * r * 0.85, r * 0.38, r * 0.18, side * -0.45, 0, Math.PI * 2); ctx.fill();
-    });
-  } else if (pgd.headType === "horse") {
-    // 🐴 Tai ngựa dựng + bờm ngựa vàng lửa
-    [-1, 1].forEach(side => {
-      ctx.fillStyle = "#dc2626"; ctx.strokeStyle = "#fbbf24"; ctx.lineWidth = 1.3;
-      ctx.beginPath(); ctx.ellipse(-r * 0.32, side * r * 0.95, r * 0.45, r * 0.22, side * 0.45, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    });
-    ctx.fillStyle = "#fbbf24";
-    for (let k = -1; k <= 1; k++) {
-      ctx.beginPath(); ctx.ellipse(-r * 0.82, k * r * 0.36, r * 0.42, r * 0.22, k * 0.2, 0, Math.PI * 2); ctx.fill();
-    }
-  } else if (pgd.headType === "goat") {
-    // 🐐 2 sừng dê cong xoắn màu hổ phách + tai trắng cụp
-    ctx.strokeStyle = "#d97706"; ctx.lineWidth = 3.0; ctx.lineCap = "round";
-    ctx.beginPath();
-    ctx.moveTo(-r * 0.2, -r * 0.75); ctx.quadraticCurveTo(-r * 0.95, -r * 1.35, -r * 1.22, -r * 0.85);
-    ctx.moveTo(-r * 0.2, r * 0.75); ctx.quadraticCurveTo(-r * 0.95, r * 1.35, -r * 1.22, r * 0.85);
-    ctx.stroke();
-    [-1, 1].forEach(side => {
-      ctx.fillStyle = "#f8fafc"; ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 1.2;
-      ctx.beginPath(); ctx.ellipse(-r * 0.42, side * r * 1.05, r * 0.24, r * 0.40, side * 0.25, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    });
-  } else if (pgd.headType === "monkey") {
-    // 🐵 Tai khỉ tròn to 2 bên đầu màu nâu mật ong lòng kem
-    [-1, 1].forEach(side => {
-      ctx.fillStyle = "#d97706"; ctx.strokeStyle = "#92400e"; ctx.lineWidth = 1.3;
-      ctx.beginPath(); ctx.arc(-r * 0.12, side * r * 1.05, r * 0.44, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = "#fef3c7";
-      ctx.beginPath(); ctx.arc(-r * 0.10, side * r * 1.05, r * 0.26, 0, Math.PI * 2); ctx.fill();
-    });
-  } else if (pgd.headType === "rooster") {
-    // 🐓 Mào gà trống đỏ rực 3 chóp + cánh nhỏ 2 bên
-    ctx.fillStyle = "#ef4444"; ctx.strokeStyle = "#fef08a"; ctx.lineWidth = 1.1;
-    [-0.36, 0, 0.36].forEach(k => {
-      ctx.beginPath(); ctx.arc(-r * 0.85, k * r * 0.65, r * 0.32, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    });
-  } else if (pgd.headType === "dog") {
-    // 🐶 2 tai cún cụp mềm màu nâu cực cưng
-    [-1, 1].forEach(side => {
-      ctx.fillStyle = "#78350f"; ctx.strokeStyle = "#fde047"; ctx.lineWidth = 1.2;
-      ctx.beginPath(); ctx.ellipse(-r * 0.25, side * r * 1.06, r * 0.56, r * 0.30, side * -0.45, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    });
-  } else if (pgd.headType === "pig") {
-    // 🐷 2 tai heo hồng phấn cụp nhọn dễ thương
-    [-1, 1].forEach(side => {
-      ctx.fillStyle = "#f472b6"; ctx.strokeStyle = "#fbcfe8"; ctx.lineWidth = 1.3;
-      ctx.beginPath(); ctx.ellipse(-r * 0.22, side * r * 1.02, r * 0.42, r * 0.28, side * 0.35, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    });
-  } else if (pgd.headType === "turtle") {
-    // 🐢 2 tai/mũ giáp vàng mini 2 bên đầu rùa xanh
-    ctx.fillStyle = "#facc15"; ctx.strokeStyle = "#15803d"; ctx.lineWidth = 1.2;
-    [-1, 1].forEach(side => {
-      ctx.beginPath(); ctx.arc(-r * 0.52, side * r * 0.72, r * 0.24, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    });
-  } else if (pgd.headType === "rabbit") {
-    // 🐰 2 TAI THỎ DÀI VỂNH DỰNG LÒNG HỒNG PHẤN SIÊU ĐÁNG YÊU!
-    [-1, 1].forEach(side => {
-      ctx.fillStyle = "#ffffff"; ctx.strokeStyle = "#f472b6"; ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.ellipse(-r * 0.72, side * r * 0.82, r * 0.86, r * 0.32, side * -0.48, 0, Math.PI * 2);
-      ctx.fill(); ctx.stroke();
-      ctx.fillStyle = "#f9a8d4";
-      ctx.beginPath();
-      ctx.ellipse(-r * 0.70, side * r * 0.82, r * 0.58, r * 0.16, side * -0.48, 0, Math.PI * 2);
-      ctx.fill();
-    });
-  } else if (pgd.headType === "lion") {
+  if (pgd.headType === "lion") {
     // 🦁 Bờm Lân bông xù tròn mềm mại màu vàng
     ctx.fillStyle = "#ffd13b";
     for (let k = -2; k <= 2; k++) {
@@ -6964,9 +5497,9 @@ function drawTetSnake(segments, angle, pgd, isSpotlight, boostActive, timeSec, r
     ctx.restore();
   }
 
-  // Cute Long Pink Forked Tongue (chỉ le lưỡi chẻ đôi cho Rắn & Rồng!)
+  // Cute Long Pink Forked Snake Tongue flicking out periodically!
   const tongueCycle = (timeSec * 1.15 + pgd.short.length * 0.6) % 3.4;
-  if ((pgd.headType === "snake" || pgd.headType === "dragon") && !isDizzy && mood !== "panic" && mood !== "sad" && tongueCycle > 2.95) {
+  if (!isDizzy && mood !== "panic" && mood !== "sad" && tongueCycle > 2.95) {
     const tExt = Math.sin(((tongueCycle - 2.95) / 0.45) * Math.PI) * r * 1.25;
     const tipX = r * 0.96 + tExt;
     const wiggleY = Math.sin(timeSec * 28) * r * 0.08;
@@ -7006,93 +5539,8 @@ function drawTetSnake(segments, angle, pgd, isSpotlight, boostActive, timeSec, r
   ctx.ellipse(-r * 0.14, -r * 0.38, r * 0.46, r * 0.24, -0.32, 0, Math.PI * 2);
   ctx.fill();
 
-  // --- Front cute fish face accents (mảng đỏ Koi Tancho, sọc trắng Cá Hề Nemo...) ---
-  if (pgd.headType === "koi_red") {
-    // 🎏 Đốm tròn đỏ son Tancho trên trán Cá Chép Koi cực sang!
-    ctx.fillStyle = "#ef4444";
-    ctx.beginPath(); ctx.arc(-r * 0.16, 0, r * 0.34, 0, Math.PI * 2); ctx.fill();
-  } else if (pgd.headType === "clown") {
-    // 🐠 Dải trắng viền đen ngang trán Cá Hề Nemo
-    ctx.strokeStyle = "#1c1917"; ctx.lineWidth = 3.2;
-    ctx.beginPath(); ctx.moveTo(-r * 0.24, -r * 0.86); ctx.lineTo(-r * 0.24, r * 0.86); ctx.stroke();
-    ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.8;
-    ctx.beginPath(); ctx.moveTo(-r * 0.24, -r * 0.82); ctx.lineTo(-r * 0.24, r * 0.82); ctx.stroke();
-  } else if (pgd.headType === "arowana") {
-    // 🐉 Viên ngọc vàng trên trán Cá Rồng Huyết Long
-    ctx.fillStyle = "#fde047";
-    ctx.beginPath(); ctx.moveTo(r * 0.05, 0); ctx.lineTo(-r * 0.22, -r * 0.18); ctx.lineTo(-r * 0.45, 0); ctx.lineTo(-r * 0.22, r * 0.18); ctx.closePath(); ctx.fill();
-  } else if (pgd.headType === "tiger") {
-    // 🐯 Vằn chữ Vương trên trán Hổ Vàng
-    ctx.strokeStyle = "#1c1917"; ctx.lineWidth = 1.7; ctx.lineCap = "round";
-    ctx.beginPath();
-    ctx.moveTo(-r * 0.56, -r * 0.26); ctx.lineTo(-r * 0.20, -r * 0.14);
-    ctx.moveTo(-r * 0.56, r * 0.26); ctx.lineTo(-r * 0.20, r * 0.14);
-    ctx.moveTo(-r * 0.42, -r * 0.22); ctx.lineTo(-r * 0.42, r * 0.22);
-    ctx.stroke();
-  } else if (pgd.headType === "cat" || pgd.headType === "rat") {
-    // 🐱🐭 Râu mèo / chuột mảnh 2 bên má + mũi hồng xinh
-    ctx.strokeStyle = pgd.headType === "cat" ? "#b45309" : "#475569";
-    ctx.lineWidth = 1.1; ctx.lineCap = "round";
-    [-1, 1].forEach(side => {
-      ctx.beginPath();
-      ctx.moveTo(r * 0.32, side * r * 0.42); ctx.lineTo(r * 0.52, side * r * 0.92);
-      ctx.moveTo(r * 0.15, side * r * 0.46); ctx.lineTo(r * 0.26, side * r * 0.96);
-      ctx.stroke();
-    });
-    ctx.fillStyle = "#f472b6";
-    ctx.beginPath(); ctx.arc(r * 0.68, 0, r * 0.14, 0, Math.PI * 2); ctx.fill();
-  } else if (pgd.headType === "pig") {
-    // 🐷 Mũi heo tròn 2 lỗ cực dễ nhận diện!
-    ctx.fillStyle = "#f472b6"; ctx.strokeStyle = "#fdf2f8"; ctx.lineWidth = 1.1;
-    ctx.beginPath(); ctx.ellipse(r * 0.62, 0, r * 0.28, r * 0.40, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#831843";
-    ctx.beginPath(); ctx.arc(r * 0.64, -r * 0.14, r * 0.08, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(r * 0.64, r * 0.14, r * 0.08, 0, Math.PI * 2); ctx.fill();
-  } else if (pgd.headType === "ox") {
-    // 🐮 Mõm kem + khuyên mũi vàng của Trâu Vàng
-    ctx.fillStyle = "#fef3c7";
-    ctx.beginPath(); ctx.ellipse(r * 0.58, 0, r * 0.28, r * 0.42, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = "#fde047"; ctx.lineWidth = 1.8;
-    ctx.beginPath(); ctx.arc(r * 0.80, 0, r * 0.18, -Math.PI * 0.5, Math.PI * 0.5); ctx.stroke();
-  } else if (pgd.headType === "monkey") {
-    // 🐵 Vòng Kim Cô vàng trên trán Khỉ Vàng Tề Thiên!
-    ctx.strokeStyle = "#fde047"; ctx.lineWidth = 2.2;
-    ctx.beginPath(); ctx.arc(-r * 0.28, 0, r * 0.58, -Math.PI * 0.42, Math.PI * 0.42); ctx.stroke();
-    ctx.fillStyle = "#ef4444";
-    ctx.beginPath(); ctx.arc(-r * 0.28, 0, r * 0.13, 0, Math.PI * 2); ctx.fill();
-  } else if (pgd.headType === "rooster") {
-    // 🐓 Mỏ gà vàng nhọn xinh phía trước
-    ctx.fillStyle = "#fde047"; ctx.strokeStyle = "#b45309"; ctx.lineWidth = 1.0;
-    ctx.beginPath();
-    ctx.moveTo(r * 0.86, -r * 0.22); ctx.lineTo(r * 1.32, 0); ctx.lineTo(r * 0.86, r * 0.22);
-    ctx.closePath(); ctx.fill(); ctx.stroke();
-  } else if (pgd.headType === "dog") {
-    // 🐶 Đốm nâu quanh 1 bên mắt + mũi nâu của Cún Vàng
-    ctx.fillStyle = "rgba(120, 53, 15, 0.42)";
-    ctx.beginPath(); ctx.arc(r * 0.22, -r * 0.36, r * 0.32, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = "#451a03";
-    ctx.beginPath(); ctx.ellipse(r * 0.72, 0, r * 0.14, r * 0.18, 0, 0, Math.PI * 2); ctx.fill();
-  } else if (pgd.headType === "horse") {
-    // 🐴 Vệt sao trắng giữa trán Xích Thố
-    ctx.fillStyle = "#fffbeb";
-    ctx.beginPath(); ctx.ellipse(r * 0.18, 0, r * 0.34, r * 0.14, 0, 0, Math.PI * 2); ctx.fill();
-  } else if (pgd.headType === "goat") {
-    // 🐐 Chòm râu dê nhỏ xinh phía trước cằm
-    ctx.fillStyle = "#e2e8f0";
-    ctx.beginPath(); ctx.moveTo(r * 0.85, -r * 0.16); ctx.lineTo(r * 1.24, 0); ctx.lineTo(r * 0.85, r * 0.16); ctx.closePath(); ctx.fill();
-  } else if (pgd.headType === "turtle") {
-    // 🐢 Hoa văn lục giác vàng nhỏ trên trán Rùa Vàng
-    ctx.fillStyle = "#facc15";
-    ctx.beginPath(); ctx.arc(-r * 0.25, 0, r * 0.18, 0, Math.PI * 2); ctx.fill();
-  } else if (pgd.headType === "rabbit") {
-    // 🐰 Chiếc mũi tam giác hồng + râu nhỏ của Thỏ Ngọc
-    ctx.fillStyle = "#ec4899";
-    ctx.beginPath(); ctx.arc(r * 0.72, 0, r * 0.14, 0, Math.PI * 2); ctx.fill();
-  } else if (pgd.headType === "snake") {
-    // 🐍 Viên ngọc vàng trên trán Rắn Lục Bảo
-    ctx.fillStyle = "#fef08a";
-    ctx.beginPath(); ctx.moveTo(-r * 0.05, 0); ctx.lineTo(-r * 0.26, -r * 0.16); ctx.lineTo(-r * 0.46, 0); ctx.lineTo(-r * 0.26, r * 0.16); ctx.closePath(); ctx.fill();
-  } else if (pgd.headType === "flower") {
+  // --- Front cute hair/flower/star accessories (tinh xảo hơn cho từng kiểu đầu!) ---
+  if (pgd.headType === "flower") {
     // 🌸🌼 2 lá xanh non + bông hoa 5 cánh nhỏ cài nghiêng 1 bên đầu cực xinh
     ctx.save();
     ctx.translate(-r * 0.32, -r * 0.72);
@@ -7368,13 +5816,13 @@ function drawTetSnake(segments, angle, pgd, isSpotlight, boostActive, timeSec, r
   if (rankCrown === 1 && currentMode === "arena") {
     // TOP 1: Vương Miện Hoàng Gia Hoàng Kim 3D (Đệm nhung đỏ + 5 chóp vòm vàng ròng + Ruby/Sapphire/Ngọc trai + Hào quang lấp lánh!)
     const cScale = clamp(mScale, 0.58, 1.05);
-    const crownOff = (lineupMode ? 22 : (36 + (isWholeFish ? Math.max(0, evoStage) * 4.5 : 0))) * cScale;
+    const crownOff = (lineupMode ? 15 : 36) * cScale;
     const crownY = head.y - baseR - crownOff + Math.sin(timeSec * 4.5) * 2.4 * cScale;
     const tilt = Math.sin(timeSec * 2.6) * 0.06;
     ctx.save();
     ctx.translate(head.x, crownY);
     ctx.rotate(tilt);
-    ctx.scale(cScale * (lineupMode ? 0.84 : 1.08), cScale * (lineupMode ? 0.84 : 1.08));
+    ctx.scale(cScale * 1.12, cScale * 1.12);
 
     // 1. Hào quang hoàng kim xoay nhẹ phía sau vương miện
     ctx.save();
@@ -7519,13 +5967,13 @@ function drawTetSnake(segments, angle, pgd, isSpotlight, boostActive, timeSec, r
   } else if (rankCrown === 2 && currentMode === "arena") {
     // TOP 2: Vương Miện Hoàng Hậu Bạch Kim & Kim Cương 3D (Đệm nhung hồng tím + 5 chóp bạch kim ánh gương + Kim cương hồng/Sapphire lam + Hào quang lấp lánh!)
     const cScale = clamp(mScale, 0.56, 1.03);
-    const crownOff = (lineupMode ? 20 : (34 + (isWholeFish ? Math.max(0, evoStage) * 4.5 : 0))) * cScale;
+    const crownOff = (lineupMode ? 14 : 34) * cScale;
     const crownY = head.y - baseR - crownOff + Math.sin(timeSec * 4.8 + 1.2) * 2.2 * cScale;
     const tilt = Math.sin(timeSec * 2.8 + 1.1) * 0.055;
     ctx.save();
     ctx.translate(head.x, crownY);
     ctx.rotate(tilt);
-    ctx.scale(cScale * (lineupMode ? 0.82 : 1.04), cScale * (lineupMode ? 0.82 : 1.04));
+    ctx.scale(cScale * 1.06, cScale * 1.06);
 
     // 1. Hào quang bạch kim - hồng ngọc xoay nhẹ phía sau vương miện
     ctx.save();
@@ -7719,34 +6167,33 @@ function drawTetSnake(segments, angle, pgd, isSpotlight, boostActive, timeSec, r
     ctx.save();
     const fontSz = isCompactMob
       ? (isSpotlight || isLeader || isQueen || isPiloted || evoStage >= 2 ? 9.5 : 8.5)
-      : (isSpotlight || isLeader || isQueen || isPiloted || evoStage >= 2 ? 11.5 : 10.5);
+      : (isSpotlight || isLeader || isQueen || isPiloted || evoStage >= 2 ? 12 : 11);
     const fontWt = isSpotlight || isLeader || isQueen || isPiloted || evoStage >= 2 ? "800" : "700";
-    ctx.font = `${fontWt} ${fontSz}px 'Be Vietnam Pro', system-ui, sans-serif`;
+    ctx.font = `${fontWt} ${fontSz}px Segoe UI`;
     ctx.textAlign = "center";
     const lbl = pgd.isQlkv
       ? `😈 QLKV${activeEffects}`
       : `${pgd.icon} ${pgd.short.split(" ")[0]}${activeEffects}`;
-    const fishLiftY = isWholeFish ? Math.max(0, evoStage) * (isCompactMob ? 3.5 : 5.5) : 0;
-    const pillPadX = isCompactMob ? 9 : 15;
-    const pillH = isCompactMob ? 14 : 18.5;
-    const pillOffY = (isCompactMob ? 18 : 25) + fishLiftY;
-    const textOffY = (isCompactMob ? 8 : 11.8) + fishLiftY;
+    const pillPadX = isCompactMob ? 8 : 14;
+    const pillH = isCompactMob ? 13.5 : 18;
+    const pillOffY = isCompactMob ? 16 : 23;
+    const textOffY = isCompactMob ? 6.5 : 10;
     const tw = ctx.measureText(lbl).width + pillPadX;
-    ctx.fillStyle = isPiloted ? "rgba(6, 44, 42, 0.86)"
-                  : evoStage === 3 ? "rgba(44, 18, 6, 0.86)"
-                  : isLeader ? "rgba(42, 22, 6, 0.86)"
-                  : isQueen ? "rgba(42, 12, 28, 0.86)"
-                  : (isSpotlight ? "rgba(26, 12, 20, 0.86)" : "rgba(18, 7, 13, 0.76)");
-    ctx.strokeStyle = isPiloted ? "#34d399"
+    ctx.fillStyle = isPiloted ? "rgba(0, 50, 60, 0.92)"
+                  : evoStage === 3 ? "rgba(52, 22, 4, 0.92)"
+                  : isLeader ? "rgba(45, 24, 0, 0.88)"
+                  : isQueen ? "rgba(45, 12, 38, 0.88)"
+                  : (isSpotlight ? "rgba(0, 35, 50, 0.88)" : "rgba(8, 4, 20, 0.82)");
+    ctx.strokeStyle = isPiloted ? "#00ff9d"
                     : evoStage >= 2 ? evo.color
-                    : isLeader ? "#f6c959"
-                    : isQueen ? "#f9a8d4"
-                    : (isSlowed ? "#38bdf8" : (isSpotlight ? "#f6c959" : "rgba(255, 240, 214, 0.28)"));
-    ctx.lineWidth = isLeader || isQueen || isSpotlight || isPiloted || evoStage >= 2 ? (isCompactMob ? 1.2 : 1.5) : 0.9;
+                    : isLeader ? "#ffd13b"
+                    : isQueen ? "#f472b6"
+                    : (isSlowed ? "#38bdf8" : (isSpotlight ? "#00f5ff" : pgd.primary));
+    ctx.lineWidth = isLeader || isQueen || isSpotlight || isPiloted || evoStage >= 2 ? (isCompactMob ? 1.4 : 1.9) : 1.0;
     ctx.beginPath();
-    ctx.roundRect(head.x - tw / 2, head.y - baseR - pillOffY, tw, pillH, pillH / 2);
+    ctx.roundRect(head.x - tw / 2, head.y - baseR - pillOffY, tw, pillH, isCompactMob ? 4.5 : 6);
     ctx.fill(); ctx.stroke();
-    ctx.fillStyle = isPiloted ? "#6ee7b7" : (isLeader ? "#ffe699" : (isQueen ? "#fbcfe8" : "#fbf6ee"));
+    ctx.fillStyle = isPiloted ? "#6ee7b7" : (isLeader ? "#ffe57f" : (isQueen ? "#fbcfe8" : "#ffffff"));
     ctx.fillText(lbl, head.x, head.y - baseR - textOffY);
     ctx.restore();
   }
@@ -7772,14 +6219,15 @@ function drawTetItem(x, y, f, timeSec) {
   ctx.scale(itemScale, itemScale);
 
   if (f.id === "banh") {
-    // 👑 RƯƠNG KHO BÁU NGỌC TRAI (+30 · HUYỀN THOẠI) — HÀO QUANG 3 TẦNG + 8 TIA SÁNG HOÀNG KIM XOAY!
+    // ★ BÁNH CHƯNG HOÀNG GIA (+30 · HUYỀN THOẠI) — HÀO QUANG 3 TẦNG: TỎA NẮNG + 2 VÒNG NGƯỢC CHIỀU + 4 SAO XOAY!
     const gMyth = ctx.createRadialGradient(0, 0, 4, 0, 0, 26);
-    gMyth.addColorStop(0, "rgba(253, 224, 71, 0.45)");
-    gMyth.addColorStop(0.55, "rgba(52, 211, 153, 0.22)");
-    gMyth.addColorStop(1, "rgba(52, 211, 153, 0)");
+    gMyth.addColorStop(0, "rgba(253, 224, 71, 0.42)");
+    gMyth.addColorStop(0.55, "rgba(0, 255, 157, 0.22)");
+    gMyth.addColorStop(1, "rgba(0, 255, 157, 0)");
     ctx.fillStyle = gMyth;
     ctx.beginPath(); ctx.arc(0, 0, 26, 0, Math.PI * 2); ctx.fill();
 
+    // 8 tia hào quang hoàng kim xoay chậm
     ctx.save();
     ctx.rotate(timeSec * 0.85);
     ctx.fillStyle = "rgba(254, 240, 138, 0.24)";
@@ -7789,30 +6237,40 @@ function drawTetItem(x, y, f, timeSec) {
     }
     ctx.restore();
 
+    // 2 vòng hào quang ngược chiều + 4 hạt sao sáng xoay quanh
     ctx.save();
     ctx.rotate(timeSec * 1.8);
-    ctx.strokeStyle = "rgba(52, 211, 153, 0.85)";
-    ctx.lineWidth = 1.6;
+    ctx.strokeStyle = "rgba(0, 255, 157, 0.85)";
+    ctx.lineWidth = 1.7;
     ctx.setLineDash([6, 4]);
-    ctx.beginPath(); ctx.arc(0, 0, 21, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, 0, 21.5, 0, Math.PI * 2); ctx.stroke();
     ctx.setLineDash([]);
+    for (let k = 0; k < 4; k++) {
+      const a = (k * Math.PI) / 2;
+      ctx.fillStyle = k % 2 === 0 ? "#fef08a" : "#ffffff";
+      ctx.beginPath(); ctx.arc(Math.cos(a) * 21.5, Math.sin(a) * 21.5, 2.3, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.rotate(-timeSec * 3.4);
+    ctx.strokeStyle = "rgba(255, 209, 59, 0.9)";
+    ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.arc(0, 0, 16, 0, Math.PI * 2); ctx.stroke();
     ctx.restore();
 
-    // Thân rương gỗ đỏ viền vàng + nắp mở hé lộ ngọc trai vàng rực!
-    ctx.fillStyle = "#92400e";
-    ctx.strokeStyle = "#facc15"; ctx.lineWidth = 1.8;
-    ctx.beginPath(); ctx.roundRect(-11.5, -2, 23, 12.5, 3); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#b45309";
-    ctx.beginPath(); ctx.roundRect(-12, -10.5, 24, 8.5, [6, 6, 1, 1]); ctx.fill(); ctx.stroke();
-    // Khe ánh sáng vàng & viên ngọc trai lấp lánh
+    ctx.shadowColor = "#00ff9d"; ctx.shadowBlur = 9;
+    ctx.fillStyle = "#15803d";
+    ctx.strokeStyle = "#4ade80"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect(-11.5, -11.5, 23, 23, 4); ctx.fill(); ctx.stroke();
+    ctx.shadowBlur = 0;
+    // Dây lạt chữ thập vàng sắc nét
+    ctx.strokeStyle = "#fde047"; ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(-11.5, 0); ctx.lineTo(11.5, 0);
+    ctx.moveTo(0, -11.5); ctx.lineTo(0, 11.5);
+    ctx.stroke();
     ctx.fillStyle = "#fef08a";
-    ctx.fillRect(-9, -3.5, 18, 3.2);
-    ctx.fillStyle = "#34d399";
-    ctx.beginPath(); ctx.arc(0, -1.5, 3.4, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = "#ffffff";
-    ctx.beginPath(); ctx.arc(-1, -2.5, 1.2, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(0, 0, 3.0, 0, Math.PI * 2); ctx.fill();
   } else if (f.id === "vang") {
-    // 🦪 NGỌC TRAI HOÀNG KIM (+18 · CỰC PHẨM) — VỎ SÒ NGỌC HỒNG MỞ LỘ NGỌC TRAI VÀNG 3D!
+    // 🪙 KIM NGUYÊN BẢO (+18 · CỰC PHẨM) — HÀO QUANG 2 TẦNG HOÀNG KIM + 3 HẠT ÁNH KIM XOAY!
     const gGold = ctx.createRadialGradient(0, 0, 3, 0, 0, 22);
     gGold.addColorStop(0, "rgba(255, 209, 59, 0.36)");
     gGold.addColorStop(0.6, "rgba(245, 158, 11, 0.14)");
@@ -7821,107 +6279,133 @@ function drawTetItem(x, y, f, timeSec) {
     ctx.beginPath(); ctx.arc(0, 0, 22, 0, Math.PI * 2); ctx.fill();
 
     ctx.save();
-    ctx.rotate(-timeSec * 1.5);
-    ctx.strokeStyle = "rgba(255, 209, 59, 0.72)";
-    ctx.lineWidth = 1.4;
+    ctx.rotate(-timeSec * 1.6);
+    ctx.strokeStyle = "rgba(255, 209, 59, 0.78)";
+    ctx.lineWidth = 1.5;
     ctx.setLineDash([5, 4]);
-    ctx.beginPath(); ctx.arc(0, 0, 17.5, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, 0, 18, 0, Math.PI * 2); ctx.stroke();
     ctx.setLineDash([]);
+    for (let k = 0; k < 3; k++) {
+      const a = (k * Math.PI * 2) / 3;
+      ctx.fillStyle = "#fffbeb";
+      ctx.beginPath(); ctx.arc(Math.cos(a) * 18, Math.sin(a) * 18, 1.9, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.rotate(timeSec * 2.8);
+    ctx.strokeStyle = "rgba(254, 240, 138, 0.52)";
+    ctx.lineWidth = 1.0;
+    ctx.beginPath(); ctx.arc(0, 0, 14, 0, Math.PI * 2); ctx.stroke();
     ctx.restore();
 
-    // Vỏ sò 2 cánh hồng-kem
-    ctx.fillStyle = "#f472b6";
-    ctx.strokeStyle = "#fbcfe8"; ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.ellipse(0, 4.5, 11.5, 6.2, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#db2777";
-    ctx.beginPath(); ctx.ellipse(0, -4.5, 10.5, 5.4, 0, Math.PI, Math.PI * 2); ctx.fill(); ctx.stroke();
-    // Viên ngọc trai vàng rực bóng 3D ở giữa
+    ctx.shadowColor = "#ffd13b"; ctx.shadowBlur = 7;
+    // Đế thuyền vàng
+    ctx.fillStyle = "#f59e0b";
+    ctx.strokeStyle = "#fef08a"; ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(-12.5, -1);
+    ctx.quadraticCurveTo(0, 10.5, 12.5, -1);
+    ctx.lineTo(9.5, 7.5);
+    ctx.quadraticCurveTo(0, 12.5, -9.5, 7.5);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    // Khối tròn giữa thỏi vàng
     ctx.fillStyle = "#fde047";
-    ctx.strokeStyle = "#fef9c3"; ctx.lineWidth = 1.3;
-    ctx.beginPath(); ctx.arc(0, 0.5, 5.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(0, -2, 7.2, 5.2, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    // Ánh lóe trắng
+    ctx.shadowBlur = 0;
     ctx.fillStyle = "#ffffff";
-    ctx.beginPath(); ctx.arc(-2, -1.5, 2.0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(-3, -4, 1.9, 0, Math.PI * 2); ctx.fill();
   } else if (f.id === "phao") {
-    // ⭐ SAO BIỂN LỬA HYPER (+15 · TĂNG TỐC) — SAO BIỂN 5 CÁNH CAM-VÀNG RỰC RỠ + VÒNG SÓNG!
+    // 🧨 PHÁO HOA HYPER (+15 · HIẾM TĂNG TỐC) — VÒNG SÓNG LỬA CAM + 3 TIA LỬA XOÁY!
     const pulseR = 14.5 + Math.sin(timeSec * 6 + f.pulse) * 2.2;
     ctx.save();
-    ctx.strokeStyle = "rgba(251, 146, 60, 0.65)";
+    ctx.strokeStyle = "rgba(255, 123, 0, 0.65)";
     ctx.lineWidth = 1.4;
     ctx.beginPath(); ctx.arc(0, 0, pulseR, 0, Math.PI * 2); ctx.stroke();
+    ctx.rotate(timeSec * 3.0);
+    for (let k = 0; k < 3; k++) {
+      const a = (k * Math.PI * 2) / 3;
+      ctx.fillStyle = k === 0 ? "#fef08a" : "#fb923c";
+      ctx.beginPath(); ctx.arc(Math.cos(a) * 16.5, Math.sin(a) * 16.5, 1.7, 0, Math.PI * 2); ctx.fill();
+    }
     ctx.restore();
 
     ctx.save();
-    ctx.rotate(timeSec * 1.4);
-    ctx.fillStyle = "#f97316";
+    ctx.rotate(-0.35);
+    ctx.shadowColor = "#ff7b00"; ctx.shadowBlur = 7;
+    ctx.fillStyle = "#dc2626";
     ctx.strokeStyle = "#fde047"; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.roundRect(-6.2, -10.5, 12.4, 21, 3); ctx.fill(); ctx.stroke();
+    // Vạch vàng buộc pháo
+    ctx.strokeStyle = "#fde047"; ctx.lineWidth = 2.0;
     ctx.beginPath();
-    for (let k = 0; k < 10; k++) {
-      const rr = k % 2 === 0 ? 12.2 : 5.4;
-      const a = (k * Math.PI) / 5 - Math.PI / 2;
-      if (k === 0) ctx.moveTo(Math.cos(a) * rr, Math.sin(a) * rr);
-      else ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
-    }
-    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.moveTo(-6.2, -4); ctx.lineTo(6.2, -4);
+    ctx.moveTo(-6.2, 4); ctx.lineTo(6.2, 4);
+    ctx.stroke();
+    // Dây ngòi & tia lửa nhấp nháy
+    ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(0, -10.5); ctx.quadraticCurveTo(5, -15.5, 8.5, -13.5); ctx.stroke();
+    const spR = 2.8 + Math.sin(timeSec * 22) * 1.4;
     ctx.fillStyle = "#fef08a";
-    ctx.beginPath(); ctx.arc(0, 0, 3.2, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(8.5, -13.5, spR, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
   } else if (f.id === "hoa") {
-    // 🐚 VỎ ỐC XÀ CỪ (+9 · KHÁ) — VỎ ỐC XOẮN HỒNG NGỌC BÍCH ÓNG ÁNH!
+    // 🌸 HOA ĐÀO / MAI (+9 · KHÁ) — 1 VÒNG PASTEL HỒNG MẢNH XOAY ÊM!
     ctx.save();
-    ctx.strokeStyle = "rgba(244, 114, 182, 0.45)";
+    ctx.rotate(timeSec * 1.2);
+    ctx.strokeStyle = "rgba(255, 112, 200, 0.48)";
     ctx.lineWidth = 1.1;
     ctx.setLineDash([4, 5]);
-    ctx.beginPath(); ctx.arc(0, 0, 13.5, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, 0, 14, 0, Math.PI * 2); ctx.stroke();
     ctx.setLineDash([]);
-    ctx.fillStyle = "#f472b6";
-    ctx.strokeStyle = "#fdf2f8"; ctx.lineWidth = 1.4;
-    ctx.beginPath(); ctx.arc(0, 0, 8.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.strokeStyle = "#fef08a"; ctx.lineWidth = 1.4;
-    ctx.beginPath();
-    ctx.arc(0.5, 0, 5.2, 0, Math.PI * 1.6);
-    ctx.stroke();
-    ctx.fillStyle = "#ffffff";
-    ctx.beginPath(); ctx.arc(-2.5, -2.5, 1.8, 0, Math.PI * 2); ctx.fill();
+    ctx.shadowColor = "#ff66c4"; ctx.shadowBlur = 5;
+    ctx.fillStyle = "#ff70c8";
+    for (let k = 0; k < 5; k++) {
+      const a = (k * Math.PI * 2) / 5;
+      ctx.beginPath();
+      ctx.arc(Math.cos(a) * 5.8, Math.sin(a) * 5.8, 4.9, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = "#fde047";
+    ctx.beginPath(); ctx.arc(0, 0, 3.6, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
   } else if (f.id === "ruou") {
-    // 🪼 BẪY SỨA TÍM GÂY TÊ (-35% 5s) — SỨA PHÁT SÁNG CÓ XÚC TU ĐUNG ĐƯA + VÒNG CẢNH BÁO!
+    // 🍶 BẪY SAY RƯỢU TẾT — BÌNH RƯỢU TÍM + VÒNG CẢNH BÁO
     ctx.save();
-    ctx.rotate(timeSec * 2.0);
-    ctx.strokeStyle = "rgba(192, 132, 252, 0.78)";
-    ctx.lineWidth = 1.5;
+    ctx.rotate(timeSec * 2.2);
+    ctx.strokeStyle = "rgba(192, 132, 252, 0.8)";
+    ctx.lineWidth = 1.6;
     ctx.setLineDash([4, 4]);
     ctx.beginPath(); ctx.arc(0, 0, 15, 0, Math.PI * 2); ctx.stroke();
     ctx.restore();
 
-    // 4 xúc tu tím uốn sóng
-    const jw = Math.sin(timeSec * 9 + f.pulse) * 2.4;
-    ctx.strokeStyle = "#c084fc"; ctx.lineWidth = 1.6; ctx.lineCap = "round";
-    [-4.5, -1.5, 1.5, 4.5].forEach((tx, idx) => {
-      ctx.beginPath();
-      ctx.moveTo(tx, 1);
-      ctx.quadraticCurveTo(tx + (idx % 2 === 0 ? jw : -jw), 6.5, tx - (idx % 2 === 0 ? jw * 0.6 : -jw * 0.6), 11.5);
-      ctx.stroke();
-    });
-    // Dù sứa tím trong mờ phát sáng
-    ctx.fillStyle = "#9333ea";
-    ctx.strokeStyle = "#f3e8ff"; ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.arc(0, 1, 8.2, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#fde047";
-    ctx.beginPath(); ctx.arc(-2.5, -2.2, 1.3, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(2.5, -2.2, 1.3, 0, Math.PI * 2); ctx.fill();
-  } else {
-    // 🦐 TÔM TƯƠI (+6 · MỒI NGON PHỔ THÔNG) — TÔM CAM HỒNG CONG CUTE!
-    ctx.fillStyle = "#fb7185";
-    ctx.strokeStyle = "#fde68a"; ctx.lineWidth = 1.3;
+    ctx.shadowColor = "#a855f7"; ctx.shadowBlur = 6;
+    // Thân bình rượu tròn + cổ bình
+    ctx.fillStyle = "#7e22ce";
+    ctx.strokeStyle = "#e9d5ff"; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(0, 3, 8.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillRect(-3.4, -9.5, 6.8, 6.8);
+    ctx.strokeRect(-3.4, -9.5, 6.8, 6.8);
+    // Dấu X cảnh báo trên bình
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = "#ff4d6d"; ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.arc(0, 0, 7.6, -Math.PI * 0.75, Math.PI * 0.55);
-    ctx.quadraticCurveTo(-2, 3, -4.5, -4);
-    ctx.closePath(); ctx.fill(); ctx.stroke();
-    // Mắt tôm nhỏ xinh
-    ctx.fillStyle = "#0f172a";
-    ctx.beginPath(); ctx.arc(3.2, -3.2, 1.3, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = "#ffffff";
-    ctx.beginPath(); ctx.arc(3.6, -3.6, 0.5, 0, Math.PI * 2); ctx.fill();
+    ctx.moveTo(-3.4, 0); ctx.lineTo(3.4, 6.2);
+    ctx.moveTo(3.4, 0); ctx.lineTo(-3.4, 6.2);
+    ctx.stroke();
+  } else {
+    // 🧧 BAO LÌ XÌ (+6 · PHỔ THÔNG) — HÀO QUANG NHẸ TỐI GIẢN ÔM SÁT PHONG BAO
+    ctx.shadowColor = "#ff2a55"; ctx.shadowBlur = 4;
+    ctx.fillStyle = "#e11d48";
+    ctx.strokeStyle = "#ffd13b"; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.roundRect(-7.2, -9.2, 14.4, 18.4, 3); ctx.fill(); ctx.stroke();
+    ctx.shadowBlur = 0;
+    // Nắp tam giác phong bao
+    ctx.strokeStyle = "#fde047"; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(-7.2, -5.2); ctx.lineTo(0, -0.5); ctx.lineTo(7.2, -5.2); ctx.stroke();
+    // Đồng xu vàng giữa bao
+    ctx.fillStyle = "#ffd13b";
+    ctx.beginPath(); ctx.arc(0, 2, 2.8, 0, Math.PI * 2); ctx.fill();
   }
 
   ctx.restore();
@@ -8000,8 +6484,7 @@ function getLineupSlotRect(rank) {
 
 function getLineupSlotPos(rank) {
   const r = getLineupSlotRect(rank);
-  // Cá nằm ngang 2.5D chuẩn Feeding Frenzy -> đặt ngay chính giữa ô thẻ, không bao giờ đè lên dòng tên PGD phía trên!
-  return { x: r.x, y: r.centerY };
+  return { x: r.x, y: r.headY };
 }
 
 function enterPostGalaLineup(rec) {
@@ -8052,8 +6535,8 @@ function enterPostGalaLineup(rec) {
   const txt = document.getElementById("lineupBannerText");
   if (txt) {
     txt.innerHTML = W < 620
-      ? `🏆 <b>Xếp hạng ${lineupDateStr.slice(5)}</b> · Chạm cá!`
-      : `🏆 ĐỘI HÌNH XẾP HẠNG NGÀY <b>${lineupDateStr}</b> · Bấm chuột vào từng cá để xem hoạt náo theo thứ hạng!`;
+      ? `🏆 <b>Xếp hạng ${lineupDateStr.slice(5)}</b> · Chạm rắn!`
+      : `🏆 ĐỘI HÌNH XẾP HẠNG NGÀY <b>${lineupDateStr}</b> · Bấm chuột vào từng rắn để xem hoạt náo theo thứ hạng!`;
   }
   if (banner) banner.classList.add("show");
   const leg = document.getElementById("arenaLegend");
@@ -8174,8 +6657,7 @@ function updateLineupSnakes(dt) {
     const rank = s.lineupRank || (lineupRankMap[s.pgd.code] ? lineupRankMap[s.pgd.code].rank : 7);
     const rect = getLineupSlotRect(rank);
     const isCocoon = getEvolutionInfo(s.pgd).stage === -1;
-    const isFishItem = (s.pgd.skinId || "").startsWith("fish_");
-    const home = { x: rect.x, y: (isCocoon || isFishItem) ? rect.centerY : rect.headY };
+    const home = { x: rect.x, y: isCocoon ? rect.centerY : rect.headY };
     const head = s.segments[0];
     if (!head) continue;
 
@@ -8502,10 +6984,9 @@ function updateLineupSnakes(dt) {
       // Idle proudly in full-length showcase formation!
       const rect = getLineupSlotRect(rank);
       const isCocoon = getEvolutionInfo(s.pgd).stage === -1;
-      const isFishItem = (s.pgd.skinId || "").startsWith("fish_");
-      const swayX = Math.sin(timeSec * 2.4 + rank * 0.7) * (isCocoon || isFishItem ? 4 : 6) * mScale;
+      const swayX = Math.sin(timeSec * 2.4 + rank * 0.7) * (isCocoon ? 4 : 6) * mScale;
       const swayY = Math.cos(timeSec * 2.0 + rank * 0.5) * 2.5 * mScale;
-      const baseHeadY = (isCocoon || isFishItem) ? rect.centerY : rect.headY;
+      const baseHeadY = isCocoon ? rect.centerY : rect.headY;
       const targetX = rect.x + swayX;
       const targetY = baseHeadY + swayY;
       const k = clamp(dt * 6.5, 0, 1);
@@ -8516,29 +6997,19 @@ function updateLineupSnakes(dt) {
       s.selfSlowTimer = 0;
       s.angryTimer = 0;
 
-      // Với Cá Nguyên Khối: gom các đốt trục ẩn ngay quanh tâm cá (để tia sét Cấp 3 ôm sát cá, không trôi xuống đáy ô!)
-      if (isFishItem) {
-        for (let i = 1; i < s.segments.length; i++) {
-          const tx = head.x - i * 2.4 * mScale;
-          const ty = head.y + Math.sin(timeSec * 4 + i * 0.5) * 1.5 * mScale;
-          s.segments[i].x += (tx - s.segments[i].x) * clamp(dt * 9, 0, 1);
-          s.segments[i].y += (ty - s.segments[i].y) * clamp(dt * 9, 0, 1);
-        }
-      } else {
-        // Stretch ALL segments naturally across the showcase card in a proud, graceful S-wave!
-        const segTotal = Math.max(1, s.segments.length - 1);
-        const naturalSpan = segTotal * 5.6 * mScale;
-        const spanH = Math.min(rect.tailH, Math.max(rect.tailH * 0.62, naturalSpan));
-        const waveAmp = Math.min(rect.cellW * 0.24, 24 * mScale);
-        for (let i = 1; i < s.segments.length; i++) {
-          const frac = i / segTotal;
-          const env = Math.sin(frac * Math.PI * 0.88 + 0.12); // smooth wide curve in middle, graceful taper at tail
-          const wave = Math.sin(timeSec * 2.8 + rank * 0.9 - frac * Math.PI * 2.2) * waveAmp * env;
-          const tx = rect.x + wave;
-          const ty = baseHeadY + frac * spanH;
-          s.segments[i].x += (tx - s.segments[i].x) * clamp(dt * 7.5, 0, 1);
-          s.segments[i].y += (ty - s.segments[i].y) * clamp(dt * 7.5, 0, 1);
-        }
+      // Stretch ALL segments naturally across the showcase card in a proud, graceful S-wave!
+      const segTotal = Math.max(1, s.segments.length - 1);
+      const naturalSpan = segTotal * 5.6 * mScale;
+      const spanH = Math.min(rect.tailH, Math.max(rect.tailH * 0.62, naturalSpan));
+      const waveAmp = Math.min(rect.cellW * 0.24, 24 * mScale);
+      for (let i = 1; i < s.segments.length; i++) {
+        const frac = i / segTotal;
+        const env = Math.sin(frac * Math.PI * 0.88 + 0.12); // smooth wide curve in middle, graceful taper at tail
+        const wave = Math.sin(timeSec * 2.8 + rank * 0.9 - frac * Math.PI * 2.2) * waveAmp * env;
+        const tx = rect.x + wave;
+        const ty = baseHeadY + frac * spanH;
+        s.segments[i].x += (tx - s.segments[i].x) * clamp(dt * 7.5, 0, 1);
+        s.segments[i].y += (ty - s.segments[i].y) * clamp(dt * 7.5, 0, 1);
       }
     }
   }
@@ -9076,8 +7547,7 @@ function updateArena(dt) {
             triggerEvolutionBurst(s, newEvo);
           }
           if (f.boost > 0) s.boostTimer = f.boost;
-          s.eatPopTimer = 0.24; // hiệu ứng CHOMP! phồng nhẹ đàn hồi + phun bong bóng khí từ miệng cá
-          spawnParticles(nx, ny, "#bae6fd", 4, "dot");
+          s.eatPopTimer = 0.24; // hiệu ứng "măm!" phồng nhẹ đầu cực cute
           spawnParticles(f.x, f.y, catchupBonus >= 0.25 ? "#fb923c" : f.color, f.pts >= 25 ? 12 : 6);
           if (gainedPts > 0 && (s.pgd.code === selectedPgdCode || f.pts >= 30)) {
             spawnFloatText(f.x, f.y - 6, `${s.pgd.icon} +${gainedPts}${catchupBonus >= 0.25 ? "🔥" : ""}`, f.color);
@@ -9287,7 +7757,6 @@ function updateArena(dt) {
           }
           a.bounceCd = 0.14;
           a.angryTimer = 1.6;
-          triggerFishBigBiteSmall(a, b, mx, my);
         } else if (ratioAB <= 0.87) {
           // B mạnh hơn rõ -> B ủi thẳng, A bị ủi văng!
           const ratioBA = powB / powA;
@@ -9306,7 +7775,6 @@ function updateArena(dt) {
           }
           b.bounceCd = 0.14;
           b.angryTimer = 1.6;
-          triggerFishBigBiteSmall(b, a, mx, my);
         } else {
           // Ngang sức nhau -> cả 2 cùng bật nhẹ cân bằng
           const push = overlap * 0.65;
@@ -9451,225 +7919,99 @@ function drawHangingTetLantern(x, y, scale, swingAngle) {
 function renderBackground(timeSec) {
   ctx.clearRect(0, 0, W, H);
 
-  // 1. NỀN ĐẠI DƯƠNG 3 TẦNG SÂU LẮNG (Mặt biển xanh ngọc -> giữa biển sâu -> đáy biển thẫm)
-  const oceanGrad = ctx.createLinearGradient(0, 0, 0, H);
-  oceanGrad.addColorStop(0, "rgba(14, 92, 128, 0.62)");
-  oceanGrad.addColorStop(0.45, "rgba(7, 42, 66, 0.48)");
-  oceanGrad.addColorStop(0.84, "rgba(4, 22, 38, 0.56)");
-  oceanGrad.addColorStop(1, "rgba(2, 10, 20, 0.78)");
-  ctx.fillStyle = oceanGrad;
+  // Warm Tết night radial tint behind the dark cyber grid
+  const warmBg = ctx.createRadialGradient(W * 0.5, H * 0.45, 20, W * 0.5, H * 0.5, Math.max(W, H) * 0.72);
+  warmBg.addColorStop(0, "rgba(255, 65, 95, 0.08)");
+  warmBg.addColorStop(0.48, "rgba(255, 190, 40, 0.04)");
+  warmBg.addColorStop(1, "rgba(0, 0, 0, 0)");
+  ctx.fillStyle = warmBg;
   ctx.fillRect(0, 0, W, H);
 
-  // 2. TIA NẮNG XUYÊN MẶT BIỂN (UNDERWATER GOD RAYS — nghiêng dịu đung đưa cực mượt!)
+  // Deep cyber grid
+  const grid = 36;
+  ctx.strokeStyle = "rgba(155, 90, 255, 0.085)";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (let x = 0; x < W; x += grid) { ctx.moveTo(x, 0); ctx.lineTo(x, H); }
+  for (let y = 0; y < H; y += grid) { ctx.moveTo(0, y); ctx.lineTo(W, y); }
+  ctx.stroke();
+
+  // Subtle Golden Tết Medallion / Lucky Cloud ornament in the center of the arena (lightweight strokes!)
+  const medR = Math.min(W, H) * 0.24;
   ctx.save();
-  for (let i = 0; i < 4; i++) {
-    const sway = Math.sin(timeSec * 0.45 + i * 1.7) * W * 0.035;
-    const xTop = W * (0.14 + i * 0.24) + sway;
-    const rayW = W * (0.065 + (i % 2) * 0.025);
-    const rayGrad = ctx.createLinearGradient(xTop, 0, xTop + W * 0.14, H * 0.85);
-    rayGrad.addColorStop(0, "rgba(186, 230, 253, 0.095)");
-    rayGrad.addColorStop(0.55, "rgba(56, 189, 248, 0.032)");
-    rayGrad.addColorStop(1, "rgba(56, 189, 248, 0)");
-    ctx.fillStyle = rayGrad;
+  ctx.translate(W * 0.5, H * 0.5);
+  ctx.strokeStyle = "rgba(255, 209, 59, 0.065)";
+  ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.arc(0, 0, medR, 0, Math.PI * 2); ctx.stroke();
+  ctx.beginPath(); ctx.arc(0, 0, medR * 0.74, 0, Math.PI * 2); ctx.stroke();
+  ctx.setLineDash([6, 8]);
+  ctx.beginPath(); ctx.arc(0, 0, medR * 0.87, 0, Math.PI * 2); ctx.stroke();
+  ctx.setLineDash([]);
+  // 8 subtle radial auspicious ticks
+  for (let k = 0; k < 8; k++) {
+    const a = (k * Math.PI) / 4;
     ctx.beginPath();
-    ctx.moveTo(xTop - rayW * 0.4, 0);
-    ctx.lineTo(xTop + rayW * 0.4, 0);
-    ctx.lineTo(xTop + rayW * 1.55 + W * 0.12, H * 0.88);
-    ctx.lineTo(xTop - rayW * 0.35 + W * 0.12, H * 0.88);
-    ctx.closePath();
-    ctx.fill();
+    ctx.moveTo(Math.cos(a) * medR * 0.74, Math.sin(a) * medR * 0.74);
+    ctx.lineTo(Math.cos(a) * medR, Math.sin(a) * medR);
+    ctx.stroke();
   }
   ctx.restore();
 
-  // 3. GỢN SÓNG MẶT NƯỚC LAN TỎA NHẸ Ở TRUNG TÂM
-  ctx.save();
-  const ripple1 = ((timeSec * 0.16) % 1);
-  const ripple2 = ((timeSec * 0.16 + 0.5) % 1);
-  [ripple1, ripple2].forEach(rp => {
-    ctx.strokeStyle = `rgba(125, 211, 252, ${((1 - rp) * 0.065).toFixed(3)})`;
-    ctx.lineWidth = 1.2;
-    ctx.beginPath();
-    ctx.arc(W * 0.5, H * 0.48, Math.min(W, H) * (0.08 + rp * 0.42), 0, Math.PI * 2);
-    ctx.stroke();
-  });
-  ctx.restore();
-
-  // 4. ĐÁY CÁT ĐẠI DƯƠNG, ĐÁ NGẦM, SAN HÔ, RONG BIỂN & SAO BIỂN TRANG TRÍ (lùi sâu phía sau, 0 shadowBlur!)
-  if (!lineupMode) {
-    ctx.save();
-    // Dải cát đáy biển gợn sóng mềm
-    const sandH = Math.max(26, H * 0.075);
-    const sandGrad = ctx.createLinearGradient(0, H - sandH * 1.3, 0, H);
-    sandGrad.addColorStop(0, "rgba(20, 62, 82, 0.0)");
-    sandGrad.addColorStop(0.45, "rgba(28, 72, 92, 0.34)");
-    sandGrad.addColorStop(1, "rgba(18, 48, 66, 0.65)");
-    ctx.fillStyle = sandGrad;
-    ctx.beginPath();
-    ctx.moveTo(0, H);
-    ctx.lineTo(0, H - sandH * 0.72);
-    ctx.quadraticCurveTo(W * 0.25, H - sandH * 1.15, W * 0.5, H - sandH * 0.65);
-    ctx.quadraticCurveTo(W * 0.78, H - sandH * 0.25, W, H - sandH * 0.88);
-    ctx.lineTo(W, H);
-    ctx.closePath();
-    ctx.fill();
-
-    // Đá ngầm 2 góc đáy sân
-    ctx.fillStyle = "rgba(12, 38, 56, 0.58)";
-    ctx.beginPath(); ctx.ellipse(W * 0.07, H - 6, W * 0.09, sandH * 0.78, -0.1, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.ellipse(W * 0.93, H - 4, W * 0.10, sandH * 0.85, 0.12, 0, Math.PI * 2); ctx.fill();
-
-    // Rong biển xanh ngọc đung đưa theo dòng nước (2 bên mép dưới)
-    const drawSeaweed = (bx, hLen, col, phaseOff) => {
-      const sw = Math.sin(timeSec * 1.8 + phaseOff) * 10;
-      ctx.strokeStyle = col;
-      ctx.lineWidth = W < 620 ? 3.2 : 4.6;
-      ctx.lineCap = "round";
-      ctx.beginPath();
-      ctx.moveTo(bx, H - 4);
-      ctx.bezierCurveTo(bx - sw, H - hLen * 0.38, bx + sw * 1.2, H - hLen * 0.72, bx + sw * 0.6, H - hLen);
-      ctx.stroke();
-    };
-    const swScale = W < 620 ? 0.62 : 1.0;
-    drawSeaweed(W * 0.04, 86 * swScale, "rgba(16, 185, 129, 0.34)", 0.2);
-    drawSeaweed(W * 0.065, 110 * swScale, "rgba(45, 212, 191, 0.30)", 1.4);
-    drawSeaweed(W * 0.095, 72 * swScale, "rgba(52, 211, 153, 0.28)", 2.6);
-    drawSeaweed(W * 0.905, 78 * swScale, "rgba(52, 211, 153, 0.28)", 0.9);
-    drawSeaweed(W * 0.935, 114 * swScale, "rgba(45, 212, 191, 0.32)", 2.1);
-    drawSeaweed(W * 0.96, 88 * swScale, "rgba(16, 185, 129, 0.34)", 3.3);
-
-    // Rặng San Hô cành cam-hồng & tím trang trí góc đáy
-    const drawCoral = (cx, cy, sc, col) => {
-      ctx.save();
-      ctx.translate(cx, cy);
-      ctx.strokeStyle = col;
-      ctx.lineWidth = 4.2 * sc;
-      ctx.lineCap = "round";
-      ctx.beginPath();
-      ctx.moveTo(0, 0); ctx.quadraticCurveTo(-4 * sc, -18 * sc, -14 * sc, -34 * sc);
-      ctx.moveTo(0, 0); ctx.quadraticCurveTo(3 * sc, -22 * sc, 2 * sc, -42 * sc);
-      ctx.moveTo(0, 0); ctx.quadraticCurveTo(10 * sc, -16 * sc, 18 * sc, -28 * sc);
-      ctx.moveTo(-6 * sc, -20 * sc); ctx.lineTo(-18 * sc, -22 * sc);
-      ctx.moveTo(2 * sc, -25 * sc); ctx.lineTo(12 * sc, -36 * sc);
-      ctx.stroke();
-      ctx.restore();
-    };
-    drawCoral(W * 0.13, H - 8, 0.85 * swScale, "rgba(251, 113, 133, 0.34)");
-    drawCoral(W * 0.86, H - 8, 0.92 * swScale, "rgba(251, 146, 60, 0.32)");
-    drawCoral(W * 0.82, H - 6, 0.65 * swScale, "rgba(192, 132, 252, 0.30)");
-
-    // Sao biển cam & Vỏ sò ngọc trai nhỏ nằm trang trí dưới đáy cát
-    const drawBgStarfish = (sx, sy, sr) => {
-      ctx.save();
-      ctx.translate(sx, sy);
-      ctx.rotate(0.28);
-      ctx.fillStyle = "rgba(251, 146, 60, 0.36)";
-      ctx.beginPath();
-      for (let k = 0; k < 10; k++) {
-        const rr = k % 2 === 0 ? sr : sr * 0.44;
-        const a = (k * Math.PI) / 5 - Math.PI / 2;
-        if (k === 0) ctx.moveTo(Math.cos(a) * rr, Math.sin(a) * rr);
-        else ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
-      }
-      ctx.closePath(); ctx.fill();
-      ctx.restore();
-    };
-    drawBgStarfish(W * 0.21, H - 14 * swScale, 9.5 * swScale);
-    drawBgStarfish(W * 0.76, H - 12 * swScale, 8.2 * swScale);
-
-    // Vỏ sò ngọc trai mini nằm đáy góc trái
-    ctx.fillStyle = "rgba(244, 114, 182, 0.30)";
-    ctx.beginPath(); ctx.ellipse(W * 0.17, H - 11 * swScale, 9 * swScale, 5 * swScale, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = "rgba(254, 240, 138, 0.42)";
-    ctx.beginPath(); ctx.arc(W * 0.17, H - 12 * swScale, 3 * swScale, 0, Math.PI * 2); ctx.fill();
-    ctx.restore();
-  }
-
-  // 5. VIỀN BO ĐẤU TRƯỜNG ĐẠI DƯƠNG THANH MẢNH
-  if (!lineupMode) {
-    const sb = getArenaSafeBounds();
-    const bw = Math.max(80, sb.right - sb.left);
-    const bh = Math.max(80, sb.bot - sb.top);
-    const rad = W < 620 ? 16 : 24;
-    ctx.save();
-    ctx.strokeStyle = "rgba(125, 211, 252, 0.14)";
-    ctx.lineWidth = 1.2;
-    ctx.beginPath();
-    ctx.roundRect(sb.left, sb.top, bw, bh, rad);
-    ctx.stroke();
-
-    const cornerLen = W < 620 ? 12 : 18;
-    ctx.strokeStyle = "rgba(246, 201, 89, 0.30)";
-    ctx.lineWidth = 2;
-    ctx.lineCap = "round";
-    ctx.beginPath();
-    ctx.moveTo(sb.left + rad, sb.top); ctx.lineTo(sb.left + rad + cornerLen, sb.top);
-    ctx.moveTo(sb.left, sb.top + rad); ctx.lineTo(sb.left, sb.top + rad + cornerLen);
-    ctx.moveTo(sb.right - rad, sb.top); ctx.lineTo(sb.right - rad - cornerLen, sb.top);
-    ctx.moveTo(sb.right, sb.top + rad); ctx.lineTo(sb.right, sb.top + rad + cornerLen);
-    ctx.moveTo(sb.left + rad, sb.bot); ctx.lineTo(sb.left + rad + cornerLen, sb.bot);
-    ctx.moveTo(sb.left, sb.bot - rad); ctx.lineTo(sb.left, sb.bot - rad - cornerLen);
-    ctx.moveTo(sb.right - rad, sb.bot); ctx.lineTo(sb.right - rad - cornerLen, sb.bot);
-    ctx.moveTo(sb.right, sb.bot - rad); ctx.lineTo(sb.right, sb.bot - rad - cornerLen);
-    ctx.stroke();
-    ctx.restore();
-  }
-
-  // 6. SINH VẬT PHÙ DU PHÁT SÁNG DỊU Ở LỚP NỀN XA
+  // Subtle ambient glowing Tết lanterns in background
   lanternsBg.forEach(l => {
-    const lx = l.x * W + Math.sin(timeSec * l.speed + l.phase) * 16;
-    const ly = l.y * H + Math.cos(timeSec * l.speed * 0.7 + l.phase) * 12;
-    const grad = ctx.createRadialGradient(lx, ly, 1, lx, ly, l.r * 2.5);
-    grad.addColorStop(0, "rgba(56, 226, 198, 0.08)");
-    grad.addColorStop(0.5, "rgba(56, 189, 248, 0.035)");
+    const lx = l.x * W + Math.sin(timeSec * l.speed + l.phase) * 14;
+    const ly = l.y * H + Math.cos(timeSec * l.speed * 0.7 + l.phase) * 10;
+    const grad = ctx.createRadialGradient(lx, ly, 1, lx, ly, l.r * 2.4);
+    grad.addColorStop(0, "rgba(255, 60, 90, 0.14)");
+    grad.addColorStop(0.5, "rgba(255, 209, 59, 0.06)");
     grad.addColorStop(1, "rgba(0, 0, 0, 0)");
     ctx.fillStyle = grad;
-    ctx.beginPath(); ctx.arc(lx, ly, l.r * 2.5, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(lx, ly, l.r * 2.4, 0, Math.PI * 2); ctx.fill();
   });
 
-  // 7. BONG BÓNG KHÍ ĐẠI DƯƠNG TRONG SUỐT BAY LÊN MẶT BIỂN (0 shadowBlur -> siêu mượt 60fps!)
+  // Gentle drifting Mai Vàng & Đào Hồng petals (0 shadowBlur -> ultra smooth!)
   ctx.save();
   for (let i = 0; i < bgPetals.length; i++) {
     const p = bgPetals[i];
-    const bx = ((p.x + Math.sin(timeSec * 1.1 + p.sway) * 0.018) % 1 + 1) % 1 * W;
-    const by = ((1 - ((p.y + timeSec * (p.vy * 1.45)) % 1)) + 1) % 1 * H;
-    const br = Math.max(2.2, p.size * 0.95);
-    ctx.strokeStyle = "rgba(186, 230, 253, 0.30)";
-    ctx.fillStyle = "rgba(186, 230, 253, 0.06)";
-    ctx.lineWidth = 0.95;
-    ctx.beginPath(); ctx.arc(bx, by, br, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    // Chấm sáng bóng trên bong bóng nước
-    ctx.fillStyle = "rgba(255, 255, 255, 0.45)";
-    ctx.beginPath(); ctx.arc(bx - br * 0.32, by - br * 0.32, br * 0.28, 0, Math.PI * 2); ctx.fill();
+    const px = ((p.x + timeSec * p.vx + Math.sin(timeSec * 0.9 + p.sway) * 0.015) % 1 + 1) % 1 * W;
+    const py = ((p.y + timeSec * p.vy) % 1 + 1) % 1 * H;
+    ctx.save();
+    ctx.translate(px, py);
+    ctx.rotate(p.rot + timeSec * p.vrot);
+    ctx.fillStyle = p.color;
+    ctx.globalAlpha = 0.28;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, p.size, p.size * 0.56, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
   }
   ctx.restore();
 
-  // 8. VÒNG KHO BÁU ĐẠI DƯƠNG DI ĐỘNG
+  // 2 swaying hanging Tết lanterns at top corners (chỉ hiện trên màn hình rộng >= 620px để không đè HUD mobile)
+  if (W >= 620) {
+    drawHangingTetLantern(26, 0, 0.9, Math.sin(timeSec * 1.6) * 0.09);
+    drawHangingTetLantern(W - 26, 0, 0.9, Math.sin(timeSec * 1.6 + 1.4) * 0.09);
+  }
+
+  // Draw Roaming Golden Hot Zone ring (moves across the arena every 18s!)
   if (currentMode === "arena" && !lineupMode) {
     const hzR = Math.min(W, H) * 0.21;
     const hzx = hotZone.x * W;
     const hzy = hotZone.y * H;
     ctx.save();
-    const hzGlow = ctx.createRadialGradient(hzx, hzy, hzR * 0.15, hzx, hzy, hzR);
-    hzGlow.addColorStop(0, "rgba(56, 226, 198, 0.08)");
-    hzGlow.addColorStop(0.75, "rgba(246, 201, 89, 0.025)");
-    hzGlow.addColorStop(1, "rgba(246, 201, 89, 0)");
-    ctx.fillStyle = hzGlow;
-    ctx.beginPath(); ctx.arc(hzx, hzy, hzR, 0, Math.PI * 2); ctx.fill();
-
-    ctx.strokeStyle = "rgba(125, 211, 252, 0.28)";
-    ctx.lineWidth = 1.4;
-    ctx.setLineDash([7, 7]);
+    ctx.strokeStyle = "rgba(255, 209, 59, 0.22)";
+    ctx.lineWidth = 1.6;
+    ctx.setLineDash([8, 6]);
     ctx.beginPath();
     ctx.arc(hzx, hzy, hzR, 0, Math.PI * 2);
     ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.fillStyle = "rgba(186, 230, 253, 0.62)";
-    ctx.font = "700 10px 'Be Vietnam Pro', system-ui, sans-serif";
+    ctx.fillStyle = "rgba(255, 209, 59, 0.32)";
+    ctx.font = "700 10px Segoe UI";
     ctx.textAlign = "center";
     ctx.fillText(
       isEndless10kRule()
-        ? `🫧 VÙNG KHO BÁU ĐẠI DƯƠNG (${Math.ceil(hotZone.timer)}s) · ĐUA ĐẾN 20H00`
-        : `🫧 VÙNG KHO BÁU ĐẠI DƯƠNG (${Math.ceil(hotZone.timer)}s) · MỐC ${RACE_TARGET_PTS.toLocaleString("vi-VN")}đ`,
+        ? `🎯 VÙNG QUÀ VÀNG (Đổi vị trí sau ${Math.ceil(hotZone.timer)}s) · ĐUA ĐẾN 20H00 (TIẾN HÓA MỖI ${EVO_STEP_PTS / 1000}K)`
+        : `🎯 VÙNG QUÀ VÀNG (Đổi vị trí sau ${Math.ceil(hotZone.timer)}s) · ĐUA ${RACE_TARGET_PTS.toLocaleString("vi-VN")}đ`,
       hzx, hzy - hzR - 8
     );
     ctx.restore();
@@ -10577,41 +8919,6 @@ function saveDailyArchive(obj) {
 }
 
 let viewerAutoGalaDate = "";
-let autoOpenedPostCutoffGala = false;
-
-function getLatestArchiveDateKey(archive, maxDateKey = _todayDateStr) {
-  if (!archive || typeof archive !== "object") return null;
-  const dates = Object.keys(archive)
-    .filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d) && d <= maxDateKey && archive[d])
-    .sort()
-    .reverse();
-  return dates.length ? dates[0] : null;
-}
-
-function autoOpenLatestGalaIfPostCutoff() {
-  if (autoOpenedPostCutoffGala) return;
-  const modal = document.getElementById("galaBoardModal");
-  if (modal && modal.classList.contains("show")) {
-    autoOpenedPostCutoffGala = true;
-    return;
-  }
-  const now = new Date();
-  const h = now.getHours();
-  const isPostCutoffWindow = (h >= 20 || h < 8);
-  const archive = loadDailyArchive();
-  let targetDate = null;
-  if (archive[_todayDateStr] && (isPostCutoffWindow || raceFinished)) {
-    targetDate = _todayDateStr;
-  } else if (isPostCutoffWindow) {
-    targetDate = getLatestArchiveDateKey(archive, _todayDateStr);
-  }
-  if (!targetDate) return;
-  autoOpenedPostCutoffGala = true;
-  const picker = document.getElementById("historyDatePicker");
-  if (picker) picker.value = targetDate;
-  renderHistoryPanel();
-  openGalaBoard(targetDate);
-}
 
 function applyCloudLiveState(remote) {
   if (!remote || typeof remote !== "object" || remote.date !== _todayDateStr) return;
@@ -10658,7 +8965,6 @@ function applyCloudLiveState(remote) {
     }
     if (finishOrder.length >= 2) raceFinished = true;
   }
-  if (remote.raceFinished) raceFinished = true;
   pgdState.forEach(p => {
     const rScore = (remote.scores && typeof remote.scores[p.code] === "number") ? remote.scores[p.code] : 0;
     const hwScore = (typeof highWaterScores[p.code] === "number") ? highWaterScores[p.code] : 0;
@@ -10755,16 +9061,12 @@ async function pullCloudRewards() {
       if (data.entries[CLOUD_ARCHIVE_KEY]) {
         const remote = JSON.parse(data.entries[CLOUD_ARCHIVE_KEY]);
         if (remote && typeof remote === "object") {
-          const isAfter20hNow = new Date().getHours() >= 20;
-          if (remote[_todayDateStr] && isAfter20hNow) {
-            raceFinished = true;
-          }
-          // Chỉ chặn tab phiên bản cũ (v1) ghi nhầm bản chốt sổ TRƯỚC 20h khi trên kênh v2 chưa chốt!
-          if (!raceFinished && !isAfter20hNow && remote[_todayDateStr]) {
+          // Chặn tab phiên bản cũ (v1) ghi nhầm bản chốt sổ hôm nay khi trên kênh v2 chưa chốt!
+          if (!raceFinished && remote[_todayDateStr]) {
             delete remote[_todayDateStr];
           }
           const curArch = loadDailyArchive();
-          if (!raceFinished && !isAfter20hNow && curArch[_todayDateStr]) {
+          if (!raceFinished && curArch[_todayDateStr]) {
             delete curArch[_todayDateStr];
           }
           const merged = { ...curArch, ...remote };
@@ -10785,10 +9087,6 @@ async function pullCloudRewards() {
     if (pullSucceeded && !cloudInitialPullDone) {
       cloudInitialPullDone = true;
       check8hMorningReset(true);
-      check19hCutoff();
-      autoOpenLatestGalaIfPostCutoff();
-    } else if (pullSucceeded) {
-      autoOpenLatestGalaIfPostCutoff();
     }
   }
 }
@@ -10842,7 +9140,6 @@ async function pushCloudLiveState(force = false, actionOnly = false) {
       scoreHistory: intradayScoreHistory.slice(-48),
       wins,
       finishOrder,
-      raceFinished,
       slowedBy,
       freezeUsedBy,
       headClickBoosted,
@@ -10926,7 +9223,6 @@ function openGalaBoard(dateKey) {
     return;
   }
   currentGalaRec = rec;
-  autoOpenedPostCutoffGala = true;
   document.getElementById("galaBoardSub").innerHTML =
     `Ngày <b>${rec.date}</b> · Chốt lúc <b>${rec.savedAt}</b> · ${rec.reason || rec.slot || "Tổng kết ngày"} · Tổng quỹ ngày: <b style="color:#ffd13b">150.000đ</b>`;
 
