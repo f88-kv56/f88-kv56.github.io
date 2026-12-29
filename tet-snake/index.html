@@ -4768,6 +4768,7 @@ function accDrawFront(segments, angle, pgd, r, timeSec, acc, isCocoon) {
     // Đầu: phần xoay theo hướng
     if (acc.horn !== "none" || acc.crest !== "none" || acc.whisker !== "none") {
       ctx.save(); ctx.translate(head.x, head.y); ctx.rotate(angle);
+      if (acc._hs) ctx.scale(acc._hs, acc._hs);
       accHeadRotated(acc, r, timeSec, pgd);
       ctx.restore();
       // Đầu: phần thẳng đứng
@@ -4809,9 +4810,10 @@ function drawTetSnake(segments, angle, pgd, isSpotlight, boostActive, timeSec, r
       const eff = Object.assign({}, getSnakeAcc(pgd.code));
       const hasUser = SNAKE_ACC_KEYS.some(k => eff[k] && eff[k] !== "none");
       // Mỗi cấp tiến hóa tự mọc thêm thứ mới (nếu bạn chưa chọn phụ kiện riêng ở ô đó)
-      if (evoStage >= 1 && eff.crest === "none") eff.crest = "spike";
-      if (evoStage >= 2 && eff.wing === "none") eff.wing = evoStage >= 3 ? "angel" : "flame";
-      if (evoStage >= 3 && eff.horn === "none") eff.horn = "dragon";
+      if (evoStage >= 1 && eff.horn === "none") { eff.horn = "dragon"; eff._hs = [0.8, 1.0, 1.3][evoStage - 1]; }
+      if (evoStage >= 1 && eff.wing === "none") eff.wing = evoStage >= 3 ? "angel" : (evoStage === 2 ? "flame" : "fin");
+      if (evoStage >= 2 && eff.crest === "none") eff.crest = evoStage >= 3 ? "mohawk" : "fin";
+      if (evoStage >= 3 && eff.whisker === "none") eff.whisker = "dragon";
       if (evoStage >= 3 && eff.fx === "none") eff.fx = "sparkle";
       if (hasUser || evoStage >= 1) acc = eff;
     }
@@ -4824,12 +4826,22 @@ function drawTetSnake(segments, angle, pgd, isSpotlight, boostActive, timeSec, r
   const rankScale = 1.0 + Math.max(0, 14 - rankPos) * 0.015;
   const evoScale = 1.0 + Math.max(0, evoStage) * 0.06;
   const r = (isSpotlight ? 9.8 : 9.0) * rankScale * evoScale * getArenaMobileScale();
-  const wingScale = evoStage >= 3 ? 1.3 : (evoStage === 2 ? 1.1 : 1.0);
+  const wingScale = evoStage >= 3 ? 1.7 : (evoStage === 2 ? 1.2 : 0.85);
+  if (!isCocoon && evoStage >= 2) {
+    // Vầng sáng bao quanh cả thân: Cấp 2 cam lửa, Cấp 3 vàng kim nhấp nháy
+    ctx.save();
+    ctx.fillStyle = evoStage >= 3 ? "#fde047" : "#fb923c";
+    ctx.globalAlpha = (evoStage >= 3 ? 0.30 : 0.24) + (evoStage >= 3 ? Math.sin(timeSec * 5) * 0.06 : 0);
+    const ar = r * (evoStage >= 3 ? 1.55 : 1.3);
+    for (let i = 0; i < segments.length; i += 1) {
+      ctx.beginPath(); ctx.arc(segments[i].x, segments[i].y, ar * (1 - i / (segments.length * 2.2)), 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+  }
   try { ctx.save(); if (!isCocoon) accDrawBack(segments, angle, pgd, r * wingScale, timeSec, acc); ctx.restore(); } catch (e) { ctx.restore(); }
   drawTetSnakeBase(segments, angle, pgd, isSpotlight, boostActive, timeSec, rankCrown, rankPos, isDizzy, isAngry, mood, eatPop);
   try {
     ctx.save();
-    if (!isCocoon && evoStage >= 1) accDrawArmor(segments, r, evoStage, timeSec);
     accDrawFront(segments, angle, pgd, r, timeSec, acc, isCocoon);
     ctx.restore();
   } catch (e) { ctx.restore(); }
