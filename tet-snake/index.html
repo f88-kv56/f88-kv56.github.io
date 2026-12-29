@@ -4519,8 +4519,8 @@ function drawTetSnake(segments, angle, pgd, isSpotlight, boostActive, timeSec, r
     "flame_phoenix";
   const _evoStyle = (typeof evoStyleOverrides === "object" && evoStyleOverrides[pgd.code]) || (typeof globalEvoStyle === "string" && globalEvoStyle) || _defaultEvoStyle;
 
-  // 5 THIẾT KẾ TRANG TRÍ THÂN TIẾN HÓA RIÊNG BIỆT (Cấp 1–3, KHÔNG còn con nào cũng gắn gai giống nhau!)
-  if (evoStage >= 1 && segments.length >= 6) {
+  // Đã tinh giản: tắt các mảng khiên/gai/cánh/mây rườm rà 2 bên sườn thân để 14 bé rắn gọn sạch, đỡ rối mắt!
+  if (false && evoStage >= 1 && segments.length >= 6) {
     ctx.save();
     const step = _evoStyle === "imperial_cloud" ? 4 : 3;
     for (let i = 2; i < segments.length - 1; i += step) {
@@ -4924,30 +4924,29 @@ function drawTetSnake(segments, angle, pgd, isSpotlight, boostActive, timeSec, r
     ctx.restore();
   }
 
-  // 3D-Lite Soft Ground Drop Shadow + Motion Ribbon (1 stroke duy nhất -> nổi khối rõ rệt mà vẫn siêu mượt 60fps!)
+  // 3D-Lite Soft Ground Drop Shadow + Motion Ribbon (mềm nhẹ 0.20, không lộ vệt đen thô!)
   if (segments.length >= 2) {
     ctx.save();
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
-    // Bóng đổ mềm dưới thân rắn tạo chiều sâu nổi lên khỏi mặt sân
-    ctx.strokeStyle = "rgba(0, 0, 0, 0.36)";
-    ctx.lineWidth = baseR * 1.95;
+    ctx.strokeStyle = "rgba(0, 0, 0, 0.20)";
+    ctx.lineWidth = baseR * 1.85;
     ctx.beginPath();
-    ctx.moveTo(segments[0].x + 2 * mScale, segments[0].y + 6.5 * mScale);
+    ctx.moveTo(segments[0].x + 2 * mScale, segments[0].y + 5.5 * mScale);
     for (let si = 2; si < segments.length; si += 2) {
-      ctx.lineTo(segments[si].x + 2 * mScale, segments[si].y + 6.5 * mScale);
+      ctx.lineTo(segments[si].x + 2 * mScale, segments[si].y + 5.5 * mScale);
     }
     const lastSeg = segments[segments.length - 1];
-    ctx.lineTo(lastSeg.x + 2 * mScale, lastSeg.y + 6.5 * mScale);
+    ctx.lineTo(lastSeg.x + 2 * mScale, lastSeg.y + 5.5 * mScale);
     ctx.stroke();
 
-    // Motion Ribbon mượt mà khi tăng tốc hoặc Top 1-2
+    // Motion Ribbon tinh tế khi tăng tốc hoặc Top 1-2
     if (boostActive || rankCrown === 1 || rankCrown === 2) {
-      const ribCol = rankCrown === 1 ? "rgba(255, 224, 130, 0.22)"
-                   : rankCrown === 2 ? "rgba(249, 168, 212, 0.20)"
-                   : "rgba(255, 230, 153, 0.16)";
+      const ribCol = rankCrown === 1 ? "rgba(255, 224, 130, 0.18)"
+                   : rankCrown === 2 ? "rgba(249, 168, 212, 0.16)"
+                   : "rgba(255, 230, 153, 0.14)";
       ctx.strokeStyle = ribCol;
-      ctx.lineWidth = baseR * 2.35;
+      ctx.lineWidth = baseR * 2.20;
       ctx.beginPath();
       ctx.moveTo(segments[0].x, segments[0].y);
       for (let si = 2; si < segments.length; si += 2) {
@@ -4958,7 +4957,44 @@ function drawTetSnake(segments, angle, pgd, isSpotlight, boostActive, timeSec, r
     ctx.restore();
   }
 
-  // Draw 14 UNMISTAKABLE SILHOUETTE BODY DESIGNS from tail to head (nâng cấp chi tiết tinh xảo, tối ưu 60fps không dùng shadowBlur trong loop!)
+  // THÂN RẮN TRƠN MƯỢT 3D CAO CẤP (Kiểu Slither.io Luxury — bỏ ghép miếng rời rạc lổn nhổn, giữ 14 tông màu Tết cực sạch mắt!)
+  for (let i = segments.length - 1; i >= 1; i--) {
+    const seg = segments[i];
+    const t = 1 - i / segments.length;
+    const rSeg = Math.max(3.0 * mScale, baseR * (0.46 + 0.56 * t));
+
+    ctx.save();
+    ctx.translate(seg.x, seg.y);
+    // Viền tối mềm + khối thân màu chủ đạo pgd.primary mượt mà liền khối
+    ctx.fillStyle = pgd.primary;
+    ctx.beginPath();
+    ctx.arc(0, 0, rSeg, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Viền ánh kim tinh tế theo cấp tiến hóa (Cấp 2-3 ánh vàng champagne thanh mảnh)
+    if (evoStage >= 2 && i % 2 === 0) {
+      ctx.strokeStyle = evoStage === 3 ? "rgba(255, 230, 140, 0.65)" : "rgba(255, 240, 214, 0.35)";
+      ctx.lineWidth = evoStage === 3 ? 1.5 : 1.1;
+      ctx.stroke();
+    }
+
+    // Điểm xuyết chấm ngọc nhỏ tối giản cách đều theo màu phụ pgd.secondary (nhận diện riêng từng PGD mà không rối!)
+    if (i % 4 === 0 && i < segments.length - 2) {
+      ctx.fillStyle = pgd.secondary || "#fef08a";
+      ctx.globalAlpha = 0.85;
+      ctx.beginPath();
+      ctx.arc(0, 0, rSeg * 0.36, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "rgba(255, 255, 255, 0.55)";
+      ctx.beginPath();
+      ctx.arc(-rSeg * 0.10, -rSeg * 0.10, rSeg * 0.13, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // (Bỏ vòng lặp vẽ thân miếng rời rạc cũ để tránh rối họa tiết)
+  if (false) {
   const skin = pgd.skinId || pgd.pattern;
   for (let i = segments.length - 1; i >= 1; i--) {
     const seg = segments[i];
@@ -5184,6 +5220,7 @@ function drawTetSnake(segments, angle, pgd, isSpotlight, boostActive, timeSec, r
     }
     ctx.restore();
   }
+  } // end legacy segmented body
 
   // Hiệu ứng luồng năng lượng & ngọc sáng chạy dọc toàn thân — ĐỘC QUYỀN CHỈ DÀNH CHO TOP 1 & TOP 2!
   if (rankCrown === 1 || rankCrown === 2) {
@@ -5226,8 +5263,17 @@ function drawTetSnake(segments, angle, pgd, isSpotlight, boostActive, timeSec, r
   ctx.shadowColor = isSlowed ? "#38bdf8" : (evoStage === 3 ? "#ffd13b" : (boostActive ? "#ffd13b" : pgd.primary));
   ctx.shadowBlur = isSpotlight || evoStage >= 2 ? 4 : 0;
 
-  // --- 5 DISTINCT CHIBI TẾT EVOLUTION ARCHETYPES (drawn majestically behind head, dùng chung _evoStyle với thân!) ---
-  if (evoStage >= 1) {
+  // Tinh giản tiến hóa quanh đầu: bỏ các vòng lục giác/mây/cánh to che mặt Chibi, chỉ giữ vầng hào quang mảnh gọn cho Cấp 2-3!
+  if (evoStage >= 2) {
+    ctx.save();
+    ctx.strokeStyle = evoStage === 3 ? "rgba(255, 224, 130, 0.55)" : "rgba(255, 240, 214, 0.32)";
+    ctx.lineWidth = evoStage === 3 ? 1.8 : 1.2;
+    ctx.beginPath();
+    ctx.arc(0, 0, r * (evoStage === 3 ? 1.38 : 1.26), 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+  if (false && evoStage >= 1) {
     ctx.save();
     const tPulse = Math.sin(timeSec * 6 + pgd.short.length);
 
@@ -8107,43 +8153,45 @@ function renderBackground(timeSec) {
     ctx.restore();
   }
 
-  // 3. Ấn Trống Đồng / Mặt Trời Hoàng Kim khắc chìm cực tinh tế ở trung tâm mặt sân (xoay rất chậm, 0 shadowBlur!)
-  const medR = Math.min(W, H) * 0.25;
-  ctx.save();
-  ctx.translate(W * 0.5, H * 0.5);
-  ctx.rotate(timeSec * 0.035);
-  ctx.strokeStyle = "rgba(246, 201, 89, 0.055)";
-  ctx.lineWidth = 1.1;
-  ctx.beginPath(); ctx.arc(0, 0, medR, 0, Math.PI * 2); ctx.stroke();
-  ctx.beginPath(); ctx.arc(0, 0, medR * 0.78, 0, Math.PI * 2); ctx.stroke();
-  ctx.beginPath(); ctx.arc(0, 0, medR * 0.42, 0, Math.PI * 2); ctx.stroke();
-  ctx.setLineDash([4, 10]);
-  ctx.beginPath(); ctx.arc(0, 0, medR * 0.89, 0, Math.PI * 2); ctx.stroke();
-  ctx.setLineDash([]);
-  // 12 tia trống đồng thanh mảnh
-  for (let k = 0; k < 12; k++) {
-    const a = (k * Math.PI) / 6;
-    ctx.beginPath();
-    ctx.moveTo(Math.cos(a) * medR * 0.44, Math.sin(a) * medR * 0.44);
-    ctx.lineTo(Math.cos(a) * medR * 0.76, Math.sin(a) * medR * 0.76);
-    ctx.stroke();
+  // 3. Ấn Trống Đồng khắc chìm (chỉ vẽ khi đang Đấu Trường, ẩn khi Lineup để 14 thẻ sạch tinh tươm!)
+  if (!lineupMode) {
+    const medR = Math.min(W, H) * 0.25;
+    ctx.save();
+    ctx.translate(W * 0.5, H * 0.5);
+    ctx.rotate(timeSec * 0.035);
+    ctx.strokeStyle = "rgba(246, 201, 89, 0.05)";
+    ctx.lineWidth = 1.1;
+    ctx.beginPath(); ctx.arc(0, 0, medR, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, 0, medR * 0.78, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, 0, medR * 0.42, 0, Math.PI * 2); ctx.stroke();
+    ctx.setLineDash([4, 10]);
+    ctx.beginPath(); ctx.arc(0, 0, medR * 0.89, 0, Math.PI * 2); ctx.stroke();
+    ctx.setLineDash([]);
+    for (let k = 0; k < 12; k++) {
+      const a = (k * Math.PI) / 6;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a) * medR * 0.44, Math.sin(a) * medR * 0.44);
+      ctx.lineTo(Math.cos(a) * medR * 0.76, Math.sin(a) * medR * 0.76);
+      ctx.stroke();
+    }
+    ctx.restore();
   }
-  ctx.restore();
 
   // 4. Quầng sáng ấm nhẹ dịu của đèn lồng Tết ở lớp nền xa
   lanternsBg.forEach(l => {
     const lx = l.x * W + Math.sin(timeSec * l.speed + l.phase) * 14;
     const ly = l.y * H + Math.cos(timeSec * l.speed * 0.7 + l.phase) * 10;
     const grad = ctx.createRadialGradient(lx, ly, 1, lx, ly, l.r * 2.6);
-    grad.addColorStop(0, "rgba(244, 63, 94, 0.09)");
-    grad.addColorStop(0.5, "rgba(246, 201, 89, 0.04)");
+    grad.addColorStop(0, "rgba(244, 63, 94, 0.07)");
+    grad.addColorStop(0.5, "rgba(246, 201, 89, 0.03)");
     grad.addColorStop(1, "rgba(0, 0, 0, 0)");
     ctx.fillStyle = grad;
     ctx.beginPath(); ctx.arc(lx, ly, l.r * 2.6, 0, Math.PI * 2); ctx.fill();
   });
 
-  // 5. Cánh hoa Mai Vàng & Đào Hồng bay nhẹ lùi sâu ở nền (0 shadowBlur -> 60fps!)
+  // 5. Cánh hoa Mai Vàng & Đào Hồng bay nhẹ lùi sâu ở nền (rất dịu khi Lineup để không rối thẻ!)
   ctx.save();
+  const petalAlpha = lineupMode ? 0.07 : 0.16;
   for (let i = 0; i < bgPetals.length; i++) {
     const p = bgPetals[i];
     const px = ((p.x + timeSec * p.vx + Math.sin(timeSec * 0.9 + p.sway) * 0.015) % 1 + 1) % 1 * W;
@@ -8152,7 +8200,7 @@ function renderBackground(timeSec) {
     ctx.translate(px, py);
     ctx.rotate(p.rot + timeSec * p.vrot);
     ctx.fillStyle = p.color;
-    ctx.globalAlpha = 0.20;
+    ctx.globalAlpha = petalAlpha;
     ctx.beginPath();
     ctx.ellipse(0, 0, p.size, p.size * 0.56, 0, 0, Math.PI * 2);
     ctx.fill();
@@ -8160,10 +8208,10 @@ function renderBackground(timeSec) {
   }
   ctx.restore();
 
-  // 6. 2 đèn lồng treo góc trên (chỉ hiện trên màn rộng >= 620px)
-  if (W >= 620) {
-    drawHangingTetLantern(28, 0, 0.88, Math.sin(timeSec * 1.5) * 0.08);
-    drawHangingTetLantern(W - 28, 0, 0.88, Math.sin(timeSec * 1.5 + 1.4) * 0.08);
+  // 6. 2 đèn lồng treo góc trên (chỉ hiện khi Đấu Trường rộng >= 900px, ẨN hoàn toàn khi Lineup để không đè góc thẻ #1 & #7!)
+  if (!lineupMode && W >= 900) {
+    drawHangingTetLantern(20, 0, 0.72, Math.sin(timeSec * 1.5) * 0.07);
+    drawHangingTetLantern(W - 20, 0, 0.72, Math.sin(timeSec * 1.5 + 1.4) * 0.07);
   }
 
   // 7. Vòng Vùng Quà Vàng di động (mềm mại, hiện đại, không gắt)
