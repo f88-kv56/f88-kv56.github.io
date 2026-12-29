@@ -917,13 +917,13 @@
       <!-- Bottom Legend -->
       <div class="hud-bottom">
         <div class="legend" id="arenaLegend">
-          <span>🧧 Lì Xì (+6)</span>
-          <span>🪙 Kim Nguyên Bảo (+18)</span>
-          <span>🌸 Hoa Mai/Đào (+9)</span>
-          <span>🧨 Pháo Hoa (+15 · Hyper)</span>
-          <span>🍡 Bánh Chưng (+30)</span>
-          <span style="color:#a78bfa">🍶 Say Rượu (Bẫy -35% 5s)</span>
-          <span style="color:var(--gold)">· ⚡ Đầu giờ mở 5p: Click đầu rắn +0.10x</span>
+          <span>🦐 Tôm Tươi (+6)</span>
+          <span>🐚 Ốc Xà Cừ (+9)</span>
+          <span>🦪 Ngọc Trai (+18)</span>
+          <span>⭐ Sao Biển (+15 · Hyper)</span>
+          <span>👑 Rương Kho Báu (+30)</span>
+          <span style="color:#c4b5fd">🪼 Sứa Tím (Bẫy -35% 5s)</span>
+          <span style="color:var(--gold)">· ⚡ Đầu giờ mở 5p: Click đầu cá +0.10x</span>
         </div>
       </div>
 
@@ -3281,14 +3281,14 @@ function spawnFloatText(x, y, text, color = "#ffd13b") {
   floatTexts.push({ x: safeX, y: safeY, text, color, life: 1.0 });
 }
 
-// Tết Food Types (+ rare self-slow trap ~6% spawn chance; điểm x1.5 bù tốc độ giảm 33% để giữ nguyên tiến độ ngày!)
+// Ocean Treasure Food Types (+ rare jellyfish stun trap ~6% spawn chance; giữ nguyên điểm & cân bằng!)
 const FOOD_TYPES = [
-  { id: "lixi", emoji: "🧧", pts: 6,  color: "#ff2a55", weight: 42, boost: 0, trapSlow: 0 },
-  { id: "hoa",  emoji: "🌸", pts: 9,  color: "#ff66c4", weight: 23, boost: 0, trapSlow: 0 },
-  { id: "vang", emoji: "🪙", pts: 18, color: "#ffd13b", weight: 15, boost: 0, trapSlow: 0 },
-  { id: "phao", emoji: "🧨", pts: 15, color: "#ff7b00", weight: 9,  boost: 4.5, trapSlow: 0 },
-  { id: "banh", emoji: "🍡", pts: 30, color: "#00ff9d", weight: 5,  boost: 2.5, trapSlow: 0 },
-  { id: "ruou", emoji: "🍶", pts: 0,  color: "#a78bfa", weight: 6,  boost: 0, trapSlow: 5.0 }
+  { id: "lixi", emoji: "🦐", pts: 6,  color: "#fb7185", weight: 42, boost: 0, trapSlow: 0 },
+  { id: "hoa",  emoji: "🐚", pts: 9,  color: "#f472b6", weight: 23, boost: 0, trapSlow: 0 },
+  { id: "vang", emoji: "🦪", pts: 18, color: "#ffd13b", weight: 15, boost: 0, trapSlow: 0 },
+  { id: "phao", emoji: "⭐", pts: 15, color: "#fb923c", weight: 9,  boost: 4.5, trapSlow: 0 },
+  { id: "banh", emoji: "👑", pts: 30, color: "#34d399", weight: 5,  boost: 2.5, trapSlow: 0 },
+  { id: "ruou", emoji: "🪼", pts: 0,  color: "#a78bfa", weight: 6,  boost: 0, trapSlow: 5.0 }
 ];
 
 function pickFoodType() {
@@ -7439,15 +7439,14 @@ function drawTetItem(x, y, f, timeSec) {
   ctx.scale(itemScale, itemScale);
 
   if (f.id === "banh") {
-    // ★ BÁNH CHƯNG HOÀNG GIA (+30 · HUYỀN THOẠI) — HÀO QUANG 3 TẦNG: TỎA NẮNG + 2 VÒNG NGƯỢC CHIỀU + 4 SAO XOAY!
+    // 👑 RƯƠNG KHO BÁU NGỌC TRAI (+30 · HUYỀN THOẠI) — HÀO QUANG 3 TẦNG + 8 TIA SÁNG HOÀNG KIM XOAY!
     const gMyth = ctx.createRadialGradient(0, 0, 4, 0, 0, 26);
-    gMyth.addColorStop(0, "rgba(253, 224, 71, 0.42)");
-    gMyth.addColorStop(0.55, "rgba(0, 255, 157, 0.22)");
-    gMyth.addColorStop(1, "rgba(0, 255, 157, 0)");
+    gMyth.addColorStop(0, "rgba(253, 224, 71, 0.45)");
+    gMyth.addColorStop(0.55, "rgba(52, 211, 153, 0.22)");
+    gMyth.addColorStop(1, "rgba(52, 211, 153, 0)");
     ctx.fillStyle = gMyth;
     ctx.beginPath(); ctx.arc(0, 0, 26, 0, Math.PI * 2); ctx.fill();
 
-    // 8 tia hào quang hoàng kim xoay chậm
     ctx.save();
     ctx.rotate(timeSec * 0.85);
     ctx.fillStyle = "rgba(254, 240, 138, 0.24)";
@@ -7457,40 +7456,30 @@ function drawTetItem(x, y, f, timeSec) {
     }
     ctx.restore();
 
-    // 2 vòng hào quang ngược chiều + 4 hạt sao sáng xoay quanh
     ctx.save();
     ctx.rotate(timeSec * 1.8);
-    ctx.strokeStyle = "rgba(0, 255, 157, 0.85)";
-    ctx.lineWidth = 1.7;
+    ctx.strokeStyle = "rgba(52, 211, 153, 0.85)";
+    ctx.lineWidth = 1.6;
     ctx.setLineDash([6, 4]);
-    ctx.beginPath(); ctx.arc(0, 0, 21.5, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, 0, 21, 0, Math.PI * 2); ctx.stroke();
     ctx.setLineDash([]);
-    for (let k = 0; k < 4; k++) {
-      const a = (k * Math.PI) / 2;
-      ctx.fillStyle = k % 2 === 0 ? "#fef08a" : "#ffffff";
-      ctx.beginPath(); ctx.arc(Math.cos(a) * 21.5, Math.sin(a) * 21.5, 2.3, 0, Math.PI * 2); ctx.fill();
-    }
-    ctx.rotate(-timeSec * 3.4);
-    ctx.strokeStyle = "rgba(255, 209, 59, 0.9)";
-    ctx.lineWidth = 1.4;
-    ctx.beginPath(); ctx.arc(0, 0, 16, 0, Math.PI * 2); ctx.stroke();
     ctx.restore();
 
-    ctx.shadowColor = "#00ff9d"; ctx.shadowBlur = 9;
-    ctx.fillStyle = "#15803d";
-    ctx.strokeStyle = "#4ade80"; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.roundRect(-11.5, -11.5, 23, 23, 4); ctx.fill(); ctx.stroke();
-    ctx.shadowBlur = 0;
-    // Dây lạt chữ thập vàng sắc nét
-    ctx.strokeStyle = "#fde047"; ctx.lineWidth = 2.4;
-    ctx.beginPath();
-    ctx.moveTo(-11.5, 0); ctx.lineTo(11.5, 0);
-    ctx.moveTo(0, -11.5); ctx.lineTo(0, 11.5);
-    ctx.stroke();
+    // Thân rương gỗ đỏ viền vàng + nắp mở hé lộ ngọc trai vàng rực!
+    ctx.fillStyle = "#92400e";
+    ctx.strokeStyle = "#facc15"; ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.roundRect(-11.5, -2, 23, 12.5, 3); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#b45309";
+    ctx.beginPath(); ctx.roundRect(-12, -10.5, 24, 8.5, [6, 6, 1, 1]); ctx.fill(); ctx.stroke();
+    // Khe ánh sáng vàng & viên ngọc trai lấp lánh
     ctx.fillStyle = "#fef08a";
-    ctx.beginPath(); ctx.arc(0, 0, 3.0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillRect(-9, -3.5, 18, 3.2);
+    ctx.fillStyle = "#34d399";
+    ctx.beginPath(); ctx.arc(0, -1.5, 3.4, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath(); ctx.arc(-1, -2.5, 1.2, 0, Math.PI * 2); ctx.fill();
   } else if (f.id === "vang") {
-    // 🪙 KIM NGUYÊN BẢO (+18 · CỰC PHẨM) — HÀO QUANG 2 TẦNG HOÀNG KIM + 3 HẠT ÁNH KIM XOAY!
+    // 🦪 NGỌC TRAI HOÀNG KIM (+18 · CỰC PHẨM) — VỎ SÒ NGỌC HỒNG MỞ LỘ NGỌC TRAI VÀNG 3D!
     const gGold = ctx.createRadialGradient(0, 0, 3, 0, 0, 22);
     gGold.addColorStop(0, "rgba(255, 209, 59, 0.36)");
     gGold.addColorStop(0.6, "rgba(245, 158, 11, 0.14)");
@@ -7499,133 +7488,107 @@ function drawTetItem(x, y, f, timeSec) {
     ctx.beginPath(); ctx.arc(0, 0, 22, 0, Math.PI * 2); ctx.fill();
 
     ctx.save();
-    ctx.rotate(-timeSec * 1.6);
-    ctx.strokeStyle = "rgba(255, 209, 59, 0.78)";
-    ctx.lineWidth = 1.5;
+    ctx.rotate(-timeSec * 1.5);
+    ctx.strokeStyle = "rgba(255, 209, 59, 0.72)";
+    ctx.lineWidth = 1.4;
     ctx.setLineDash([5, 4]);
-    ctx.beginPath(); ctx.arc(0, 0, 18, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, 0, 17.5, 0, Math.PI * 2); ctx.stroke();
     ctx.setLineDash([]);
-    for (let k = 0; k < 3; k++) {
-      const a = (k * Math.PI * 2) / 3;
-      ctx.fillStyle = "#fffbeb";
-      ctx.beginPath(); ctx.arc(Math.cos(a) * 18, Math.sin(a) * 18, 1.9, 0, Math.PI * 2); ctx.fill();
-    }
-    ctx.rotate(timeSec * 2.8);
-    ctx.strokeStyle = "rgba(254, 240, 138, 0.52)";
-    ctx.lineWidth = 1.0;
-    ctx.beginPath(); ctx.arc(0, 0, 14, 0, Math.PI * 2); ctx.stroke();
     ctx.restore();
 
-    ctx.shadowColor = "#ffd13b"; ctx.shadowBlur = 7;
-    // Đế thuyền vàng
-    ctx.fillStyle = "#f59e0b";
-    ctx.strokeStyle = "#fef08a"; ctx.lineWidth = 1.8;
-    ctx.beginPath();
-    ctx.moveTo(-12.5, -1);
-    ctx.quadraticCurveTo(0, 10.5, 12.5, -1);
-    ctx.lineTo(9.5, 7.5);
-    ctx.quadraticCurveTo(0, 12.5, -9.5, 7.5);
-    ctx.closePath();
-    ctx.fill(); ctx.stroke();
-    // Khối tròn giữa thỏi vàng
+    // Vỏ sò 2 cánh hồng-kem
+    ctx.fillStyle = "#f472b6";
+    ctx.strokeStyle = "#fbcfe8"; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.ellipse(0, 4.5, 11.5, 6.2, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#db2777";
+    ctx.beginPath(); ctx.ellipse(0, -4.5, 10.5, 5.4, 0, Math.PI, Math.PI * 2); ctx.fill(); ctx.stroke();
+    // Viên ngọc trai vàng rực bóng 3D ở giữa
     ctx.fillStyle = "#fde047";
-    ctx.beginPath(); ctx.ellipse(0, -2, 7.2, 5.2, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    // Ánh lóe trắng
-    ctx.shadowBlur = 0;
+    ctx.strokeStyle = "#fef9c3"; ctx.lineWidth = 1.3;
+    ctx.beginPath(); ctx.arc(0, 0.5, 5.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     ctx.fillStyle = "#ffffff";
-    ctx.beginPath(); ctx.arc(-3, -4, 1.9, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(-2, -1.5, 2.0, 0, Math.PI * 2); ctx.fill();
   } else if (f.id === "phao") {
-    // 🧨 PHÁO HOA HYPER (+15 · HIẾM TĂNG TỐC) — VÒNG SÓNG LỬA CAM + 3 TIA LỬA XOÁY!
+    // ⭐ SAO BIỂN LỬA HYPER (+15 · TĂNG TỐC) — SAO BIỂN 5 CÁNH CAM-VÀNG RỰC RỠ + VÒNG SÓNG!
     const pulseR = 14.5 + Math.sin(timeSec * 6 + f.pulse) * 2.2;
     ctx.save();
-    ctx.strokeStyle = "rgba(255, 123, 0, 0.65)";
+    ctx.strokeStyle = "rgba(251, 146, 60, 0.65)";
     ctx.lineWidth = 1.4;
     ctx.beginPath(); ctx.arc(0, 0, pulseR, 0, Math.PI * 2); ctx.stroke();
-    ctx.rotate(timeSec * 3.0);
-    for (let k = 0; k < 3; k++) {
-      const a = (k * Math.PI * 2) / 3;
-      ctx.fillStyle = k === 0 ? "#fef08a" : "#fb923c";
-      ctx.beginPath(); ctx.arc(Math.cos(a) * 16.5, Math.sin(a) * 16.5, 1.7, 0, Math.PI * 2); ctx.fill();
-    }
     ctx.restore();
 
     ctx.save();
-    ctx.rotate(-0.35);
-    ctx.shadowColor = "#ff7b00"; ctx.shadowBlur = 7;
-    ctx.fillStyle = "#dc2626";
+    ctx.rotate(timeSec * 1.4);
+    ctx.fillStyle = "#f97316";
     ctx.strokeStyle = "#fde047"; ctx.lineWidth = 1.6;
-    ctx.beginPath(); ctx.roundRect(-6.2, -10.5, 12.4, 21, 3); ctx.fill(); ctx.stroke();
-    // Vạch vàng buộc pháo
-    ctx.strokeStyle = "#fde047"; ctx.lineWidth = 2.0;
     ctx.beginPath();
-    ctx.moveTo(-6.2, -4); ctx.lineTo(6.2, -4);
-    ctx.moveTo(-6.2, 4); ctx.lineTo(6.2, 4);
-    ctx.stroke();
-    // Dây ngòi & tia lửa nhấp nháy
-    ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.moveTo(0, -10.5); ctx.quadraticCurveTo(5, -15.5, 8.5, -13.5); ctx.stroke();
-    const spR = 2.8 + Math.sin(timeSec * 22) * 1.4;
+    for (let k = 0; k < 10; k++) {
+      const rr = k % 2 === 0 ? 12.2 : 5.4;
+      const a = (k * Math.PI) / 5 - Math.PI / 2;
+      if (k === 0) ctx.moveTo(Math.cos(a) * rr, Math.sin(a) * rr);
+      else ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
+    }
+    ctx.closePath(); ctx.fill(); ctx.stroke();
     ctx.fillStyle = "#fef08a";
-    ctx.beginPath(); ctx.arc(8.5, -13.5, spR, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(0, 0, 3.2, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
   } else if (f.id === "hoa") {
-    // 🌸 HOA ĐÀO / MAI (+9 · KHÁ) — 1 VÒNG PASTEL HỒNG MẢNH XOAY ÊM!
+    // 🐚 VỎ ỐC XÀ CỪ (+9 · KHÁ) — VỎ ỐC XOẮN HỒNG NGỌC BÍCH ÓNG ÁNH!
     ctx.save();
-    ctx.rotate(timeSec * 1.2);
-    ctx.strokeStyle = "rgba(255, 112, 200, 0.48)";
+    ctx.strokeStyle = "rgba(244, 114, 182, 0.45)";
     ctx.lineWidth = 1.1;
     ctx.setLineDash([4, 5]);
-    ctx.beginPath(); ctx.arc(0, 0, 14, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, 0, 13.5, 0, Math.PI * 2); ctx.stroke();
     ctx.setLineDash([]);
-    ctx.shadowColor = "#ff66c4"; ctx.shadowBlur = 5;
-    ctx.fillStyle = "#ff70c8";
-    for (let k = 0; k < 5; k++) {
-      const a = (k * Math.PI * 2) / 5;
-      ctx.beginPath();
-      ctx.arc(Math.cos(a) * 5.8, Math.sin(a) * 5.8, 4.9, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.shadowBlur = 0;
-    ctx.fillStyle = "#fde047";
-    ctx.beginPath(); ctx.arc(0, 0, 3.6, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#f472b6";
+    ctx.strokeStyle = "#fdf2f8"; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.arc(0, 0, 8.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = "#fef08a"; ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.arc(0.5, 0, 5.2, 0, Math.PI * 1.6);
+    ctx.stroke();
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath(); ctx.arc(-2.5, -2.5, 1.8, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
   } else if (f.id === "ruou") {
-    // 🍶 BẪY SAY RƯỢU TẾT — BÌNH RƯỢU TÍM + VÒNG CẢNH BÁO
+    // 🪼 BẪY SỨA TÍM GÂY TÊ (-35% 5s) — SỨA PHÁT SÁNG CÓ XÚC TU ĐUNG ĐƯA + VÒNG CẢNH BÁO!
     ctx.save();
-    ctx.rotate(timeSec * 2.2);
-    ctx.strokeStyle = "rgba(192, 132, 252, 0.8)";
-    ctx.lineWidth = 1.6;
+    ctx.rotate(timeSec * 2.0);
+    ctx.strokeStyle = "rgba(192, 132, 252, 0.78)";
+    ctx.lineWidth = 1.5;
     ctx.setLineDash([4, 4]);
     ctx.beginPath(); ctx.arc(0, 0, 15, 0, Math.PI * 2); ctx.stroke();
     ctx.restore();
 
-    ctx.shadowColor = "#a855f7"; ctx.shadowBlur = 6;
-    // Thân bình rượu tròn + cổ bình
-    ctx.fillStyle = "#7e22ce";
-    ctx.strokeStyle = "#e9d5ff"; ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.arc(0, 3, 8.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillRect(-3.4, -9.5, 6.8, 6.8);
-    ctx.strokeRect(-3.4, -9.5, 6.8, 6.8);
-    // Dấu X cảnh báo trên bình
-    ctx.shadowBlur = 0;
-    ctx.strokeStyle = "#ff4d6d"; ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(-3.4, 0); ctx.lineTo(3.4, 6.2);
-    ctx.moveTo(3.4, 0); ctx.lineTo(-3.4, 6.2);
-    ctx.stroke();
+    // 4 xúc tu tím uốn sóng
+    const jw = Math.sin(timeSec * 9 + f.pulse) * 2.4;
+    ctx.strokeStyle = "#c084fc"; ctx.lineWidth = 1.6; ctx.lineCap = "round";
+    [-4.5, -1.5, 1.5, 4.5].forEach((tx, idx) => {
+      ctx.beginPath();
+      ctx.moveTo(tx, 1);
+      ctx.quadraticCurveTo(tx + (idx % 2 === 0 ? jw : -jw), 6.5, tx - (idx % 2 === 0 ? jw * 0.6 : -jw * 0.6), 11.5);
+      ctx.stroke();
+    });
+    // Dù sứa tím trong mờ phát sáng
+    ctx.fillStyle = "#9333ea";
+    ctx.strokeStyle = "#f3e8ff"; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(0, 1, 8.2, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#fde047";
+    ctx.beginPath(); ctx.arc(-2.5, -2.2, 1.3, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(2.5, -2.2, 1.3, 0, Math.PI * 2); ctx.fill();
   } else {
-    // 🧧 BAO LÌ XÌ (+6 · PHỔ THÔNG) — HÀO QUANG NHẸ TỐI GIẢN ÔM SÁT PHONG BAO
-    ctx.shadowColor = "#ff2a55"; ctx.shadowBlur = 4;
-    ctx.fillStyle = "#e11d48";
-    ctx.strokeStyle = "#ffd13b"; ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.roundRect(-7.2, -9.2, 14.4, 18.4, 3); ctx.fill(); ctx.stroke();
-    ctx.shadowBlur = 0;
-    // Nắp tam giác phong bao
-    ctx.strokeStyle = "#fde047"; ctx.lineWidth = 1.2;
-    ctx.beginPath(); ctx.moveTo(-7.2, -5.2); ctx.lineTo(0, -0.5); ctx.lineTo(7.2, -5.2); ctx.stroke();
-    // Đồng xu vàng giữa bao
-    ctx.fillStyle = "#ffd13b";
-    ctx.beginPath(); ctx.arc(0, 2, 2.8, 0, Math.PI * 2); ctx.fill();
+    // 🦐 TÔM TƯƠI (+6 · MỒI NGON PHỔ THÔNG) — TÔM CAM HỒNG CONG CUTE!
+    ctx.fillStyle = "#fb7185";
+    ctx.strokeStyle = "#fde68a"; ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.arc(0, 0, 7.6, -Math.PI * 0.75, Math.PI * 0.55);
+    ctx.quadraticCurveTo(-2, 3, -4.5, -4);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    // Mắt tôm nhỏ xinh
+    ctx.fillStyle = "#0f172a";
+    ctx.beginPath(); ctx.arc(3.2, -3.2, 1.3, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath(); ctx.arc(3.6, -3.6, 0.5, 0, Math.PI * 2); ctx.fill();
   }
 
   ctx.restore();
@@ -9139,149 +9102,225 @@ function drawHangingTetLantern(x, y, scale, swingAngle) {
 function renderBackground(timeSec) {
   ctx.clearRect(0, 0, W, H);
 
-  // 1. Hồ Cá Koi Hoàng Gia Đêm 2026: Mặt nước xanh ngọc bích sâu lắng có ánh sáng mặt nước & vignette mềm
-  const stageGrad = ctx.createRadialGradient(W * 0.5, H * 0.46, Math.min(W, H) * 0.04, W * 0.5, H * 0.5, Math.max(W, H) * 0.74);
-  stageGrad.addColorStop(0, "rgba(14, 78, 108, 0.56)");
-  stageGrad.addColorStop(0.46, "rgba(7, 36, 54, 0.36)");
-  stageGrad.addColorStop(0.82, "rgba(4, 16, 26, 0.28)");
-  stageGrad.addColorStop(1, "rgba(2, 6, 12, 0.64)");
-  ctx.fillStyle = stageGrad;
+  // 1. NỀN ĐẠI DƯƠNG 3 TẦNG SÂU LẮNG (Mặt biển xanh ngọc -> giữa biển sâu -> đáy biển thẫm)
+  const oceanGrad = ctx.createLinearGradient(0, 0, 0, H);
+  oceanGrad.addColorStop(0, "rgba(14, 92, 128, 0.62)");
+  oceanGrad.addColorStop(0.45, "rgba(7, 42, 66, 0.48)");
+  oceanGrad.addColorStop(0.84, "rgba(4, 22, 38, 0.56)");
+  oceanGrad.addColorStop(1, "rgba(2, 10, 20, 0.78)");
+  ctx.fillStyle = oceanGrad;
   ctx.fillRect(0, 0, W, H);
 
-  // Gợn sóng mặt nước nhẹ nhàng lan tỏa ở trung tâm hồ
+  // 2. TIA NẮNG XUYÊN MẶT BIỂN (UNDERWATER GOD RAYS — nghiêng dịu đung đưa cực mượt!)
   ctx.save();
-  const ripple1 = ((timeSec * 0.18) % 1);
-  const ripple2 = ((timeSec * 0.18 + 0.5) % 1);
+  for (let i = 0; i < 4; i++) {
+    const sway = Math.sin(timeSec * 0.45 + i * 1.7) * W * 0.035;
+    const xTop = W * (0.14 + i * 0.24) + sway;
+    const rayW = W * (0.065 + (i % 2) * 0.025);
+    const rayGrad = ctx.createLinearGradient(xTop, 0, xTop + W * 0.14, H * 0.85);
+    rayGrad.addColorStop(0, "rgba(186, 230, 253, 0.095)");
+    rayGrad.addColorStop(0.55, "rgba(56, 189, 248, 0.032)");
+    rayGrad.addColorStop(1, "rgba(56, 189, 248, 0)");
+    ctx.fillStyle = rayGrad;
+    ctx.beginPath();
+    ctx.moveTo(xTop - rayW * 0.4, 0);
+    ctx.lineTo(xTop + rayW * 0.4, 0);
+    ctx.lineTo(xTop + rayW * 1.55 + W * 0.12, H * 0.88);
+    ctx.lineTo(xTop - rayW * 0.35 + W * 0.12, H * 0.88);
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.restore();
+
+  // 3. GỢN SÓNG MẶT NƯỚC LAN TỎA NHẸ Ở TRUNG TÂM
+  ctx.save();
+  const ripple1 = ((timeSec * 0.16) % 1);
+  const ripple2 = ((timeSec * 0.16 + 0.5) % 1);
   [ripple1, ripple2].forEach(rp => {
-    ctx.strokeStyle = `rgba(125, 211, 252, ${((1 - rp) * 0.075).toFixed(3)})`;
+    ctx.strokeStyle = `rgba(125, 211, 252, ${((1 - rp) * 0.065).toFixed(3)})`;
     ctx.lineWidth = 1.2;
     ctx.beginPath();
-    ctx.arc(W * 0.5, H * 0.5, Math.min(W, H) * (0.08 + rp * 0.42), 0, Math.PI * 2);
+    ctx.arc(W * 0.5, H * 0.48, Math.min(W, H) * (0.08 + rp * 0.42), 0, Math.PI * 2);
     ctx.stroke();
   });
   ctx.restore();
 
-  // 2. Viền bo Đấu Trường Hoàng Kim thanh mảnh (tạo không gian sân đấu Esports sang trọng)
+  // 4. ĐÁY CÁT ĐẠI DƯƠNG, ĐÁ NGẦM, SAN HÔ, RONG BIỂN & SAO BIỂN TRANG TRÍ (lùi sâu phía sau, 0 shadowBlur!)
+  if (!lineupMode) {
+    ctx.save();
+    // Dải cát đáy biển gợn sóng mềm
+    const sandH = Math.max(26, H * 0.075);
+    const sandGrad = ctx.createLinearGradient(0, H - sandH * 1.3, 0, H);
+    sandGrad.addColorStop(0, "rgba(20, 62, 82, 0.0)");
+    sandGrad.addColorStop(0.45, "rgba(28, 72, 92, 0.34)");
+    sandGrad.addColorStop(1, "rgba(18, 48, 66, 0.65)");
+    ctx.fillStyle = sandGrad;
+    ctx.beginPath();
+    ctx.moveTo(0, H);
+    ctx.lineTo(0, H - sandH * 0.72);
+    ctx.quadraticCurveTo(W * 0.25, H - sandH * 1.15, W * 0.5, H - sandH * 0.65);
+    ctx.quadraticCurveTo(W * 0.78, H - sandH * 0.25, W, H - sandH * 0.88);
+    ctx.lineTo(W, H);
+    ctx.closePath();
+    ctx.fill();
+
+    // Đá ngầm 2 góc đáy sân
+    ctx.fillStyle = "rgba(12, 38, 56, 0.58)";
+    ctx.beginPath(); ctx.ellipse(W * 0.07, H - 6, W * 0.09, sandH * 0.78, -0.1, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(W * 0.93, H - 4, W * 0.10, sandH * 0.85, 0.12, 0, Math.PI * 2); ctx.fill();
+
+    // Rong biển xanh ngọc đung đưa theo dòng nước (2 bên mép dưới)
+    const drawSeaweed = (bx, hLen, col, phaseOff) => {
+      const sw = Math.sin(timeSec * 1.8 + phaseOff) * 10;
+      ctx.strokeStyle = col;
+      ctx.lineWidth = W < 620 ? 3.2 : 4.6;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(bx, H - 4);
+      ctx.bezierCurveTo(bx - sw, H - hLen * 0.38, bx + sw * 1.2, H - hLen * 0.72, bx + sw * 0.6, H - hLen);
+      ctx.stroke();
+    };
+    const swScale = W < 620 ? 0.62 : 1.0;
+    drawSeaweed(W * 0.04, 86 * swScale, "rgba(16, 185, 129, 0.34)", 0.2);
+    drawSeaweed(W * 0.065, 110 * swScale, "rgba(45, 212, 191, 0.30)", 1.4);
+    drawSeaweed(W * 0.095, 72 * swScale, "rgba(52, 211, 153, 0.28)", 2.6);
+    drawSeaweed(W * 0.905, 78 * swScale, "rgba(52, 211, 153, 0.28)", 0.9);
+    drawSeaweed(W * 0.935, 114 * swScale, "rgba(45, 212, 191, 0.32)", 2.1);
+    drawSeaweed(W * 0.96, 88 * swScale, "rgba(16, 185, 129, 0.34)", 3.3);
+
+    // Rặng San Hô cành cam-hồng & tím trang trí góc đáy
+    const drawCoral = (cx, cy, sc, col) => {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 4.2 * sc;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(0, 0); ctx.quadraticCurveTo(-4 * sc, -18 * sc, -14 * sc, -34 * sc);
+      ctx.moveTo(0, 0); ctx.quadraticCurveTo(3 * sc, -22 * sc, 2 * sc, -42 * sc);
+      ctx.moveTo(0, 0); ctx.quadraticCurveTo(10 * sc, -16 * sc, 18 * sc, -28 * sc);
+      ctx.moveTo(-6 * sc, -20 * sc); ctx.lineTo(-18 * sc, -22 * sc);
+      ctx.moveTo(2 * sc, -25 * sc); ctx.lineTo(12 * sc, -36 * sc);
+      ctx.stroke();
+      ctx.restore();
+    };
+    drawCoral(W * 0.13, H - 8, 0.85 * swScale, "rgba(251, 113, 133, 0.34)");
+    drawCoral(W * 0.86, H - 8, 0.92 * swScale, "rgba(251, 146, 60, 0.32)");
+    drawCoral(W * 0.82, H - 6, 0.65 * swScale, "rgba(192, 132, 252, 0.30)");
+
+    // Sao biển cam & Vỏ sò ngọc trai nhỏ nằm trang trí dưới đáy cát
+    const drawBgStarfish = (sx, sy, sr) => {
+      ctx.save();
+      ctx.translate(sx, sy);
+      ctx.rotate(0.28);
+      ctx.fillStyle = "rgba(251, 146, 60, 0.36)";
+      ctx.beginPath();
+      for (let k = 0; k < 10; k++) {
+        const rr = k % 2 === 0 ? sr : sr * 0.44;
+        const a = (k * Math.PI) / 5 - Math.PI / 2;
+        if (k === 0) ctx.moveTo(Math.cos(a) * rr, Math.sin(a) * rr);
+        else ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
+      }
+      ctx.closePath(); ctx.fill();
+      ctx.restore();
+    };
+    drawBgStarfish(W * 0.21, H - 14 * swScale, 9.5 * swScale);
+    drawBgStarfish(W * 0.76, H - 12 * swScale, 8.2 * swScale);
+
+    // Vỏ sò ngọc trai mini nằm đáy góc trái
+    ctx.fillStyle = "rgba(244, 114, 182, 0.30)";
+    ctx.beginPath(); ctx.ellipse(W * 0.17, H - 11 * swScale, 9 * swScale, 5 * swScale, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "rgba(254, 240, 138, 0.42)";
+    ctx.beginPath(); ctx.arc(W * 0.17, H - 12 * swScale, 3 * swScale, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
+  // 5. VIỀN BO ĐẤU TRƯỜNG ĐẠI DƯƠNG THANH MẢNH
   if (!lineupMode) {
     const sb = getArenaSafeBounds();
     const bw = Math.max(80, sb.right - sb.left);
     const bh = Math.max(80, sb.bot - sb.top);
     const rad = W < 620 ? 16 : 24;
     ctx.save();
-    ctx.strokeStyle = "rgba(246, 201, 89, 0.14)";
+    ctx.strokeStyle = "rgba(125, 211, 252, 0.14)";
     ctx.lineWidth = 1.2;
     ctx.beginPath();
     ctx.roundRect(sb.left, sb.top, bw, bh, rad);
     ctx.stroke();
 
-    // 4 dấu góc ánh vàng champagne tinh tế
     const cornerLen = W < 620 ? 12 : 18;
-    ctx.strokeStyle = "rgba(255, 230, 153, 0.32)";
+    ctx.strokeStyle = "rgba(246, 201, 89, 0.30)";
     ctx.lineWidth = 2;
     ctx.lineCap = "round";
     ctx.beginPath();
-    // Top-left
     ctx.moveTo(sb.left + rad, sb.top); ctx.lineTo(sb.left + rad + cornerLen, sb.top);
     ctx.moveTo(sb.left, sb.top + rad); ctx.lineTo(sb.left, sb.top + rad + cornerLen);
-    // Top-right
     ctx.moveTo(sb.right - rad, sb.top); ctx.lineTo(sb.right - rad - cornerLen, sb.top);
     ctx.moveTo(sb.right, sb.top + rad); ctx.lineTo(sb.right, sb.top + rad + cornerLen);
-    // Bot-left
     ctx.moveTo(sb.left + rad, sb.bot); ctx.lineTo(sb.left + rad + cornerLen, sb.bot);
     ctx.moveTo(sb.left, sb.bot - rad); ctx.lineTo(sb.left, sb.bot - rad - cornerLen);
-    // Bot-right
     ctx.moveTo(sb.right - rad, sb.bot); ctx.lineTo(sb.right - rad - cornerLen, sb.bot);
     ctx.moveTo(sb.right, sb.bot - rad); ctx.lineTo(sb.right, sb.bot - rad - cornerLen);
     ctx.stroke();
     ctx.restore();
   }
 
-  // 3. Ấn Trống Đồng / Mặt Trời Hoàng Kim khắc chìm cực tinh tế ở trung tâm mặt sân (xoay rất chậm, 0 shadowBlur!)
-  const medR = Math.min(W, H) * 0.25;
-  ctx.save();
-  ctx.translate(W * 0.5, H * 0.5);
-  ctx.rotate(timeSec * 0.035);
-  ctx.strokeStyle = "rgba(246, 201, 89, 0.055)";
-  ctx.lineWidth = 1.1;
-  ctx.beginPath(); ctx.arc(0, 0, medR, 0, Math.PI * 2); ctx.stroke();
-  ctx.beginPath(); ctx.arc(0, 0, medR * 0.78, 0, Math.PI * 2); ctx.stroke();
-  ctx.beginPath(); ctx.arc(0, 0, medR * 0.42, 0, Math.PI * 2); ctx.stroke();
-  ctx.setLineDash([4, 10]);
-  ctx.beginPath(); ctx.arc(0, 0, medR * 0.89, 0, Math.PI * 2); ctx.stroke();
-  ctx.setLineDash([]);
-  // 12 tia trống đồng thanh mảnh
-  for (let k = 0; k < 12; k++) {
-    const a = (k * Math.PI) / 6;
-    ctx.beginPath();
-    ctx.moveTo(Math.cos(a) * medR * 0.44, Math.sin(a) * medR * 0.44);
-    ctx.lineTo(Math.cos(a) * medR * 0.76, Math.sin(a) * medR * 0.76);
-    ctx.stroke();
-  }
-  ctx.restore();
-
-  // 4. Quầng sáng ấm nhẹ dịu của đèn lồng Tết ở lớp nền xa
+  // 6. SINH VẬT PHÙ DU PHÁT SÁNG DỊU Ở LỚP NỀN XA
   lanternsBg.forEach(l => {
-    const lx = l.x * W + Math.sin(timeSec * l.speed + l.phase) * 14;
-    const ly = l.y * H + Math.cos(timeSec * l.speed * 0.7 + l.phase) * 10;
-    const grad = ctx.createRadialGradient(lx, ly, 1, lx, ly, l.r * 2.6);
-    grad.addColorStop(0, "rgba(244, 63, 94, 0.09)");
-    grad.addColorStop(0.5, "rgba(246, 201, 89, 0.04)");
+    const lx = l.x * W + Math.sin(timeSec * l.speed + l.phase) * 16;
+    const ly = l.y * H + Math.cos(timeSec * l.speed * 0.7 + l.phase) * 12;
+    const grad = ctx.createRadialGradient(lx, ly, 1, lx, ly, l.r * 2.5);
+    grad.addColorStop(0, "rgba(56, 226, 198, 0.08)");
+    grad.addColorStop(0.5, "rgba(56, 189, 248, 0.035)");
     grad.addColorStop(1, "rgba(0, 0, 0, 0)");
     ctx.fillStyle = grad;
-    ctx.beginPath(); ctx.arc(lx, ly, l.r * 2.6, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(lx, ly, l.r * 2.5, 0, Math.PI * 2); ctx.fill();
   });
 
-  // 5. Cánh hoa Mai Vàng & Đào Hồng bay nhẹ lùi sâu ở nền (0 shadowBlur -> 60fps!)
+  // 7. BONG BÓNG KHÍ ĐẠI DƯƠNG TRONG SUỐT BAY LÊN MẶT BIỂN (0 shadowBlur -> siêu mượt 60fps!)
   ctx.save();
   for (let i = 0; i < bgPetals.length; i++) {
     const p = bgPetals[i];
-    const px = ((p.x + timeSec * p.vx + Math.sin(timeSec * 0.9 + p.sway) * 0.015) % 1 + 1) % 1 * W;
-    const py = ((p.y + timeSec * p.vy) % 1 + 1) % 1 * H;
-    ctx.save();
-    ctx.translate(px, py);
-    ctx.rotate(p.rot + timeSec * p.vrot);
-    ctx.fillStyle = p.color;
-    ctx.globalAlpha = 0.20;
-    ctx.beginPath();
-    ctx.ellipse(0, 0, p.size, p.size * 0.56, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
+    const bx = ((p.x + Math.sin(timeSec * 1.1 + p.sway) * 0.018) % 1 + 1) % 1 * W;
+    const by = ((1 - ((p.y + timeSec * (p.vy * 1.45)) % 1)) + 1) % 1 * H;
+    const br = Math.max(2.2, p.size * 0.95);
+    ctx.strokeStyle = "rgba(186, 230, 253, 0.30)";
+    ctx.fillStyle = "rgba(186, 230, 253, 0.06)";
+    ctx.lineWidth = 0.95;
+    ctx.beginPath(); ctx.arc(bx, by, br, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    // Chấm sáng bóng trên bong bóng nước
+    ctx.fillStyle = "rgba(255, 255, 255, 0.45)";
+    ctx.beginPath(); ctx.arc(bx - br * 0.32, by - br * 0.32, br * 0.28, 0, Math.PI * 2); ctx.fill();
   }
   ctx.restore();
 
-  // 6. 2 đèn lồng treo góc trên (chỉ hiện trên màn rộng >= 620px)
-  if (W >= 620) {
-    drawHangingTetLantern(28, 0, 0.88, Math.sin(timeSec * 1.5) * 0.08);
-    drawHangingTetLantern(W - 28, 0, 0.88, Math.sin(timeSec * 1.5 + 1.4) * 0.08);
-  }
-
-  // 7. Vòng Vùng Quà Vàng di động (mềm mại, hiện đại, không gắt)
+  // 8. VÒNG KHO BÁU ĐẠI DƯƠNG DI ĐỘNG
   if (currentMode === "arena" && !lineupMode) {
     const hzR = Math.min(W, H) * 0.21;
     const hzx = hotZone.x * W;
     const hzy = hotZone.y * H;
     ctx.save();
     const hzGlow = ctx.createRadialGradient(hzx, hzy, hzR * 0.15, hzx, hzy, hzR);
-    hzGlow.addColorStop(0, "rgba(246, 201, 89, 0.06)");
-    hzGlow.addColorStop(0.75, "rgba(246, 201, 89, 0.02)");
+    hzGlow.addColorStop(0, "rgba(56, 226, 198, 0.08)");
+    hzGlow.addColorStop(0.75, "rgba(246, 201, 89, 0.025)");
     hzGlow.addColorStop(1, "rgba(246, 201, 89, 0)");
     ctx.fillStyle = hzGlow;
     ctx.beginPath(); ctx.arc(hzx, hzy, hzR, 0, Math.PI * 2); ctx.fill();
 
-    ctx.strokeStyle = "rgba(246, 201, 89, 0.24)";
+    ctx.strokeStyle = "rgba(125, 211, 252, 0.28)";
     ctx.lineWidth = 1.4;
     ctx.setLineDash([7, 7]);
     ctx.beginPath();
     ctx.arc(hzx, hzy, hzR, 0, Math.PI * 2);
     ctx.stroke();
     ctx.setLineDash([]);
-    ctx.fillStyle = "rgba(255, 230, 153, 0.48)";
+    ctx.fillStyle = "rgba(186, 230, 253, 0.62)";
     ctx.font = "700 10px 'Be Vietnam Pro', system-ui, sans-serif";
     ctx.textAlign = "center";
     ctx.fillText(
       isEndless10kRule()
-        ? `🎯 VÙNG QUÀ VÀNG (${Math.ceil(hotZone.timer)}s) · ĐUA ĐẾN 20H00`
-        : `🎯 VÙNG QUÀ VÀNG (${Math.ceil(hotZone.timer)}s) · MỐC ${RACE_TARGET_PTS.toLocaleString("vi-VN")}đ`,
+        ? `🫧 VÙNG KHO BÁU ĐẠI DƯƠNG (${Math.ceil(hotZone.timer)}s) · ĐUA ĐẾN 20H00`
+        : `🫧 VÙNG KHO BÁU ĐẠI DƯƠNG (${Math.ceil(hotZone.timer)}s) · MỐC ${RACE_TARGET_PTS.toLocaleString("vi-VN")}đ`,
       hzx, hzy - hzR - 8
     );
     ctx.restore();
