@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>F88 KV 5.6 · NEO-TẾT 2027 · ĐẤU TRƯỜNG 12 CON GIÁP + RÙA &amp; THỎ</title>
+<title>F88 KV 5.6 · NEO-TẾT 2027 · ĐẤU TRƯỜNG 14 CÁ HOÀNG GIA</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800;900&family=Outfit:wght@600;700;800;900&display=swap" rel="stylesheet" />
@@ -224,7 +224,7 @@
     border-bottom: 1px solid rgba(246, 201, 89, 0.18);
   }
 
-  /* CANVAS ARENA — Deep Imperial Lacquer Stage */
+  /* CANVAS ARENA — Deep Imperial Koi Pond Stage */
   .stage-wrap {
     position: relative;
     display: flex;
@@ -232,7 +232,7 @@
     min-height: 0;
     min-width: 0;
     overflow: hidden;
-    background: radial-gradient(ellipse at 50% 45%, #230d18 0%, #12060d 56%, #070306 100%);
+    background: radial-gradient(ellipse at 50% 45%, #0b2c3d 0%, #061824 58%, #030a12 100%);
   }
   #gameCanvas {
     width: 100%;
@@ -839,7 +839,7 @@
     <div class="brand">
       <span class="brand-badge">F88 · KV 5.6</span>
       <div>
-        <div class="brand-title">NEO-TẾT 2027 · ĐẤU TRƯỜNG 12 CON GIÁP + RÙA &amp; THỎ</div>
+        <div class="brand-title">NEO-TẾT 2027 · ĐẤU TRƯỜNG 14 CÁ HOÀNG GIA</div>
         <div class="brand-sub">14 PGD KV 5.6 · Tốc độ = Nền Thị Trường + Thực chiến Net · GNN · KHM · Vương miện #1</div>
       </div>
     </div>
@@ -880,7 +880,7 @@
 
       <!-- Nút nổi cực dễ thấy ở mép phải khi đang thu gọn Thanh Điều Khiển Rắn -->
       <button class="drawer-toggle-btn" id="openDrawerBtn" onclick="toggleControlSidebar()" title="Mở Thanh Điều Khiển Rắn (Lái 120s, BXH 14 PGD, Lịch sử thưởng)">
-        ◀ 🎮 Thanh Điều Khiển Rắn
+        ◀ 🐠 Thanh Điều Khiển Cá
       </button>
 
       <div class="surge-toast" id="surgeToast">⚡ ĐÃ QUÉT BÁO CÁO & NẠP NĂNG LƯỢNG CHO 14 RẮN PGD!</div>
@@ -988,7 +988,7 @@
     <!-- RIGHT SIDEBAR -->
     <aside class="sidebar">
       <div class="sidebar-collapse-strip">
-        <span style="font-size:12px;font-weight:900;color:var(--gold)">🎮 Thanh Điều Khiển Rắn</span>
+        <span style="font-size:12px;font-weight:900;color:var(--gold)">🐠 Thanh Điều Khiển Cá</span>
         <button class="btn sm" onclick="toggleControlSidebar()" title="Thu gọn thanh này để xem toàn sân rộng hơn">Thu gọn ▶</button>
       </div>
       <div class="admin-bar" id="adminBar">
@@ -1159,7 +1159,7 @@
           🔒 <b>Chỉ QLKV</b> (bấm <b>🔑 QLKV</b> nhập PIN) mới lưu tiến hóa cố định — <b>PGD chỉnh chỉ hiệu lực trong 10 giây</b>!
         </div>
 
-        <div style="font-size:11px;font-weight:800;color:var(--gold);margin-bottom:6px">🎨 Chọn nhanh dạng tiến hóa cho cả 14 linh vật:</div>
+        <div style="font-size:11px;font-weight:800;color:var(--gold);margin-bottom:6px">🎨 Chọn nhanh dạng tiến hóa cho cả 14 cá:</div>
         <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px" id="evoGlobalBtns">
           <button class="btn sm cyan" data-qlkv-only="1" data-evo-style="" style="justify-content:center;border-radius:10px;height:32px;padding:0 6px;white-space:nowrap" onclick="setGlobalEvoStyle('auto')">🎲 Theo Skin</button>
           <button class="btn sm" data-qlkv-only="1" data-evo-style="mecha_cyber" style="justify-content:center;border-radius:10px;height:32px;padding:0 6px;white-space:nowrap" onclick="setGlobalEvoStyle('mecha_cyber')">⚡ Cyber</button>
@@ -1211,22 +1211,22 @@ const SHEET_ID_MAP = {
   "175": "GLI26014.175"
 };
 
-// 14 LINH VẬT ĐẤU TRƯỜNG: 12 CON GIÁP VIỆT NAM + RÙA VÀNG & THỎ NGỌC (Tự động xoay chéo giữa 14 PGD mỗi ngày theo YYYY-MM-DD!)
+// 14 LOÀI CÁ ĐẠI DƯƠNG & CÁ CHÉP HOÀNG GIA (Tự động xoay chéo giữa 14 PGD mỗi ngày theo YYYY-MM-DD!)
 const TET_SKIN_POOL = [
-  { skinId: "zodiac_rat",     theme: "Tý · Chuột Bạc Tài Lộc",  icon: "🐭", primary: "#cbd5e1", secondary: "#f472b6", headType: "rat" },
-  { skinId: "zodiac_ox",      theme: "Sửu · Trâu Vàng Bền Bỉ",  icon: "🐮", primary: "#a16207", secondary: "#fde047", headType: "ox" },
-  { skinId: "zodiac_tiger",   theme: "Dần · Hổ Vàng Uy Dũng",   icon: "🐯", primary: "#f97316", secondary: "#1c1917", headType: "tiger" },
-  { skinId: "zodiac_cat",     theme: "Mão · Mèo Thần Tài",      icon: "🐱", primary: "#fde68a", secondary: "#f43f5e", headType: "cat" },
-  { skinId: "zodiac_dragon",  theme: "Thìn · Rồng Ngọc Hoàng",  icon: "🐉", primary: "#06b6d4", secondary: "#fde047", headType: "dragon" },
-  { skinId: "zodiac_snake",   theme: "Tỵ · Rắn Lục Bảo",        icon: "🐍", primary: "#10b981", secondary: "#fef08a", headType: "snake" },
-  { skinId: "zodiac_horse",   theme: "Ngọ · Xích Thố Thần Mã",  icon: "🐴", primary: "#dc2626", secondary: "#fbbf24", headType: "horse" },
-  { skinId: "zodiac_goat",    theme: "Mùi · Dê Trắng Mây Bồng", icon: "🐐", primary: "#f1f5f9", secondary: "#d97706", headType: "goat" },
-  { skinId: "zodiac_monkey",  theme: "Thân · Khỉ Vàng Tề Thiên",icon: "🐵", primary: "#d97706", secondary: "#fef3c7", headType: "monkey" },
-  { skinId: "zodiac_rooster", theme: "Dậu · Gà Trống Bình Minh",icon: "🐓", primary: "#f59e0b", secondary: "#ef4444", headType: "rooster" },
-  { skinId: "zodiac_dog",     theme: "Tuất · Cún Vàng May Mắn", icon: "🐶", primary: "#eab308", secondary: "#78350f", headType: "dog" },
-  { skinId: "zodiac_pig",     theme: "Hợi · Heo Hồng Phú Quý",  icon: "🐷", primary: "#f9a8d4", secondary: "#ec4899", headType: "pig" },
-  { skinId: "zodiac_turtle",  theme: "Rùa Vàng Thần Quy",       icon: "🐢", primary: "#22c55e", secondary: "#facc15", headType: "turtle" },
-  { skinId: "zodiac_rabbit",  theme: "Thỏ Ngọc Siêu Tốc",       icon: "🐰", primary: "#f472b6", secondary: "#fff1f2", headType: "rabbit" }
+  { skinId: "fish_koi_red",    theme: "Cá Chép Koi Kohaku",     icon: "🎏", primary: "#f8fafc", secondary: "#ef4444", headType: "koi_red" },
+  { skinId: "fish_koi_gold",   theme: "Cá Chép Vàng Hoàng Kim", icon: "🟡", primary: "#facc15", secondary: "#d97706", headType: "koi_gold" },
+  { skinId: "fish_clown",      theme: "Cá Hề Nemo San Hô",      icon: "🐠", primary: "#f97316", secondary: "#ffffff", headType: "clown" },
+  { skinId: "fish_puffer",     theme: "Cá Nóc Vàng Chibi",      icon: "🐡", primary: "#fde047", secondary: "#b45309", headType: "puffer" },
+  { skinId: "fish_betta_cyan", theme: "Cá Betta Xiêm Ngọc",     icon: "🐟", primary: "#06b6d4", secondary: "#67e8f9", headType: "betta_cyan" },
+  { skinId: "fish_betta_ruby", theme: "Cá Betta Phượng Hoàng",  icon: "🌺", primary: "#e11d48", secondary: "#fb923c", headType: "betta_ruby" },
+  { skinId: "fish_whale",      theme: "Cá Voi Xanh Baby",       icon: "🐋", primary: "#2563eb", secondary: "#dbeafe", headType: "whale" },
+  { skinId: "fish_dolphin",    theme: "Cá Heo Ngọc Lam",        icon: "🐬", primary: "#38bdf8", secondary: "#f0f9ff", headType: "dolphin" },
+  { skinId: "fish_shark",      theme: "Cá Mập Trắng Mini",      icon: "🦈", primary: "#94a3b8", secondary: "#f8fafc", headType: "shark" },
+  { skinId: "fish_arowana",    theme: "Cá Rồng Huyết Long",     icon: "🐉", primary: "#dc2626", secondary: "#fde047", headType: "arowana" },
+  { skinId: "fish_manta",      theme: "Cá Đuối Tím Ngân Hà",    icon: "🟣", primary: "#a855f7", secondary: "#e9d5ff", headType: "manta" },
+  { skinId: "fish_goldfish",   theme: "Cá Vàng Đuôi Lụa",       icon: "🌸", primary: "#fb7185", secondary: "#fef08a", headType: "goldfish" },
+  { skinId: "fish_angler",     theme: "Cá Đèn Lồng Biển Sâu",   icon: "⚡", primary: "#4f46e5", secondary: "#fde047", headType: "angler" },
+  { skinId: "fish_angel",      theme: "Cá Thần Tiên Cầu Vồng",  icon: "🌈", primary: "#14b8a6", secondary: "#f472b6", headType: "angel" }
 ];
 
 function getDailyRotatedSkins(dateStr) {
@@ -4511,10 +4511,10 @@ function drawTetSnake(segments, angle, pgd, isSpotlight, boostActive, timeSec, r
   // Xác định 1 trong 5 hệ tiến hóa (đồng bộ 100% từ thân lên đầu!)
   const _evoSkin = pgd.skinId || pgd.pattern || "";
   const _defaultEvoStyle =
-    (_evoSkin === "zodiac_dragon" || _evoSkin === "zodiac_tiger" || _evoSkin === "zodiac_snake") ? "mecha_cyber" :
-    (_evoSkin === "zodiac_ox" || _evoSkin === "zodiac_turtle" || _evoSkin === "zodiac_monkey") ? "imperial_cloud" :
-    (_evoSkin === "zodiac_cat" || _evoSkin === "zodiac_rabbit" || _evoSkin === "zodiac_goat") ? "blossom_spirit" :
-    (_evoSkin === "zodiac_rat" || _evoSkin === "zodiac_dog" || _evoSkin === "zodiac_pig") ? "star_comet" :
+    (_evoSkin === "fish_shark" || _evoSkin === "fish_angler" || _evoSkin === "fish_betta_cyan") ? "mecha_cyber" :
+    (_evoSkin === "fish_koi_gold" || _evoSkin === "fish_arowana" || _evoSkin === "fish_whale") ? "imperial_cloud" :
+    (_evoSkin === "fish_koi_red" || _evoSkin === "fish_goldfish" || _evoSkin === "fish_dolphin") ? "blossom_spirit" :
+    (_evoSkin === "fish_manta" || _evoSkin === "fish_angel" || _evoSkin === "fish_puffer") ? "star_comet" :
     "flame_phoenix";
   const _evoStyle = (typeof evoStyleOverrides === "object" && evoStyleOverrides[pgd.code]) || (typeof globalEvoStyle === "string" && globalEvoStyle) || _defaultEvoStyle;
 
@@ -4684,7 +4684,69 @@ function drawTetSnake(segments, angle, pgd, isSpotlight, boostActive, timeSec, r
     ctx.translate(tail.x, tail.y);
     ctx.rotate(tailAng + wag);
 
-    if (pgd.headType === "rat") {
+    const isFishSkin = (pgd.skinId || "").startsWith("fish_");
+    if (isFishSkin) {
+      // 🐠 ĐUÔI CÁ 3D-LITE VẪY MỀM TRONG NƯỚC (5 dáng đuôi đặc trưng cho 14 loài cá!)
+      const ht = pgd.headType;
+      const finMain = pgd.secondary || pgd.primary;
+      const finBase = pgd.primary;
+      if (ht === "betta_cyan" || ht === "betta_ruby" || ht === "goldfish" || ht === "angel") {
+        // Đuôi voan / Halfmoon xòe rộng thướt tha như lụa
+        ctx.fillStyle = ht === "betta_cyan" ? "rgba(103, 232, 249, 0.72)"
+                      : ht === "betta_ruby" ? "rgba(251, 113, 133, 0.76)"
+                      : ht === "angel" ? "rgba(244, 114, 182, 0.68)"
+                      : "rgba(254, 205, 211, 0.76)";
+        ctx.strokeStyle = finMain; ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.bezierCurveTo(tr * 1.4, -tr * 1.8 + wag2, tr * 3.1, -tr * 2.1 + wag3, tr * 3.6, wag3 * 0.6);
+        ctx.bezierCurveTo(tr * 3.1, tr * 2.1 + wag3, tr * 1.4, tr * 1.8 + wag2, 0, 0);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        // Nan vây lụa mềm
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.45)"; ctx.lineWidth = 0.9;
+        [-0.75, -0.25, 0.25, 0.75].forEach(k => {
+          ctx.beginPath(); ctx.moveTo(tr * 0.2, 0);
+          ctx.quadraticCurveTo(tr * 1.8, k * tr * 1.1 + wag2 * 0.7, tr * 3.1, k * tr * 1.35 + wag3 * 0.7);
+          ctx.stroke();
+        });
+      } else if (ht === "whale" || ht === "dolphin") {
+        // Đuôi cá voi / cá heo xòe 2 cánh rộng khỏe khoắn
+        ctx.fillStyle = finBase; ctx.strokeStyle = finMain; ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.quadraticCurveTo(tr * 1.2, -tr * 1.6 + wag2, tr * 2.6, -tr * 2.0 + wag3);
+        ctx.quadraticCurveTo(tr * 1.6, wag2 * 0.5, tr * 2.6, tr * 2.0 + wag3);
+        ctx.quadraticCurveTo(tr * 1.2, tr * 1.6 + wag2, 0, 0);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+      } else if (ht === "shark") {
+        // Đuôi cá mập lưỡi liềm sắc nét
+        ctx.fillStyle = "#64748b"; ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(tr * 3.0, -tr * 1.9 + wag3);
+        ctx.quadraticCurveTo(tr * 1.5, wag2 * 0.3, tr * 2.4, tr * 1.4 + wag3);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+      } else if (ht === "manta") {
+        // Đuôi roi cá đuối mảnh dài ánh tím ngân hà
+        ctx.strokeStyle = "#c084fc"; ctx.lineWidth = Math.max(1.8, tr * 0.36); ctx.lineCap = "round";
+        ctx.beginPath(); ctx.moveTo(0, 0);
+        ctx.bezierCurveTo(tr * 1.5, wag2 * 0.8, tr * 2.8, -wag2 * 0.6, tr * 4.2, wag3 * 0.8);
+        ctx.stroke();
+      } else {
+        // Đuôi quạt 2 thùy cá chép Koi / Cá Rồng / Cá Hề / Cá Nóc / Cá Đèn Lồng
+        ctx.fillStyle = ht === "koi_red" ? "rgba(239, 68, 68, 0.84)"
+                      : ht === "koi_gold" ? "rgba(250, 204, 21, 0.88)"
+                      : ht === "clown" ? "rgba(249, 115, 22, 0.9)"
+                      : finMain;
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.62)"; ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.quadraticCurveTo(tr * 1.3, -tr * 1.45 + wag2, tr * 2.85, -tr * 1.55 + wag3);
+        ctx.quadraticCurveTo(tr * 1.75, wag2 * 0.4, tr * 2.85, tr * 1.55 + wag3);
+        ctx.quadraticCurveTo(tr * 1.3, tr * 1.45 + wag2, 0, 0);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+      }
+    } else if (pgd.headType === "rat") {
       // 🐭 Đuôi chuột hồng mảnh dài uốn cong
       ctx.strokeStyle = "#f472b6"; ctx.lineWidth = Math.max(1.8, tr * 0.34); ctx.lineCap = "round";
       ctx.beginPath(); ctx.moveTo(0, 0); ctx.bezierCurveTo(tr * 1.3, wag2 * 0.9, tr * 2.4, -wag2 * 0.7, tr * 3.5, wag3 * 0.8); ctx.stroke();
@@ -5039,20 +5101,150 @@ function drawTetSnake(segments, angle, pgd, isSpotlight, boostActive, timeSec, r
     ctx.restore();
   }
 
-  // Draw 14 UNMISTAKABLE SILHOUETTE BODY DESIGNS from tail to head (nâng cấp chi tiết tinh xảo, tối ưu 60fps không dùng shadowBlur trong loop!)
+  // Draw 14 UNMISTAKABLE SILHOUETTE BODY DESIGNS from tail to head (nâng cấp dáng CÁ thuôn mượt + vây ngực quạt nước, tối ưu 60fps!)
   const skin = pgd.skinId || pgd.pattern;
+  const isFishBody = skin.startsWith("fish_");
   for (let i = segments.length - 1; i >= 1; i--) {
     const seg = segments[i];
     const prev = segments[i - 1];
     const segAng = Math.atan2(prev.y - seg.y, prev.x - seg.x);
     const t = 1 - i / segments.length;
-    const r = Math.max(2.8 * mScale, baseR * (0.48 + 0.52 * t));
+    // Dáng thân CÁ thuôn chuẩn từ trên xuống (Koi / Tropical fish profile): đầy đặn ở vai-ngực (t~0.75-0.95), thuôn dần về đuôi!
+    const fishProfile = Math.pow(t, 0.72) * (0.28 + 0.88 * Math.sin(Math.min(1, t * 1.15) * Math.PI * 0.65));
+    const puffBoost = skin === "fish_puffer" ? 1.18 : 1.0;
+    const r = isFishBody
+      ? Math.max(2.4 * mScale, baseR * fishProfile * puffBoost)
+      : Math.max(2.8 * mScale, baseR * (0.48 + 0.52 * t));
 
     ctx.save();
     ctx.translate(seg.x, seg.y);
     ctx.rotate(segAng);
 
-    if (skin === "zodiac_rat") {
+    // Đôi vây ngực quạt nước 2 bên thân cá (ở vùng vai i === 2, riêng Cá Đuối manta có cánh cực rộng!)
+    if (isFishBody && i === 2) {
+      const finFlap = Math.sin(timeSec * (boostActive ? 14 : 8.5) + pgd.short.length) * 0.28;
+      const isManta = skin === "fish_manta";
+      const finLen = isManta ? r * 2.55 : (skin === "fish_betta_cyan" || skin === "fish_betta_ruby" || skin === "fish_goldfish" ? r * 1.75 : r * 1.42);
+      const finWid = isManta ? r * 1.15 : r * 0.58;
+      [-1, 1].forEach(side => {
+        ctx.save();
+        ctx.translate(0, side * r * 0.55);
+        ctx.rotate(side * (0.72 + finFlap));
+        ctx.fillStyle = isManta ? "rgba(168, 85, 247, 0.85)"
+                      : skin === "fish_koi_red" ? "rgba(255, 255, 255, 0.78)"
+                      : skin === "fish_clown" ? "rgba(249, 115, 22, 0.86)"
+                      : (pgd.secondary || pgd.primary);
+        ctx.globalAlpha = isManta ? 0.92 : 0.72;
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.55)";
+        ctx.lineWidth = 1.0;
+        ctx.beginPath();
+        ctx.ellipse(-finLen * 0.32, side * finWid * 0.55, finLen * 0.62, finWid * 0.52, side * 0.25, 0, Math.PI * 2);
+        ctx.fill(); ctx.stroke();
+        ctx.restore();
+      });
+    }
+
+    if (skin === "fish_koi_red") {
+      // 1. CÁ CHÉP KOI KOHAKU: Trắng ngọc trai + mảng đỏ son nổi bật
+      ctx.fillStyle = "#f8fafc";
+      ctx.beginPath(); ctx.arc(0, 0, r * 1.02, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "rgba(239, 68, 68, 0.45)"; ctx.lineWidth = 1.0; ctx.stroke();
+      if (i % 4 === 0 || i % 4 === 1) {
+        ctx.fillStyle = "#ef4444";
+        ctx.beginPath(); ctx.ellipse(0, (i % 2 === 0 ? -0.15 : 0.15) * r, r * 0.74, r * 0.62, 0.2, 0, Math.PI * 2); ctx.fill();
+      }
+    } else if (skin === "fish_koi_gold") {
+      // 2. CÁ CHÉP VÀNG HOÀNG KIM: Vàng ánh kim + vảy đồng lấp lánh
+      ctx.fillStyle = i % 2 === 0 ? "#facc15" : "#fbbf24";
+      ctx.beginPath(); ctx.arc(0, 0, r * 1.02, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "#fef08a"; ctx.lineWidth = 1.1; ctx.stroke();
+      if (i % 2 === 0) {
+        ctx.strokeStyle = "rgba(180, 83, 9, 0.55)"; ctx.lineWidth = 1.0;
+        ctx.beginPath(); ctx.arc(0, 0, r * 0.58, -Math.PI * 0.5, Math.PI * 0.5); ctx.stroke();
+      }
+    } else if (skin === "fish_clown") {
+      // 3. CÁ HỀ NEMO: Cam rực + sọc trắng viền đen kinh điển!
+      const isBand = (i % 4 === 1);
+      ctx.fillStyle = isBand ? "#ffffff" : "#f97316";
+      ctx.beginPath(); ctx.arc(0, 0, r * 1.02, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = isBand ? "#1c1917" : "#fed7aa"; ctx.lineWidth = isBand ? 1.8 : 1.0; ctx.stroke();
+    } else if (skin === "fish_puffer") {
+      // 4. CÁ NÓC VÀNG CHIBI: Tròn phúng phính màu vàng kem + gai nhỏ cute
+      ctx.fillStyle = "#fde047";
+      ctx.beginPath(); ctx.arc(0, 0, r * 1.04, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "#d97706"; ctx.lineWidth = 1.1; ctx.stroke();
+      if (i % 2 === 0) {
+        ctx.fillStyle = "#fffbeb";
+        ctx.beginPath(); ctx.arc(0, -r * 1.05, Math.max(1.5, r * 0.22), 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(0, r * 1.05, Math.max(1.5, r * 0.22), 0, Math.PI * 2); ctx.fill();
+      }
+    } else if (skin === "fish_betta_cyan" || skin === "fish_betta_ruby") {
+      // 5-6. CÁ BETTA XIÊM NGỌC / PHƯỢNG HOÀNG ĐỎ: Thân bóng + diềm vây lụa mềm dọc lưng
+      const isCyan = skin === "fish_betta_cyan";
+      ctx.fillStyle = isCyan ? "#06b6d4" : "#e11d48";
+      ctx.beginPath(); ctx.arc(0, 0, r * 1.0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = isCyan ? "#a5f3fc" : "#fda4af"; ctx.lineWidth = 1.1; ctx.stroke();
+      if (i % 2 === 0) {
+        ctx.fillStyle = isCyan ? "rgba(103, 232, 249, 0.45)" : "rgba(251, 146, 60, 0.5)";
+        ctx.beginPath(); ctx.ellipse(-r * 0.1, 0, r * 0.65, r * 1.25, 0, 0, Math.PI * 2); ctx.fill();
+      }
+    } else if (skin === "fish_whale" || skin === "fish_dolphin") {
+      // 7-8. CÁ VOI XANH / CÁ HEO NGỌC LAM: Mượt mà đại dương + ánh sáng lưng
+      ctx.fillStyle = skin === "fish_whale" ? "#2563eb" : "#38bdf8";
+      ctx.beginPath(); ctx.arc(0, 0, r * 1.04, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "#e0f2fe"; ctx.lineWidth = 1.0; ctx.stroke();
+      if (i % 3 === 0) {
+        ctx.fillStyle = "rgba(224, 242, 254, 0.35)";
+        ctx.beginPath(); ctx.ellipse(0, 0, r * 0.45, r * 0.32, 0, 0, Math.PI * 2); ctx.fill();
+      }
+    } else if (skin === "fish_shark") {
+      // 9. CÁ MẬP TRẮNG MINI: Xám bạc + vây lưng tam giác sắc nét ở giữa thân!
+      ctx.fillStyle = "#94a3b8";
+      ctx.beginPath(); ctx.arc(0, 0, r * 1.02, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "#f1f5f9"; ctx.lineWidth = 1.1; ctx.stroke();
+      if (i === 4 || i === 5) {
+        ctx.fillStyle = "#64748b"; ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 1.0;
+        ctx.beginPath(); ctx.moveTo(r * 0.5, 0); ctx.lineTo(-r * 0.6, -r * 0.35); ctx.lineTo(-r * 0.6, r * 0.35); ctx.closePath(); ctx.fill(); ctx.stroke();
+      }
+    } else if (skin === "fish_arowana") {
+      // 10. CÁ RỒNG HUYẾT LONG: Đỏ cam ánh kim + vảy rồng vàng xếp đều sang trọng
+      ctx.fillStyle = "#dc2626";
+      ctx.beginPath(); ctx.arc(0, 0, r * 1.02, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "#fde047"; ctx.lineWidth = 1.3; ctx.stroke();
+      if (i % 2 === 0) {
+        ctx.fillStyle = "#fde047";
+        ctx.beginPath(); ctx.moveTo(r * 0.4, 0); ctx.lineTo(0, -r * 0.38); ctx.lineTo(-r * 0.4, 0); ctx.lineTo(0, r * 0.38); ctx.closePath(); ctx.fill();
+      }
+    } else if (skin === "fish_manta") {
+      // 11. CÁ ĐUỐI TÍM NGÂN HÀ: Tím hoa cà có chấm sao trắng lấp lánh
+      ctx.fillStyle = "#9333ea";
+      ctx.beginPath(); ctx.arc(0, 0, r * 0.96, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "#e9d5ff"; ctx.lineWidth = 1.1; ctx.stroke();
+      if (i % 2 === 0) {
+        ctx.fillStyle = "#fef08a";
+        ctx.beginPath(); ctx.arc(0, 0, Math.max(1.2, r * 0.24), 0, Math.PI * 2); ctx.fill();
+      }
+    } else if (skin === "fish_goldfish") {
+      // 12. CÁ VÀNG ĐUÔI LỤA: Hồng cam đào mềm mại bóng mịn
+      ctx.fillStyle = i % 2 === 0 ? "#fb7185" : "#fda4af";
+      ctx.beginPath(); ctx.arc(0, 0, r * 1.04, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "#fef08a"; ctx.lineWidth = 1.1; ctx.stroke();
+    } else if (skin === "fish_angler") {
+      // 13. CÁ ĐÈN LỒNG BIỂN SÂU: Xanh tím sâu + chấm phát sáng vàng neon dọc sống lưng
+      ctx.fillStyle = "#4338ca";
+      ctx.beginPath(); ctx.arc(0, 0, r * 1.02, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "#818cf8"; ctx.lineWidth = 1.1; ctx.stroke();
+      if (i % 2 === 0) {
+        ctx.fillStyle = "#fde047";
+        ctx.beginPath(); ctx.arc(0, 0, Math.max(1.4, r * 0.30), 0, Math.PI * 2); ctx.fill();
+      }
+    } else if (skin === "fish_angel") {
+      // 14. CÁ THẦN TIÊN CẦU VỒNG: Chuyển sắc cầu vồng mượt mà óng ánh!
+      const hue = ((timeSec * 90) + i * 26) % 360;
+      ctx.fillStyle = `hsl(${hue}, 88%, 60%)`;
+      ctx.beginPath(); ctx.arc(0, 0, r * 1.0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.72)"; ctx.lineWidth = 1.1; ctx.stroke();
+    } else if (skin === "zodiac_rat") {
       // 1. TÝ · CHUỘT BẠC: Thân xám bạc bóng mịn có chấm phô mai vàng đáng yêu
       ctx.fillStyle = "#cbd5e1";
       ctx.beginPath(); ctx.arc(0, 0, r * 0.98, 0, Math.PI * 2); ctx.fill();
@@ -5747,7 +5939,55 @@ function drawTetSnake(segments, angle, pgd, isSpotlight, boostActive, timeSec, r
   }
 
   // --- Back accessories (drawn behind the cute round face) ---
-  if (pgd.headType === "rat") {
+  if (pgd.headType === "koi_red" || pgd.headType === "koi_gold" || pgd.headType === "arowana" || pgd.headType === "goldfish") {
+    // 🎏🐉 Râu cá chép / cá rồng mềm uốn lượn 2 bên mép cực sang!
+    ctx.strokeStyle = pgd.headType === "koi_red" ? "#ef4444" : "#fde047";
+    ctx.lineWidth = 1.8; ctx.lineCap = "round";
+    const wv = Math.sin(timeSec * 8 + pgd.short.length) * r * 0.16;
+    [-1, 1].forEach(side => {
+      ctx.beginPath();
+      ctx.moveTo(r * 0.65, side * r * 0.52);
+      ctx.quadraticCurveTo(r * 1.15, side * r * 1.05 + wv, r * 0.75, side * r * 1.38 - wv);
+      ctx.stroke();
+    });
+  } else if (pgd.headType === "angler") {
+    // ⚡ Đèn lồng phát sáng đung đưa trước trán Cá Đèn Lồng!
+    const lampSway = Math.sin(timeSec * 6) * r * 0.22;
+    ctx.strokeStyle = "#a5b4fc"; ctx.lineWidth = 1.8; ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(-r * 0.1, 0);
+    ctx.quadraticCurveTo(r * 0.9, -r * 0.4 + lampSway, r * 1.55, lampSway);
+    ctx.stroke();
+    ctx.fillStyle = "rgba(253, 224, 71, 0.35)";
+    ctx.beginPath(); ctx.arc(r * 1.58, lampSway, r * 0.52, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#fef08a";
+    ctx.beginPath(); ctx.arc(r * 1.58, lampSway, r * 0.26, 0, Math.PI * 2); ctx.fill();
+  } else if (pgd.headType === "whale") {
+    // 🐋 Tia nước phun nhỏ xinh trên đỉnh đầu Cá Voi Xanh!
+    const sp = 0.7 + 0.3 * Math.sin(timeSec * 7);
+    ctx.strokeStyle = "#bae6fd"; ctx.lineWidth = 1.8; ctx.lineCap = "round";
+    [-1, 1].forEach(side => {
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.25, 0);
+      ctx.quadraticCurveTo(-r * 0.65 * sp, side * r * 0.75 * sp, -r * 0.45 * sp, side * r * 1.25 * sp);
+      ctx.stroke();
+    });
+  } else if (pgd.headType === "puffer") {
+    // 🐡 Gai tròn nhỏ siêu cute quanh đầu Cá Nóc
+    ctx.fillStyle = "#fffbeb";
+    for (let k = -2; k <= 2; k++) {
+      const a = (k * Math.PI) / 4;
+      ctx.beginPath(); ctx.arc(Math.cos(a) * -r * 1.05, Math.sin(a) * r * 1.05, r * 0.18, 0, Math.PI * 2); ctx.fill();
+    }
+  } else if (pgd.headType === "shark" || pgd.headType === "dolphin" || pgd.headType === "betta_cyan" || pgd.headType === "betta_ruby" || pgd.headType === "angel") {
+    // 🦈🐬🐟 Vây má / vây mang nhỏ thanh thoát 2 bên
+    ctx.fillStyle = pgd.secondary || pgd.primary;
+    [-1, 1].forEach(side => {
+      ctx.beginPath();
+      ctx.ellipse(-r * 0.35, side * r * 0.96, r * 0.48, r * 0.22, side * 0.45, 0, Math.PI * 2);
+      ctx.fill();
+    });
+  } else if (pgd.headType === "rat") {
     // 🐭 Tai chuột tròn to màu xám bạc lòng hồng phấn
     [-1, 1].forEach(side => {
       ctx.fillStyle = "#cbd5e1"; ctx.strokeStyle = "#94a3b8"; ctx.lineWidth = 1.4;
@@ -6015,8 +6255,22 @@ function drawTetSnake(segments, angle, pgd, isSpotlight, boostActive, timeSec, r
   ctx.ellipse(-r * 0.14, -r * 0.38, r * 0.46, r * 0.24, -0.32, 0, Math.PI * 2);
   ctx.fill();
 
-  // --- Front cute zodiac face accessories (nhận diện ngay từng con giáp + Rùa & Thỏ!) ---
-  if (pgd.headType === "tiger") {
+  // --- Front cute fish face accents (mảng đỏ Koi Tancho, sọc trắng Cá Hề Nemo...) ---
+  if (pgd.headType === "koi_red") {
+    // 🎏 Đốm tròn đỏ son Tancho trên trán Cá Chép Koi cực sang!
+    ctx.fillStyle = "#ef4444";
+    ctx.beginPath(); ctx.arc(-r * 0.16, 0, r * 0.34, 0, Math.PI * 2); ctx.fill();
+  } else if (pgd.headType === "clown") {
+    // 🐠 Dải trắng viền đen ngang trán Cá Hề Nemo
+    ctx.strokeStyle = "#1c1917"; ctx.lineWidth = 3.2;
+    ctx.beginPath(); ctx.moveTo(-r * 0.24, -r * 0.86); ctx.lineTo(-r * 0.24, r * 0.86); ctx.stroke();
+    ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.moveTo(-r * 0.24, -r * 0.82); ctx.lineTo(-r * 0.24, r * 0.82); ctx.stroke();
+  } else if (pgd.headType === "arowana") {
+    // 🐉 Viên ngọc vàng trên trán Cá Rồng Huyết Long
+    ctx.fillStyle = "#fde047";
+    ctx.beginPath(); ctx.moveTo(r * 0.05, 0); ctx.lineTo(-r * 0.22, -r * 0.18); ctx.lineTo(-r * 0.45, 0); ctx.lineTo(-r * 0.22, r * 0.18); ctx.closePath(); ctx.fill();
+  } else if (pgd.headType === "tiger") {
     // 🐯 Vằn chữ Vương trên trán Hổ Vàng
     ctx.strokeStyle = "#1c1917"; ctx.lineWidth = 1.7; ctx.lineCap = "round";
     ctx.beginPath();
@@ -8466,14 +8720,27 @@ function drawHangingTetLantern(x, y, scale, swingAngle) {
 function renderBackground(timeSec) {
   ctx.clearRect(0, 0, W, H);
 
-  // 1. Sân Đấu Hoàng Kim Sơn Mài 2026: Nền đỏ rượu vang - hắc diện thạch có chiều sâu & vignette mềm (BỎ HẲN LƯỚI GRID CŨ!)
-  const stageGrad = ctx.createRadialGradient(W * 0.5, H * 0.46, Math.min(W, H) * 0.04, W * 0.5, H * 0.5, Math.max(W, H) * 0.72);
-  stageGrad.addColorStop(0, "rgba(74, 24, 42, 0.52)");
-  stageGrad.addColorStop(0.45, "rgba(32, 11, 22, 0.34)");
-  stageGrad.addColorStop(0.82, "rgba(12, 5, 9, 0.25)");
-  stageGrad.addColorStop(1, "rgba(4, 2, 4, 0.62)");
+  // 1. Hồ Cá Koi Hoàng Gia Đêm 2026: Mặt nước xanh ngọc bích sâu lắng có ánh sáng mặt nước & vignette mềm
+  const stageGrad = ctx.createRadialGradient(W * 0.5, H * 0.46, Math.min(W, H) * 0.04, W * 0.5, H * 0.5, Math.max(W, H) * 0.74);
+  stageGrad.addColorStop(0, "rgba(14, 78, 108, 0.56)");
+  stageGrad.addColorStop(0.46, "rgba(7, 36, 54, 0.36)");
+  stageGrad.addColorStop(0.82, "rgba(4, 16, 26, 0.28)");
+  stageGrad.addColorStop(1, "rgba(2, 6, 12, 0.64)");
   ctx.fillStyle = stageGrad;
   ctx.fillRect(0, 0, W, H);
+
+  // Gợn sóng mặt nước nhẹ nhàng lan tỏa ở trung tâm hồ
+  ctx.save();
+  const ripple1 = ((timeSec * 0.18) % 1);
+  const ripple2 = ((timeSec * 0.18 + 0.5) % 1);
+  [ripple1, ripple2].forEach(rp => {
+    ctx.strokeStyle = `rgba(125, 211, 252, ${((1 - rp) * 0.075).toFixed(3)})`;
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.arc(W * 0.5, H * 0.5, Math.min(W, H) * (0.08 + rp * 0.42), 0, Math.PI * 2);
+    ctx.stroke();
+  });
+  ctx.restore();
 
   // 2. Viền bo Đấu Trường Hoàng Kim thanh mảnh (tạo không gian sân đấu Esports sang trọng)
   if (!lineupMode) {
