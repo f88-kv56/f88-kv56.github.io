@@ -29,18 +29,7 @@
     user-select: none;
   }
 
-  /* Scanline & subtle cyber overlay */
-  body::after {
-    content: "";
-    position: fixed; inset: 0; pointer-events: none; z-index: 999;
-    background: repeating-linear-gradient(
-      0deg,
-      rgba(0, 0, 0, 0.08) 0px,
-      rgba(0, 0, 0, 0.08) 1px,
-      transparent 1px,
-      transparent 3px
-    );
-  }
+  /* Đã gỡ bỏ lớp scanline sọc ngang đè lên thân rắn để hình ảnh trong trẻo & sắc nét tuyệt đối */
 
   .app {
     display: grid;
@@ -3070,15 +3059,21 @@ let W = 1000, H = 640;
 function resizeCanvas() {
   const rect = canvas.parentElement.getBoundingClientRect();
   if (rect.width < 10 || rect.height < 10) return;
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  // Supersampling tối thiểu 2x trên màn hình thường & lên tới 3x trên màn hình Retina/Flagship -> rắn & chữ siêu nét!
+  const rawDpr = window.devicePixelRatio || 1;
+  const dpr = Math.min(Math.max(rawDpr, 2), 3);
   const newW = Math.max(200, Math.round(rect.width));
   const newH = Math.max(160, Math.round(rect.height));
-  if (newW === W && newH === H && canvas.width === Math.round(newW * dpr) && canvas.height === Math.round(newH * dpr)) return;
+  const targetPxW = Math.round(newW * dpr);
+  const targetPxH = Math.round(newH * dpr);
+  if (newW === W && newH === H && canvas.width === targetPxW && canvas.height === targetPxH) return;
   W = newW;
   H = newH;
-  canvas.width = Math.round(W * dpr);
-  canvas.height = Math.round(H * dpr);
+  canvas.width = targetPxW;
+  canvas.height = targetPxH;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
 }
 window.addEventListener("resize", resizeCanvas);
 window.addEventListener("orientationchange", () => setTimeout(resizeCanvas, 220));
@@ -5091,7 +5086,7 @@ function drawTetSnake(segments, angle, pgd, isSpotlight, boostActive, timeSec, r
   ctx.rotate(angle);
 
   ctx.shadowColor = isSlowed ? "#38bdf8" : (evoStage === 3 ? "#ffd13b" : (boostActive ? "#ffd13b" : pgd.primary));
-  ctx.shadowBlur = isSpotlight || evoStage >= 2 ? 8 : 4;
+  ctx.shadowBlur = isSpotlight || evoStage >= 2 ? 4 : 0;
 
   // --- 5 DISTINCT CHIBI TẾT EVOLUTION ARCHETYPES (drawn majestically behind head, dùng chung _evoStyle với thân!) ---
   if (evoStage >= 1) {
@@ -7935,20 +7930,20 @@ function renderBackground(timeSec) {
   ctx.fillStyle = warmBg;
   ctx.fillRect(0, 0, W, H);
 
-  // Deep cyber grid
-  const grid = 36;
-  ctx.strokeStyle = "rgba(155, 90, 255, 0.085)";
-  ctx.lineWidth = 1;
+  // Deep cyber grid (lùi sâu hoàn toàn ra nền sau, thanh mảnh không cắt rối thân rắn)
+  const grid = 44;
+  ctx.strokeStyle = "rgba(145, 95, 240, 0.036)";
+  ctx.lineWidth = 0.75;
   ctx.beginPath();
-  for (let x = 0; x < W; x += grid) { ctx.moveTo(x, 0); ctx.lineTo(x, H); }
-  for (let y = 0; y < H; y += grid) { ctx.moveTo(0, y); ctx.lineTo(W, y); }
+  for (let x = 0; x < W; x += grid) { ctx.moveTo(x + 0.5, 0); ctx.lineTo(x + 0.5, H); }
+  for (let y = 0; y < H; y += grid) { ctx.moveTo(0, y + 0.5); ctx.lineTo(W, y + 0.5); }
   ctx.stroke();
 
   // Subtle Golden Tết Medallion / Lucky Cloud ornament in the center of the arena (lightweight strokes!)
   const medR = Math.min(W, H) * 0.24;
   ctx.save();
   ctx.translate(W * 0.5, H * 0.5);
-  ctx.strokeStyle = "rgba(255, 209, 59, 0.065)";
+  ctx.strokeStyle = "rgba(255, 209, 59, 0.045)";
   ctx.lineWidth = 1.2;
   ctx.beginPath(); ctx.arc(0, 0, medR, 0, Math.PI * 2); ctx.stroke();
   ctx.beginPath(); ctx.arc(0, 0, medR * 0.74, 0, Math.PI * 2); ctx.stroke();
