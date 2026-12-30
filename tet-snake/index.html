@@ -1803,6 +1803,115 @@ const qlkvSpeedBuffEndMs = {}; // Map pgd.code -> timestamp hết hạn buff +10
 let sprintUsedCount = {};      // Map pgd.code -> số lượt 🚀 Bức tốc đã dùng trong ngày (mỗi 100tr GNN hoặc 2 KHM = +1 lượt, không giới hạn)
 let sprintEndMs = {};          // Map pgd.code -> timestamp hết hạn buff 🚀 Bức tốc (+30% tốc độ hiện tại trong 1 phút, dùng trước 19h00)
 
+// ⚔️ CƠ CHẾ RƯỢT ĐUỔI & CẮN CƯỚP ĐIỂM (Mỗi 1 tiếng: 5p rượt đuổi ko ăn vật phẩm -> 5p choáng lật ngửa bụng!)
+// Cân bằng toán học: chu kỳ 10p (5p cắn + 5p choáng) đạt kỳ vọng điểm = 1.3x so với 10p ăn tự nhiên!
+// -> Tốc độ kiếm điểm trong 5p rượt đuổi = (1.3 × 10) / 5 = 2.6x tốc độ ăn tự nhiên.
+const CHASE_DURATION_MS = 5 * 60 * 1000;
+const CHASE_STUN_MS = 5 * 60 * 1000;
+const CHASE_SPEED_MULT = 1.35;
+const CHASE_BITE_COOLDOWN_SEC = 4.5;
+const CHASE_EXPECTED_BITES_5MIN = 32; // ~1 phát cắn mỗi 9.4s trong 5 phút rượt đuổi
+const CHASE_TARGET_CYCLE_MULT = 1.3;  // 1.3x so với ăn tự nhiên trong toàn bộ chu kỳ 10 phút (5p rượt + 5p choáng)
+const AVG_NON_TRAP_FOOD_PTS = 1014 / 94; // Trọng số trung bình từ FOOD_TYPES (không tính bẫy rượu)
+let chaseUsedThisHour = {};    // Reset mỗi đầu giờ
+let chaseEndMs = {};           // Map pgd.code -> timestamp hết 5p rượt đuổi
+let chaseStunEndMs = {};       // Map pgd.code -> timestamp hết 5p choáng lật ngửa bụng
+const chaseBiteCd = {};        // Map "attacker>victim" -> cooldown giây
+const chaseStunNoticeDone = {}; // Map pgd.code -> chaseEndMs đã thông báo choáng
+
+function isChaseActive(code) {
+  return !!(code && chaseEndMs[code] && chaseEndMs[code] > Date.now());
+}
+
+function isChaseStunned(code) {
+  if (!code || isChaseActive(code)) return false;
+  return !!(chaseStunEndMs[code] && chaseStunEndMs[code] > Date.now());
+}
+
+function getChaseRemainingSec(code) {
+  if (!isChaseActive(code)) return 0;
+  return Math.max(0, Math.ceil((chaseEndMs[code] - Date.now()) / 1000));
+}
+
+function getChaseStunRemainingSec(code) {
+  if (!isChaseStunned(code)) return 0;
+  return Math.max(0, Math.ceil((chaseStunEndMs[code] - Date.now()) / 1000));
+}
+
+function formatMmSs(totalSec) {
+  const s = Math.max(0, Math.floor(totalSec));
+  return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+}
+
+function estimateNaturalPtsPerMin(snake) {
+  const pgd = snake && snake.pgd;
+  if (!pgd) return 15;
+  const paceMult = typeof getDailyScorePaceMult === "function" ? getDailyScorePaceMult() : 0.08;
+  const catchupBonus = typeof getCatchupBoost === "function" ? getCatchupBoost(pgd) : 0;
+  const catchupScoreMult = catchupBonus > 0 ? (1 + catchupBonus * 0.75) : 1;
+  // Tốc độ cơ bản không tính buff rượt đuổi để tránh tự nhân chồng
+  const rawEff = typeof getEffectiveSpeedMult === "function" ? getEffectiveSpeedMult(pgd) : 1.0;
+  const baseEff = isChaseActive(pgd.code) ? (rawEff / CHASE_SPEED_MULT) : rawEff;
+  // Trung bình khoảng 18–26 vật phẩm/phút tùy tốc độ rắn trong sân 18 món quà
+  const estItemsPerMin = clamp(16 + baseEff * 6.5, 16, 36);
+  const theoretical = estItemsPerMin * AVG_NON_TRAP_FOOD_PTS * paceMult * catchupScoreMult;
+  // Ưu tiên đo thực tế (EMA) khi rắn đã ăn tự nhiên ít nhất 30 giây
+  if (snake && snake.naturalTimeAccum >= 30 && snake.naturalPtsPerMin > 0.5) {
+    return clamp(snake.naturalPtsPerMin * 0.65 + theoretical * 0.35, 4, 180);
+  }
+  return clamp(theoretical, 4, 180);
+}
+
+function computeChaseBiteStealPts(attackerSnake, victimPgd) {
+  const natPerMin = estimateNaturalPtsPerMin(attackerSnake);
+  // Tổng điểm kỳ vọng trong 5p rượt đuổi = 1.3 × (10p ăn tự nhiên) = 13 × natPerMin
+  const targetTotal5Min = natPerMin * 10 * CHASE_TARGET_CYCLE_MULT;
+  const meanPerBite = targetTotal5Min / CHASE_EXPECTED_BITES_5MIN;
+  // Dao động ngẫu nhiên 0.85x – 1.15x (trung bình đúng 1.0 -> kỳ vọng chuẩn 1.3x!)
+  const jitter = 0.85 + Math.random() * 0.30;
+  const desired = Math.max(1, Math.round(meanPerBite * jitter));
+  const victimAvail = Math.max(0, Math.floor(Number(victimPgd && victimPgd.arenaScore) || 0));
+  return Math.min(desired, victimAvail);
+}
+
+function activateChaseMode(code) {
+  const pgd = pgdState.find(p => p.code === code);
+  if (!pgd || pgd.isQlkv) return;
+  if (!requirePgdAuth(code, "⚔️ Rượt đuổi cắn cướp điểm (5p rượt + 5p choáng)", () => activateChaseMode(code))) return;
+  if (isChaseActive(code)) {
+    showToast(`⚔️ ${pgd.short} đang trong chế độ rượt đuổi (${formatMmSs(getChaseRemainingSec(code))})!`);
+    return;
+  }
+  if (isChaseStunned(code)) {
+    showToast(`💫 ${pgd.short} đang choáng lật ngửa bụng (${formatMmSs(getChaseStunRemainingSec(code))})!`);
+    return;
+  }
+  if (chaseUsedThisHour[code]) {
+    showToast(`⏳ ${pgd.short} đã dùng hết lượt Rượt đuổi giờ này! Chờ sang giờ mới nhé.`);
+    return;
+  }
+  const nowMs = Date.now();
+  chaseUsedThisHour[code] = true;
+  chaseEndMs[code] = nowMs + CHASE_DURATION_MS;
+  chaseStunEndMs[code] = nowMs + CHASE_DURATION_MS + CHASE_STUN_MS;
+  delete chaseStunNoticeDone[code];
+
+  const sn = arenaSnakes.find(s => s.pgd.code === code);
+  if (sn && sn.segments[0]) {
+    sn.angryTimer = 3.0;
+    spawnShockwave(sn.segments[0].x, sn.segments[0].y, "#ff2a55", 82);
+    spawnParticles(sn.segments[0].x, sn.segments[0].y, "#fb923c", 22, "spark");
+    spawnFloatText(sn.segments[0].x, sn.segments[0].y - 26, `⚔️ ${pgd.short.split(" ")[0]} RƯỢT ĐUỔI 5p!`, "#ff5e7e");
+  }
+  playTone(440, 0.14, "sawtooth", 0.06, 760);
+  setTimeout(() => playTone(660, 0.18, "triangle", 0.06, 980), 110);
+  saveDailyProgress(false);
+  pushCloudLiveState(false, true);
+  renderSidebar();
+  updateTopHud();
+  showToast(`⚔️ ${pgd.icon} ${pgd.short} BẬT RƯỢT ĐUỔI 5p (không ăn quà · cắn cướp điểm kỳ vọng 1,3x)! Sau 5p sẽ choáng lật ngửa 5p.`);
+}
+
 function getSprintEarnedCount(pgd) {
   if (!pgd || pgd.isQlkv) return 0;
   const gnnCnt = Math.floor(Math.max(0, Number(pgd.gnn) || 0) / 100);
@@ -2261,6 +2370,9 @@ function loadDailyProgress() {
       });
       if (raw.sprintUsedCount && typeof raw.sprintUsedCount === "object") sprintUsedCount = { ...raw.sprintUsedCount };
       if (raw.sprintEndMs && typeof raw.sprintEndMs === "object") sprintEndMs = { ...raw.sprintEndMs };
+      if (raw.chaseUsedThisHour && typeof raw.chaseUsedThisHour === "object") chaseUsedThisHour = { ...raw.chaseUsedThisHour };
+      if (raw.chaseEndMs && typeof raw.chaseEndMs === "object") chaseEndMs = { ...raw.chaseEndMs };
+      if (raw.chaseStunEndMs && typeof raw.chaseStunEndMs === "object") chaseStunEndMs = { ...raw.chaseStunEndMs };
       if (raw.round) raceRound = raw.round;
       if (raw.raceFinished || finishOrder.length >= 2) raceFinished = true;
     }
@@ -2285,6 +2397,16 @@ function saveDailyProgress(forceOverwrite = false) {
       if (existing.sprintEndMs && typeof existing.sprintEndMs === "object") {
         Object.keys(existing.sprintEndMs).forEach(k => {
           sprintEndMs[k] = Math.max(Number(sprintEndMs[k]) || 0, Number(existing.sprintEndMs[k]) || 0);
+        });
+      }
+      if (existing.chaseEndMs && typeof existing.chaseEndMs === "object") {
+        Object.keys(existing.chaseEndMs).forEach(k => {
+          chaseEndMs[k] = Math.max(Number(chaseEndMs[k]) || 0, Number(existing.chaseEndMs[k]) || 0);
+        });
+      }
+      if (existing.chaseStunEndMs && typeof existing.chaseStunEndMs === "object") {
+        Object.keys(existing.chaseStunEndMs).forEach(k => {
+          chaseStunEndMs[k] = Math.max(Number(chaseStunEndMs[k]) || 0, Number(existing.chaseStunEndMs[k]) || 0);
         });
       }
     }
@@ -2317,7 +2439,10 @@ function saveDailyProgress(forceOverwrite = false) {
       scores,
       wins,
       sprintUsedCount,
-      sprintEndMs
+      sprintEndMs,
+      chaseUsedThisHour,
+      chaseEndMs,
+      chaseStunEndMs
     }));
   } catch (e) {}
 }
@@ -2897,6 +3022,7 @@ function getClickWindowState() {
     freezeUsedBy = {};
     slowedBy = {};
     pilotUsedThisHour = {};
+    chaseUsedThisHour = {};
     activePilotCode = null;
     pilotEndMs = 0;
     pilotTarget = null;
@@ -2950,6 +3076,9 @@ function getEffectiveSpeedMult(pgd) {
   let mult = clamp(decayedBase + catchup + bonus + pilotBoost - penalty, 0.40, 4.50);
   if (typeof isSprintActive === "function" && isSprintActive(pgd.code)) {
     mult = clamp(mult * 1.30, 0.40, 6.00);
+  }
+  if (typeof isChaseActive === "function" && isChaseActive(pgd.code)) {
+    mult = clamp(mult * CHASE_SPEED_MULT, 0.40, 6.50);
   }
   if (typeof qlkvSpeedBuffEndMs === "object" && qlkvSpeedBuffEndMs[pgd.code] > Date.now()) {
     mult = clamp(mult * 1.10, 0.40, 6.50);
@@ -3073,6 +3202,9 @@ function check8hMorningReset(isBoot = false) {
   slowedBy = {};
   sprintUsedCount = {};
   sprintEndMs = {};
+  chaseUsedThisHour = {};
+  chaseEndMs = {};
+  chaseStunEndMs = {};
   freezeUsedBy = {};
   pilotUsedThisHour = {};
   qlkvLastLuckyRainStage = -1;
@@ -3371,7 +3503,12 @@ function initArena() {
       bounceVx: 0,
       bounceVy: 0,
       bounceCd: 0,
-      trailTick: 0
+      trailTick: 0,
+      naturalPtsPerMin: 0,
+      naturalPtsAccum: 0,
+      naturalTimeAccum: 0,
+      driftVx: 0,
+      driftVy: 0
     };
   });
   // Khởi tạo Rắn QLKV 5.6 (chỉ huy khu vực — không xếp hạng, đuôi dài nổi bật, tiến hóa theo % MT ngày!)
@@ -3446,6 +3583,9 @@ function resetArenaScores(forceInternal = false) {
   localResetByAdmin = true;
   sprintUsedCount = {};
   sprintEndMs = {};
+  chaseUsedThisHour = {};
+  chaseEndMs = {};
+  chaseStunEndMs = {};
   pgdState.forEach(p => { p.arenaScore = 0; p._previewUnlocked = false; });
   highWaterScores = {};
   intradayScoreHistory = [];
@@ -4848,11 +4988,12 @@ function drawTetSnake(segments, angle, pgd, isSpotlight, boostActive, timeSec, r
     }
     ctx.restore();
   }
-  try { ctx.save(); if (!isCocoon) accDrawBack(segments, angle, pgd, r * wingScale, timeSec, acc); ctx.restore(); } catch (e) { ctx.restore(); }
+  const _isStunnedForAcc = !pgd.isQlkv && typeof isChaseStunned === "function" && isChaseStunned(pgd.code);
+  try { ctx.save(); if (!isCocoon && !_isStunnedForAcc) accDrawBack(segments, angle, pgd, r * wingScale, timeSec, acc); ctx.restore(); } catch (e) { ctx.restore(); }
   drawTetSnakeBase(segments, angle, pgd, isSpotlight, boostActive, timeSec, rankCrown, rankPos, isDizzy, isAngry, mood, eatPop);
   try {
     ctx.save();
-    accDrawFront(segments, angle, pgd, r, timeSec, acc, isCocoon);
+    if (!_isStunnedForAcc) accDrawFront(segments, angle, pgd, r, timeSec, acc, isCocoon);
     ctx.restore();
   } catch (e) { ctx.restore(); }
 }
@@ -4870,6 +5011,20 @@ function drawTetSnakeBase(segments, angle, pgd, isSpotlight, boostActive, timeSe
   const r = baseR;
   const isSlowed = !!slowedBy[pgd.code];
   const head = segments[0];
+  const _isChasing = !pgd.isQlkv && typeof isChaseActive === "function" && isChaseActive(pgd.code);
+  const _isStunned = !pgd.isQlkv && typeof isChaseStunned === "function" && isChaseStunned(pgd.code);
+  if (_isChasing) isAngry = true;
+
+  // 💫 Khi bị CHOÁNG sau 5p rượt đuổi: lật ngửa bụng lên (vertical flip quanh trục thân!) + lắc nhẹ vô định
+  if (_isStunned) {
+    const rock = Math.sin(timeSec * 2.2 + pgd.code.length) * 0.14;
+    ctx.save();
+    ctx.translate(head.x, head.y);
+    ctx.rotate(angle + rock);
+    ctx.scale(1, -1);
+    ctx.rotate(-angle);
+    ctx.translate(-head.x, -head.y);
+  }
 
   // Helper vẽ ngôi sao 5 cánh (dùng chung cho cả Kén, thân rắn & hiệu ứng hoa mắt)
   const drawStarShape = (rOuter, rInner) => {
@@ -6883,6 +7038,83 @@ function drawTetSnakeBase(segments, angle, pgd, isSpotlight, boostActive, timeSe
     ctx.restore();
   }
 
+  // Khôi phục transform nếu vừa lật ngửa bụng, rồi vẽ mảng bụng sáng + mắt X X + sao quay choáng!
+  if (_isStunned) {
+    ctx.restore();
+    ctx.save();
+    // Dải bụng trắng kem sáng lật ngửa lên dọc thân rắn
+    const segStep = Math.max(1, Math.floor(segments.length / 18));
+    for (let i = segments.length - 1; i >= 1; i -= segStep) {
+      const sg = segments[i];
+      const sr = baseR * Math.max(0.32, 0.72 * (1 - i / (segments.length * 1.15)));
+      ctx.fillStyle = "rgba(255, 248, 220, 0.85)";
+      ctx.beginPath();
+      ctx.arc(sg.x, sg.y, sr, 0, Math.PI * 2);
+      ctx.fill();
+      if (i % (segStep * 2) === 0 && i < segments.length - 2) {
+        const nxSeg = segments[i - 1];
+        const sAng = Math.atan2(nxSeg.y - sg.y, nxSeg.x - sg.x) + Math.PI / 2;
+        ctx.strokeStyle = "rgba(180, 140, 80, 0.45)";
+        ctx.lineWidth = Math.max(0.9, 1.2 * mScale);
+        ctx.beginPath();
+        ctx.moveTo(sg.x - Math.cos(sAng) * sr * 0.78, sg.y - Math.sin(sAng) * sr * 0.78);
+        ctx.lineTo(sg.x + Math.cos(sAng) * sr * 0.78, sg.y + Math.sin(sAng) * sr * 0.78);
+        ctx.stroke();
+      }
+    }
+    // Bụng đầu trắng kem + 2 mắt chữ X X chóng mặt
+    ctx.fillStyle = "rgba(255, 250, 230, 0.90)";
+    ctx.beginPath();
+    ctx.ellipse(head.x, head.y + baseR * 0.14, baseR * 0.78, baseR * 0.56, angle, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#475569";
+    ctx.lineWidth = Math.max(1.2, 1.6 * mScale);
+    ctx.lineCap = "round";
+    [-1, 1].forEach(side => {
+      const ex = head.x + side * baseR * 0.38;
+      const ey = head.y - baseR * 0.04;
+      const er = baseR * 0.20;
+      ctx.beginPath();
+      ctx.moveTo(ex - er, ey - er); ctx.lineTo(ex + er, ey + er);
+      ctx.moveTo(ex + er, ey - er); ctx.lineTo(ex - er, ey + er);
+      ctx.stroke();
+    });
+    // 3 ngôi sao vàng quay vòng chóng mặt phía trên đầu!
+    for (let st = 0; st < 3; st++) {
+      const sa = timeSec * 4.2 + (st * Math.PI * 2) / 3;
+      const sx = head.x + Math.cos(sa) * (baseR * 1.15);
+      const sy = head.y - baseR * 0.95 + Math.sin(sa) * (baseR * 0.42);
+      ctx.save();
+      ctx.translate(sx, sy);
+      ctx.fillStyle = st % 2 === 0 ? "#fde047" : "#e9d5ff";
+      drawStarShape(Math.max(2.6, 3.6 * mScale), Math.max(1.2, 1.6 * mScale));
+      ctx.fill();
+      ctx.restore();
+    }
+    ctx.restore();
+  } else if (_isChasing && !lineupMode) {
+    // ⚔️ Vòng hào quang thợ săn đỏ-cam + 4 mũi ngắm xoay quanh đầu khi đang bật rượt đuổi!
+    ctx.save();
+    const pulse = 0.72 + 0.28 * Math.sin(timeSec * 12);
+    const hr = baseR * (1.42 + 0.14 * pulse);
+    ctx.strokeStyle = `rgba(255, 42, 85, ${(0.55 + 0.35 * pulse).toFixed(2)})`;
+    ctx.lineWidth = Math.max(1.6, 2.2 * mScale);
+    ctx.beginPath();
+    ctx.arc(head.x, head.y, hr, 0, Math.PI * 2);
+    ctx.stroke();
+    const spin = timeSec * 4.5;
+    ctx.strokeStyle = "#fde047";
+    ctx.lineWidth = Math.max(1.2, 1.8 * mScale);
+    for (let tk = 0; tk < 4; tk++) {
+      const ta = spin + (tk * Math.PI) / 2;
+      ctx.beginPath();
+      ctx.moveTo(head.x + Math.cos(ta) * (hr - 2.5), head.y + Math.sin(ta) * (hr - 2.5));
+      ctx.lineTo(head.x + Math.cos(ta) * (hr + 4.0), head.y + Math.sin(ta) * (hr + 4.0));
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
   // Crisp HD PGD label pill above head in Arena mode (chỉ hiển thị icon + tên PGD + hiệu ứng đang áp dụng!)
   if (currentMode === "arena" && !lineupMode) {
     const isLeader = rankCrown === 1;
@@ -6895,6 +7127,8 @@ function drawTetSnakeBase(segments, angle, pgd, isSpotlight, boostActive, timeSe
       (boostActive && !pgd.isQlkv ? " 🔥" : "") +
       (!pgd.isQlkv && headClickBoosted[pgd.code] ? " ⚡" : "") +
       (hasSprintBuff ? (isCompactMob ? " 🚀" : " 🚀+30%") : "") +
+      (_isChasing ? (isCompactMob ? " ⚔️" : " ⚔️ CẮN") : "") +
+      (_isStunned ? (isCompactMob ? " 💫" : " 💫 Choáng") : "") +
       (hasQlkvBuff ? (isCompactMob ? " 😈" : " 😈+10%") : "") +
       (isSlowed ? " ❄️" : "") +
       (isDizzy ? " 🍶" : "") +
@@ -6914,12 +7148,16 @@ function drawTetSnakeBase(segments, angle, pgd, isSpotlight, boostActive, timeSe
     const pillOffY = isCompactMob ? 18 : 25;
     const textOffY = isCompactMob ? 8 : 11.8;
     const tw = ctx.measureText(lbl).width + pillPadX;
-    ctx.fillStyle = isPiloted ? "rgba(6, 44, 42, 0.86)"
+    ctx.fillStyle = _isChasing ? "rgba(68, 10, 22, 0.90)"
+                  : _isStunned ? "rgba(38, 22, 62, 0.88)"
+                  : isPiloted ? "rgba(6, 44, 42, 0.86)"
                   : evoStage === 3 ? "rgba(44, 18, 6, 0.86)"
                   : isLeader ? "rgba(42, 22, 6, 0.86)"
                   : isQueen ? "rgba(42, 12, 28, 0.86)"
                   : (isSpotlight ? "rgba(26, 12, 20, 0.86)" : "rgba(18, 7, 13, 0.76)");
-    ctx.strokeStyle = isPiloted ? "#34d399"
+    ctx.strokeStyle = _isChasing ? "#ff2a55"
+                    : _isStunned ? "#c4b5fd"
+                    : isPiloted ? "#34d399"
                     : evoStage >= 2 ? evo.color
                     : isLeader ? "#f6c959"
                     : isQueen ? "#f9a8d4"
@@ -8121,9 +8359,16 @@ function updateArena(dt) {
   hotZone.x += (hotZone.targetX - hotZone.x) * Math.min(1, dt * 2.5);
   hotZone.y += (hotZone.targetY - hotZone.y) * Math.min(1, dt * 2.5);
 
+  // Cập nhật cooldown cắn giữa các cặp rắn
+  for (const ck in chaseBiteCd) {
+    chaseBiteCd[ck] -= dt;
+    if (chaseBiteCd[ck] <= 0) delete chaseBiteCd[ck];
+  }
+
   // Track which foods are already claimed by faster snakes so fast snakes don't all pile on 1 item
   const claimedFoods = new Set();
   const orderedSnakes = [...arenaSnakes].sort((a, b) => getEffectiveSpeedMult(b.pgd) - getEffectiveSpeedMult(a.pgd));
+  const nowSimSec = performance.now() * 0.001;
 
   orderedSnakes.forEach(s => {
     const head = s.segments[0];
@@ -8131,6 +8376,78 @@ function updateArena(dt) {
     if (s.selfSlowTimer > 0) s.selfSlowTimer = Math.max(0, s.selfSlowTimer - dt);
     if (s.angryTimer > 0) s.angryTimer = Math.max(0, s.angryTimer - dt);
     const effMult = getEffectiveSpeedMult(s.pgd);
+    const isChasing = isChaseActive(s.pgd.code);
+    const isStunned = isChaseStunned(s.pgd.code);
+
+    // Thông báo khi vừa hết 5p rượt đuổi và chuyển sang 5p choáng lật ngửa bụng!
+    if (isStunned && chaseEndMs[s.pgd.code] && chaseStunNoticeDone[s.pgd.code] !== chaseEndMs[s.pgd.code]) {
+      chaseStunNoticeDone[s.pgd.code] = chaseEndMs[s.pgd.code];
+      s.driftVx = Math.cos(s.angle) * 14 + (Math.random() - 0.5) * 10;
+      s.driftVy = Math.sin(s.angle) * 14 + (Math.random() - 0.5) * 10;
+      s.boostTimer = 0;
+      spawnShockwave(head.x, head.y, "#c4b5fd", 62);
+      spawnParticles(head.x, head.y, "#fde047", 14, "spark");
+      spawnFloatText(head.x, head.y - 22, `💫 ${s.pgd.short.split(" ")[0]} CHOÁNG LẬT NGỬA 5p!`, "#e9d5ff");
+      showToast(`💫 ${s.pgd.icon} ${s.pgd.short} hết 5p rượt đuổi — bị CHOÁNG lật ngửa bụng trôi vô định trong 5 phút!`);
+      playTone(360, 0.18, "sine", 0.05, 180);
+    }
+
+    // 💫 TRẠNG THÁI CHOÁNG (5p sau rượt đuổi): lật ngửa bụng, trôi vô định, KHÔNG ăn quà, KHÔNG rượt đuổi!
+    if (isStunned) {
+      if (s.bounceCd > 0) s.bounceCd = Math.max(0, s.bounceCd - dt);
+      const seed = s.pgd.code.length * 1.7;
+      if (typeof s.driftVx !== "number" || typeof s.driftVy !== "number" || Math.hypot(s.driftVx, s.driftVy) < 2) {
+        const da = Math.random() * Math.PI * 2;
+        s.driftVx = Math.cos(da) * 14;
+        s.driftVy = Math.sin(da) * 14;
+      }
+      // Dòng trôi lờ đờ vô định dạng sóng sin nhẹ
+      s.driftVx += Math.sin(nowSimSec * 0.75 + seed) * 12 * dt;
+      s.driftVy += Math.cos(nowSimSec * 0.62 + seed * 1.3) * 12 * dt;
+      const dSpd = Math.hypot(s.driftVx, s.driftVy);
+      if (dSpd > 22) {
+        s.driftVx = (s.driftVx / dSpd) * 22;
+        s.driftVy = (s.driftVy / dSpd) * 22;
+      }
+      let nx = head.x + (s.driftVx + s.bounceVx) * dt;
+      let ny = head.y + (s.driftVy + s.bounceVy) * dt;
+      if (nx < 26 || nx > W - 26) { s.driftVx = -s.driftVx; nx = clamp(nx, 26, W - 26); }
+      if (ny < 30 || ny > H - 26) { s.driftVy = -s.driftVy; ny = clamp(ny, 30, H - 26); }
+      const damp = Math.pow(0.06, dt);
+      s.bounceVx *= damp;
+      s.bounceVy *= damp;
+      s.angle += Math.sin(nowSimSec * 1.3 + seed) * 0.55 * dt;
+
+      const mScale = getArenaMobileScale();
+      const spacing = 4.2 * mScale;
+      s.segments[0].x = nx;
+      s.segments[0].y = ny;
+      for (let i = 1; i < s.segments.length; i++) {
+        const prev = s.segments[i - 1];
+        const cur = s.segments[i];
+        const dx = prev.x - cur.x;
+        const dy = prev.y - cur.y;
+        const dist = Math.hypot(dx, dy) || 0.001;
+        if (dist > spacing) {
+          cur.x = prev.x - (dx / dist) * spacing;
+          cur.y = prev.y - (dy / dist) * spacing;
+        }
+      }
+      // Giữ nguyên độ dài theo điểm hiện tại
+      s.targetLen = computeTargetSnakeLen(s.pgd);
+      if (s.segments.length < s.targetLen) {
+        const tail = s.segments[s.segments.length - 1];
+        s.segments.push({ x: tail.x, y: tail.y });
+      } else if (s.segments.length > s.targetLen && s.segments.length > 14) {
+        s.segments.pop();
+      }
+      return;
+    }
+
+    // Theo dõi tốc độ ăn tự nhiên (EMA) để tính toán chuẩn xác tỷ lệ 1.3x khi bật rượt đuổi!
+    if (!isChasing) {
+      s.naturalTimeAccum = (s.naturalTimeAccum || 0) + dt;
+    }
 
     // Nếu PGD này đang được điều khiển thủ công (1 phút/tiếng) và người chơi đã click điểm đích trên sân
     const isManualSteer = (activePilotCode === s.pgd.code && Date.now() < pilotEndMs && pilotTarget);
@@ -8140,6 +8457,25 @@ function updateArena(dt) {
       desired = Math.atan2(pilotTarget.y - head.y, pilotTarget.x - head.x);
       if (Math.hypot(pilotTarget.x - head.x, pilotTarget.y - head.y) < 16) {
         pilotTarget = null;
+      }
+    } else if (isChasing) {
+      // ⚔️ CHẾ ĐỘ RƯỢT ĐUỔI: Bỏ qua mọi vật phẩm, săn đuổi các rắn PGD có điểm để cắn & cướp điểm!
+      s.angryTimer = Math.max(s.angryTimer, 0.35);
+      let bestTarget = null, bestScore = -1e9;
+      for (const other of arenaSnakes) {
+        if (other === s || !other.segments[0]) continue;
+        const oh = other.segments[0];
+        const d = Math.hypot(oh.x - head.x, oh.y - head.y);
+        const cdKey = `${s.pgd.code}>${other.pgd.code}`;
+        const onCdPenalty = chaseBiteCd[cdKey] ? 520 : 0;
+        const scoreAvail = Math.max(0, Number(other.pgd.arenaScore) || 0);
+        const noScorePenalty = scoreAvail <= 0 ? 700 : 0;
+        const scoreBonus = Math.min(260, scoreAvail * 0.04);
+        const val = scoreBonus - d - onCdPenalty - noScorePenalty;
+        if (val > bestScore) { bestScore = val; bestTarget = other; }
+      }
+      if (bestTarget && bestTarget.segments[0]) {
+        desired = Math.atan2(bestTarget.segments[0].y - head.y, bestTarget.segments[0].x - head.x);
       }
     } else {
       // Smart AI target selection: ignore trap items (so snakes only hit them accidentally!)
@@ -8231,6 +8567,71 @@ function updateArena(dt) {
       spawnParticles(tail.x, tail.y, curEvo.stage >= 2 ? curEvo.color : s.pgd.secondary, curEvo.stage === 3 ? 2 : 1, curEvo.stage === 3 ? "spark" : "dot");
     }
 
+    // ⚔️ TRONG LÚC BẬT RƯỢT ĐUỔI: KHÔNG ăn được vật phẩm — chỉ đi cắn để cướp điểm!
+    if (isChasing) {
+      for (const victim of arenaSnakes) {
+        if (victim === s || !victim.segments[0]) continue;
+        const pairKey = `${s.pgd.code}>${victim.pgd.code}`;
+        if (chaseBiteCd[pairKey] > 0) continue;
+        const vh = victim.segments[0];
+        let bit = Math.hypot(vh.x - nx, vh.y - ny) < 28 * mScale;
+        if (!bit && victim.segments.length > 2) {
+          const step = Math.max(1, Math.floor(victim.segments.length / 8));
+          for (let vk = 2; vk < victim.segments.length; vk += step) {
+            if (Math.hypot(victim.segments[vk].x - nx, victim.segments[vk].y - ny) < 22 * mScale) {
+              bit = true;
+              break;
+            }
+          }
+        }
+        if (!bit) continue;
+        chaseBiteCd[pairKey] = CHASE_BITE_COOLDOWN_SEC;
+        const stolen = computeChaseBiteStealPts(s, victim.pgd);
+        if (stolen > 0) {
+          // Trừ điểm nạn nhân & hạ highWaterScores tương ứng để không bị saveDailyProgress hồi ngược!
+          victim.pgd.arenaScore = Math.max(0, victim.pgd.arenaScore - stolen);
+          if (typeof highWaterScores === "object" && typeof highWaterScores[victim.pgd.code] === "number") {
+            highWaterScores[victim.pgd.code] = Math.min(highWaterScores[victim.pgd.code], victim.pgd.arenaScore);
+            saveHighWaterScores();
+          }
+          let nextAttackerScore = s.pgd.arenaScore + stolen;
+          if (!hasBusinessActivity(s.pgd)) {
+            nextAttackerScore = Math.min(nextAttackerScore, getCocoonScoreCap());
+          } else if (!isEndless10kRule() && !raceFinished && finishOrder.length < 2 && _isOutsideTop5Metric(s.pgd)) {
+            nextAttackerScore = Math.min(nextAttackerScore, RACE_TARGET_PTS - 1);
+          }
+          if (!isCloudHost() && lastCloudLiveScores && typeof lastCloudLiveScores[s.pgd.code] === "number") {
+            const viewerCap = Math.max(s.pgd.arenaScore, lastCloudLiveScores[s.pgd.code] + 40);
+            nextAttackerScore = Math.min(nextAttackerScore, viewerCap);
+          }
+          const gained = Math.max(0, nextAttackerScore - s.pgd.arenaScore);
+          s.pgd.arenaScore = nextAttackerScore;
+          s.targetLen = computeTargetSnakeLen(s.pgd);
+          victim.targetLen = computeTargetSnakeLen(victim.pgd);
+          const newEvo = getEvolutionInfo(s.pgd);
+          if (newEvo.stage > (s.lastEvoStage ?? -1)) {
+            triggerEvolutionBurst(s, newEvo);
+          }
+          s.eatPopTimer = 0.28;
+          s.angryTimer = 1.6;
+          const bDist = Math.hypot(vh.x - nx, vh.y - ny) || 1;
+          victim.bounceVx += ((vh.x - nx) / bDist) * 180 * mScale;
+          victim.bounceVy += ((vh.y - ny) / bDist) * 180 * mScale;
+          spawnShockwave(vh.x, vh.y, "#ff2a55", 48);
+          spawnParticles(vh.x, vh.y, "#ff5e7e", 14, "spark");
+          spawnFloatText(vh.x, vh.y - 18, `⚔️ +${gained} / -${stolen}`, "#ff5e7e");
+          playTone(520, 0.08, "sawtooth", 0.06, 260);
+          triggerSmallSnakeBittenChatter(victim, s);
+          if (!isEndless10kRule() && !raceFinished && !finishOrder.includes(s.pgd.code) && s.pgd.arenaScore >= RACE_TARGET_PTS && (isCloudHost() || (lastCloudLiveScores && lastCloudLiveScores[s.pgd.code] >= RACE_TARGET_PTS))) {
+            handleSnakeFinish(s);
+            if (raceFinished) return;
+          }
+        }
+        break;
+      }
+      return;
+    }
+
     // Magnet pickup radius scales with speedMult; hatched PGD snakes dart their tongue out slightly further to lick food in!
     const isManualNow = activePilotCode === s.pgd.code && Date.now() < pilotEndMs;
     const pickupR = (14 + effMult * 7) * (isManualNow ? 1.45 : 1.0);
@@ -8276,6 +8677,15 @@ function updateArena(dt) {
             nextScore = Math.min(nextScore, viewerCap);
           }
           s.pgd.arenaScore = nextScore;
+          if (gainedPts > 0) {
+            s.naturalPtsAccum = (s.naturalPtsAccum || 0) + gainedPts;
+            if (s.naturalTimeAccum >= 20) {
+              const curRate = (s.naturalPtsAccum / s.naturalTimeAccum) * 60;
+              s.naturalPtsPerMin = s.naturalPtsPerMin > 0 ? (s.naturalPtsPerMin * 0.8 + curRate * 0.2) : curRate;
+              s.naturalPtsAccum = 0;
+              s.naturalTimeAccum = 0;
+            }
+          }
           s.targetLen = computeTargetSnakeLen(s.pgd);
           const newEvo = getEvolutionInfo(s.pgd);
           if (newEvo.stage > (s.lastEvoStage ?? -1)) {
@@ -9847,6 +10257,18 @@ function applyCloudLiveState(remote) {
     if (remote.freezeUsedBy && typeof remote.freezeUsedBy === "object") freezeUsedBy = { ...freezeUsedBy, ...remote.freezeUsedBy };
     if (remote.headClickBoosted && typeof remote.headClickBoosted === "object") headClickBoosted = { ...headClickBoosted, ...remote.headClickBoosted };
     if (remote.pilotUsedThisHour && typeof remote.pilotUsedThisHour === "object") pilotUsedThisHour = { ...pilotUsedThisHour, ...remote.pilotUsedThisHour };
+    if (remote.chaseUsedThisHour && typeof remote.chaseUsedThisHour === "object") chaseUsedThisHour = { ...chaseUsedThisHour, ...remote.chaseUsedThisHour };
+  }
+  // Đồng bộ trạng thái ⚔️ Rượt đuổi & 💫 Choáng giữa các thiết bị
+  if (remote.chaseEndMs && typeof remote.chaseEndMs === "object") {
+    Object.keys(remote.chaseEndMs).forEach(k => {
+      chaseEndMs[k] = Math.max(Number(chaseEndMs[k]) || 0, Number(remote.chaseEndMs[k]) || 0);
+    });
+  }
+  if (remote.chaseStunEndMs && typeof remote.chaseStunEndMs === "object") {
+    Object.keys(remote.chaseStunEndMs).forEach(k => {
+      chaseStunEndMs[k] = Math.max(Number(chaseStunEndMs[k]) || 0, Number(remote.chaseStunEndMs[k]) || 0);
+    });
   }
   // Đồng bộ trạng thái 🚀 Bức tốc (+30% / 1h) theo ngày giữa mọi thiết bị (luôn giữ số lượt dùng & hạn buff cao nhất)!
   if (remote.sprintUsedCount && typeof remote.sprintUsedCount === "object") {
@@ -10007,6 +10429,9 @@ async function pushCloudLiveState(force = false, actionOnly = false) {
       pilotUsedThisHour,
       sprintUsedCount,
       sprintEndMs,
+      chaseUsedThisHour,
+      chaseEndMs,
+      chaseStunEndMs,
       qlkvNetTarget,
       qlkvNetTargetUpdatedAt,
       updatedAt: nowMs
@@ -10484,8 +10909,26 @@ function renderSidebar() {
       } else if (sprintRem > 0 && !before19h) {
         sprintBtn = `<button class="btn-freeze-target" style="opacity:0.4;cursor:not-allowed" disabled title="Bức tốc chỉ dùng được trước 19h00">🔒 Hết 19h (${sprintRem})</button>`;
       }
-      actionBtns = `${castBtn}${sprintBtn}${pilotBtn}`;
+      const chaseOn = isChaseActive(p.code);
+      const stunOn = isChaseStunned(p.code);
+      const chaseUsed = !!chaseUsedThisHour[p.code];
+      let chaseBtn = "";
+      if (chaseOn) {
+        chaseBtn = `<button class="btn-freeze-target" style="background:linear-gradient(135deg,#dc2626,#f97316);color:#fff;border-color:#fde047;font-weight:800" disabled title="Đang rượt đuổi cắn cướp điểm (không ăn vật phẩm, kỳ vọng 1.3x)">⚔️ ${formatMmSs(getChaseRemainingSec(p.code))}</button>`;
+      } else if (stunOn) {
+        chaseBtn = `<button class="btn-freeze-target" style="background:rgba(139,92,246,0.28);color:#e9d5ff;border-color:#c4b5fd" disabled title="Đang choáng lật ngửa bụng trôi vô định">💫 ${formatMmSs(getChaseStunRemainingSec(p.code))}</button>`;
+      } else if (chaseUsed) {
+        chaseBtn = `<button class="btn-freeze-target" style="opacity:0.4;cursor:not-allowed" disabled title="Đã dùng lượt Rượt đuổi trong giờ này (chờ đầu giờ mới)">⏳ Hết rượt</button>`;
+      } else {
+        chaseBtn = `<button class="btn-freeze-target" style="background:rgba(255,42,85,0.22);color:#ff8fa3;border-color:rgba(255,42,85,0.65);font-weight:700" onclick="event.stopPropagation();activateChaseMode('${p.code}')" title="Mỗi 1 tiếng: 5p rượt đuổi cắn cướp điểm (không ăn quà, kỳ vọng 1,3× ăn tự nhiên), sau đó choáng lật ngửa bụng 5p!">⚔️ Rượt 5p</button>`;
+      }
+      actionBtns = `${castBtn}${sprintBtn}${chaseBtn}${pilotBtn}`;
     }
+    const chaseStatusTxt = isChaseActive(p.code)
+      ? ` · <span style="color:#ff8fa3">⚔️ Rượt đuổi ${formatMmSs(getChaseRemainingSec(p.code))}</span>`
+      : (isChaseStunned(p.code)
+        ? ` · <span style="color:#c4b5fd">💫 Choáng lật ngửa ${formatMmSs(getChaseStunRemainingSec(p.code))}</span>`
+        : "");
     return `
       <div class="pgd-card ${p.code === selectedPgdCode ? "selected" : ""}" onclick="selectPgd('${p.code}')">
         <div class="pgd-top">
@@ -10494,7 +10937,7 @@ function renderSidebar() {
             <span class="swatch" style="background:${p.primary};color:${p.primary}"></span>
             <div style="min-width:0">
               <div class="pgd-name">${crownMark}${p.icon} ${p.short}${cupMark}${finishBadgeHtml}${evoBadgeHtml}</div>
-              <div class="pgd-theme">${p.theme} · ${p.tierLabel}${p.prevBonusPct ? ` · 🏅 #${p.prevRank} hôm trước (+${p.prevBonusPct}%)` : ""}${catchupBoost >= 0.05 ? ` · 🔥 Bù +${catchupBoost.toFixed(2)}x` : ""} · ${Math.min(100, Math.round(evo.pct))}% đích${slowedBy[p.code] ? ` · ❄️ Chậm (-0.40x bởi ${slowedBy[p.code]})` : ""}</div>
+              <div class="pgd-theme">${p.theme} · ${p.tierLabel}${p.prevBonusPct ? ` · 🏅 #${p.prevRank} hôm trước (+${p.prevBonusPct}%)` : ""}${catchupBoost >= 0.05 ? ` · 🔥 Bù +${catchupBoost.toFixed(2)}x` : ""} · ${Math.min(100, Math.round(evo.pct))}% đích${slowedBy[p.code] ? ` · ❄️ Chậm (-0.40x bởi ${slowedBy[p.code]})` : ""}${chaseStatusTxt}</div>
             </div>
           </div>
           <div style="display:flex;align-items:center;gap:3px;flex-wrap:wrap;justify-content:flex-end">
