@@ -10961,6 +10961,58 @@ function renderSidebar() {
       </div>
     `;
   }).join("");
+
+  // Ô riêng cho 😈 Rắn QLKV 5.6 (Boss Khu vực — KHÔNG xếp hạng trong 14 PGD, tiến hóa theo 40% KHM + 40% GNN + 20% Net)
+  const qEvo = getEvolutionInfo(qlkvPgd);
+  const qEvoBadgeText = qEvo.stage >= 1 ? `${qEvo.icon} Cấp ${qEvo.stage} · ${qEvo.name}` : `${qEvo.icon} ${qEvo.name}`;
+  const qEvoBadgeHtml = `<span class="evo-badge" style="color:${qEvo.color};background:${qEvo.bg};border:1px solid ${qEvo.border}">${qEvoBadgeText}</span>`;
+  const qBossBadgeHtml = `<span class="evo-badge" style="color:#fde68a;background:rgba(220,38,38,0.28);border:1px solid rgba(255,209,59,0.75)">⚜️ BOSS KV</span>`;
+  const qPctRaw = Number(qlkvPgd.qlkvWeightedPct) || 0;
+  const qPctDisp = (Math.round(qPctRaw * 10) / 10).toLocaleString("vi-VN");
+  const qBarPct = clamp(Math.round(qPctRaw), 4, 100);
+  const qTotNet = Math.round((Number(qlkvPgd.totNet) || 0) * 10) / 10;
+  const qTotNetMt = Math.round((Number(qlkvPgd.totNetMt) || qlkvNetTarget || 1000) * 10) / 10;
+  const qTotGnn = Math.round(Number(qlkvPgd.totGnn) || 0);
+  const qTotGnnMt = Math.round(Number(qlkvPgd.totGnnMt) || 0);
+  const qTotKhm = Math.round(Number(qlkvPgd.totKhm) || 0);
+  const qTotKhmMt = Math.round(Number(qlkvPgd.totKhmMt) || 0);
+  const qSpd = (Number(qlkvPgd.speedMult) || 1.05).toFixed(2);
+  const qPilotBtn = qlkvManualPilot
+    ? `<button class="btn-freeze-target" style="background:#00ff9d;color:#041510;border-color:#6ee7b7;font-weight:800" onclick="event.stopPropagation();toggleQlkvPilot()" title="Đang tự lái Rắn QLKV — bấm để dừng">🎮 Đang lái</button>`
+    : `<button class="btn-freeze-target" style="background:linear-gradient(135deg,#eab308,#f59e0b);color:#1a0900;border-color:#fef08a;font-weight:800" onclick="event.stopPropagation();toggleQlkvPilot()" title="Chỉ QLKV (cần PIN Admin): Tự lái Rắn QLKV không giới hạn thời gian để tông nhắc KPI & tiếp lửa 14 PGD">⚜️ Lái QLKV</button>`;
+
+  const qlkvCardHtml = `
+    <div class="pgd-card" style="margin-top:8px;border:1px solid rgba(255,209,59,0.48);background:linear-gradient(135deg,rgba(220,38,38,0.16),rgba(255,209,59,0.07))">
+      <div class="pgd-top">
+        <div class="pgd-name-wrap">
+          <span class="rank-num" style="background:linear-gradient(135deg,#dc2626,#991b1b);color:#fde68a;border:1px solid rgba(255,209,59,0.65);font-size:12px">⚜️</span>
+          <span class="swatch" style="background:#dc2626;color:#dc2626;box-shadow:0 0 8px rgba(255,209,59,0.75)"></span>
+          <div style="min-width:0">
+            <div class="pgd-name">😈 Rắn QLKV 5.6 ${qBossBadgeHtml}${qEvoBadgeHtml}</div>
+            <div class="pgd-theme">Không xếp hạng · Tiến hóa theo MT ngày (40% KHM + 40% GNN + 20% Net)</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:3px;flex-wrap:wrap;justify-content:flex-end">
+          <span class="speed-badge tier-${qlkvPgd.tier || "cruise"}">${qSpd}x</span>
+          ${qPilotBtn}
+        </div>
+      </div>
+      <div class="pgd-metrics">
+        <span>Net: <b class="${qTotNet >= 0 ? "pos" : "neg"}">${qTotNet >= 0 ? "+" : ""}${qTotNet}</b><span style="opacity:0.65;font-size:10px">/${qTotNetMt}</span></span>
+        <span>GNN: <b style="color:#c084fc">${qTotGnn}</b><span style="opacity:0.65;font-size:10px">/${qTotGnnMt}</span></span>
+        <span>KHM: <b style="color:var(--cyan)">${qTotKhm}</b><span style="opacity:0.65;font-size:10px">/${qTotKhmMt}</span></span>
+        <span style="text-align:right">MT: <b style="color:var(--gold)">${qPctDisp}%</b></span>
+      </div>
+      <div class="energy-track" title="Vạch tiến hóa QLKV: 30% (Nở) · 50% (Chiến Giáp) · 70% (Long Dực) · 90% (Thần Long)">
+        <div class="energy-fill" style="width:${qBarPct}%;background:linear-gradient(90deg,#dc2626,#ffd13b)"></div>
+        <span class="evo-tick" style="left:30%"></span>
+        <span class="evo-tick" style="left:50%"></span>
+        <span class="evo-tick" style="left:70%"></span>
+        <span class="evo-tick" style="left:90%"></span>
+      </div>
+    </div>
+  `;
+  listEl.innerHTML += qlkvCardHtml;
 }
 
 const EVO_STYLE_STORAGE_KEY = "kv56_tet_snake_evo_styles_v1";
