@@ -1092,8 +1092,15 @@
           </div>
 
           <div style="margin-bottom:7px;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,0.04);border-left:3px solid #00f5ff">
-            <b>🎮 Lái 120s (<code>1 lượt/tiếng</code>):</b><br/>
-            Bấm nút <b>🎮 Lái 120s</b> ở thẻ PGD → chạm/click bất kỳ đâu trên sân để <b>tự lái rắn</b> ăn quà &amp; né bẫy 🍶 Rượu trong 2 phút (<code>+0.20x</code> tốc độ &amp; hút quà rộng <code>+45%</code>).
+            <b>🎮 Lái 120s (<code>1 lượt/tiếng</code>) &amp; Nhấp Nhanh Tăng Tốc:</b><br/>
+            Bấm nút <b>🎮 Lái 120s</b> ở thẻ PGD → chạm/click bất kỳ đâu trên sân để <b>tự lái rắn</b> ăn quà &amp; né bẫy 🍶 Rượu trong 2 phút (<code>+0.20x</code> tốc độ &amp; hút quà rộng <code>+45%</code>). <b>Nhấp chuột/chạm càng nhanh → rắn càng lao nhanh</b> (tới <code>~2.15x</code> tốc độ lái)! Áp dụng cả khi lái <b>😈 QLKV</b>.
+          </div>
+
+          <div style="margin-bottom:7px;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,0.04);border-left:3px solid #ff2a55">
+            <b>⚔️ Rượt Đuổi &amp; Cắn Cướp Điểm (PGD · <code>1 lượt/tiếng</code> · kỳ vọng <code>1,3×</code>):</b><br/>
+            • Bấm <b>⚔️ Rượt 5p</b> trên thẻ PGD: tăng <b><code>×1.35</code> tốc độ</b>, <b>không ăn được vật phẩm</b>, tự động rượt đuổi mở miệng to đớp &amp; <b>cướp điểm</b> đối thủ trong <b>5 phút</b>.<br/>
+            • Hết 5 phút rượt đuổi → bị <b>💫 Choáng lật ngửa bụng</b> trôi vô định <b>5 phút</b> (không ăn quà, không rượt đuổi).<br/>
+            • <b>Cân bằng toán học:</b> Chu kỳ 10 phút (5p cắn + 5p choáng) được tính tự động theo tốc độ ăn thực tế của từng rắn để có cơ hội đạt điểm gấp <b><code>1,3×</code></b> so với ăn tự nhiên.
           </div>
 
           <div style="margin-bottom:7px;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,0.04);border-left:3px solid #f97316">
@@ -1107,9 +1114,10 @@
           </div>
 
           <div style="margin-bottom:7px;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,0.04);border-left:3px solid #a855f7">
-            <b>😈 Rắn QLKV 5.6 (Boss Khu Vực):</b><br/>
+            <b>😈 Rắn QLKV 5.6 (Boss Khu Vực · có ô riêng cuối danh sách):</b><br/>
             • Tiến hóa theo <b>% MT ngày toàn KV</b> (40% KHM + 40% GNN + 20% Net), không ăn quà &amp; không tranh giải.<br/>
-            • <b>Tông trúng PGD:</b> Nhắc đúng số KPI còn thiếu + buff <b><code>+10%</code> tốc độ 10 giây</b>.<br/>
+            • <b>⚔️ Rượt 5p (PIN Admin):</b> Khi QLKV bật rượt đuổi, mở miệng to đớp trúng PGD sẽ <b>chỉ làm chậm 5 giây</b> (không cướp điểm, không bị choáng).<br/>
+            • <b>Tông trúng PGD (khi không rượt):</b> Nhắc đúng số KPI còn thiếu + buff <b><code>+10%</code> tốc độ 10 giây</b>.<br/>
             • <b>Lướt qua gần:</b> Giải say rượu ngay lập tức &amp; tiếp lửa nhóm dưới; khi tiến hóa tung <b>12 món Mưa Lì Xì</b> toàn sân.
           </div>
 
@@ -1910,6 +1918,50 @@ function activateChaseMode(code) {
   renderSidebar();
   updateTopHud();
   showToast(`⚔️ ${pgd.icon} ${pgd.short} BẬT RƯỢT ĐUỔI 5p (không ăn quà · cắn cướp điểm kỳ vọng 1,3x)! Sau 5p sẽ choáng lật ngửa 5p.`);
+}
+
+// 🖱️ Tốc độ tăng theo nhịp nhấp chuột / chạm màn hình khi lái (PGD hoặc QLKV)
+const pilotClickTimes = [];
+const qlkvPilotClickTimes = [];
+function recordPilotClick(isQlkv = false) {
+  const arr = isQlkv ? qlkvPilotClickTimes : pilotClickTimes;
+  const now = Date.now();
+  arr.push(now);
+  while (arr.length && now - arr[0] > 1600) arr.shift();
+}
+function getPilotClickSpeedBoost(isQlkv = false) {
+  const arr = isQlkv ? qlkvPilotClickTimes : pilotClickTimes;
+  const now = Date.now();
+  while (arr.length && now - arr[0] > 1500) arr.shift();
+  const cps = arr.length / 1.5; // clicks per second in last 1.5s
+  if (arr.length <= 1) return 1.0;
+  // Tăng mượt từ 1.0x lên tới 2.15x khi nhấp liên tục (~7+ lần/giây)
+  return clamp(1.0 + Math.min(cps, 7.5) * 0.155, 1.0, 2.15);
+}
+
+// 😈 Chế độ Rượt Đuổi riêng cho Rắn QLKV 5.6: 5p rượt đuổi, khi cắn CHỈ LÀM CHẬM 5 giây (không cướp điểm, không bị choáng!)
+function activateQlkvChaseMode() {
+  if (!requireAdmin(activateQlkvChaseMode)) return;
+  if (isChaseActive(qlkvPgd.code)) {
+    showToast(`😈 Rắn QLKV đang rượt đuổi (${formatMmSs(getChaseRemainingSec(qlkvPgd.code))}) — cắn làm chậm 5s!`);
+    return;
+  }
+  const nowMs = Date.now();
+  chaseEndMs[qlkvPgd.code] = nowMs + CHASE_DURATION_MS;
+  delete chaseStunEndMs[qlkvPgd.code];
+  if (qlkvSnake && qlkvSnake.segments[0]) {
+    const qh = qlkvSnake.segments[0];
+    qlkvSnake.biteChompTimer = 0.44;
+    qlkvSnake.biteChompDur = 0.44;
+    spawnShockwave(qh.x, qh.y, "#ff2a55", 86);
+    spawnParticles(qh.x, qh.y, "#fde047", 22, "spark");
+    spawnFloatText(qh.x, qh.y - 26, `😈 QLKV RƯỢT ĐUỔI 5p (CẮN CHẬM 5s)!`, "#ff8fa3");
+  }
+  playTone(360, 0.14, "sawtooth", 0.06, 640);
+  setTimeout(() => playTone(520, 0.18, "triangle", 0.06, 860), 100);
+  pushCloudLiveState(false, true);
+  renderSidebar();
+  showToast("😈 Rắn QLKV bật RƯỢT ĐUỔI 5 phút! Cắn trúng PGD sẽ mở miệng đớp & làm chậm 5 giây (không cướp điểm).");
 }
 
 function getSprintEarnedCount(pgd) {
@@ -5011,7 +5063,7 @@ function drawTetSnakeBase(segments, angle, pgd, isSpotlight, boostActive, timeSe
   const r = baseR;
   const isSlowed = !!slowedBy[pgd.code];
   const head = segments[0];
-  const _isChasing = !pgd.isQlkv && typeof isChaseActive === "function" && isChaseActive(pgd.code);
+  const _isChasing = typeof isChaseActive === "function" && isChaseActive(pgd.code);
   const _isStunned = !pgd.isQlkv && typeof isChaseStunned === "function" && isChaseStunned(pgd.code);
   if (_isChasing) isAngry = true;
 
@@ -7115,6 +7167,103 @@ function drawTetSnakeBase(segments, angle, pgd, isSpotlight, boostActive, timeSe
     ctx.restore();
   }
 
+  // 👄 HIỆU ỨNG CẮN ĐỚP: MỞ MIỆNG THẬT TO RỒI ĐỚP SẬP + RĂNG NHỌN + TIA CHẤN ĐỘNG!
+  const _chompSnakeObj = pgd.isQlkv ? qlkvSnake : arenaSnakes.find(x => x.pgd.code === pgd.code);
+  if (_chompSnakeObj && _chompSnakeObj.biteChompTimer > 0 && !lineupMode) {
+    const cDur = _chompSnakeObj.biteChompDur || 0.44;
+    const cp = clamp(1 - _chompSnakeObj.biteChompTimer / cDur, 0, 1);
+    const jawOpen = cp < 0.48
+      ? Math.sin((cp / 0.48) * Math.PI * 0.5)
+      : (cp < 0.72 ? Math.max(0, 1 - (cp - 0.48) / 0.24) : 0);
+    const fadeAlpha = cp < 0.72 ? 1.0 : Math.max(0, 1 - (cp - 0.72) / 0.28);
+    const jawAngle = jawOpen * 1.06; // ~61° mỗi hàm -> mở toác tới ~122°!
+    const mouthLen = baseR * (1.75 + jawOpen * 0.72);
+    const mouthRad = baseR * (0.95 + jawOpen * 0.35);
+
+    ctx.save();
+    ctx.translate(head.x, head.y);
+    ctx.rotate(angle);
+    ctx.globalAlpha = fadeAlpha;
+
+    if (jawOpen > 0.06) {
+      // Họng đỏ thẫm phát sáng bên trong miệng
+      ctx.fillStyle = pgd.isQlkv ? "#3b0764" : "#580818";
+      ctx.beginPath();
+      ctx.moveTo(baseR * 0.1, 0);
+      ctx.arc(baseR * 0.1, 0, mouthLen * 0.92, -jawAngle, jawAngle);
+      ctx.closePath();
+      ctx.fill();
+
+      // Lưỡi hồng rung nhẹ giữa miệng mở to
+      const tongueLen = mouthLen * (0.55 + jawOpen * 0.25);
+      const tongueWiggle = Math.sin(timeSec * 38) * baseR * 0.12;
+      ctx.strokeStyle = "#fb7185";
+      ctx.lineWidth = Math.max(2.2, baseR * 0.30);
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(baseR * 0.18, 0);
+      ctx.quadraticCurveTo(tongueLen * 0.55, tongueWiggle, tongueLen, -tongueWiggle * 0.5);
+      ctx.stroke();
+
+      // Hai hàm trên & dưới (vẽ dày nổi bật + viền vàng/trắng)
+      [-1, 1].forEach(side => {
+        ctx.save();
+        ctx.rotate(side * jawAngle);
+        ctx.fillStyle = pgd.isQlkv ? "#dc2626" : (pgd.primary || "#ff2a55");
+        ctx.strokeStyle = "#fef08a";
+        ctx.lineWidth = Math.max(1.4, 2.0 * mScale);
+        ctx.beginPath();
+        ctx.moveTo(-baseR * 0.1, side * mouthRad * 0.15);
+        ctx.quadraticCurveTo(mouthLen * 0.52, -side * mouthRad * 0.22, mouthLen, side * mouthRad * 0.08);
+        ctx.quadraticCurveTo(mouthLen * 0.52, side * mouthRad * 0.52, -baseR * 0.1, side * mouthRad * 0.42);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // 4 răng nanh trắng sắc lẹm trên mỗi hàm!
+        ctx.fillStyle = "#ffffff";
+        ctx.strokeStyle = "rgba(15,23,42,0.45)";
+        ctx.lineWidth = 0.8;
+        for (let t = 0; t < 4; t++) {
+          const tx = mouthLen * (0.30 + t * 0.19);
+          const toothH = (t === 3 ? 0.58 : (t === 1 ? 0.46 : 0.36)) * baseR * (0.85 + jawOpen * 0.4);
+          const toothW = baseR * 0.14;
+          ctx.beginPath();
+          ctx.moveTo(tx - toothW, side * mouthRad * 0.02);
+          ctx.lineTo(tx, -side * toothH);
+          ctx.lineTo(tx + toothW, side * mouthRad * 0.02);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        }
+        ctx.restore();
+      });
+    }
+
+    // Khoảnh khắc ĐỚP SẬP! (vệt trắng hình lưỡi liềm + tia chấn động xung quanh!)
+    if (cp >= 0.58) {
+      const snapP = clamp((cp - 0.58) / 0.42, 0, 1);
+      const snapR = mouthLen * (0.65 + snapP * 0.65);
+      ctx.strokeStyle = `rgba(255, 255, 255, ${(1 - snapP).toFixed(2)})`;
+      ctx.lineWidth = Math.max(2.0, (1 - snapP) * 5.0 * mScale);
+      ctx.beginPath();
+      ctx.arc(baseR * 0.35, 0, snapR, -0.9, 0.9);
+      ctx.stroke();
+      ctx.strokeStyle = pgd.isQlkv ? `rgba(216, 180, 254, ${(1 - snapP).toFixed(2)})` : `rgba(253, 224, 71, ${(1 - snapP).toFixed(2)})`;
+      ctx.lineWidth = Math.max(1.4, (1 - snapP) * 3.0 * mScale);
+      for (let ry = -2; ry <= 2; ry++) {
+        const ra = ry * 0.36;
+        const r1 = snapR * 0.72;
+        const r2 = snapR * (1.12 + snapP * 0.25);
+        ctx.beginPath();
+        ctx.moveTo(baseR * 0.35 + Math.cos(ra) * r1, Math.sin(ra) * r1);
+        ctx.lineTo(baseR * 0.35 + Math.cos(ra) * r2, Math.sin(ra) * r2);
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+
   // Crisp HD PGD label pill above head in Arena mode (chỉ hiển thị icon + tên PGD + hiệu ứng đang áp dụng!)
   if (currentMode === "arena" && !lineupMode) {
     const isLeader = rankCrown === 1;
@@ -8375,6 +8524,7 @@ function updateArena(dt) {
     if (s.boostTimer > 0) s.boostTimer = Math.max(0, s.boostTimer - dt);
     if (s.selfSlowTimer > 0) s.selfSlowTimer = Math.max(0, s.selfSlowTimer - dt);
     if (s.angryTimer > 0) s.angryTimer = Math.max(0, s.angryTimer - dt);
+    if (s.biteChompTimer > 0) s.biteChompTimer = Math.max(0, s.biteChompTimer - dt);
     const effMult = getEffectiveSpeedMult(s.pgd);
     const isChasing = isChaseActive(s.pgd.code);
     const isStunned = isChaseStunned(s.pgd.code);
@@ -8525,7 +8675,8 @@ function updateArena(dt) {
       const _pct = (s.pgd.arenaScore || 0) / RACE_TARGET_PTS;
       if (_pct >= 0.85) _paceFactor = clamp(1.0 - (_pct - 0.85) * 3.2, 0.52, 0.92);
     }
-    const speedPx = 59 * (0.68 + 0.32 * mScale) * effMult * _paceFactor * (s.boostTimer > 0 ? 1.42 : 1.0) * trapFactor;
+    const pilotClickBoost = isManualSteer ? getPilotClickSpeedBoost(false) : 1.0;
+    const speedPx = 59 * (0.68 + 0.32 * mScale) * effMult * _paceFactor * (s.boostTimer > 0 ? 1.42 : 1.0) * trapFactor * pilotClickBoost;
     const nx = clamp(head.x + (Math.cos(s.angle) * speedPx + s.bounceVx) * dt, 18, W - 18);
     const ny = clamp(head.y + (Math.sin(s.angle) * speedPx + s.bounceVy) * dt, 18, H - 18);
     // Smooth exponential damping of knockback bounce velocity
@@ -8614,6 +8765,8 @@ function updateArena(dt) {
           }
           s.eatPopTimer = 0.28;
           s.angryTimer = 1.6;
+          s.biteChompTimer = 0.44;
+          s.biteChompDur = 0.44;
           const bDist = Math.hypot(vh.x - nx, vh.y - ny) || 1;
           victim.bounceVx += ((vh.x - nx) / bDist) * 180 * mScale;
           victim.bounceVy += ((vh.y - ny) / bDist) * 180 * mScale;
@@ -8715,6 +8868,8 @@ function updateArena(dt) {
     const qh = qs.segments[0];
     if (qs.selfSlowTimer > 0) qs.selfSlowTimer = Math.max(0, qs.selfSlowTimer - dt);
     if (qs.eatPopTimer > 0) qs.eatPopTimer = Math.max(0, qs.eatPopTimer - dt);
+    if (qs.biteChompTimer > 0) qs.biteChompTimer = Math.max(0, qs.biteChompTimer - dt);
+    const isQlkvChasing = isChaseActive(qlkvPgd.code);
     const qMult = qlkvPgd.speedMult || 1.05;
     let qDesired = qs.angle;
     const isQlkvSteer = qlkvManualPilot && qlkvPilotTarget;
@@ -8723,6 +8878,26 @@ function updateArena(dt) {
       if (Math.hypot(qlkvPilotTarget.x - qh.x, qlkvPilotTarget.y - qh.y) < 16) {
         qlkvPilotTarget = null;
       }
+    } else if (isQlkvChasing) {
+      // 😈 Khi QLKV bật rượt đuổi: săn lùng cả 14 PGD (ưu tiên con chưa vừa bị cắn & gần nhất!)
+      let qTargetSnake = null, qBestScore = -1e9;
+      for (const ps of arenaSnakes) {
+        const ph = ps.segments[0];
+        if (!ph) continue;
+        const d = Math.hypot(ph.x - qh.x, ph.y - qh.y);
+        const cdKey = `${qlkvPgd.code}>${ps.pgd.code}`;
+        const cdPenalty = chaseBiteCd[cdKey] ? 560 : 0;
+        const val = 100 - d - cdPenalty;
+        if (val > qBestScore) { qBestScore = val; qTargetSnake = ps; }
+      }
+      if (qTargetSnake && qTargetSnake.segments[0]) {
+        qDesired = Math.atan2(qTargetSnake.segments[0].y - qh.y, qTargetSnake.segments[0].x - qh.x);
+      }
+      const m = 48;
+      if (qh.x < m) qDesired = 0;
+      else if (qh.x > W - m) qDesired = Math.PI;
+      else if (qh.y < m) qDesired = Math.PI / 2;
+      else if (qh.y > H - m) qDesired = -Math.PI / 2;
     } else {
       // Tuần tra săn tìm PGD để nhắc KPI (ưu tiên PGD chưa vừa bị tông & còn thiếu KPI!)
       let qTargetSnake = null, qBestScore = -1e9;
@@ -8756,7 +8931,9 @@ function updateArena(dt) {
     qs.angle += clamp(qDiff, -qTurn * dt, qTurn * dt);
 
     const mScale = getArenaMobileScale();
-    const qSpeedPx = 59 * (0.68 + 0.32 * mScale) * qMult * (isQlkvSteer ? 1.25 : 1.0) * (qs.selfSlowTimer > 0 ? 0.72 : 1.0);
+    const qClickBoost = isQlkvSteer ? getPilotClickSpeedBoost(true) : 1.0;
+    const qChaseBoost = isQlkvChasing ? CHASE_SPEED_MULT : 1.0;
+    const qSpeedPx = 59 * (0.68 + 0.32 * mScale) * qMult * (isQlkvSteer ? 1.25 : 1.0) * qClickBoost * qChaseBoost * (qs.selfSlowTimer > 0 ? 0.72 : 1.0);
     const qnx = clamp(qh.x + Math.cos(qs.angle) * qSpeedPx * dt, 18, W - 18);
     const qny = clamp(qh.y + Math.sin(qs.angle) * qSpeedPx * dt, 18, H - 18);
     const qSpacing = 4.2 * mScale;
@@ -8796,6 +8973,38 @@ function updateArena(dt) {
       const distQ = Math.hypot(ph.x - qnx, ph.y - qny);
       const pCode = ps.pgd.code;
       const pRank = qRankByCode[pCode] || 7;
+
+      // (0) 😈 Khi Rắn QLKV bật RƯỢT ĐUỔI: cắn trúng -> mở miệng thật to đớp & CHỈ LÀM CHẬM 5 GIÂY (không cướp điểm!)
+      if (isQlkvChasing) {
+        const qPairKey = `${qlkvPgd.code}>${pCode}`;
+        let qBit = distQ < 30 * mScale;
+        if (!qBit && ps.segments.length > 2) {
+          const segStep = Math.max(1, Math.floor(ps.segments.length / 8));
+          for (let si = 2; si < ps.segments.length; si += segStep) {
+            if (Math.hypot(ps.segments[si].x - qnx, ps.segments[si].y - qny) < 23 * mScale) {
+              qBit = true;
+              break;
+            }
+          }
+        }
+        if (qBit && !(chaseBiteCd[qPairKey] > 0)) {
+          chaseBiteCd[qPairKey] = CHASE_BITE_COOLDOWN_SEC;
+          ps.selfSlowTimer = Math.max(ps.selfSlowTimer, 5.0);
+          ps.boostTimer = 0;
+          qs.biteChompTimer = 0.44;
+          qs.biteChompDur = 0.44;
+          qs.eatPopTimer = 0.28;
+          const ux = (ph.x - qnx) / (distQ || 1);
+          const uy = (ph.y - qny) / (distQ || 1);
+          ps.bounceVx += ux * 190 * mScale;
+          ps.bounceVy += uy * 190 * mScale;
+          spawnShockwave(ph.x, ph.y, "#ff2a55", 52);
+          spawnParticles(ph.x, ph.y, "#c084fc", 16, "spark");
+          spawnFloatText(ph.x, ph.y - 24, `😈 ĐỚP! ${ps.pgd.short.split(" ")[0]} chậm 5s!`, "#e9d5ff");
+          playTone(300, 0.10, "sawtooth", 0.06, 140);
+        }
+        continue;
+      }
 
       // (1) Giải say rượu ngay lập tức!
       if (ps.selfSlowTimer > 0 && distQ < 46 * mScale) {
@@ -10977,9 +11186,13 @@ function renderSidebar() {
   const qTotKhm = Math.round(Number(qlkvPgd.totKhm) || 0);
   const qTotKhmMt = Math.round(Number(qlkvPgd.totKhmMt) || 0);
   const qSpd = (Number(qlkvPgd.speedMult) || 1.05).toFixed(2);
+  const qChaseOn = isChaseActive(qlkvPgd.code);
+  const qChaseBtn = qChaseOn
+    ? `<button class="btn-freeze-target" style="background:linear-gradient(135deg,#dc2626,#f97316);color:#fff;border-color:#fde047;font-weight:800" disabled title="Rắn QLKV đang rượt đuổi — cắn chỉ làm chậm 5s">⚔️ ${formatMmSs(getChaseRemainingSec(qlkvPgd.code))}</button>`
+    : `<button class="btn-freeze-target" style="background:rgba(255,42,85,0.24);color:#ff8fa3;border-color:rgba(255,42,85,0.7);font-weight:800" onclick="event.stopPropagation();activateQlkvChaseMode()" title="Chỉ QLKV (cần PIN Admin): Rượt đuổi 5p, cắn trúng PGD mở miệng to đớp & CHỈ LÀM CHẬM 5 giây (không cướp điểm, không bị choáng!)">⚔️ Rượt 5p</button>`;
   const qPilotBtn = qlkvManualPilot
-    ? `<button class="btn-freeze-target" style="background:#00ff9d;color:#041510;border-color:#6ee7b7;font-weight:800" onclick="event.stopPropagation();toggleQlkvPilot()" title="Đang tự lái Rắn QLKV — bấm để dừng">🎮 Đang lái</button>`
-    : `<button class="btn-freeze-target" style="background:linear-gradient(135deg,#eab308,#f59e0b);color:#1a0900;border-color:#fef08a;font-weight:800" onclick="event.stopPropagation();toggleQlkvPilot()" title="Chỉ QLKV (cần PIN Admin): Tự lái Rắn QLKV không giới hạn thời gian để tông nhắc KPI & tiếp lửa 14 PGD">⚜️ Lái QLKV</button>`;
+    ? `<button class="btn-freeze-target" style="background:#00ff9d;color:#041510;border-color:#6ee7b7;font-weight:800" onclick="event.stopPropagation();toggleQlkvPilot()" title="Đang tự lái Rắn QLKV — bấm để dừng (nhấp nhanh để chạy nhanh hơn!)">🎮 Đang lái</button>`
+    : `<button class="btn-freeze-target" style="background:linear-gradient(135deg,#eab308,#f59e0b);color:#1a0900;border-color:#fef08a;font-weight:800" onclick="event.stopPropagation();toggleQlkvPilot()" title="Chỉ QLKV (cần PIN Admin): Tự lái Rắn QLKV không giới hạn thời gian — nhấp càng nhanh chạy càng nhanh!">⚜️ Lái QLKV</button>`;
 
   const qlkvCardHtml = `
     <div class="pgd-card" style="margin-top:8px;border:1px solid rgba(255,209,59,0.48);background:linear-gradient(135deg,rgba(220,38,38,0.16),rgba(255,209,59,0.07))">
@@ -10989,11 +11202,12 @@ function renderSidebar() {
           <span class="swatch" style="background:#dc2626;color:#dc2626;box-shadow:0 0 8px rgba(255,209,59,0.75)"></span>
           <div style="min-width:0">
             <div class="pgd-name">😈 Rắn QLKV 5.6 ${qBossBadgeHtml}${qEvoBadgeHtml}</div>
-            <div class="pgd-theme">Không xếp hạng · Tiến hóa theo MT ngày (40% KHM + 40% GNN + 20% Net)</div>
+            <div class="pgd-theme">Không xếp hạng · Tiến hóa theo MT ngày (40% KHM + 40% GNN + 20% Net)${qChaseOn ? ` · <span style="color:#ff8fa3">⚔️ Rượt đuổi ${formatMmSs(getChaseRemainingSec(qlkvPgd.code))} (cắn chậm 5s)</span>` : ""}</div>
           </div>
         </div>
         <div style="display:flex;align-items:center;gap:3px;flex-wrap:wrap;justify-content:flex-end">
           <span class="speed-badge tier-${qlkvPgd.tier || "cruise"}">${qSpd}x</span>
+          ${qChaseBtn}
           ${qPilotBtn}
         </div>
       </div>
@@ -11444,19 +11658,23 @@ function handleArenaPointer(clientX, clientY, isTouch = false) {
     }
   }
 
-  // (C0) Chế độ QLKV TỰ LÁI RẮN QLKV (không giới hạn thời gian!)
+  // (C0) Chế độ QLKV TỰ LÁI RẮN QLKV (không giới hạn thời gian! Nhấp càng nhanh chạy càng nhanh!)
   if (qlkvManualPilot) {
+    recordPilotClick(true);
+    const cb = getPilotClickSpeedBoost(true);
     qlkvPilotTarget = { x: clamp(cx, 18, W - 18), y: clamp(cy, 18, H - 18) };
-    spawnShockwave(qlkvPilotTarget.x, qlkvPilotTarget.y, "#ffd13b", 28);
-    playTone(660, 0.04, "sine", 0.03, 880);
+    spawnShockwave(qlkvPilotTarget.x, qlkvPilotTarget.y, cb >= 1.55 ? "#ff7b00" : "#ffd13b", Math.round(24 + (cb - 1) * 18));
+    playTone(Math.round(620 + (cb - 1) * 280), 0.04, "sine", 0.03, Math.round(840 + (cb - 1) * 320));
     return true;
   }
 
-  // (C) Chế độ LÁI TRỰC TIẾP 120 GIÂY (Click / chạm / vuốt đâu rắn lao tới đó ăn vật phẩm!)
+  // (C) Chế độ LÁI TRỰC TIẾP 120 GIÂY (Click / chạm càng nhanh rắn lao càng nhanh!)
   if (activePilotCode && Date.now() < pilotEndMs) {
+    recordPilotClick(false);
+    const cb = getPilotClickSpeedBoost(false);
     pilotTarget = { x: clamp(cx, 18, W - 18), y: clamp(cy, 18, H - 18) };
-    spawnShockwave(pilotTarget.x, pilotTarget.y, "#00ff9d", 28);
-    playTone(620, 0.04, "sine", 0.03, 840);
+    spawnShockwave(pilotTarget.x, pilotTarget.y, cb >= 1.55 ? "#ff7b00" : "#00ff9d", Math.round(24 + (cb - 1) * 18));
+    playTone(Math.round(580 + (cb - 1) * 280), 0.04, "sine", 0.03, Math.round(800 + (cb - 1) * 320));
     return true;
   }
 
