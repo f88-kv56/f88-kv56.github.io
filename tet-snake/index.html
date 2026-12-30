@@ -1093,12 +1093,13 @@
 
           <div style="margin-bottom:7px;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,0.04);border-left:3px solid #00f5ff">
             <b>🎮 Lái 120s (<code>1 lượt/tiếng</code>) &amp; Nhấp Nhanh Tăng Tốc:</b><br/>
-            Bấm nút <b>🎮 Lái 120s</b> ở thẻ PGD → chạm/click bất kỳ đâu trên sân để <b>tự lái rắn</b> ăn quà &amp; né bẫy 🍶 Rượu trong 2 phút (<code>+0.20x</code> tốc độ &amp; hút quà rộng <code>+45%</code>). <b>Nhấp chuột/chạm càng nhanh → rắn càng lao nhanh</b> (tới <code>~2.15x</code> tốc độ lái)! Áp dụng cả khi lái <b>😈 QLKV</b>.
+            Bấm nút <b>🎮 Lái 120s</b> ở thẻ PGD → chạm/click bất kỳ đâu trên sân để <b>tự lái rắn</b> ăn quà &amp; né bẫy 🍶 Rượu trong 2 phút (<code>+0.20x</code> tốc độ &amp; hút quà rộng <code>+45%</code>). <b>Nhấp chuột/chạm càng nhanh → rắn càng lao nhanh</b> (tới <code>~2.70x</code> tốc độ lái)! Áp dụng cả khi lái <b>😈 QLKV</b>.
           </div>
 
           <div style="margin-bottom:7px;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,0.04);border-left:3px solid #ff2a55">
             <b>⚔️ Rượt Đuổi &amp; Cắn Cướp Điểm (PGD · <code>1 lượt/tiếng</code> · kỳ vọng <code>1,3×</code>):</b><br/>
             • Bấm <b>⚔️ Rượt 5p</b> trên thẻ PGD: tăng <b><code>×1.35</code> tốc độ</b>, <b>không ăn được vật phẩm</b>, tự động rượt đuổi mở miệng to đớp &amp; <b>cướp điểm</b> đối thủ trong <b>5 phút</b>.<br/>
+            • <b>⏸ Tạm dừng &amp; bảo tồn:</b> Có thể bấm <b>⏸ mm:ss</b> bất kỳ lúc nào để tạm dừng cắn (ăn quà bình thường) và giữ nguyên thời gian còn lại — bấm <b>▶️ Tiếp</b> để rượt tiếp trong giờ đó!<br/>
             • Hết 5 phút rượt đuổi → bị <b>💫 Choáng lật ngửa bụng</b> trôi vô định <b>5 phút</b> (không ăn quà, không rượt đuổi).<br/>
             • <b>Cân bằng toán học:</b> Chu kỳ 10 phút (5p cắn + 5p choáng) được tính tự động theo tốc độ ăn thực tế của từng rắn để có cơ hội đạt điểm gấp <b><code>1,3×</code></b> so với ăn tự nhiên.
           </div>
@@ -1824,6 +1825,7 @@ const AVG_NON_TRAP_FOOD_PTS = 1014 / 94; // Trọng số trung bình từ FOOD_T
 let chaseUsedThisHour = {};    // Reset mỗi đầu giờ
 let chaseEndMs = {};           // Map pgd.code -> timestamp hết 5p rượt đuổi
 let chaseStunEndMs = {};       // Map pgd.code -> timestamp hết 5p choáng lật ngửa bụng
+let chaseSavedRemainingMs = {}; // Map pgd.code -> thời gian rượt đuổi còn lại khi tạm dừng (bảo tồn để tiếp tục!)
 const chaseBiteCd = {};        // Map "attacker>victim" -> cooldown giây
 const chaseStunNoticeDone = {}; // Map pgd.code -> chaseEndMs đã thông báo choáng
 
@@ -1882,26 +1884,67 @@ function computeChaseBiteStealPts(attackerSnake, victimPgd) {
   return Math.min(desired, victimAvail);
 }
 
+function getChaseSavedRemainingSec(code) {
+  const ms = Number(chaseSavedRemainingMs[code]) || 0;
+  return ms > 500 ? Math.ceil(ms / 1000) : 0;
+}
+
+function pauseChaseMode(code) {
+  const isQlkv = code === qlkvPgd.code;
+  const pgd = isQlkv ? qlkvPgd : pgdState.find(p => p.code === code);
+  if (!pgd) return;
+  if (isQlkv) {
+    if (!requireAdmin(() => pauseChaseMode(code))) return;
+  } else {
+    if (!requirePgdAuth(code, "⏸ Tạm dừng rượt đuổi & bảo tồn thời gian", () => pauseChaseMode(code))) return;
+  }
+  if (!isChaseActive(code)) return;
+  const remMs = Math.max(0, chaseEndMs[code] - Date.now());
+  delete chaseEndMs[code];
+  delete chaseStunEndMs[code];
+  if (remMs > 500) {
+    chaseSavedRemainingMs[code] = remMs;
+    const sn = isQlkv ? qlkvSnake : arenaSnakes.find(s => s.pgd.code === code);
+    if (sn && sn.segments[0]) {
+      spawnFloatText(sn.segments[0].x, sn.segments[0].y - 22, `⏸ Bảo tồn ${formatMmSs(Math.ceil(remMs / 1000))}`, "#fde047");
+    }
+    showToast(`⏸ Đã dừng cắn ${pgd.icon} ${pgd.short} — bảo tồn ${formatMmSs(Math.ceil(remMs / 1000))} để tiếp tục trong giờ này!`);
+  } else {
+    delete chaseSavedRemainingMs[code];
+    showToast(`⏹ ${pgd.icon} ${pgd.short} đã hết thời gian rượt đuổi!`);
+  }
+  playTone(520, 0.08, "triangle", 0.05, 340);
+  saveDailyProgress(false);
+  pushCloudLiveState(false, true);
+  renderSidebar();
+  updateTopHud();
+}
+
 function activateChaseMode(code) {
   const pgd = pgdState.find(p => p.code === code);
   if (!pgd || pgd.isQlkv) return;
-  if (!requirePgdAuth(code, "⚔️ Rượt đuổi cắn cướp điểm (5p rượt + 5p choáng)", () => activateChaseMode(code))) return;
+  const savedMs = Number(chaseSavedRemainingMs[code]) || 0;
+  const isResume = savedMs > 500;
+  const authLabel = isResume ? `▶️ Tiếp tục rượt đuổi (${formatMmSs(Math.ceil(savedMs / 1000))})` : "⚔️ Rượt đuổi cắn cướp điểm (5p rượt + 5p choáng)";
+  if (!requirePgdAuth(code, authLabel, () => activateChaseMode(code))) return;
   if (isChaseActive(code)) {
-    showToast(`⚔️ ${pgd.short} đang trong chế độ rượt đuổi (${formatMmSs(getChaseRemainingSec(code))})!`);
+    pauseChaseMode(code);
     return;
   }
   if (isChaseStunned(code)) {
     showToast(`💫 ${pgd.short} đang choáng lật ngửa bụng (${formatMmSs(getChaseStunRemainingSec(code))})!`);
     return;
   }
-  if (chaseUsedThisHour[code]) {
+  if (chaseUsedThisHour[code] && !isResume) {
     showToast(`⏳ ${pgd.short} đã dùng hết lượt Rượt đuổi giờ này! Chờ sang giờ mới nhé.`);
     return;
   }
   const nowMs = Date.now();
+  const durMs = isResume ? savedMs : CHASE_DURATION_MS;
+  delete chaseSavedRemainingMs[code];
   chaseUsedThisHour[code] = true;
-  chaseEndMs[code] = nowMs + CHASE_DURATION_MS;
-  chaseStunEndMs[code] = nowMs + CHASE_DURATION_MS + CHASE_STUN_MS;
+  chaseEndMs[code] = nowMs + durMs;
+  chaseStunEndMs[code] = nowMs + durMs + CHASE_STUN_MS;
   delete chaseStunNoticeDone[code];
 
   const sn = arenaSnakes.find(s => s.pgd.code === code);
@@ -1909,7 +1952,7 @@ function activateChaseMode(code) {
     sn.angryTimer = 3.0;
     spawnShockwave(sn.segments[0].x, sn.segments[0].y, "#ff2a55", 82);
     spawnParticles(sn.segments[0].x, sn.segments[0].y, "#fb923c", 22, "spark");
-    spawnFloatText(sn.segments[0].x, sn.segments[0].y - 26, `⚔️ ${pgd.short.split(" ")[0]} RƯỢT ĐUỔI 5p!`, "#ff5e7e");
+    spawnFloatText(sn.segments[0].x, sn.segments[0].y - 26, `⚔️ ${pgd.short.split(" ")[0]} ${isResume ? "TIẾP" : "RƯỢT"} ${formatMmSs(Math.ceil(durMs / 1000))}!`, "#ff5e7e");
   }
   playTone(440, 0.14, "sawtooth", 0.06, 760);
   setTimeout(() => playTone(660, 0.18, "triangle", 0.06, 980), 110);
@@ -1917,7 +1960,9 @@ function activateChaseMode(code) {
   pushCloudLiveState(false, true);
   renderSidebar();
   updateTopHud();
-  showToast(`⚔️ ${pgd.icon} ${pgd.short} BẬT RƯỢT ĐUỔI 5p (không ăn quà · cắn cướp điểm kỳ vọng 1,3x)! Sau 5p sẽ choáng lật ngửa 5p.`);
+  showToast(isResume
+    ? `▶️ ${pgd.icon} ${pgd.short} TIẾP TỤC rượt đuổi (${formatMmSs(Math.ceil(durMs / 1000))} còn lại)!`
+    : `⚔️ ${pgd.icon} ${pgd.short} BẬT RƯỢT ĐUỔI 5p (không ăn quà · cắn cướp điểm kỳ vọng 1,3x)! Sau 5p sẽ choáng lật ngửa 5p.`);
 }
 
 // 🖱️ Tốc độ tăng theo nhịp nhấp chuột / chạm màn hình khi lái (PGD hoặc QLKV)
@@ -1935,19 +1980,23 @@ function getPilotClickSpeedBoost(isQlkv = false) {
   while (arr.length && now - arr[0] > 1500) arr.shift();
   const cps = arr.length / 1.5; // clicks per second in last 1.5s
   if (arr.length <= 1) return 1.0;
-  // Tăng mượt từ 1.0x lên tới 2.15x khi nhấp liên tục (~7+ lần/giây)
-  return clamp(1.0 + Math.min(cps, 7.5) * 0.155, 1.0, 2.15);
+  // Tăng mượt từ 1.0x lên tới 2.70x khi nhấp liên tục (~8 lần/giây)
+  return clamp(1.0 + Math.min(cps, 8.1) * 0.21, 1.0, 2.70);
 }
 
 // 😈 Chế độ Rượt Đuổi riêng cho Rắn QLKV 5.6: 5p rượt đuổi, khi cắn CHỈ LÀM CHẬM 5 giây (không cướp điểm, không bị choáng!)
 function activateQlkvChaseMode() {
   if (!requireAdmin(activateQlkvChaseMode)) return;
   if (isChaseActive(qlkvPgd.code)) {
-    showToast(`😈 Rắn QLKV đang rượt đuổi (${formatMmSs(getChaseRemainingSec(qlkvPgd.code))}) — cắn làm chậm 5s!`);
+    pauseChaseMode(qlkvPgd.code);
     return;
   }
+  const savedMs = Number(chaseSavedRemainingMs[qlkvPgd.code]) || 0;
+  const isResume = savedMs > 500;
+  const durMs = isResume ? savedMs : CHASE_DURATION_MS;
+  delete chaseSavedRemainingMs[qlkvPgd.code];
   const nowMs = Date.now();
-  chaseEndMs[qlkvPgd.code] = nowMs + CHASE_DURATION_MS;
+  chaseEndMs[qlkvPgd.code] = nowMs + durMs;
   delete chaseStunEndMs[qlkvPgd.code];
   if (qlkvSnake && qlkvSnake.segments[0]) {
     const qh = qlkvSnake.segments[0];
@@ -1955,13 +2004,15 @@ function activateQlkvChaseMode() {
     qlkvSnake.biteChompDur = 0.44;
     spawnShockwave(qh.x, qh.y, "#ff2a55", 86);
     spawnParticles(qh.x, qh.y, "#fde047", 22, "spark");
-    spawnFloatText(qh.x, qh.y - 26, `😈 QLKV RƯỢT ĐUỔI 5p (CẮN CHẬM 5s)!`, "#ff8fa3");
+    spawnFloatText(qh.x, qh.y - 26, `😈 QLKV ${isResume ? "TIẾP" : "RƯỢT"} ${formatMmSs(Math.ceil(durMs / 1000))} (CẮN CHẬM 5s)!`, "#ff8fa3");
   }
   playTone(360, 0.14, "sawtooth", 0.06, 640);
   setTimeout(() => playTone(520, 0.18, "triangle", 0.06, 860), 100);
   pushCloudLiveState(false, true);
   renderSidebar();
-  showToast("😈 Rắn QLKV bật RƯỢT ĐUỔI 5 phút! Cắn trúng PGD sẽ mở miệng đớp & làm chậm 5 giây (không cướp điểm).");
+  showToast(isResume
+    ? `▶️ Rắn QLKV tiếp tục rượt đuổi (${formatMmSs(Math.ceil(durMs / 1000))} còn lại) — cắn làm chậm 5s!`
+    : "😈 Rắn QLKV bật RƯỢT ĐUỔI 5 phút! Cắn trúng PGD sẽ mở miệng đớp & làm chậm 5 giây (không cướp điểm).");
 }
 
 function getSprintEarnedCount(pgd) {
@@ -2425,6 +2476,7 @@ function loadDailyProgress() {
       if (raw.chaseUsedThisHour && typeof raw.chaseUsedThisHour === "object") chaseUsedThisHour = { ...raw.chaseUsedThisHour };
       if (raw.chaseEndMs && typeof raw.chaseEndMs === "object") chaseEndMs = { ...raw.chaseEndMs };
       if (raw.chaseStunEndMs && typeof raw.chaseStunEndMs === "object") chaseStunEndMs = { ...raw.chaseStunEndMs };
+      if (raw.chaseSavedRemainingMs && typeof raw.chaseSavedRemainingMs === "object") chaseSavedRemainingMs = { ...raw.chaseSavedRemainingMs };
       if (raw.round) raceRound = raw.round;
       if (raw.raceFinished || finishOrder.length >= 2) raceFinished = true;
     }
@@ -2494,7 +2546,8 @@ function saveDailyProgress(forceOverwrite = false) {
       sprintEndMs,
       chaseUsedThisHour,
       chaseEndMs,
-      chaseStunEndMs
+      chaseStunEndMs,
+      chaseSavedRemainingMs
     }));
   } catch (e) {}
 }
@@ -3075,6 +3128,7 @@ function getClickWindowState() {
     slowedBy = {};
     pilotUsedThisHour = {};
     chaseUsedThisHour = {};
+    chaseSavedRemainingMs = {};
     activePilotCode = null;
     pilotEndMs = 0;
     pilotTarget = null;
@@ -3257,6 +3311,7 @@ function check8hMorningReset(isBoot = false) {
   chaseUsedThisHour = {};
   chaseEndMs = {};
   chaseStunEndMs = {};
+  chaseSavedRemainingMs = {};
   freezeUsedBy = {};
   pilotUsedThisHour = {};
   qlkvLastLuckyRainStage = -1;
@@ -3638,6 +3693,7 @@ function resetArenaScores(forceInternal = false) {
   chaseUsedThisHour = {};
   chaseEndMs = {};
   chaseStunEndMs = {};
+  chaseSavedRemainingMs = {};
   pgdState.forEach(p => { p.arenaScore = 0; p._previewUnlocked = false; });
   highWaterScores = {};
   intradayScoreHistory = [];
@@ -8933,7 +8989,7 @@ function updateArena(dt) {
     const mScale = getArenaMobileScale();
     const qClickBoost = isQlkvSteer ? getPilotClickSpeedBoost(true) : 1.0;
     const qChaseBoost = isQlkvChasing ? CHASE_SPEED_MULT : 1.0;
-    const qSpeedPx = 59 * (0.68 + 0.32 * mScale) * qMult * (isQlkvSteer ? 1.25 : 1.0) * qClickBoost * qChaseBoost * (qs.selfSlowTimer > 0 ? 0.72 : 1.0);
+    const qSpeedPx = 59 * (0.68 + 0.32 * mScale) * qMult * (isQlkvSteer ? 1.38 : 1.0) * qClickBoost * qChaseBoost * (qs.selfSlowTimer > 0 ? 0.72 : 1.0);
     const qnx = clamp(qh.x + Math.cos(qs.angle) * qSpeedPx * dt, 18, W - 18);
     const qny = clamp(qh.y + Math.sin(qs.angle) * qSpeedPx * dt, 18, H - 18);
     const qSpacing = 4.2 * mScale;
@@ -10479,6 +10535,9 @@ function applyCloudLiveState(remote) {
       chaseStunEndMs[k] = Math.max(Number(chaseStunEndMs[k]) || 0, Number(remote.chaseStunEndMs[k]) || 0);
     });
   }
+  if (remote.chaseSavedRemainingMs && typeof remote.chaseSavedRemainingMs === "object") {
+    chaseSavedRemainingMs = { ...remote.chaseSavedRemainingMs };
+  }
   // Đồng bộ trạng thái 🚀 Bức tốc (+30% / 1h) theo ngày giữa mọi thiết bị (luôn giữ số lượt dùng & hạn buff cao nhất)!
   if (remote.sprintUsedCount && typeof remote.sprintUsedCount === "object") {
     Object.keys(remote.sprintUsedCount).forEach(k => {
@@ -10641,6 +10700,7 @@ async function pushCloudLiveState(force = false, actionOnly = false) {
       chaseUsedThisHour,
       chaseEndMs,
       chaseStunEndMs,
+      chaseSavedRemainingMs,
       qlkvNetTarget,
       qlkvNetTargetUpdatedAt,
       updatedAt: nowMs
@@ -11120,16 +11180,19 @@ function renderSidebar() {
       }
       const chaseOn = isChaseActive(p.code);
       const stunOn = isChaseStunned(p.code);
+      const chaseSavedSec = getChaseSavedRemainingSec(p.code);
       const chaseUsed = !!chaseUsedThisHour[p.code];
       let chaseBtn = "";
       if (chaseOn) {
-        chaseBtn = `<button class="btn-freeze-target" style="background:linear-gradient(135deg,#dc2626,#f97316);color:#fff;border-color:#fde047;font-weight:800" disabled title="Đang rượt đuổi cắn cướp điểm (không ăn vật phẩm, kỳ vọng 1.3x)">⚔️ ${formatMmSs(getChaseRemainingSec(p.code))}</button>`;
+        chaseBtn = `<button class="btn-freeze-target" style="background:linear-gradient(135deg,#dc2626,#f97316);color:#fff;border-color:#fde047;font-weight:800" onclick="event.stopPropagation();pauseChaseMode('${p.code}')" title="Bấm để tạm dừng cắn & bảo tồn thời gian rượt đuổi còn lại!">⏸ ${formatMmSs(getChaseRemainingSec(p.code))}</button>`;
       } else if (stunOn) {
         chaseBtn = `<button class="btn-freeze-target" style="background:rgba(139,92,246,0.28);color:#e9d5ff;border-color:#c4b5fd" disabled title="Đang choáng lật ngửa bụng trôi vô định">💫 ${formatMmSs(getChaseStunRemainingSec(p.code))}</button>`;
+      } else if (chaseSavedSec > 0) {
+        chaseBtn = `<button class="btn-freeze-target" style="background:linear-gradient(135deg,#ea580c,#eab308);color:#1a0900;border-color:#fef08a;font-weight:800" onclick="event.stopPropagation();activateChaseMode('${p.code}')" title="Tiếp tục rượt đuổi với thời gian đã bảo tồn!">▶️ Tiếp ${formatMmSs(chaseSavedSec)}</button>`;
       } else if (chaseUsed) {
         chaseBtn = `<button class="btn-freeze-target" style="opacity:0.4;cursor:not-allowed" disabled title="Đã dùng lượt Rượt đuổi trong giờ này (chờ đầu giờ mới)">⏳ Hết rượt</button>`;
       } else {
-        chaseBtn = `<button class="btn-freeze-target" style="background:rgba(255,42,85,0.22);color:#ff8fa3;border-color:rgba(255,42,85,0.65);font-weight:700" onclick="event.stopPropagation();activateChaseMode('${p.code}')" title="Mỗi 1 tiếng: 5p rượt đuổi cắn cướp điểm (không ăn quà, kỳ vọng 1,3× ăn tự nhiên), sau đó choáng lật ngửa bụng 5p!">⚔️ Rượt 5p</button>`;
+        chaseBtn = `<button class="btn-freeze-target" style="background:rgba(255,42,85,0.22);color:#ff8fa3;border-color:rgba(255,42,85,0.65);font-weight:700" onclick="event.stopPropagation();activateChaseMode('${p.code}')" title="Mỗi 1 tiếng: 5p rượt đuổi cắn cướp điểm (có thể tạm dừng bảo tồn thời gian!), sau đó choáng lật ngửa bụng 5p!">⚔️ Rượt 5p</button>`;
       }
       actionBtns = `${castBtn}${sprintBtn}${chaseBtn}${pilotBtn}`;
     }
@@ -11187,9 +11250,12 @@ function renderSidebar() {
   const qTotKhmMt = Math.round(Number(qlkvPgd.totKhmMt) || 0);
   const qSpd = (Number(qlkvPgd.speedMult) || 1.05).toFixed(2);
   const qChaseOn = isChaseActive(qlkvPgd.code);
+  const qChaseSavedSec = getChaseSavedRemainingSec(qlkvPgd.code);
   const qChaseBtn = qChaseOn
-    ? `<button class="btn-freeze-target" style="background:linear-gradient(135deg,#dc2626,#f97316);color:#fff;border-color:#fde047;font-weight:800" disabled title="Rắn QLKV đang rượt đuổi — cắn chỉ làm chậm 5s">⚔️ ${formatMmSs(getChaseRemainingSec(qlkvPgd.code))}</button>`
-    : `<button class="btn-freeze-target" style="background:rgba(255,42,85,0.24);color:#ff8fa3;border-color:rgba(255,42,85,0.7);font-weight:800" onclick="event.stopPropagation();activateQlkvChaseMode()" title="Chỉ QLKV (cần PIN Admin): Rượt đuổi 5p, cắn trúng PGD mở miệng to đớp & CHỈ LÀM CHẬM 5 giây (không cướp điểm, không bị choáng!)">⚔️ Rượt 5p</button>`;
+    ? `<button class="btn-freeze-target" style="background:linear-gradient(135deg,#dc2626,#f97316);color:#fff;border-color:#fde047;font-weight:800" onclick="event.stopPropagation();pauseChaseMode('${qlkvPgd.code}')" title="Bấm để tạm dừng rượt đuổi & bảo tồn thời gian còn lại!">⏸ ${formatMmSs(getChaseRemainingSec(qlkvPgd.code))}</button>`
+    : (qChaseSavedSec > 0
+      ? `<button class="btn-freeze-target" style="background:linear-gradient(135deg,#ea580c,#eab308);color:#1a0900;border-color:#fef08a;font-weight:800" onclick="event.stopPropagation();activateQlkvChaseMode()" title="Tiếp tục rượt đuổi với thời gian đã bảo tồn!">▶️ Tiếp ${formatMmSs(qChaseSavedSec)}</button>`
+      : `<button class="btn-freeze-target" style="background:rgba(255,42,85,0.24);color:#ff8fa3;border-color:rgba(255,42,85,0.7);font-weight:800" onclick="event.stopPropagation();activateQlkvChaseMode()" title="Chỉ QLKV (cần PIN Admin): Rượt đuổi 5p (có thể tạm dừng bảo tồn thời gian!), cắn trúng PGD mở miệng to đớp & CHỈ LÀM CHẬM 5 giây!">⚔️ Rượt 5p</button>`);
   const qPilotBtn = qlkvManualPilot
     ? `<button class="btn-freeze-target" style="background:#00ff9d;color:#041510;border-color:#6ee7b7;font-weight:800" onclick="event.stopPropagation();toggleQlkvPilot()" title="Đang tự lái Rắn QLKV — bấm để dừng (nhấp nhanh để chạy nhanh hơn!)">🎮 Đang lái</button>`
     : `<button class="btn-freeze-target" style="background:linear-gradient(135deg,#eab308,#f59e0b);color:#1a0900;border-color:#fef08a;font-weight:800" onclick="event.stopPropagation();toggleQlkvPilot()" title="Chỉ QLKV (cần PIN Admin): Tự lái Rắn QLKV không giới hạn thời gian — nhấp càng nhanh chạy càng nhanh!">⚜️ Lái QLKV</button>`;
