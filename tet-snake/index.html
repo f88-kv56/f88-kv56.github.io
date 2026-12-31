@@ -5409,7 +5409,20 @@ function drawTetSnakeBase(segments, angle, pgd, isSpotlight, boostActive, timeSe
     [-1, 1].forEach(side => {
       const ex = side * cr * 0.32;
       const ey = -cr * 0.06;
-      if (isDizzy) {
+      if (_isStunned) {
+        // Mắt X X choáng dễ thương trên kén
+        ctx.save();
+        ctx.translate(ex, ey);
+        ctx.strokeStyle = "#334155";
+        ctx.lineWidth = Math.max(1.3, 1.6 * mScale);
+        ctx.lineCap = "round";
+        const er = cr * 0.17;
+        ctx.beginPath();
+        ctx.moveTo(-er, -er); ctx.lineTo(er, er);
+        ctx.moveTo(er, -er); ctx.lineTo(-er, er);
+        ctx.stroke();
+        ctx.restore();
+      } else if (isDizzy) {
         ctx.strokeStyle = "#7e22ce"; ctx.lineWidth = 1.6;
         ctx.beginPath(); ctx.arc(ex, ey, cr * 0.17, 0, Math.PI * 1.7); ctx.stroke();
       } else if (blink) {
@@ -6835,7 +6848,20 @@ function drawTetSnakeBase(segments, angle, pgd, isSpotlight, boostActive, timeSe
     ctx.lineTo(ex - r * 0.24, ey + side * r * 0.38);
     ctx.stroke();
 
-    if (isDizzy) {
+    if (_isStunned) {
+      // Mắt X X choáng dễ thương vẽ gọn ngay trong hốc mắt (không đè dải/bệt trắng xấu!)
+      ctx.save();
+      ctx.translate(ex, ey);
+      ctx.strokeStyle = "#334155";
+      ctx.lineWidth = Math.max(1.4, 1.8 * mScale);
+      ctx.lineCap = "round";
+      const er = r * 0.21;
+      ctx.beginPath();
+      ctx.moveTo(-er, -er); ctx.lineTo(er, er);
+      ctx.moveTo(er, -er); ctx.lineTo(-er, er);
+      ctx.stroke();
+      ctx.restore();
+    } else if (isDizzy) {
       // Mắt xoáy hoa mắt (@ @) quay tít cực hài khi dính 🍶 Say Rượu!
       ctx.save();
       ctx.translate(ex, ey);
@@ -6870,7 +6896,7 @@ function drawTetSnakeBase(segments, angle, pgd, isSpotlight, boostActive, timeSe
   ctx.strokeStyle = "#1e092e";
   ctx.lineWidth = 1.5;
   ctx.lineCap = "round";
-  if (isDizzy || mood === "panic") {
+  if (_isStunned || isDizzy || mood === "panic") {
     ctx.beginPath();
     ctx.arc(r * 0.76, 0, r * 0.13, 0, Math.PI * 2);
     ctx.stroke();
@@ -7322,56 +7348,26 @@ function drawTetSnakeBase(segments, angle, pgd, isSpotlight, boostActive, timeSe
     ctx.restore();
   }
 
-  // Khôi phục transform nếu vừa lật ngửa bụng, rồi vẽ mảng bụng sáng + mắt X X + sao quay choáng!
+  // Khôi phục transform nếu vừa lật ngửa, rồi chỉ vẽ vòng choáng mảnh + 3 sao quay tròn gọn đẹp (giữ nguyên skin gốc!)
   if (_isStunned) {
     ctx.restore();
     ctx.save();
-    // Dải bụng trắng kem sáng lật ngửa lên dọc thân rắn
-    const segStep = Math.max(1, Math.floor(segments.length / 18));
-    for (let i = segments.length - 1; i >= 1; i -= segStep) {
-      const sg = segments[i];
-      const sr = baseR * Math.max(0.32, 0.72 * (1 - i / (segments.length * 1.15)));
-      ctx.fillStyle = "rgba(255, 248, 220, 0.85)";
-      ctx.beginPath();
-      ctx.arc(sg.x, sg.y, sr, 0, Math.PI * 2);
-      ctx.fill();
-      if (i % (segStep * 2) === 0 && i < segments.length - 2) {
-        const nxSeg = segments[i - 1];
-        const sAng = Math.atan2(nxSeg.y - sg.y, nxSeg.x - sg.x) + Math.PI / 2;
-        ctx.strokeStyle = "rgba(180, 140, 80, 0.45)";
-        ctx.lineWidth = Math.max(0.9, 1.2 * mScale);
-        ctx.beginPath();
-        ctx.moveTo(sg.x - Math.cos(sAng) * sr * 0.78, sg.y - Math.sin(sAng) * sr * 0.78);
-        ctx.lineTo(sg.x + Math.cos(sAng) * sr * 0.78, sg.y + Math.sin(sAng) * sr * 0.78);
-        ctx.stroke();
-      }
-    }
-    // Bụng đầu trắng kem + 2 mắt chữ X X chóng mặt
-    ctx.fillStyle = "rgba(255, 250, 230, 0.90)";
+    const hy = head.y - baseR * 1.15;
+    ctx.strokeStyle = "rgba(196, 181, 253, 0.72)";
+    ctx.lineWidth = Math.max(1.2, 1.5 * mScale);
     ctx.beginPath();
-    ctx.ellipse(head.x, head.y + baseR * 0.14, baseR * 0.78, baseR * 0.56, angle, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = "#475569";
-    ctx.lineWidth = Math.max(1.2, 1.6 * mScale);
-    ctx.lineCap = "round";
-    [-1, 1].forEach(side => {
-      const ex = head.x + side * baseR * 0.38;
-      const ey = head.y - baseR * 0.04;
-      const er = baseR * 0.20;
-      ctx.beginPath();
-      ctx.moveTo(ex - er, ey - er); ctx.lineTo(ex + er, ey + er);
-      ctx.moveTo(ex + er, ey - er); ctx.lineTo(ex - er, ey + er);
-      ctx.stroke();
-    });
-    // 3 ngôi sao vàng quay vòng chóng mặt phía trên đầu!
+    ctx.ellipse(head.x, hy, baseR * 1.18, baseR * 0.38, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    // 3 ngôi sao vàng/tím quay vòng chóng mặt phía trên đầu!
     for (let st = 0; st < 3; st++) {
-      const sa = timeSec * 4.2 + (st * Math.PI * 2) / 3;
-      const sx = head.x + Math.cos(sa) * (baseR * 1.15);
-      const sy = head.y - baseR * 0.95 + Math.sin(sa) * (baseR * 0.42);
+      const sa = timeSec * 4.5 + (st * Math.PI * 2) / 3;
+      const sx = head.x + Math.cos(sa) * (baseR * 1.18);
+      const sy = hy + Math.sin(sa) * (baseR * 0.38);
       ctx.save();
       ctx.translate(sx, sy);
+      ctx.rotate(timeSec * 4.2);
       ctx.fillStyle = st % 2 === 0 ? "#fde047" : "#e9d5ff";
-      drawStarShape(Math.max(2.6, 3.6 * mScale), Math.max(1.2, 1.6 * mScale));
+      drawStarShape(Math.max(2.8, 3.9 * mScale), Math.max(1.3, 1.7 * mScale));
       ctx.fill();
       ctx.restore();
     }
