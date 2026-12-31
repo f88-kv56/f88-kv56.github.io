@@ -3456,35 +3456,48 @@ function check19hCutoff() {
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
 let W = 1000, H = 640;
+let currentDpr = 2;
 
-function resizeCanvas() {
+function getTargetDpr() {
+  const rawDpr = window.devicePixelRatio || 1;
+  return Math.min(Math.max(rawDpr, 2), 3);
+}
+
+function resizeCanvas(forceReset = false) {
   const rect = canvas.parentElement.getBoundingClientRect();
   if (rect.width < 10 || rect.height < 10) return;
   // Supersampling tối thiểu 2x trên màn hình thường & lên tới 3x trên màn hình Retina/Flagship -> rắn & chữ siêu nét!
-  const rawDpr = window.devicePixelRatio || 1;
-  const dpr = Math.min(Math.max(rawDpr, 2), 3);
+  const dpr = getTargetDpr();
   const newW = Math.max(200, Math.round(rect.width));
   const newH = Math.max(160, Math.round(rect.height));
   const targetPxW = Math.round(newW * dpr);
   const targetPxH = Math.round(newH * dpr);
-  if (newW === W && newH === H && canvas.width === targetPxW && canvas.height === targetPxH) return;
-  W = newW;
-  H = newH;
-  canvas.width = targetPxW;
-  canvas.height = targetPxH;
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const needAlloc = forceReset || newW !== W || newH !== H || dpr !== currentDpr || canvas.width !== targetPxW || canvas.height !== targetPxH;
+  if (needAlloc) {
+    W = newW;
+    H = newH;
+    currentDpr = dpr;
+    canvas.width = targetPxW;
+    canvas.height = targetPxH;
+  }
+  ctx.setTransform(currentDpr, 0, 0, currentDpr, 0, 0);
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = "high";
 }
-window.addEventListener("resize", resizeCanvas);
-window.addEventListener("orientationchange", () => setTimeout(resizeCanvas, 220));
+window.addEventListener("resize", () => resizeCanvas(false));
+window.addEventListener("orientationchange", () => setTimeout(() => resizeCanvas(true), 220));
 if (window.visualViewport) {
-  window.visualViewport.addEventListener("resize", () => setTimeout(resizeCanvas, 120));
+  window.visualViewport.addEventListener("resize", () => setTimeout(() => resizeCanvas(false), 120));
 }
+canvas.addEventListener("contextlost", e => { e.preventDefault(); });
+canvas.addEventListener("contextrestored", () => resizeCanvas(true));
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) setTimeout(() => resizeCanvas(false), 80);
+});
 if (typeof ResizeObserver !== "undefined" && canvas.parentElement) {
-  new ResizeObserver(() => resizeCanvas()).observe(canvas.parentElement);
+  new ResizeObserver(() => resizeCanvas(false)).observe(canvas.parentElement);
 }
-resizeCanvas();
+resizeCanvas(true);
 
 function getArenaSafeBounds() {
   const isMob = W < 620;
@@ -10152,14 +10165,27 @@ function drawSnakeChatterBubbles(rankMap) {
 
 function renderLoop(ts) {
   lastRenderLoopMs = Date.now();
-  // Tự kiểm tra kích thước khung thực tế mỗi khung hình -> chống tuyệt đối lỗi kéo giãn dọc/ngang trên điện thoại!
+  // Tự kiểm tra kích thước khung thực tế + DPR mỗi khung hình -> chống tuyệt đối lỗi thu nhỏ góc trái trên laptop & kéo giãn dọc/ngang trên điện thoại!
   if (canvas.parentElement) {
     const cw = Math.round(canvas.parentElement.clientWidth);
     const ch = Math.round(canvas.parentElement.clientHeight);
-    if (cw > 20 && ch > 20 && (Math.abs(cw - W) >= 2 || Math.abs(ch - H) >= 2)) {
-      resizeCanvas();
+    const expectedDpr = getTargetDpr();
+    const expectedPxW = Math.round(W * expectedDpr);
+    const expectedPxH = Math.round(H * expectedDpr);
+    if (
+      (cw > 20 && ch > 20 && (Math.abs(cw - W) >= 2 || Math.abs(ch - H) >= 2)) ||
+      expectedDpr !== currentDpr ||
+      canvas.width !== expectedPxW ||
+      canvas.height !== expectedPxH
+    ) {
+      resizeCanvas(false);
     }
   }
+  // Khóa lại ma trận transform đúng DPR ở đầu MỖI frame để không bao giờ bị thu nhỏ về góc trái khi GPU reset/zoom/ngủ máy!
+  ctx.setTransform(currentDpr, 0, 0, currentDpr, 0, 0);
+  ctx.globalAlpha = 1;
+  ctx.shadowBlur = 0;
+  ctx.setLineDash([]);
   const dt = Math.min(0.05, (ts - lastTs) / 1000);
   lastTs = ts;
   const timeSec = ts / 1000;
