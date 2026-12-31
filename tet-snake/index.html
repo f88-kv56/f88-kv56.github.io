@@ -1185,6 +1185,7 @@
           <div style="font-size:11px;font-weight:800;color:var(--gold);margin-bottom:7px">🎀 Tự thiết kế phụ kiện cho PGD:</div>
           <select id="accTargetPgdSelect" class="input" style="height:34px;margin-bottom:9px;font-weight:700" onchange="onSelectAccTargetPgd(this.value)"></select>
           <div id="accSlotControls" style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:9px"></div>
+          <div id="accColorControls" style="padding-top:8px;margin-bottom:9px;border-top:1px dashed rgba(246,201,89,0.22)"></div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
             <button class="btn sm" style="height:30px;padding:0 6px" onclick="applyCurrentAccToAll()">✨ Áp dụng cả 14</button>
             <button class="btn sm cyan" style="height:30px;padding:0 6px" onclick="resetSelectedPgdAcc()">↺ Reset con này</button>
@@ -5197,6 +5198,10 @@ function accDrawArmor(segments, r, stage, timeSec) {
 
 function drawTetSnake(segments, angle, pgd, isSpotlight, boostActive, timeSec, rankCrown = 0, rankPos = 7, isDizzy = false, isAngry = false, mood = "", eatPop = 0) {
   if (!segments.length) return;
+  if (!pgd.isQlkv && typeof getEffectivePgdColors === "function") {
+    const customCol = getEffectivePgdColors(pgd);
+    if (customCol) pgd = Object.assign({}, pgd, customCol);
+  }
   let acc = null, evoStage = 0;
   try {
     if (!pgd.isQlkv && typeof getSnakeAcc === "function") {
@@ -11534,7 +11539,47 @@ let evoStyleOverrides = {};
 let evoStageOverride = null; // null = theo điểm thật | -1,0,1,2,3 = giữ cố định theo cấp đã chọn!
 let evoStageByPgd = {};
 let snakeAccByPgd = {}; // { [pgdCode]: { horn, crest, whisker, wing, tail, fx } }
+let snakeColorByPgd = {}; // { [pgdCode]: { primary: "#...", secondary: "#..." } }
 let accEditorPgdCode = "";
+
+const SNAKE_COLOR_PRESETS = [
+  { id: "tet-red", label: "Đỏ Tết", primary: "#ef4444", secondary: "#ffd13b" },
+  { id: "gold", label: "Vàng Kim", primary: "#f59e0b", secondary: "#fef08a" },
+  { id: "jade", label: "Ngọc Bích", primary: "#10b981", secondary: "#a7f3d0" },
+  { id: "ocean", label: "Xanh Biển", primary: "#0ea5e9", secondary: "#bae6fd" },
+  { id: "royal", label: "Tím Hoàng", primary: "#a855f7", secondary: "#f5d0fe" },
+  { id: "peach", label: "Hồng Đào", primary: "#ec4899", secondary: "#fbcfe8" },
+  { id: "flame", label: "Cam Lửa", primary: "#f97316", secondary: "#fde047" },
+  { id: "platinum", label: "Bạch Kim", primary: "#cbd5e1", secondary: "#38bdf8" },
+  { id: "obsidian", label: "Đen Huyền", primary: "#334155", secondary: "#facc15" }
+];
+
+function isValidHexColor(c) {
+  return typeof c === "string" && /^#[0-9a-fA-F]{6}$/.test(c);
+}
+
+function normalizeHexForInput(c, fallback) {
+  if (isValidHexColor(c)) return c;
+  if (typeof c === "string" && /^#[0-9a-fA-F]{3}$/.test(c)) {
+    return "#" + c[1] + c[1] + c[2] + c[2] + c[3] + c[3];
+  }
+  return fallback;
+}
+
+function getEffectivePgdColors(pgd) {
+  if (!pgd || !pgd.code || !snakeColorByPgd) return null;
+  const c = snakeColorByPgd[pgd.code];
+  if (!c || typeof c !== "object") return null;
+  const out = {};
+  if (isValidHexColor(c.primary)) out.primary = c.primary;
+  if (isValidHexColor(c.secondary)) out.secondary = c.secondary;
+  return (out.primary || out.secondary) ? out : null;
+}
+
+function hasCustomColor(code) {
+  const c = snakeColorByPgd && code && snakeColorByPgd[code];
+  return !!(c && (isValidHexColor(c.primary) || isValidHexColor(c.secondary)));
+}
 
 const SNAKE_ACC_CATALOG = [
   { key: "horn", label: "🦄 Sừng / Tai / Mũ", options: [
@@ -11614,6 +11659,7 @@ try {
     if (typeof savedEvo.stageOverride === "number") evoStageOverride = savedEvo.stageOverride;
     if (savedEvo.stageByPgd && typeof savedEvo.stageByPgd === "object") evoStageByPgd = savedEvo.stageByPgd;
     if (savedEvo.accByPgd && typeof savedEvo.accByPgd === "object") snakeAccByPgd = savedEvo.accByPgd;
+    if (savedEvo.colorByPgd && typeof savedEvo.colorByPgd === "object") snakeColorByPgd = savedEvo.colorByPgd;
   }
 } catch (e) {}
 
@@ -11624,7 +11670,8 @@ function saveEvoStylePrefs() {
       overrides: evoStyleOverrides,
       stageOverride: evoStageOverride,
       stageByPgd: evoStageByPgd,
-      accByPgd: snakeAccByPgd
+      accByPgd: snakeAccByPgd,
+      colorByPgd: snakeColorByPgd
     }));
   } catch (e) {}
 }
@@ -11657,10 +11704,10 @@ function updateEvoLockNotice() {
   const stageTxt = evoStageOverride !== null
     ? `Đang khóa cố định <b>Cấp ${evoStageOverride}</b>`
     : (Object.keys(evoStageByPgd).length > 0 ? "Đang khóa cố định <b>Đủ 5 cấp</b>" : "Cấp tiến hóa đang theo <b>điểm thật</b>");
-  const customCount = Object.keys(snakeAccByPgd).filter(c => countCustomAcc(c) > 0).length;
+  const customCount = pgdState.filter(p => countCustomAcc(p.code) > 0 || hasCustomColor(p.code)).length;
   el.style.borderColor = "rgba(52,211,153,0.38)";
   el.style.background = "rgba(52,211,153,0.08)";
-  el.innerHTML = `✅ ${stageTxt} · <b>${customCount}/14</b> rắn có phụ kiện riêng (bấm <b>↺ Reset</b> để về mặc định).`;
+  el.innerHTML = `✅ ${stageTxt} · <b>${customCount}/14</b> rắn có phụ kiện/màu riêng (bấm <b>↺ Reset</b> để về mặc định).`;
 }
 
 function clearPgdEvoPreview() {
@@ -11683,6 +11730,45 @@ function onSelectAccTargetPgd(code) {
   renderSidebar();
 }
 
+function setSnakeCustomColor(code, field, hexVal) {
+  if (code && !requirePgdAuth(code, "chỉnh màu rắn của mình", () => setSnakeCustomColor(code, field, hexVal))) { renderSimList(); return; }
+  if (!code || (field !== "primary" && field !== "secondary") || !isValidHexColor(hexVal)) return;
+  if (!snakeColorByPgd[code]) snakeColorByPgd[code] = {};
+  snakeColorByPgd[code][field] = hexVal.toLowerCase();
+  saveEvoStylePrefs();
+  updateEvoLockNotice();
+  // Cập nhật ngay chấm màu ở danh sách dưới mà không đóng bảng chọn màu OS khi đang kéo chuột
+  const dot = document.getElementById("accColorDot_" + code.replace(/[^a-zA-Z0-9]/g, "_"));
+  if (dot) {
+    const pgd = pgdState.find(p => p.code === code);
+    const eff = getEffectivePgdColors(pgd) || {};
+    dot.style.background = eff.primary || (pgd && pgd.primary) || hexVal;
+    dot.style.borderColor = eff.secondary || (pgd && pgd.secondary) || "#ffd13b";
+    dot.style.display = "inline-block";
+  }
+}
+
+function applySnakeColorPreset(code, presetId) {
+  if (code && !requirePgdAuth(code, "chỉnh màu rắn của mình", () => applySnakeColorPreset(code, presetId))) { renderSimList(); return; }
+  const preset = SNAKE_COLOR_PRESETS.find(x => x.id === presetId);
+  if (!code || !preset) return;
+  snakeColorByPgd[code] = { primary: preset.primary, secondary: preset.secondary };
+  saveEvoStylePrefs();
+  renderSimList();
+  updateEvoLockNotice();
+  showToast(`🎨 Đã đổi màu rắn sang ${preset.label}!`);
+}
+
+function resetSnakeCustomColor(code) {
+  if (code && !requirePgdAuth(code, "reset màu rắn của mình", () => resetSnakeCustomColor(code))) { renderSimList(); return; }
+  if (!code) return;
+  delete snakeColorByPgd[code];
+  saveEvoStylePrefs();
+  renderSimList();
+  updateEvoLockNotice();
+  showToast("↺ Đã trả màu rắn về màu gốc!");
+}
+
 function setSnakeAccessorySlot(code, slotKey, val) {
   if (code && !requirePgdAuth(code, "chỉnh nhân vật của mình", () => setSnakeAccessorySlot(code, slotKey, val))) { renderSimList(); return; }
   if (!code) return;
@@ -11699,6 +11785,7 @@ function applyCurrentAccToAll() {
   if (!requireAdmin(applyCurrentAccToAll)) return;
   const code = accEditorPgdCode || selectedPgdCode || (pgdState[0] && pgdState[0].code);
   const src = getSnakeAcc(code);
+  const srcCol = snakeColorByPgd[code] ? Object.assign({}, snakeColorByPgd[code]) : null;
   pgdState.forEach(p => {
     const copy = {};
     SNAKE_ACC_KEYS.forEach(k => {
@@ -11706,19 +11793,25 @@ function applyCurrentAccToAll() {
     });
     if (Object.keys(copy).length > 0) snakeAccByPgd[p.code] = copy;
     else delete snakeAccByPgd[p.code];
+    if (srcCol && (isValidHexColor(srcCol.primary) || isValidHexColor(srcCol.secondary))) {
+      snakeColorByPgd[p.code] = Object.assign({}, srcCol);
+    }
   });
   saveEvoStylePrefs();
   renderSimList();
-  showToast("✨ Đã áp dụng bộ phụ kiện này cho cả 14 rắn!");
+  showToast("✨ Đã áp dụng bộ phụ kiện & màu sắc này cho cả 14 rắn!");
 }
 
 function resetSelectedPgdAcc() {
   if (!requirePgdAuth(accEditorPgdCode || selectedPgdCode, "reset nhân vật của mình", resetSelectedPgdAcc)) return;
   const code = accEditorPgdCode || selectedPgdCode || (pgdState[0] && pgdState[0].code);
-  if (code) delete snakeAccByPgd[code];
+  if (code) {
+    delete snakeAccByPgd[code];
+    delete snakeColorByPgd[code];
+  }
   saveEvoStylePrefs();
   renderSimList();
-  showToast("↺ Đã reset phụ kiện của PGD này về mặc định!");
+  showToast("↺ Đã reset phụ kiện & màu sắc của PGD này về mặc định!");
 }
 
 function randomizeAllAccessories() {
@@ -11748,6 +11841,7 @@ function resetAllEvoAndAccessories() {
   evoStageOverride = null;
   evoStageByPgd = {};
   snakeAccByPgd = {};
+  snakeColorByPgd = {};
   arenaSnakes.forEach(s => { s.lastEvoStage = getEvolutionInfo(s.pgd).stage; });
   if (qlkvSnake) qlkvSnake.lastEvoStage = getEvolutionInfo(qlkvPgd).stage;
   saveEvoStylePrefs();
@@ -11808,6 +11902,36 @@ function renderSimList() {
       </div>
     `).join("");
   }
+  const colorEl = document.getElementById("accColorControls");
+  if (colorEl) {
+    const targetPgd = pgdState.find(p => p.code === accEditorPgdCode);
+    const effCol = getEffectivePgdColors(targetPgd) || {};
+    const curPrimary = normalizeHexForInput(effCol.primary || (targetPgd && targetPgd.primary), "#ef4444");
+    const curSecondary = normalizeHexForInput(effCol.secondary || (targetPgd && targetPgd.secondary), "#ffd13b");
+    const isCustomCol = hasCustomColor(accEditorPgdCode);
+    colorEl.innerHTML = `
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px">
+        <span style="font-size:10.5px;font-weight:800;color:var(--gold)">🎨 Màu sắc rắn${isCustomCol ? " (đã tùy chỉnh)" : ""}:</span>
+        ${isCustomCol ? `<button type="button" onclick="resetSnakeCustomColor('${accEditorPgdCode}')" style="background:rgba(244,63,94,0.14);border:1px solid rgba(244,63,94,0.4);color:#fda4af;border-radius:6px;padding:2px 6px;font-size:9.5px;font-weight:700;cursor:pointer">↺ Màu gốc</button>` : ""}
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:7px">
+        <label style="display:flex;align-items:center;gap:6px;background:rgba(14,7,12,0.92);border:1px solid rgba(246,201,89,0.34);border-radius:8px;padding:3px 7px;height:30px;cursor:pointer">
+          <input type="color" value="${curPrimary}" oninput="setSnakeCustomColor('${accEditorPgdCode}','primary',this.value)" onchange="setSnakeCustomColor('${accEditorPgdCode}','primary',this.value)" style="width:22px;height:20px;border:none;background:none;padding:0;cursor:pointer;flex-shrink:0">
+          <span style="font-size:10.5px;color:#fbf6ee;white-space:nowrap">Màu thân</span>
+        </label>
+        <label style="display:flex;align-items:center;gap:6px;background:rgba(14,7,12,0.92);border:1px solid rgba(246,201,89,0.34);border-radius:8px;padding:3px 7px;height:30px;cursor:pointer">
+          <input type="color" value="${curSecondary}" oninput="setSnakeCustomColor('${accEditorPgdCode}','secondary',this.value)" onchange="setSnakeCustomColor('${accEditorPgdCode}','secondary',this.value)" style="width:22px;height:20px;border:none;background:none;padding:0;cursor:pointer;flex-shrink:0">
+          <span style="font-size:10.5px;color:#fbf6ee;white-space:nowrap">Màu phụ</span>
+        </label>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:5px">
+        ${SNAKE_COLOR_PRESETS.map(pr => {
+          const act = isCustomCol && curPrimary.toLowerCase() === pr.primary.toLowerCase() && curSecondary.toLowerCase() === pr.secondary.toLowerCase();
+          return `<button type="button" title="${pr.label}" onclick="applySnakeColorPreset('${accEditorPgdCode}','${pr.id}')" style="width:22px;height:22px;border-radius:50%;padding:0;cursor:pointer;background:linear-gradient(135deg,${pr.primary} 55%,${pr.secondary} 55%);border:2px solid ${act ? "#fff" : "rgba(255,255,255,0.28)"};box-shadow:${act ? "0 0 8px " + pr.primary : "none"}"></button>`;
+        }).join("")}
+      </div>
+    `;
+  }
   const el = document.getElementById("simList");
   if (!el) return;
   el.innerHTML = pgdState.map(p => {
@@ -11815,11 +11939,14 @@ function renderSimList() {
     const cnt = countCustomAcc(p.code);
     const evo = getEvolutionInfo(p);
     const a = getSnakeAcc(p.code);
+    const effCol = getEffectivePgdColors(p);
+    const hasCol = !!effCol;
+    const dotId = "accColorDot_" + p.code.replace(/[^a-zA-Z0-9]/g, "_");
     const badgeIcons = SNAKE_ACC_CATALOG.map(cat => a[cat.key] !== "none" ? (cat.options.find(o => o.id === a[cat.key]) || {label: ""}).label.split(" ")[0] : "").filter(Boolean).join(" ");
     return `
       <div onclick="onSelectAccTargetPgd('${p.code}')" style="display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 8px;border-radius:9px;cursor:pointer;background:${isSel ? "rgba(246,201,89,0.14)" : "rgba(255,255,255,0.035)"};border:1px solid ${isSel ? "rgba(246,201,89,0.65)" : "rgba(255,255,255,0.08)"};margin-bottom:5px;font-size:11px">
-        <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1">${p.icon} <b>${p.short}</b> <span style="color:${evo.color};font-size:10px">${evo.icon}</span></span>
-        <span style="font-size:10.5px;color:${cnt > 0 ? "#ffe699" : "var(--muted)"};flex-shrink:0">${badgeIcons || "Mặc định"}</span>
+        <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1;display:flex;align-items:center;gap:4px">${p.icon} <b>${p.short}</b> <span id="${dotId}" style="display:${hasCol ? "inline-block" : "none"};width:9px;height:9px;border-radius:50%;flex-shrink:0;background:${(effCol && effCol.primary) || p.primary};border:1.5px solid ${(effCol && effCol.secondary) || p.secondary}"></span> <span style="color:${evo.color};font-size:10px">${evo.icon}</span></span>
+        <span style="font-size:10.5px;color:${(cnt > 0 || hasCol) ? "#ffe699" : "var(--muted)"};flex-shrink:0">${badgeIcons || (hasCol ? "🎨" : "Mặc định")}</span>
       </div>
     `;
   }).join("");
